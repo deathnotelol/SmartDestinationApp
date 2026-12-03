@@ -6,36 +6,32 @@ import pandas as pd
 import pydeck as pdk
 import streamlit as st
 
-# ==========================================
-# PROJECT PATH
-# ==========================================
+# =========================================================
+# PROJECT PATH & IMPORTS
+# =========================================================
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 
-# ==========================================
-# PROJECT IMPORTS
-# ==========================================
-
 from src.database import get_all_destinations, parse_image_list
 from src.ai_assistant import ask_about_destination
 
-# ==========================================
+# =========================================================
 # PAGE CONFIG
-# ==========================================
+# =========================================================
 
 st.set_page_config(
-    page_title="Smart Destination AI",
+    page_title="Smart Destination & Itinerary Recommender",
     page_icon="🗺️",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
 
-# ==========================================
+# =========================================================
 # CUSTOM CSS
-# ==========================================
+# =========================================================
 
 st.markdown(
     """
@@ -44,65 +40,53 @@ st.markdown(
     footer {visibility: hidden;}
 
     .block-container {
-        padding-top: 1.2rem;
-        padding-bottom: 1rem;
+        padding-top: 2rem;
+        padding-bottom: 2rem;
+        padding-left: 2rem;
+        padding-right: 2rem;
         max-width: 100%;
     }
 
     [data-testid="stHorizontalBlock"] {
-        gap: 1rem;
+        gap: 1.1rem;
     }
 
     .app-header {
-        font-size: 26px;
-        font-weight: 750;
-        margin-bottom: 2px;
+        font-size: 29px;
+        font-weight: 800;
+        margin-bottom: 3px;
+        letter-spacing: -0.5px;
     }
 
     .app-subtitle {
         color: #87909c;
-        font-size: 13px;
-        margin-bottom: 15px;
+        font-size: 14px;
+        margin-bottom: 22px;
     }
 
     .section-title {
-        font-size: 18px;
-        font-weight: 700;
-        margin-bottom: 8px;
+        font-size: 19px;
+        font-weight: 750;
+        margin-bottom: 5px;
     }
 
-    .destination-card {
-        border: 1px solid rgba(128,128,128,0.25);
-        border-radius: 13px;
-        padding: 12px;
+    .section-description {
+        font-size: 13px;
+        color: #87909c;
         margin-bottom: 12px;
     }
 
-    .destination-name {
-        font-size: 17px;
-        font-weight: 700;
-        margin-top: 7px;
-        margin-bottom: 4px;
+    .destination-title {
+        font-size: 19px;
+        font-weight: 750;
+        margin-top: 8px;
+        margin-bottom: 5px;
     }
 
     .destination-meta {
-        font-size: 12px;
+        font-size: 13px;
         color: #87909c;
-        margin-bottom: 8px;
-    }
-
-    .chat-panel {
-        border-right: 1px solid rgba(128,128,128,0.2);
-        padding-right: 10px;
-    }
-
-    .small-muted {
-        color: #87909c;
-        font-size: 12px;
-    }
-
-    div[data-testid="stChatMessage"] {
-        padding: 0.65rem;
+        margin-bottom: 10px;
     }
 
     div[data-testid="stForm"] {
@@ -110,14 +94,50 @@ st.markdown(
         padding: 0;
     }
 
+    div[data-testid="stChatMessage"] {
+        padding: 0.75rem;
+        border-radius: 12px;
+    }
+
+    div[data-testid="stMetric"] {
+        background: rgba(128,128,128,0.06);
+        border: 1px solid rgba(128,128,128,0.15);
+        border-radius: 10px;
+        padding: 10px;
+    }
+
+    div[data-testid="stButton"] button {
+        border-radius: 10px;
+        min-height: 40px;
+    }
+
+    div[data-testid="stTextInput"] input {
+        border-radius: 10px;
+    }
+
+    .muted-text {
+        color: #87909c;
+        font-size: 12px;
+    }
+
+    @media (max-width: 900px) {
+        .block-container {
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+
+        .app-header {
+            font-size: 24px;
+        }
+    }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-# ==========================================
-# DATABASE CACHE
-# ==========================================
+# =========================================================
+# DATABASE
+# =========================================================
 
 @st.cache_data(ttl=60, show_spinner=False)
 def load_destinations():
@@ -125,16 +145,16 @@ def load_destinations():
 
 df_all = load_destinations()
 
-# ==========================================
+# =========================================================
 # SESSION STATE
-# ==========================================
+# =========================================================
 
 if "messages" not in st.session_state:
     st.session_state.messages = [
         {
             "role": "assistant",
             "content": (
-                "မင်္ဂလာပါ။ 👋 Smart Destination AI မှ ကြိုဆိုပါတယ်။\n\n"
+                "မင်္ဂလာပါ။ 👋 Smart Destination & Itinerary Recommender မှ ကြိုဆိုပါတယ်။\n\n"
                 "မြန်မာနိုင်ငံအတွင်း ခရီးသွားမယ့်နေရာတွေ၊ "
                 "ဆင်တူတဲ့နေရာတွေ၊ ဒေသအလိုက် ခရီးသွားအကြံပြုချက်တွေ "
                 "မေးမြန်းနိုင်ပါတယ်။"
@@ -157,13 +177,33 @@ if "last_source" not in st.session_state:
 if "pending_prompt" not in st.session_state:
     st.session_state.pending_prompt = None
 
-# ==========================================
-# HELPER: GET IMAGE
-# ==========================================
+# =========================================================
+# HELPER FUNCTIONS
+# =========================================================
+
+def safe_value(value, default=""):
+    """Handle None, NaN and empty values safely."""
+
+    if value is None:
+        return default
+
+    try:
+        if pd.isna(value):
+            return default
+    except (TypeError, ValueError):
+        pass
+
+    value = str(value).strip()
+
+    if value.lower() in ("", "nan", "none", "null"):
+        return default
+
+    return value
 
 def get_destination_image(raw_image_field):
+    """Get first available destination image."""
 
-    if raw_image_field is None:
+    if not safe_value(raw_image_field):
         return None
 
     try:
@@ -172,7 +212,6 @@ def get_destination_image(raw_image_field):
         image_paths = []
 
     for image_path in image_paths:
-
         path = str(image_path).strip()
 
         if not path:
@@ -192,11 +231,8 @@ def get_destination_image(raw_image_field):
 
     return None
 
-# ==========================================
-# HELPER: FIND DESTINATIONS IN ANSWER
-# ==========================================
-
 def find_destinations_in_answer(answer, dataframe):
+    """Find destination names mentioned in assistant response."""
 
     if dataframe.empty or not answer:
         return pd.DataFrame()
@@ -205,12 +241,10 @@ def find_destinations_in_answer(answer, dataframe):
         return pd.DataFrame()
 
     answer_lower = answer.lower()
-
     matches = []
 
     for _, row in dataframe.iterrows():
-
-        name = str(row.get("name", "")).strip()
+        name = safe_value(row.get("name"))
 
         if len(name) < 3:
             continue
@@ -220,15 +254,13 @@ def find_destinations_in_answer(answer, dataframe):
         if position >= 0:
             matches.append((position, row))
 
-    # Answer ထဲမှာ ဖော်ပြထားတဲ့ အစဉ်အတိုင်း စီသည်
     matches.sort(key=lambda item: item[0])
 
     selected_rows = []
     seen_names = set()
 
     for _, row in matches:
-
-        name = str(row.get("name", "")).strip()
+        name = safe_value(row.get("name"))
 
         if name.lower() in seen_names:
             continue
@@ -244,9 +276,66 @@ def find_destinations_in_answer(answer, dataframe):
 
     return pd.DataFrame(selected_rows).reset_index(drop=True)
 
-# ==========================================
-# HELPER: PROCESS QUESTION
-# ==========================================
+def get_duration(row):
+    """Display the best available duration field."""
+
+    duration = safe_value(row.get("recommended_duration"))
+
+    if duration:
+        return duration
+
+    hours = safe_value(row.get("recommended_duration_hours"))
+
+    if hours:
+        return f"{hours} hours"
+
+    days = safe_value(row.get("recommended_days"))
+
+    if days:
+        return f"{days} days"
+
+    return "Not available"
+
+def get_budget(row):
+    """Display available budget information."""
+
+    budget = safe_value(row.get("budget"))
+
+    if budget:
+        return budget
+
+    tier = safe_value(row.get("budget_level"))
+
+    if tier:
+        return tier
+
+    return "Not available"
+
+def get_region(row):
+    return (
+        safe_value(row.get("region"))
+        or safe_value(row.get("state_region"))
+        or "Myanmar"
+    )
+
+def get_category(row):
+    return (
+        safe_value(row.get("category"))
+        or safe_value(row.get("attraction_type"))
+        or "General"
+    )
+
+def get_rating(row):
+    rating = safe_value(row.get("rating"))
+
+    if not rating:
+        rating = safe_value(row.get("user_rating"))
+
+    return rating or "N/A"
+
+# =========================================================
+# PROCESS QUESTION
+# =========================================================
 
 def process_question(question):
 
@@ -256,7 +345,6 @@ def process_question(question):
         return
 
     try:
-
         answer, source = ask_about_destination(
             place={},
             question=question,
@@ -286,7 +374,6 @@ def process_question(question):
         st.session_state.last_answer = answer
         st.session_state.last_source = source or ""
 
-        # Answer ထဲမှာ ဖော်ပြထားတဲ့ Destination များကိုသာ ရွေးသည်
         result_df = find_destinations_in_answer(
             answer,
             df_all,
@@ -324,12 +411,11 @@ def process_question(question):
         st.session_state.last_source = "System"
         st.session_state.result_names = []
 
-        # အသေးစိတ် error ကို terminal မှာ ကြည့်နိုင်သည်
         print("AI Assistant Error:", error)
 
-# ==========================================
-# PROCESS SUGGESTION BEFORE RENDER
-# ==========================================
+# =========================================================
+# PROCESS SUGGESTION
+# =========================================================
 
 if st.session_state.pending_prompt:
 
@@ -338,12 +424,12 @@ if st.session_state.pending_prompt:
 
     process_question(prompt)
 
-# ==========================================
+# =========================================================
 # PAGE HEADER
-# ==========================================
+# =========================================================
 
 st.markdown(
-    '<div class="app-header">🗺️ Smart Destination AI</div>',
+    '<div class="app-header">🗺️ Smart Destination & Itinerary Recommender</div>',
     unsafe_allow_html=True,
 )
 
@@ -356,18 +442,53 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# ==========================================
-# MAIN 3-COLUMN LAYOUT
-# ==========================================
+# =========================================================
+# GET RESULT DATA
+# =========================================================
+
+if st.session_state.result_names and not df_all.empty:
+
+    result_df = df_all[
+        df_all["name"].astype(str).isin(
+            st.session_state.result_names
+        )
+    ].copy()
+
+    order_map = {
+        name: index
+        for index, name in enumerate(
+            st.session_state.result_names
+        )
+    }
+
+    result_df["_order"] = (
+        result_df["name"]
+        .astype(str)
+        .map(order_map)
+    )
+
+    result_df = (
+        result_df
+        .sort_values("_order")
+        .drop(columns=["_order"])
+        .reset_index(drop=True)
+    )
+
+else:
+    result_df = pd.DataFrame()
+
+# =========================================================
+# MAIN THREE-COLUMN LAYOUT
+# =========================================================
 
 chat_col, result_col, map_col = st.columns(
-    [0.27, 0.43, 0.30],
+    [0.28, 0.42, 0.30],
     gap="medium",
 )
 
-# ==========================================
-# LEFT: CHAT PANEL
-# ==========================================
+# =========================================================
+# LEFT COLUMN - TRAVEL ASSISTANT
+# =========================================================
 
 with chat_col:
 
@@ -376,16 +497,16 @@ with chat_col:
         unsafe_allow_html=True,
     )
 
-    st.caption(
-        "Ask anything about travelling in Myanmar."
+    st.markdown(
+        '<div class="section-description">'
+        'Ask anything about travelling in Myanmar.'
+        '</div>',
+        unsafe_allow_html=True,
     )
 
-    # --------------------------------------
-    # CHAT HISTORY
-    # --------------------------------------
-
+    # Chat history
     chat_container = st.container(
-        height=430,
+        height=420,
         border=True,
     )
 
@@ -401,10 +522,6 @@ with chat_col:
                     st.caption(
                         f"Source: {message['source']}"
                     )
-
-    # --------------------------------------
-    # SUGGESTION BUTTONS
-    # --------------------------------------
 
     st.markdown("**💡 Suggested questions**")
 
@@ -427,10 +544,7 @@ with chat_col:
             st.session_state.pending_prompt = suggestion
             st.rerun()
 
-    # --------------------------------------
-    # CHAT INPUT
-    # --------------------------------------
-
+    # Chat input
     with st.form(
         "chat_form",
         clear_on_submit=True,
@@ -453,10 +567,7 @@ with chat_col:
             process_question(user_input)
             st.rerun()
 
-    # --------------------------------------
-    # CLEAR CHAT
-    # --------------------------------------
-
+    # Clear conversation
     if st.button(
         "🗑️ Clear conversation",
         use_container_width=True,
@@ -479,54 +590,21 @@ with chat_col:
 
         st.rerun()
 
-# ==========================================
-# GET CURRENT RESULT DATA
-# ==========================================
-
-if (
-    st.session_state.result_names
-    and not df_all.empty
-):
-
-    result_df = df_all[
-        df_all["name"].astype(str).isin(
-            st.session_state.result_names
-        )
-    ].copy()
-
-    # Answer ထဲက အစဉ်အတိုင်း ပြန်စီသည်
-    order_map = {
-        name: index
-        for index, name in enumerate(
-            st.session_state.result_names
-        )
-    }
-
-    result_df["_order"] = (
-        result_df["name"]
-        .astype(str)
-        .map(order_map)
-    )
-
-    result_df = (
-        result_df
-        .sort_values("_order")
-        .drop(columns=["_order"])
-        .reset_index(drop=True)
-    )
-
-else:
-
-    result_df = pd.DataFrame()
-
-# ==========================================
-# CENTER: DESTINATION RESULTS
-# ==========================================
+# =========================================================
+# CENTER COLUMN - DESTINATION RESULTS
+# =========================================================
 
 with result_col:
 
     st.markdown(
         '<div class="section-title">📍 Destination Results</div>',
+        unsafe_allow_html=True,
+    )
+
+    st.markdown(
+        '<div class="section-description">'
+        'Recommended destinations based on your question.'
+        '</div>',
         unsafe_allow_html=True,
     )
 
@@ -543,10 +621,7 @@ with result_col:
             "သို့မဟုတ် ကိုယ်တိုင် ရိုက်ထည့်ပါ။"
         )
 
-    # --------------------------------------
-    # ASSISTANT ANSWER
-    # --------------------------------------
-
+    # Assistant response
     if st.session_state.last_answer:
 
         with st.container(border=True):
@@ -558,20 +633,14 @@ with result_col:
             )
 
             if st.session_state.last_source:
-
                 st.caption(
                     f"Source: {st.session_state.last_source}"
                 )
 
-    # --------------------------------------
-    # DESTINATION CARDS
-    # --------------------------------------
-
+    # Destination cards
     if not result_df.empty:
 
-        st.markdown(
-            "### 🏞️ Related Destinations"
-        )
+        st.markdown("### 🏞️ Related Destinations")
 
         for _, rec in result_df.iterrows():
 
@@ -593,12 +662,14 @@ with result_col:
                     st.markdown(
                         """
                         <div style="
-                            height:130px;
-                            background:rgba(128,128,128,0.12);
-                            border-radius:10px;
+                            height:150px;
+                            background:rgba(128,128,128,0.10);
+                            border-radius:12px;
                             display:flex;
                             align-items:center;
                             justify-content:center;
+                            font-size:16px;
+                            color:gray;
                         ">
                             🖼️ No photo available
                         </div>
@@ -607,37 +678,56 @@ with result_col:
                     )
 
                 st.markdown(
-                    f"### {rec.get('name', 'Unknown Destination')}"
+                    f"### {safe_value(rec.get('name'), 'Unknown Destination')}"
                 )
 
                 st.caption(
-                    f"📍 {rec.get('region', 'Myanmar')} "
-                    f"| 🏷️ {rec.get('category', 'General')} "
-                    f"| ⭐ {rec.get('rating', 'N/A')}"
+                    f"📍 {get_region(rec)} "
+                    f"| 🏷️ {get_category(rec)} "
+                    f"| ⭐ {get_rating(rec)}"
                 )
 
-                meta1, meta2 = st.columns(2)
+                metric_col1, metric_col2 = st.columns(2)
 
-                meta1.metric(
+                metric_col1.metric(
                     "Budget",
-                    str(rec.get("budget", "Unknown")),
+                    get_budget(rec),
                 )
 
-                meta2.metric(
-                    "Recommended Days",
-                    str(rec.get("recommended_days", "N/A")),
+                metric_col2.metric(
+                    "Recommended Duration",
+                    get_duration(rec),
                 )
 
-                if rec.get("description"):
+                description = safe_value(
+                    rec.get("description")
+                )
 
-                    st.write(
+                if not description:
+                    description = safe_value(
                         rec.get("description")
                     )
 
-                if rec.get("season"):
+                if description:
+                    st.write(description)
 
+                season = (
+                    safe_value(rec.get("season"))
+                    or safe_value(rec.get("best_season"))
+                )
+
+                if season:
                     st.caption(
-                        f"🌤️ Best Season: {rec.get('season')}"
+                        f"🌤️ Best Season: {season}"
+                    )
+
+                activities = safe_value(
+                    rec.get("activity_tags")
+                )
+
+                if activities:
+                    st.caption(
+                        f"🎯 Activities: {activities}"
                     )
 
     elif st.session_state.last_question:
@@ -648,9 +738,9 @@ with result_col:
             "Assistant ရဲ့ အဖြေကို အပေါ်မှာ ဖတ်ရှုနိုင်ပါတယ်။"
         )
 
-# ==========================================
-# RIGHT: APPROXIMATE MAP & ROUTE
-# ==========================================
+# =========================================================
+# RIGHT COLUMN - MAP & APPROXIMATE ROUTE
+# =========================================================
 
 with map_col:
 
@@ -659,14 +749,14 @@ with map_col:
         unsafe_allow_html=True,
     )
 
-    st.caption(
-        "Destination markers and approximate straight-line route"
+    st.markdown(
+        '<div class="section-description">'
+        'Destination markers and approximate straight-line route.'
+        '</div>',
+        unsafe_allow_html=True,
     )
 
-    # --------------------------------------
-    # CHECK COORDINATE COLUMNS
-    # --------------------------------------
-
+    # Check coordinate columns
     if (
         not result_df.empty
         and "latitude" in result_df.columns
@@ -699,36 +789,44 @@ with map_col:
 
         map_df = pd.DataFrame()
 
-    # --------------------------------------
-    # DRAW MAP
-    # --------------------------------------
+    # CARTO basemap - no personal API key required
+    CARTO_MAP_STYLE = (
+        "https://basemaps.cartocdn.com/gl/"
+        "positron-gl-style/style.json"
+    )
 
+    # Draw map
     if not map_df.empty:
 
         map_points = []
 
         for _, row in map_df.iterrows():
 
+            latitude = float(row["latitude"])
+            longitude = float(row["longitude"])
+
             map_points.append(
                 {
-                    "name": str(row.get("name", "Destination")),
-                    "region": str(row.get("region", "")),
-                    "latitude": float(row["latitude"]),
-                    "longitude": float(row["longitude"]),
+                    "name": safe_value(
+                        row.get("name"),
+                        "Destination",
+                    ),
+                    "region": get_region(row),
+                    "latitude": latitude,
+                    "longitude": longitude,
                     "position": [
-                        float(row["longitude"]),
-                        float(row["latitude"]),
+                        longitude,
+                        latitude,
                     ],
                 }
             )
 
-        # Center of selected destinations
         center_lat = map_df["latitude"].mean()
         center_lon = map_df["longitude"].mean()
 
         layers = []
 
-        # Approximate straight-line path
+        # Approximate straight-line route
         if len(map_points) >= 2:
 
             route_coordinates = [
@@ -788,13 +886,13 @@ with map_col:
                     "color": "white",
                 },
             },
-            map_style="light",
+            map_style=CARTO_MAP_STYLE,
         )
 
         st.pydeck_chart(
             deck,
             use_container_width=True,
-            height=470,
+            height=480,
         )
 
         st.markdown("**📌 Selected Locations**")
@@ -830,7 +928,7 @@ with map_col:
             "Latitude / Longitude ရှိရပါမယ်။"
         )
 
-        # Default Myanmar map center
+        # Default Myanmar map
         default_deck = pdk.Deck(
             layers=[],
             initial_view_state=pdk.ViewState(
@@ -838,19 +936,20 @@ with map_col:
                 longitude=96.0785,
                 zoom=4.5,
                 pitch=0,
+                bearing=0,
             ),
-            map_style="light",
+            map_style=CARTO_MAP_STYLE,
         )
 
         st.pydeck_chart(
             default_deck,
             use_container_width=True,
-            height=470,
+            height=480,
         )
 
-# ==========================================
+# =========================================================
 # FOOTER
-# ==========================================
+# =========================================================
 
 st.divider()
 
