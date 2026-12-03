@@ -1,0 +1,539 @@
+
+import re
+from typing import Dict, List, Tuple, Optional
+
+import pandas as pd
+
+from src.database import get_all_destinations
+from src.recommender import rank_destinations
+
+# ---------------------------------------------------------
+# LANGUAGE / INTENT HELPERS
+# ---------------------------------------------------------
+
+def _clean_text(text: str) -> str:
+    """မေးခွန်းကို normalize လုပ်သည်။"""
+    return re.sub(r"\s+", " ", str(text or "").strip().lower())
+
+def _contains_any(text: str, keywords: List[str]) -> bool:
+    return any(keyword.lower() in text for keyword in keywords)
+
+def _get_value(place: Dict, *keys, default="N/A"):
+    for key in keys:
+        value = place.get(key)
+
+        if value is not None and str(value).strip() not in ("", "nan", "None"):
+            return value
+
+    return default
+
+def _get_destination_dataframe() -> pd.DataFrame:
+    """Database မှ destination data ရယူသည်။"""
+    df = get_all_destinations()
+
+    if df.empty:
+        return df
+
+    for col in ["name", "region", "category", "budget", "season"]:
+        if col not in df.columns:
+            df[col] = ""
+
+    return df
+
+def _find_destination(
+    df: pd.DataFrame,
+    question: str,
+) -> Optional[Dict]:
+    """မေးခွန်းထဲက destination အမည်ကို ရှာသည်။"""
+
+    q = _clean_text(question)
+
+    if df.empty:
+        return None
+
+    # Exact name first, then partial name.
+    names = df["name"].fillna("").astype(str)
+
+    exact = names[names.str.lower() == q]
+
+    if not exact.empty:
+        return df.loc[exact.index[0]].to_dict()
+
+    # Longest matching name ကို ဦးစားပေးသည်။
+    candidates = []
+
+    for index, name in names.items():
+        name = name.strip()
+
+        if len(name) >= 3 and name.lower() in q:
+            candidates.append((len(name), index))
+
+    if candidates:
+        _, best_index = max(candidates)
+        return df.loc[best_index].to_dict()
+
+    return None
+
+def _detect_region(df: pd.DataFrame, question: str) -> str:
+    """မေးခွန်းထဲမှ Region / State ကို ရှာသည်။"""
+
+    q = _clean_text(question)
+
+    if "region" not in df.columns:
+        return "All"
+
+    regions = (
+        df["region"]
+        .dropna()
+        .astype(str)
+        .unique()
+        .tolist()
+    )
+
+    regions = sorted(regions, key=len, reverse=True)
+
+    for region in regions:
+        if region.lower() in q:
+            return region
+
+    # Common English shorthand
+    aliases = {
+        "shan": "Shan State",
+        "kachin": "Kachin State",
+        "mandalay": "Mandalay Region",
+        "yangon": "Yangon Region",
+        "bagan": "Mandalay Region",
+        "naypyidaw": "Naypyidaw Union Territory",
+        "nay pyi taw": "Naypyidaw Union Territory",
+    }
+
+    for alias, region in aliases.items():
+        if alias in q:
+            match = next(
+                (
+                    r for r in regions
+                    if r.lower() == region.lower()
+                ),
+                None,
+            )
+
+            if match:
+                return match
+
+    return "All"
+
+def _detect_category(df: pd.DataFrame, question: str) -> str:
+    """Category ကို English / Myanmar keyword ဖြင့် ခွဲခြားသည်။"""
+
+    q = _clean_text(question)
+
+    categories = (
+        df["category"]
+        .dropna()
+        .astype(str)
+        .unique()
+        .tolist()
+    )
+
+    category_aliases = {
+        "Nature": [
+            "nature", "natural", "သဘာဝ",
+        ],
+        "Beach": [
+            "beach", "sea", "island", "ကမ်းခြေ", "ပင်လယ်",
+        ],
+        "Religious": [
+            "religious", "pagoda", "temple", "ဘုရား", "စေတီ",
+        ],
+        "Historical": [
+            "historical", "history", "သမိုင်းဝင်",
+        ],
+        "Cultural": [
+            "cultural", "culture", "ယဉ်ကျေးမှု",
+        ],
+    }
+
+    for category, aliases in category_aliases.items():
+        if _contains_any(q, aliases):
+            match = next(
+                (
+                    c for c in categories
+                    if c.lower() == category.lower()
+                ),
+                None,
+            )
+
+            if match:
+                return match
+
+    for category in categories:
+        if category.lower() in q:
+            return category
+
+    return "All"
+
+def _detect_budget(question: str) -> str:
+    q = _clean_text(question)
+
+    if _contains_any(q, [
+        "low budget",
+        "cheap",
+        "budget friendly",
+        "affordable",
+        "စျေးသက်သာ",
+        "ငွေနည်း",
+        "ဘတ်ဂျက်နည်း",
+    ]):
+        return "Low"
+
+    if _contains_any(q, [
+        "medium budget",
+        "moderate budget",
+        "အလယ်အလတ်",
+    ]):
+        return "Medium"
+
+    if _contains_any(q, [
+        "high budget",
+        "luxury",
+        "expensive",
+        "ဇိမ်ခံ",
+    ]):
+        return "High"
+
+    return "All"
+
+def _detect_season(question: str) -> str:
+    q = _clean_text(question)
+
+    if _contains_any(q, [
+        "summer",
+        "hot season",
+        "နွေရာသီ",
+    ]):
+        return "Summer"
+
+    if _contains_any(q, [
+        "rainy",
+        "monsoon",
+        "မိုးရာသီ",
+    ]):
+        return "Rainy"
+
+    if _contains_any(q, [
+        "winter",
+        "cold season",
+        "ဆောင်းရာသီ",
+    ]):
+        return "Winter"
+
+    return "All"
+
+# ---------------------------------------------------------
+# RESPONSE HELPERS
+# ---------------------------------------------------------
+
+def _format_destination(place: Dict) -> str:
+    """Destination အချက်အလက်ကို Markdown ပြောင်းသည်။"""
+
+    name = _get_value(place, "name")
+    region = _get_value(place, "region", "state_region")
+    category = _get_value(place, "category")
+    budget = _get_value(place, "budget", "budget_level")
+    season = _get_value(place, "season", "best_season")
+    description = _get_value(place, "description")
+    rating = _get_value(place, "rating", "user_rating")
+    days = _get_value(
+        place,
+        "recommended_days",
+        "recommended_duration",
+    )
+
+    cost = _get_value(
+        place,
+        "est_cost_mmk",
+        default=None,
+    )
+
+    if cost is not None:
+        try:
+            cost_text = f"{int(float(cost)):,} MMK/day"
+        except (ValueError, TypeError):
+            cost_text = "Not available"
+    else:
+        cost_text = str(
+            _get_value(place, "estimated_cost_tier")
+        )
+
+    return (
+        f"### {name}\n\n"
+        f"- **Region:** {region}\n"
+        f"- **Category:** {category}\n"
+        f"- **Budget:** {budget}\n"
+        f"- **Estimated cost:** {cost_text}\n"
+        f"- **Best season:** {season}\n"
+        f"- **Recommended duration:** {days}\n"
+        f"- **Rating:** {rating}\n\n"
+        f"**About this destination**\n\n"
+        f"{description}\n"
+    )
+
+def _format_recommendations(
+    results: pd.DataFrame,
+    intro: str,
+) -> str:
+    """Recommendation results များကို Markdown ပြောင်းသည်။"""
+
+    if results.empty:
+        return (
+            f"{intro}\n\n"
+            "သက်ဆိုင်ရာ destination ကို database ထဲမှာ "
+            "ရှာမတွေ့သေးပါဘူး။"
+        )
+
+    lines = [intro, ""]
+
+    for index, (_, row) in enumerate(results.iterrows(), start=1):
+        name = row.get("name", "Unknown")
+        region = row.get("region", "N/A")
+        category = row.get("category", "N/A")
+        budget = row.get("budget", "N/A")
+        score = float(row.get("similarity_score", 0))
+
+        lines.append(
+            f"**{index}. {name}**\n"
+            f"- Region: {region}\n"
+            f"- Category: {category}\n"
+            f"- Budget: {budget}\n"
+            f"- Similarity score: {score:.3f}\n"
+        )
+
+    lines.append(
+        "\n*Similarity score သည် model ၏ ranking value ဖြစ်ပြီး "
+        "ခရီးသွားအတွေ့အကြုံ သို့မဟုတ် အောင်မြင်နိုင်ခြေ ရာခိုင်နှုန်း မဟုတ်ပါ။*"
+    )
+
+    return "\n".join(lines)
+
+# ---------------------------------------------------------
+# MAIN ASSISTANT
+# ---------------------------------------------------------
+
+def ask_about_destination(
+    place: Dict,
+    question: str,
+    chat_history: List[Dict[str, str]] | None = None,
+    provider_mode: str = "Auto",
+    openrouter_model: str = "",
+    provider_only: List[str] | None = None,
+    allow_fallbacks: bool = False,
+    enable_reasoning: bool = False,
+) -> Tuple[str, str]:
+    """
+    API-free Myanmar Travel Assistant.
+
+    Returns:
+        (answer_markdown, source_label)
+
+    Old API-related parameters are retained for app.py compatibility.
+    They are not used.
+    """
+
+    cleaned_q = (question or "").strip()
+
+    if not cleaned_q:
+        return "မေးခွန်းတစ်ခု ရိုက်ထည့်ပေးပါ။", "Input Prompt"
+
+    df = _get_destination_dataframe()
+
+    if df.empty:
+        return (
+            "Database ထဲမှာ destination data မရှိသေးပါဘူး။",
+            "Database",
+        )
+
+    q = _clean_text(cleaned_q)
+
+    # Detect question intent
+    similar_intent = _contains_any(q, [
+        "similar",
+        "similarity",
+        "like this",
+        "related places",
+        "recommend",
+        "recommendation",
+        "ဆင်တူ",
+        "အကြံပြု",
+        "တူတဲ့နေရာ",
+        "နောက်ထပ်နေရာ",
+    ])
+
+    list_intent = _contains_any(q, [
+        "where should",
+        "where can",
+        "places in",
+        "destinations in",
+        "show me",
+        "list",
+        "ဘယ်နေရာ",
+        "ဘယ်ကို",
+        "နေရာတွေ",
+        "ပြပေး",
+        "ရှာပေး",
+    ])
+
+    info_intent = _contains_any(q, [
+        "about",
+        "information",
+        "tell me",
+        "describe",
+        "အကြောင်း",
+        "အချက်အလက်",
+        "ရှင်းပြ",
+        "ပြောပြ",
+    ])
+
+    itinerary_intent = _contains_any(q, [
+        "itinerary",
+        "travel plan",
+        "trip plan",
+        "ခရီးစဉ်",
+        "ခရီးစီစဉ်",
+        "ရက်တာ",
+    ])
+
+    # Find destination mentioned in question.
+    mentioned_place = _find_destination(df, cleaned_q)
+
+    selected_place = None
+
+    if mentioned_place:
+        selected_place = mentioned_place
+    elif place:
+        selected_place = place
+
+    # Detect filters
+    region = _detect_region(df, cleaned_q)
+    category = _detect_category(df, cleaned_q)
+    budget = _detect_budget(cleaned_q)
+    season = _detect_season(cleaned_q)
+
+    # -----------------------------------------------------
+    # 1. Similar destination recommendation
+    # -----------------------------------------------------
+
+    if similar_intent and selected_place:
+        destination_name = str(
+            selected_place.get("name", "")
+        ).strip()
+
+        results = rank_destinations(
+            df=df,
+            keyword=destination_name,
+            top_n=5,
+        )
+
+        return (
+            _format_recommendations(
+                results,
+                f"**{destination_name}** နဲ့ ဆင်တူတဲ့ "
+                "ခရီးသွားနေရာတွေကို ရှာပေးထားပါတယ်။",
+            ),
+            "Autoencoder + TF-IDF Recommendation",
+        )
+
+    # -----------------------------------------------------
+    # 2. Destination information
+    # -----------------------------------------------------
+
+    if selected_place and (
+        mentioned_place or info_intent or itinerary_intent
+    ):
+        answer = _format_destination(selected_place)
+
+        if itinerary_intent:
+            answer += (
+                "\n\n**Itinerary Note**\n\n"
+                "ဒီ destination အတွက် recommended duration ကို "
+                "အခြေခံပြီး ခရီးစဉ်ဆွဲနိုင်ပါတယ်။ "
+                "အနီးအနား destination များကိုလည်း "
+                "ထပ်မံရွေးချယ်နိုင်ပါတယ်။"
+            )
+
+        return answer, "SQLite Destination Knowledge Base"
+
+    # -----------------------------------------------------
+    # 3. Filter-based destination search
+    # -----------------------------------------------------
+
+    if (
+        region != "All"
+        or category != "All"
+        or budget != "All"
+        or season != "All"
+        or list_intent
+    ):
+        results = rank_destinations(
+            df=df,
+            category=category,
+            region=region,
+            budget=budget,
+            season=season,
+            top_n=5,
+        )
+
+        filters = []
+
+        if region != "All":
+            filters.append(region)
+
+        if category != "All":
+            filters.append(category)
+
+        if budget != "All":
+            filters.append(f"{budget} budget")
+
+        if season != "All":
+            filters.append(f"{season} season")
+
+        description = (
+            ", ".join(filters)
+            if filters
+            else "သင့်တော်သော"
+        )
+
+        return (
+            _format_recommendations(
+                results,
+                f"**{description}** အတွက် destination "
+                "အကြံပြုချက်တွေကို ရှာပေးထားပါတယ်။",
+            ),
+            "SQLite + Recommendation Model",
+        )
+
+    # -----------------------------------------------------
+    # 4. Default selected destination information
+    # -----------------------------------------------------
+
+    if selected_place:
+        return (
+            _format_destination(selected_place),
+            "SQLite Destination Knowledge Base",
+        )
+
+    # -----------------------------------------------------
+    # 5. No matching intent / no matching destination
+    # -----------------------------------------------------
+
+    return (
+        "သင့်မေးခွန်းကို ပိုမိုတိကျစွာ ဖြေပေးနိုင်ဖို့ "
+        "destination အမည်၊ Region၊ Category သို့မဟုတ် Budget "
+        "တစ်ခုခု ထည့်ရေးပေးပါ။\n\n"
+        "**ဥပမာများ**\n"
+        "- Inle Lake အကြောင်းပြောပြပါ။\n"
+        "- Recommend similar places to Bagan.\n"
+        "- Nature places in Shan State.\n"
+        "- Budget friendly destinations in Myanmar.\n"
+        "- ရွှေတိဂုံဘုရားနဲ့ ဆင်တူတဲ့နေရာတွေ ပြပါ။",
+        "Knowledge Base Assistant",
+    )

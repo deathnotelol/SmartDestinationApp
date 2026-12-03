@@ -1,64 +1,155 @@
+
 import json
 import os
 import sqlite3
 from typing import Any, Dict, List, Optional
+
 import pandas as pd
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB_PATH = os.path.join(BASE_DIR, "database", "travel_project.db")
 IMAGES_DIR = os.path.join(BASE_DIR, "data", "images")
+CSV_PATH = os.path.join(
+    BASE_DIR,
+    "data",
+    "myanmar_1000_tourist_destinations_enriched.csv",
+)
 
+# CSV dataset columns and their SQLite types.
+CSV_COLUMN_TYPES = {
+    "destination_id": "TEXT",
+    "destination_name": "TEXT",
+    "state_region": "TEXT",
+    "town_or_area": "TEXT",
+    "category": "TEXT",
+    "attraction_type": "TEXT",
+    "popularity_level": "TEXT",
+    "budget_level": "TEXT",
+    "recommended_duration": "TEXT",
+    "landscape_type": "TEXT",
+    "description": "TEXT",
+    "best_season": "TEXT",
+    "ideal_months": "TEXT",
+    "travel_style_tags": "TEXT",
+    "activity_tags": "TEXT",
+    "estimated_cost_tier": "TEXT",
+    "recommended_duration_hours": "REAL",
+    "indoor_outdoor": "TEXT",
+    "family_friendly_estimate": "TEXT",
+    "mobility_accessibility": "TEXT",
+    "transport_options": "TEXT",
+    "accommodation_nearby": "TEXT",
+    "food_options_nearby": "TEXT",
+    "photo_opportunities": "TEXT",
+    "nearby_destination_group": "TEXT",
+    "latitude": "REAL",
+    "longitude": "REAL",
+    "entrance_fee_status": "TEXT",
+    "opening_hours": "TEXT",
+    "current_access_status": "TEXT",
+    "safety_status": "TEXT",
+    "user_rating": "REAL",
+    "review_count": "INTEGER",
+    "user_preference_label": "TEXT",
+    "visited_label": "TEXT",
+    "data_confidence": "TEXT",
+    "source_note": "TEXT",
+    "last_verified_date": "TEXT",
+    "source_group": "TEXT",
+}
+
+LEGACY_COLUMN_TYPES = {
+    "name": "TEXT NOT NULL DEFAULT ''",
+    "region": "TEXT NOT NULL DEFAULT 'Myanmar'",
+    "category": "TEXT NOT NULL DEFAULT 'Nature'",
+    "tags": "TEXT NOT NULL DEFAULT ''",
+    "budget": "TEXT NOT NULL DEFAULT 'Medium'",
+    "est_cost_mmk": "INTEGER NOT NULL DEFAULT 75000",
+    "season": "TEXT NOT NULL DEFAULT 'All'",
+    "recommended_days": "INTEGER NOT NULL DEFAULT 2",
+    "hotel_name": "TEXT NOT NULL DEFAULT ''",
+    "rating": "REAL NOT NULL DEFAULT 4.5",
+    "description": "TEXT NOT NULL DEFAULT ''",
+    "image_path": "TEXT NOT NULL DEFAULT ''",
+}
 
 def parse_image_list(raw_val: Any) -> List[str]:
-    """DB ထဲက image_path value (JSON list, comma-separated, သို့မဟုတ် single path) ကို list[str] ပြောင်းသည်။"""
+    """JSON list, comma-separated string သို့မဟုတ် single path ကို list ပြောင်းသည်။"""
     if raw_val is None:
         return []
+
     if isinstance(raw_val, list):
         return [str(x).strip() for x in raw_val if str(x).strip()]
 
-    s = str(raw_val).strip()
-    if not s:
+    value = str(raw_val).strip()
+
+    if not value:
         return []
 
-    if s.startswith("["):
+    if value.startswith("["):
         try:
-            parsed = json.loads(s)
+            parsed = json.loads(value)
             if isinstance(parsed, list):
-                return [str(x).strip() for x in parsed if str(x).strip()]
+                return [
+                    str(x).strip()
+                    for x in parsed
+                    if str(x).strip()
+                ]
         except json.JSONDecodeError:
             pass
 
-    if "," in s:
-        return [part.strip() for part in s.split(",") if part.strip()]
+    if "," in value:
+        return [
+            part.strip()
+            for part in value.split(",")
+            if part.strip()
+        ]
 
-    return [s]
-
+    return [value]
 
 def serialize_image_list(images: List[str]) -> str:
-    """List[str] ကို SQLite ထဲ သိမ်းရန် JSON string ပြောင်းသည်။"""
+    """Image list ကို JSON string အဖြစ် သိမ်းသည်။"""
     cleaned = []
-    for item in images:
-        p = str(item).strip().replace("\\", "/")
-        if p and p not in cleaned:
-            cleaned.append(p)
-    return json.dumps(cleaned, ensure_ascii=False)
 
+    for item in images:
+        path = str(item).strip().replace("\\", "/")
+
+        if path and path not in cleaned:
+            cleaned.append(path)
+
+    return json.dumps(cleaned, ensure_ascii=False)
 
 def get_connection(db_path: str = DB_PATH) -> sqlite3.Connection:
     os.makedirs(os.path.dirname(db_path), exist_ok=True)
-    conn = sqlite3.connect(db_path, check_same_thread=False)
+
+    conn = sqlite3.connect(
+        db_path,
+        check_same_thread=False,
+    )
     conn.row_factory = sqlite3.Row
+
     return conn
 
+def _get_existing_columns(conn: sqlite3.Connection) -> set:
+    rows = conn.execute(
+        "PRAGMA table_info(destinations)"
+    ).fetchall()
+
+    return {row["name"] for row in rows}
 
 def init_db(db_path: str = DB_PATH) -> None:
+    """
+    Existing database ကို မဖျက်ဘဲ schema ကို တိုးချဲ့သည်။
+    CSV data ကို ဒီ function က import မလုပ်ပါ။
+    """
     conn = get_connection(db_path)
+
     try:
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS destinations (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT NOT NULL,
+                name TEXT NOT NULL DEFAULT '',
                 region TEXT NOT NULL DEFAULT 'Myanmar',
                 category TEXT NOT NULL DEFAULT 'Nature',
                 tags TEXT NOT NULL DEFAULT '',
@@ -73,31 +164,89 @@ def init_db(db_path: str = DB_PATH) -> None:
             )
             """
         )
-        cols = [r["name"] for r in conn.execute("PRAGMA table_info(destinations)").fetchall()]
-        if "image_path" not in cols:
-            conn.execute("ALTER TABLE destinations ADD COLUMN image_path TEXT NOT NULL DEFAULT ''")
+
+        existing_columns = _get_existing_columns(conn)
+
+        # Add legacy columns if any are missing.
+        for column, column_type in LEGACY_COLUMN_TYPES.items():
+            if column not in existing_columns:
+                conn.execute(
+                    f'ALTER TABLE destinations ADD COLUMN "{column}" {column_type}'
+                )
+
+        existing_columns = _get_existing_columns(conn)
+
+        # Link imported CSV records to their original dataset IDs.
+        if "source_destination_id" not in existing_columns:
+            conn.execute(
+                """
+                ALTER TABLE destinations
+                ADD COLUMN source_destination_id TEXT
+                """
+            )
+
+        existing_columns = _get_existing_columns(conn)
+
+        # Add missing enriched dataset fields.
+        for column, column_type in CSV_COLUMN_TYPES.items():
+            if column not in existing_columns:
+                conn.execute(
+                    f'ALTER TABLE destinations ADD COLUMN "{column}" {column_type}'
+                )
+
+        # Only imported records have a source_destination_id.
+        # This index prevents duplicate source IDs in future inserts.
+        conn.execute(
+            """
+            CREATE UNIQUE INDEX IF NOT EXISTS
+            idx_destinations_source_id_unique
+            ON destinations(source_destination_id)
+            WHERE source_destination_id IS NOT NULL
+            """
+        )
+
         conn.commit()
+
     finally:
         conn.close()
 
-
 def _normalize_images_field(data: Dict[str, Any]) -> str:
-    if "images" in data and isinstance(data["images"], list):
+    if isinstance(data.get("images"), list):
         return serialize_image_list(data["images"])
-    return serialize_image_list(parse_image_list(data.get("image_path", "")))
 
+    return serialize_image_list(
+        parse_image_list(data.get("image_path", ""))
+    )
 
-def create_destination(data: Dict[str, Any], db_path: str = DB_PATH) -> int:
+def create_destination(
+    data: Dict[str, Any],
+    db_path: str = DB_PATH,
+) -> int:
+    """Admin မှ destination အသစ်ထည့်ရန်။"""
     init_db(db_path)
+
     conn = get_connection(db_path)
+
     try:
-        img_serialized = _normalize_images_field(data)
+        image_data = _normalize_images_field(data)
+
         cursor = conn.execute(
             """
             INSERT INTO destinations (
-                name, region, category, tags, budget, est_cost_mmk,
-                season, recommended_days, hotel_name, rating, description, image_path
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                name,
+                region,
+                category,
+                tags,
+                budget,
+                est_cost_mmk,
+                season,
+                recommended_days,
+                hotel_name,
+                rating,
+                description,
+                image_path
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 str(data["name"]).strip(),
@@ -111,45 +260,114 @@ def create_destination(data: Dict[str, Any], db_path: str = DB_PATH) -> int:
                 str(data.get("hotel_name", "")).strip(),
                 float(data.get("rating", 4.5)),
                 str(data.get("description", "")).strip(),
-                img_serialized,
+                image_data,
             ),
         )
+
         conn.commit()
         return int(cursor.lastrowid)
+
     finally:
         conn.close()
 
-
-def get_all_destinations(db_path: str = DB_PATH) -> pd.DataFrame:
+def get_all_destinations(
+    db_path: str = DB_PATH,
+) -> pd.DataFrame:
+    """Destination အားလုံးကို DataFrame အဖြစ် ရယူရန်။"""
     init_db(db_path)
+
     conn = get_connection(db_path)
+
     try:
-        return pd.read_sql_query("SELECT * FROM destinations ORDER BY id ASC", conn)
+        return pd.read_sql_query(
+            """
+            SELECT *
+            FROM destinations
+            ORDER BY id ASC
+            """,
+            conn,
+        )
+
     finally:
         conn.close()
 
-
-def get_destination_by_id(dest_id: int, db_path: str = DB_PATH) -> Optional[Dict[str, Any]]:
+def get_destination_by_id(
+    dest_id: int,
+    db_path: str = DB_PATH,
+) -> Optional[Dict[str, Any]]:
+    """Database ရဲ့ internal ID ဖြင့် ရှာရန်။"""
     init_db(db_path)
+
     conn = get_connection(db_path)
+
     try:
-        row = conn.execute("SELECT * FROM destinations WHERE id = ?", (int(dest_id),)).fetchone()
+        row = conn.execute(
+            """
+            SELECT *
+            FROM destinations
+            WHERE id = ?
+            """,
+            (int(dest_id),),
+        ).fetchone()
+
         return dict(row) if row else None
+
     finally:
         conn.close()
 
-
-def update_destination(dest_id: int, data: Dict[str, Any], db_path: str = DB_PATH) -> bool:
+def get_destination_by_source_id(
+    source_id: str,
+    db_path: str = DB_PATH,
+) -> Optional[Dict[str, Any]]:
+    """CSV dataset ရဲ့ destination_id (ဥပမာ MM001) ဖြင့် ရှာရန်။"""
     init_db(db_path)
+
     conn = get_connection(db_path)
+
     try:
-        img_serialized = _normalize_images_field(data)
+        row = conn.execute(
+            """
+            SELECT *
+            FROM destinations
+            WHERE source_destination_id = ?
+            """,
+            (str(source_id).strip(),),
+        ).fetchone()
+
+        return dict(row) if row else None
+
+    finally:
+        conn.close()
+
+def update_destination(
+    dest_id: int,
+    data: Dict[str, Any],
+    db_path: str = DB_PATH,
+) -> bool:
+    """Admin မှ legacy destination fields များကို ပြင်ဆင်ရန်။"""
+    init_db(db_path)
+
+    conn = get_connection(db_path)
+
+    try:
+        image_data = _normalize_images_field(data)
+
         cursor = conn.execute(
             """
             UPDATE destinations
-            SET name = ?, region = ?, category = ?, tags = ?, budget = ?,
-                est_cost_mmk = ?, season = ?, recommended_days = ?,
-                hotel_name = ?, rating = ?, description = ?, image_path = ?
+            SET
+                name = ?,
+                region = ?,
+                category = ?,
+                tags = ?,
+                budget = ?,
+                est_cost_mmk = ?,
+                season = ?,
+                recommended_days = ?,
+                hotel_name = ?,
+                rating = ?,
+                description = ?,
+                image_path = ?
             WHERE id = ?
             """,
             (
@@ -164,22 +382,37 @@ def update_destination(dest_id: int, data: Dict[str, Any], db_path: str = DB_PAT
                 str(data.get("hotel_name", "")).strip(),
                 float(data.get("rating", 4.5)),
                 str(data.get("description", "")).strip(),
-                img_serialized,
+                image_data,
                 int(dest_id),
             ),
         )
+
         conn.commit()
         return cursor.rowcount > 0
+
     finally:
         conn.close()
 
-
-def delete_destination(dest_id: int, db_path: str = DB_PATH) -> bool:
+def delete_destination(
+    dest_id: int,
+    db_path: str = DB_PATH,
+) -> bool:
+    """Internal database ID ဖြင့် destination ဖျက်ရန်။"""
     init_db(db_path)
+
     conn = get_connection(db_path)
+
     try:
-        cursor = conn.execute("DELETE FROM destinations WHERE id = ?", (int(dest_id),))
+        cursor = conn.execute(
+            """
+            DELETE FROM destinations
+            WHERE id = ?
+            """,
+            (int(dest_id),),
+        )
+
         conn.commit()
         return cursor.rowcount > 0
+
     finally:
         conn.close()
