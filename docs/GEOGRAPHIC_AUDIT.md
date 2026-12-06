@@ -274,3 +274,19 @@ It checks all CSV rows for missing or non-numeric coordinates, points outside br
 
 The script does **not** edit the source CSV or SQLite database. The Naypyidaw box is a heuristic based on the Phase 1 finding; records it flags are marked for verification, not automatically classified as incorrect. Do not replace coordinates until each destination has been checked against a reliable location reference.
 
+## 10. Approximate coordinate correction — 2026-12-07
+
+The 1,000-row source CSV was updated in commit `2fbe4b5486ccfee71565dcad52fb28c673acfd6a`.
+
+- **165 records** previously clustered in the Naypyidaw screening box were updated.
+- The records cover **41 distinct township/locality labels**.
+- Coordinates were replaced with the nearest available administrative township-center reference from the Open Admin Data Myanmar Administrative Divisions dataset (CC-BY-4.0), with documented locality/GeoNames fallbacks for labels that do not match the administrative township spelling.
+- The exact 41-area coordinate lookup, source reference, and coordinate type are recorded in `data/geographic_coordinate_reference.csv`.
+- Each changed destination has `data_confidence` set to `Approximate township/locality-center proxy; attraction-level location not verified`, and its `source_note` records the coordinate source/reference.
+
+**Important limitations:** these are area-level proxies, not the exact entrance or point location of each attraction. Multiple attractions in the same township may therefore share the same coordinate. Distance and itinerary ordering are now less distorted by the Naypyidaw default cluster, but intra-township distances are not reliable. Do not present these values as GPS-verified attraction coordinates. Replace them with verified site-level points when reliable attraction data becomes available.
+
+The reference dataset describes WGS84 coordinates for Myanmar administrative levels and is CC-BY-4.0: https://github.com/open-admin-data/myanmar-administrative-divisions. MIMU also publishes official administrative boundaries and verified settlement point datasets: https://data.themimu.info/en/dataset/myanmar-administrative-boundary and https://data.themimu.info/en/dataset/myanmar-settlements.
+
+The correction changes only the CSV coordinate fields and provenance/confidence notes. It does not automatically update an existing SQLite database or regenerate model artifacts; follow the data refresh and model rebuild steps in the project workflow.
+
