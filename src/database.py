@@ -298,6 +298,36 @@ def init_db(db_path: str = DB_PATH) -> None:
     finally:
         conn.close()
 
+
+def get_destination_cost_coverage(db_path: str = DB_PATH) -> Dict[str, Any]:
+    """Return the number of destination rows with complete illustrative cost fields."""
+    init_db(db_path)
+    columns = list(COST_COLUMN_TYPES.keys())
+    conn = get_connection(db_path)
+    try:
+        total = conn.execute("SELECT COUNT(*) FROM destinations").fetchone()[0]
+        counts = {}
+        for column in columns:
+            if column == "cost_estimate_basis":
+                continue
+            counts[column] = conn.execute(
+                f'SELECT COUNT(*) FROM destinations WHERE "{column}" IS NOT NULL'
+            ).fetchone()[0]
+        complete = conn.execute(
+            """
+            SELECT COUNT(*) FROM destinations
+            WHERE estimated_accommodation_per_night_mmk IS NOT NULL
+              AND estimated_food_per_day_mmk IS NOT NULL
+              AND estimated_entrance_fee_mmk IS NOT NULL
+              AND estimated_local_transport_per_day_mmk IS NOT NULL
+              AND estimated_other_per_day_mmk IS NOT NULL
+            """
+        ).fetchone()[0]
+        return {"total_destinations": total, "complete_destinations": complete,
+                "missing_destinations": total - complete, "field_counts": counts}
+    finally:
+        conn.close()
+
 def _normalize_images_field(data: Dict[str, Any]) -> str:
     if isinstance(data.get("images"), list):
         return serialize_image_list(data["images"])
