@@ -3,7 +3,7 @@
     "hidden_dim": 512,
     "latent_dim": 128,
     "epochs": 100,
-    "best_validation_loss": 0.000313344425521791,
+    "best_validation_loss": 0.0003066323813982308,
     "training_samples": 800,
     "validation_samples": 200,
     "random_seed": 42
