@@ -1028,7 +1028,9 @@ try:
         st.caption(
             f"🧭 Travel data: coordinates {coord_count:,}/{travel_total:,}; "
             f"visit duration {duration_count:,}/{travel_total:,}; "
-            f"transport, accessibility and nearby-group metadata are checked separately."
+            f"transport options {travel_fields['transport_options']:,}/{travel_total:,}; "
+            f"accessibility {travel_fields['mobility_accessibility']:,}/{travel_total:,}; "
+            f"nearby groups {travel_fields['nearby_destination_group']:,}/{travel_total:,}."
         )
         if coord_count < travel_total:
             st.warning(
