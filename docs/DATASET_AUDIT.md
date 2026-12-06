@@ -131,7 +131,7 @@ There are overlapping semantic fields between the imported dataset and the legac
 
 The cost columns are not in the CSV. `_seed_destination_cost_estimates()` fills them in the database with illustrative demo estimates. The code explicitly states these are not verified market prices. Thus, a database coverage result of 100% cost fields means values have been generated, not that all destination costs have been researched.
 
-The current database initializer adds missing columns and runs cost seeding; it does not import the CSV. This means CSV-to-database synchronization and the two extra database records must be audited separately.
+The current database initializer adds missing columns and runs cost seeding; it does not import the CSV. CSV import is handled separately by `src/import_dataset.py`. That importer maps CSV `destination_id` to DB `source_destination_id` and uses an upsert, but it does not delete database-only rows that are absent from the CSV. Therefore, the two extra DB records may remain after a re-import; they must be explicitly listed and classified rather than assumed to be duplicates. The importer also derives legacy `recommended_days` from the first number in the human-readable duration string, so this compatibility field should not be treated as a reliable multi-day itinerary label.
 
 ## 6. Fields required for the target system
 
