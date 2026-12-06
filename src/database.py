@@ -58,6 +58,15 @@ CSV_COLUMN_TYPES = {
     "source_group": "TEXT",
 }
 
+COST_COLUMN_TYPES = {
+    "estimated_accommodation_per_night_mmk": "INTEGER",
+    "estimated_food_per_day_mmk": "INTEGER",
+    "estimated_entrance_fee_mmk": "INTEGER",
+    "estimated_local_transport_per_day_mmk": "INTEGER",
+    "estimated_other_per_day_mmk": "INTEGER",
+    "cost_estimate_basis": "TEXT",
+}
+
 LEGACY_COLUMN_TYPES = {
     "name": "TEXT NOT NULL DEFAULT ''",
     "region": "TEXT NOT NULL DEFAULT 'Myanmar'",
@@ -137,6 +146,75 @@ def _get_existing_columns(conn: sqlite3.Connection) -> set:
 
     return {row["name"] for row in rows}
 
+def _seed_destination_cost_estimates(conn: sqlite3.Connection) -> None:
+    """
+    Fill missing illustrative cost estimates for imported destinations.
+    These are demo estimates, not verified market prices.
+    """
+    rows = conn.execute(
+        """
+        SELECT id, budget, budget_level, category, entrance_fee_status
+        FROM destinations
+        WHERE estimated_accommodation_per_night_mmk IS NULL
+           OR estimated_food_per_day_mmk IS NULL
+           OR estimated_entrance_fee_mmk IS NULL
+           OR estimated_local_transport_per_day_mmk IS NULL
+           OR estimated_other_per_day_mmk IS NULL
+        """
+    ).fetchall()
+
+    tier_values = {
+        "low": (25000, 10000, 8000, 5000),
+        "medium": (45000, 18000, 12000, 8000),
+        "high": (80000, 28000, 18000, 12000),
+    }
+
+    for row in rows:
+        tier = str(row["budget"] or row["budget_level"] or "Medium").strip().lower()
+        accommodation, food, local_transport, other = tier_values.get(
+            tier, tier_values["medium"]
+        )
+
+        category = str(row["category"] or "").lower()
+        if any(word in category for word in ("beach", "nature", "adventure")):
+            accommodation += 5000
+
+        entrance_text = str(row["entrance_fee_status"] or "").lower()
+        if any(word in entrance_text for word in ("free", "no admission", "donation")):
+            entrance = 0
+        elif "foreign visitor" in entrance_text:
+            entrance = 15000 if tier == "low" else 25000
+        else:
+            entrance = {"low": 5000, "medium": 10000, "high": 15000}.get(tier, 10000)
+
+        conn.execute(
+            """
+            UPDATE destinations
+            SET estimated_accommodation_per_night_mmk = COALESCE(
+                    estimated_accommodation_per_night_mmk, ?
+                ),
+                estimated_food_per_day_mmk = COALESCE(
+                    estimated_food_per_day_mmk, ?
+                ),
+                estimated_entrance_fee_mmk = COALESCE(
+                    estimated_entrance_fee_mmk, ?
+                ),
+                estimated_local_transport_per_day_mmk = COALESCE(
+                    estimated_local_transport_per_day_mmk, ?
+                ),
+                estimated_other_per_day_mmk = COALESCE(
+                    estimated_other_per_day_mmk, ?
+                ),
+                cost_estimate_basis = COALESCE(
+                    cost_estimate_basis,
+                    'Illustrative demo estimate; not a verified market price'
+                )
+            WHERE id = ?
+            """,
+            (accommodation, food, entrance, local_transport, other, row["id"]),
+        )
+
+
 def init_db(db_path: str = DB_PATH) -> None:
     """
     Existing database ကို မဖျက်ဘဲ schema ကို တိုးချဲ့သည်။
@@ -187,6 +265,15 @@ def init_db(db_path: str = DB_PATH) -> None:
 
         existing_columns = _get_existing_columns(conn)
 
+        # Add destination-level illustrative cost fields.
+        for column, column_type in COST_COLUMN_TYPES.items():
+            if column not in existing_columns:
+                conn.execute(
+                    f'ALTER TABLE destinations ADD COLUMN "{column}" {column_type}'
+                )
+
+        existing_columns = _get_existing_columns(conn)
+
         # Add missing enriched dataset fields.
         for column, column_type in CSV_COLUMN_TYPES.items():
             if column not in existing_columns:
@@ -205,6 +292,7 @@ def init_db(db_path: str = DB_PATH) -> None:
             """
         )
 
+        _seed_destination_cost_estimates(conn)
         conn.commit()
 
     finally:
