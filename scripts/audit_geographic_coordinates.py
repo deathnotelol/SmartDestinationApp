@@ -68,7 +68,20 @@ def main():
                 naypyidaw_cluster_count += 1
                 if (row.get("source_group") or "").strip() == "expanded_regional_catalog":
                     expanded_cluster_count += 1
-                reason = "INSIDE_NAYPYIDAW_CLUSTER_REQUIRES_VERIFICATION"
+
+                region = (row.get("state_region") or "").strip().casefold()
+                township = (row.get("town_or_area") or "").strip().casefold()
+                known_naypyidaw_areas = {
+                    "naypyidaw", "pyinmana", "lewe", "tatkon",
+                }
+                is_naypyidaw_record = (
+                    "naypyidaw" in region
+                    or township in known_naypyidaw_areas
+                )
+                reason = (
+                    "" if is_naypyidaw_record
+                    else "INSIDE_NAYPYIDAW_CLUSTER_BUT_LABELLED_AS_ANOTHER_AREA"
+                )
             else:
                 reason = ""
 
@@ -110,13 +123,17 @@ def main():
         "outside_broad_myanmar_bounds_count": len(outside_myanmar_bounds),
         "inside_naypyidaw_screening_box_all_sources": naypyidaw_cluster_count,
         "inside_naypyidaw_screening_box_expanded_regional_catalog": expanded_cluster_count,
+        "suspicious_naypyidaw_cluster_count": sum(
+            1 for item in flagged
+            if item["flag_reason"] == "INSIDE_NAYPYIDAW_CLUSTER_BUT_LABELLED_AS_ANOTHER_AREA"
+        ),
         "duplicate_exact_coordinate_group_count": len(duplicate_groups),
         "records_in_duplicate_exact_coordinate_groups": sum(len(x["destination_ids"]) for x in duplicate_groups),
         "flagged_review_record_count": len(flagged),
         "review_csv": str(REVIEW_PATH.relative_to(ROOT)),
         "duplicate_coordinate_groups": duplicate_groups,
         "read_only_source_audit": True,
-        "warning": "Flags identify records for review; they do not establish replacement coordinates or prove every flagged coordinate is wrong.",
+        "warning": "Flags identify records for review; they do not establish replacement coordinates. Repeated coordinates are expected where multiple destinations use the same approximate township-center proxy.",
     }
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
