@@ -94,6 +94,8 @@ def _build_costed_plan(selected: pd.DataFrame, days: int, places_per_day: int, o
     for day_index in range(days):
         group: List[Dict[str, Any]] = []
         day_hours = 0.0
+        day_travel_hours = 0.0
+        day_visit_hours = 0.0
         day_distance = 0.0
 
         while remaining and len(group) < places_per_day:
@@ -124,12 +126,14 @@ def _build_costed_plan(selected: pd.DataFrame, days: int, places_per_day: int, o
             group.append(chosen)
             remaining.remove(next(row for row in remaining if row.get("id") == chosen.get("id")) if chosen.get("id") is not None else next(row for row in remaining if row.get("name") == chosen.get("name")))
             day_hours += leg_hours + visit_hours
+            day_travel_hours += leg_hours
+            day_visit_hours += visit_hours
             day_distance += leg_km
             current_point = point
 
         if group:
             groups.append(group)
-            group_metrics.append({"travel_hours": day_hours, "visit_hours": sum(_visit_duration(x) for x in group), "route_distance_km": day_distance})
+            group_metrics.append({"travel_hours": day_travel_hours, "visit_hours": day_visit_hours, "route_distance_km": day_distance})
 
         if not remaining:
             break
