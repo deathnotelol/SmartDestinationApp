@@ -311,3 +311,72 @@ def generate_itinerary(
         "requested_days": days,
         "daily_time_limit_hours": DAILY_TRAVEL_LIMIT_HOURS,
     }
+
+def generate_itinerary_options(
+    ranked_df: pd.DataFrame,
+    days: int = 3,
+    places_per_day: int = 2,
+    max_total_budget_mmk: int = 0,
+    origin: str = "Yangon",
+    max_options: int = 5,
+    region: str = "All",
+    category: str = "All",
+    budget: str = "All",
+) -> List[Dict[str, Any]]:
+    """Create distinct, budget-checked itinerary alternatives by destination region.
+
+    Each option is a separate regional trip. Long-distance intercity services are not
+    assumed: the current feasibility engine checks the coordinate-based estimated route
+    from the selected starting city. These are alternatives, not consecutive legs.
+    """
+    if ranked_df is None or ranked_df.empty:
+        return []
+    working = ranked_df.copy()
+    if region and region != "All" and "region" in working.columns:
+        working = working[working["region"].fillna("").astype(str) == str(region)]
+    if category and category != "All" and "category" in working.columns:
+        working = working[working["category"].fillna("").astype(str) == str(category)]
+    if budget and budget != "All" and "budget" in working.columns:
+        working = working[working["budget"].fillna("").astype(str) == str(budget)]
+    if "region" not in working.columns or working.empty:
+        return []
+
+    if "match_score" in working.columns:
+        working = working.sort_values("match_score", ascending=False, kind="stable")
+
+    options: List[Dict[str, Any]] = []
+    for region_name, region_df in working.groupby("region", dropna=True, sort=False):
+        region_name = str(region_name).strip()
+        if not region_name or region_name.lower() in {"nan", "none", "null"}:
+            continue
+        plan = generate_itinerary(
+            ranked_df=region_df,
+            days=days,
+            places_per_day=places_per_day,
+            region="All",
+            category="All",
+            budget="All",
+            max_total_budget_mmk=max_total_budget_mmk,
+            origin=origin,
+        )
+        if plan.get("total_places", 0) <= 0:
+            continue
+        plan["option_id"] = len(options) + 1
+        plan["option_title"] = f"{origin} → {region_name} → {origin}"
+        plan["destination_region"] = region_name
+        plan["option_summary"] = (
+            f"{plan['total_places']} places · {plan['planned_days']} days · "
+            f"{plan['estimated_total_mmk']:,.0f} MMK"
+        )
+        options.append(plan)
+
+    options.sort(
+        key=lambda item: (
+            item.get("estimated_total_mmk", float("inf")),
+            -item.get("total_places", 0),
+        )
+    )
+    for index, option in enumerate(options[:max(1, min(int(max_options), 5))], start=1):
+        option["option_id"] = index
+    return options[:max(1, min(int(max_options), 5))]
+
