@@ -149,7 +149,7 @@ def _build_costed_plan(selected: pd.DataFrame, days: int, places_per_day: int, o
         return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": 0}
     group_metrics[-1]["travel_hours"] += return_hours
     group_metrics[-1]["route_distance_km"] += return_km
-    if group_metrics[-1]["travel_hours"] > DAILY_TRAVEL_LIMIT_HOURS:
+    if group_metrics[-1]["travel_hours"] + group_metrics[-1]["visit_hours"] > DAILY_TRAVEL_LIMIT_HOURS:
         return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": 0}
 
     day_plan: Dict[str, List[Dict[str, Any]]] = {}
