@@ -290,3 +290,14 @@ The reference dataset describes WGS84 coordinates for Myanmar administrative lev
 
 The correction changes only the CSV coordinate fields and provenance/confidence notes. It does not automatically update an existing SQLite database or regenerate model artifacts; follow the data refresh and model rebuild steps in the project workflow.
 
+### Post-correction screening result
+
+A post-update check of the committed CSV confirms:
+- 1,000 destination records remain.
+- 165 records carry the approximate-coordinate confidence note.
+- The original 165 non-Naypyidaw regional records no longer sit in the Naypyidaw screening box.
+- The 27 records still inside that box are labelled as Naypyidaw, Pyinmana, or Lewe in Naypyidaw Union Territory; these are expected regional points, not the previous cross-country township mismatch.
+- Repeated exact coordinates are expected for multiple synthetic attractions assigned the same township-center proxy.
+
+The read-only audit script was updated to distinguish the known Naypyidaw-area labels from records whose declared area conflicts with the cluster.
+
