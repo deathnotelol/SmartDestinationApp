@@ -271,7 +271,7 @@ def generate_itinerary(
         result["travel_data_unavailable"] = True
         return result
 
-    max_places = days * places_per_day
+    max_places = min(5, days * places_per_day)
     candidates = df.head(max(100, max_places)).copy()
     selected_rows: List[Dict[str, Any]] = []
     best_plan = None
