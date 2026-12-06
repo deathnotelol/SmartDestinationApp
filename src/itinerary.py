@@ -275,6 +275,7 @@ def generate_itinerary(
     candidates = df.head(max(100, max_places)).copy()
     selected_rows: List[Dict[str, Any]] = []
     best_plan = None
+    feasible_but_over_budget = False
 
     for _, row in candidates.iterrows():
         if len(selected_rows) >= max_places:
@@ -284,14 +285,15 @@ def generate_itinerary(
         if not trial_plan.get("feasible"):
             continue
         if max_total_budget_mmk > 0 and trial_plan["estimated_total_mmk"] > max_total_budget_mmk:
+            feasible_but_over_budget = True
             continue
         selected_rows = trial_rows
         best_plan = trial_plan
 
     if not selected_rows or best_plan is None:
         result = dict(empty)
-        result["travel_feasibility_unavailable"] = True
-        result["budget_unavailable"] = max_total_budget_mmk > 0
+        result["travel_feasibility_unavailable"] = not feasible_but_over_budget
+        result["budget_unavailable"] = feasible_but_over_budget
         return result
 
     total = best_plan["estimated_total_mmk"]
