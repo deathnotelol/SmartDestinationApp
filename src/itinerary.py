@@ -68,7 +68,7 @@ def _group_destinations(selected: pd.DataFrame, days: int, places_per_day: int, 
     """Merge geographically closest destinations while preserving requested day count."""
     rows = selected.to_dict("records")
     groups: List[List[Dict[str, Any]]] = [[row] for row in rows]
-    target_days = min(days, len(rows), int(math.ceil(len(rows) / places_per_day)))
+    target_days = min(days, len(rows))
 
     while len(groups) > target_days:
         best = None
