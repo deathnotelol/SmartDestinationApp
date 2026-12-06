@@ -1,1003 +1,1003 @@
-﻿destination_db_id,source_destination_id,original_name,english_name,myanmar_name,other_myanmar_aliases,review_status
+destination_db_id,source_destination_id,original_name,english_name,myanmar_name,other_myanmar_aliases,review_status
 1,,Bagan,Bagan,ပုဂံ,ပုဂံမြို့ဟောင်း,needs_review
 2,,အင်းလေးကန်,Inle Lake,အင်းလေးကန်,အင်းလေး,needs_review
-3,MM001,Shwedagon Pagoda,Shwedagon Pagoda,,,pending
-4,MM002,Sule Pagoda,Sule Pagoda,,,pending
-5,MM003,Chaukhtatgyi Buddha Temple,Chaukhtatgyi Buddha Temple,,,pending
-6,MM004,Botahtaung Pagoda,Botahtaung Pagoda,,,pending
-7,MM005,Kandawgyi Lake,Kandawgyi Lake,,,pending
-8,MM006,Inya Lake,Inya Lake,,,pending
-9,MM007,National Museum of Myanmar,National Museum of Myanmar,,,pending
-10,MM008,Bogyoke Aung San Market,Bogyoke Aung San Market,,,pending
-11,MM009,Kyaiktiyo Pagoda (Golden Rock),Kyaiktiyo Pagoda (Golden Rock),,,pending
-12,MM010,Kyaik Than Lan Pagoda,Kyaik Than Lan Pagoda,,,pending
-13,MM011,Win Sein Taw Ya,Win Sein Taw Ya,,,pending
-14,MM012,Thanbyuzayat War Cemetery,Thanbyuzayat War Cemetery,,,pending
-15,MM013,Setse Beach,Setse Beach,,,pending
-16,MM014,Kyaikkhami Yele Pagoda,Kyaikkhami Yele Pagoda,,,pending
-17,MM015,Shwemawdaw Pagoda,Shwemawdaw Pagoda,,,pending
-18,MM016,Kyaikpun Pagoda,Kyaikpun Pagoda,,,pending
-19,MM017,Shwethalyaung Buddha,Shwethalyaung Buddha,,,pending
-20,MM018,Kanbawzathadi Palace,Kanbawzathadi Palace,,,pending
-21,MM019,Bagan Archaeological Zone,Bagan Archaeological Zone,,,pending
-22,MM020,Ananda Temple,Ananda Temple,,,pending
-23,MM021,Shwezigon Pagoda,Shwezigon Pagoda,,,pending
-24,MM022,Dhammayangyi Temple,Dhammayangyi Temple,,,pending
-25,MM023,Thatbyinnyu Temple,Thatbyinnyu Temple,,,pending
-26,MM024,Sulamani Temple,Sulamani Temple,,,pending
-27,MM025,Htilominlo Temple,Htilominlo Temple,,,pending
-28,MM026,Mount Popa,Mount Popa,,,pending
-29,MM027,Popa Taungkalat Monastery,Popa Taungkalat Monastery,,,pending
-30,MM028,Mandalay Palace,Mandalay Palace,,,pending
-31,MM029,Mandalay Hill,Mandalay Hill,,,pending
-32,MM030,Mahamuni Buddha Temple,Mahamuni Buddha Temple,,,pending
-33,MM031,Kuthodaw Pagoda,Kuthodaw Pagoda,,,pending
-34,MM032,Shwenandaw Monastery,Shwenandaw Monastery,,,pending
-35,MM033,Atumashi Monastery,Atumashi Monastery,,,pending
-36,MM034,U Bein Bridge,U Bein Bridge,,,pending
-37,MM035,Mingun Pahtodawgyi,Mingun Pahtodawgyi,,,pending
-38,MM036,Mingun Bell,Mingun Bell,,,pending
-39,MM037,Hsinbyume Pagoda,Hsinbyume Pagoda,,,pending
-40,MM038,Sagaing Hill,Sagaing Hill,,,pending
-41,MM039,Kaunghmudaw Pagoda,Kaunghmudaw Pagoda,,,pending
-42,MM040,Ava (Inwa) Archaeological Area,Ava (Inwa) Archaeological Area,,,pending
-43,MM041,Bagaya Monastery,Bagaya Monastery,,,pending
-44,MM042,Pyin Oo Lwin National Kandawgyi Gardens,Pyin Oo Lwin National Kandawgyi Gardens,,,pending
-45,MM043,Pwe Kauk Falls,Pwe Kauk Falls,,,pending
-46,MM044,Peik Chin Myaung Cave,Peik Chin Myaung Cave,,,pending
-47,MM045,Gokteik Viaduct,Gokteik Viaduct,,,pending
+3,MM001,Shwedagon Pagoda,Shwedagon Pagoda,ရွှေတိဂုံဘုရား,,needs_review
+4,MM002,Sule Pagoda,Sule Pagoda,ဆူးလေဘုရား,,needs_review
+5,MM003,Chaukhtatgyi Buddha Temple,Chaukhtatgyi Buddha Temple,ခြောက်ထပ်ကြီးဘုရား,,needs_review
+6,MM004,Botahtaung Pagoda,Botahtaung Pagoda,ဗိုလ်တထောင်ဘုရား,,needs_review
+7,MM005,Kandawgyi Lake,Kandawgyi Lake,ကန်တော်ကြီးကန်,,needs_review
+8,MM006,Inya Lake,Inya Lake,အင်းယားကန်,,needs_review
+9,MM007,National Museum of Myanmar,National Museum of Myanmar,မြန်မာနိုင်ငံ အမျိုးသားပြတိုက်,,needs_review
+10,MM008,Bogyoke Aung San Market,Bogyoke Aung San Market,ဗိုလ်ချုပ်အောင်ဆန်းဈေး,,needs_review
+11,MM009,Kyaiktiyo Pagoda (Golden Rock),Kyaiktiyo Pagoda (Golden Rock),ကျိုက်ထီးရိုးဘုရား (ရွှေကျောက်တုံး),,needs_review
+12,MM010,Kyaik Than Lan Pagoda,Kyaik Than Lan Pagoda,ကျိုက်သလန် ဘုရား,,needs_review
+13,MM011,Win Sein Taw Ya,Win Sein Taw Ya,ဝင်းစိန်တောရ,,needs_review
+14,MM012,Thanbyuzayat War Cemetery,Thanbyuzayat War Cemetery,သံဖြူဇရပ် ဝရ သင်္ချိုင်း,,needs_review
+15,MM013,Setse Beach,Setse Beach,စက်စဲ ကမ်းခြေ,,needs_review
+16,MM014,Kyaikkhami Yele Pagoda,Kyaikkhami Yele Pagoda,ကျိုက္ခမီ ယအေလေး ဘုရား,,needs_review
+17,MM015,Shwemawdaw Pagoda,Shwemawdaw Pagoda,ရွှေမော်ဓော ဘုရား,,needs_review
+18,MM016,Kyaikpun Pagoda,Kyaikpun Pagoda,ကျိုက်ပွန် ဘုရား,,needs_review
+19,MM017,Shwethalyaung Buddha,Shwethalyaung Buddha,ရွှေသာလျောင်း ဘဦဒဒဟ,,needs_review
+20,MM018,Kanbawzathadi Palace,Kanbawzathadi Palace,ကမ္ဘောဇသာဒီ နန်းတော်,,needs_review
+21,MM019,Bagan Archaeological Zone,Bagan Archaeological Zone,ပုဂံရှေးဟောင်းယဉ်ကျေးမှုနယ်မြေ,,needs_review
+22,MM020,Ananda Temple,Ananda Temple,အာနန္ဒာဘုရား,,needs_review
+23,MM021,Shwezigon Pagoda,Shwezigon Pagoda,ရွှေစည်းခုံဘုရား,,needs_review
+24,MM022,Dhammayangyi Temple,Dhammayangyi Temple,ဓမ္မရံကြီးဘုရား,,needs_review
+25,MM023,Thatbyinnyu Temple,Thatbyinnyu Temple,သဗ္ဗညုဘုရား,,needs_review
+26,MM024,Sulamani Temple,Sulamani Temple,ဆူလမဏိ ဘုရားကျောင်း,,needs_review
+27,MM025,Htilominlo Temple,Htilominlo Temple,ထီးလိုမင်းလို ဘုရားကျောင်း,,needs_review
+28,MM026,Mount Popa,Mount Popa,ပုပ္ပားတောင်,,needs_review
+29,MM027,Popa Taungkalat Monastery,Popa Taungkalat Monastery,ပုပ္ပား တောင်ကလတ ဘုန်းကြီးကျောင်း,,needs_review
+30,MM028,Mandalay Palace,Mandalay Palace,မန္တလေးနန်းတော်,,needs_review
+31,MM029,Mandalay Hill,Mandalay Hill,မန္တလေးတောင်,,needs_review
+32,MM030,Mahamuni Buddha Temple,Mahamuni Buddha Temple,မဟာမုနိဘုရား,,needs_review
+33,MM031,Kuthodaw Pagoda,Kuthodaw Pagoda,ကုသိုလ်တော်ဘုရား,,needs_review
+34,MM032,Shwenandaw Monastery,Shwenandaw Monastery,ရွှေနန်းတော် ဘုန်းကြီးကျောင်း,,needs_review
+35,MM033,Atumashi Monastery,Atumashi Monastery,အတုမရှိ ဘုန်းကြီးကျောင်း,,needs_review
+36,MM034,U Bein Bridge,U Bein Bridge,ဦးပိန်တံတား,,needs_review
+37,MM035,Mingun Pahtodawgyi,Mingun Pahtodawgyi,မင်းကွန်းပုထိုးတော်ကြီး,,needs_review
+38,MM036,Mingun Bell,Mingun Bell,မင်းကွန်း ဘအေလလ,,needs_review
+39,MM037,Hsinbyume Pagoda,Hsinbyume Pagoda,ဆင်ဖြူမယ်ဘုရား,,needs_review
+40,MM038,Sagaing Hill,Sagaing Hill,စစ်ကိုင်းတောင်,,needs_review
+41,MM039,Kaunghmudaw Pagoda,Kaunghmudaw Pagoda,ကောင်းမှုတော် ဘုရား,,needs_review
+42,MM040,Ava (Inwa) Archaeological Area,Ava (Inwa) Archaeological Area,အင်းဝ အင်းဝ အရကဟအေအိုလအိုဂအီကအလ ဒေသ,,needs_review
+43,MM041,Bagaya Monastery,Bagaya Monastery,ဘားဂရာ ဘုန်းကြီးကျောင်း,,needs_review
+44,MM042,Pyin Oo Lwin National Kandawgyi Gardens,Pyin Oo Lwin National Kandawgyi Gardens,ပြင်ဦးလွင် အမျိုးသားကန်တော်ကြီးဥယျာဉ်,,needs_review
+45,MM043,Pwe Kauk Falls,Pwe Kauk Falls,ပြွေကောက် ရေတံခွန်,,needs_review
+46,MM044,Peik Chin Myaung Cave,Peik Chin Myaung Cave,ပိတ်ချင်းမြောင် ဂူ,,needs_review
+47,MM045,Gokteik Viaduct,Gokteik Viaduct,ဂုတ်ထိပ် ဗအီအဒဦကတ,,needs_review
 48,MM046,Inle Lake,Inle Lake,အင်းလေးကန်,အင်းလေး,needs_review
-49,MM047,Phaung Daw Oo Pagoda,Phaung Daw Oo Pagoda,,,pending
-50,MM048,Nga Phe Kyaung Monastery,Nga Phe Kyaung Monastery,,,pending
-51,MM049,Indein Pagoda Complex,Indein Pagoda Complex,,,pending
-52,MM050,Maing Thauk Bridge,Maing Thauk Bridge,,,pending
-53,MM051,Pindaya Caves,Pindaya Caves,,,pending
-54,MM052,Pindaya Shwe Oo Min Pagoda,Pindaya Shwe Oo Min Pagoda,,,pending
-55,MM053,Kakku Pagodas,Kakku Pagodas,,,pending
-56,MM054,Hsipaw Shan Palace,Hsipaw Shan Palace,,,pending
-57,MM055,Kyaing Tong Maha Myat Muni Pagoda,Kyaing Tong Maha Myat Muni Pagoda,,,pending
-58,MM056,Loimwe Hill Station,Loimwe Hill Station,,,pending
-59,MM057,Mrauk-U Archaeological Area,Mrauk-U Archaeological Area,,,pending
-60,MM058,Shittaung Temple,Shittaung Temple,,,pending
-61,MM059,Koe-thaung Temple,Koe-thaung Temple,,,pending
-62,MM060,Htukkanthein Temple,Htukkanthein Temple,,,pending
-63,MM061,Andaw Thein Temple,Andaw Thein Temple,,,pending
-64,MM062,Ngapali Beach,Ngapali Beach,,,pending
-65,MM063,Mount Zwegabin,Mount Zwegabin,,,pending
-66,MM064,Kyauk Kalap Pagoda,Kyauk Kalap Pagoda,,,pending
-67,MM065,Saddan Cave,Saddan Cave,,,pending
-68,MM066,Kawgun Cave,Kawgun Cave,,,pending
-69,MM067,Yathaypyan Cave,Yathaypyan Cave,,,pending
-70,MM068,Bayin Nyi Cave,Bayin Nyi Cave,,,pending
-71,MM069,Lumbini Garden,Lumbini Garden,,,pending
-72,MM070,Thanlwin Bridge Viewpoint,Thanlwin Bridge Viewpoint,,,pending
-73,MM071,Kawthoung Bay,Kawthoung Bay,,,pending
-74,MM072,Myeik Archipelago,Myeik Archipelago,,,pending
-75,MM073,Maungmagan Beach,Maungmagan Beach,,,pending
-76,MM074,Dawei Peninsula,Dawei Peninsula,,,pending
-77,MM075,Macleod Island,Macleod Island,,,pending
-78,MM076,Naypyidaw Uppatasanti Pagoda,Naypyidaw Uppatasanti Pagoda,,,pending
-79,MM077,Naypyidaw National Landmark Garden,Naypyidaw National Landmark Garden,,,pending
-80,MM078,Naypyidaw Water Fountain Garden,Naypyidaw Water Fountain Garden,,,pending
-81,MM079,Naypyidaw Zoological Gardens,Naypyidaw Zoological Gardens,,,pending
-82,MM080,Naypyidaw Safari Park,Naypyidaw Safari Park,,,pending
-83,MM081,Monywa Thanboddhay Pagoda,Monywa Thanboddhay Pagoda,,,pending
-84,MM082,"Bodhi Tataung (1,000 Bodhi Trees)","Bodhi Tataung (1,000 Bodhi Trees)",,,pending
-85,MM083,Laykyun Sekkya Buddha,Laykyun Sekkya Buddha,,,pending
-86,MM084,Pho Win Taung Caves,Pho Win Taung Caves,,,pending
-87,MM085,Shwe Ba Taung,Shwe Ba Taung,,,pending
-88,MM086,Bilu Island,Bilu Island,,,pending
-89,MM087,Kyaikmaraw Pagoda,Kyaikmaraw Pagoda,,,pending
-90,MM088,Shwe San Daw Pagoda,Shwe San Daw Pagoda,,,pending
-91,MM089,Thayekhittaya (Sri Ksetra) Archaeological Zone,Thayekhittaya (Sri Ksetra) Archaeological Zone,,,pending
-92,MM090,Akauk Taung,Akauk Taung,,,pending
-93,MM091,Magway Myathalun Pagoda,Magway Myathalun Pagoda,,,pending
-94,MM092,Salay Yoke Sone Monastery,Salay Yoke Sone Monastery,,,pending
-95,MM093,Salay Archaeological Zone,Salay Archaeological Zone,,,pending
-96,MM094,Minbu Mann Shwe Settaw Pagoda,Minbu Mann Shwe Settaw Pagoda,,,pending
-97,MM095,Taungthaman Lake,Taungthaman Lake,,,pending
-98,MM096,Chaung Tha Beach,Chaung Tha Beach,,,pending
-99,MM097,Ngwe Saung Beach,Ngwe Saung Beach,,,pending
-100,MM098,Kalaw,Kalaw,,,pending
-101,MM099,Putao,Putao,,,pending
-102,MM100,Indawgyi Lake,Indawgyi Lake,,,pending
-103,MM101,Maha Bandula Park,Maha Bandula Park,,,pending
-104,MM102,Yangon City Hall,Yangon City Hall,,,pending
-105,MM103,The Secretariat,The Secretariat,,,pending
-106,MM104,Saint Mary's Cathedral,Saint Mary's Cathedral,,,pending
-107,MM105,Musmeah Yeshua Synagogue,Musmeah Yeshua Synagogue,,,pending
-108,MM106,National Races Village,National Races Village,,,pending
-109,MM107,Hlawga National Park,Hlawga National Park,,,pending
-110,MM108,Myanmar Gems Museum,Myanmar Gems Museum,,,pending
-111,MM109,Kaba Aye Pagoda,Kaba Aye Pagoda,,,pending
-112,MM110,Swe Taw Myat Pagoda,Swe Taw Myat Pagoda,,,pending
-113,MM111,Kyauk Taw Gyi Pagoda,Kyauk Taw Gyi Pagoda,,,pending
-114,MM112,Yangon Circular Train Route,Yangon Circular Train Route,,,pending
-115,MM113,Kyaik Hmaw Wun Pagoda,Kyaik Hmaw Wun Pagoda,,,pending
-116,MM114,Yele Pagoda,Yele Pagoda,,,pending
-117,MM115,Moeyungyi Wetland Wildlife Sanctuary,Moeyungyi Wetland Wildlife Sanctuary,,,pending
-118,MM116,Shwesandaw Pagoda (Pyay),Shwesandaw Pagoda (Pyay),,,pending
-119,MM117,Bawbawgyi Pagoda,Bawbawgyi Pagoda,,,pending
-120,MM118,Beikthano Archaeological Zone,Beikthano Archaeological Zone,,,pending
-121,MM119,Thayekhittaya Museum,Thayekhittaya Museum,,,pending
-122,MM120,Shwesettaw Wildlife Sanctuary,Shwesettaw Wildlife Sanctuary,,,pending
-123,MM121,Minbu Sand Pagoda,Minbu Sand Pagoda,,,pending
-124,MM122,Myathalun Pagoda Riverside,Myathalun Pagoda Riverside,,,pending
-125,MM123,Aunglan Riverside,Aunglan Riverside,,,pending
-126,MM124,Thayet Hot Springs,Thayet Hot Springs,,,pending
-127,MM125,Chauk Oil Field Heritage Area,Chauk Oil Field Heritage Area,,,pending
-128,MM126,Pakokku Thanakha Market,Pakokku Thanakha Market,,,pending
-129,MM127,Yesagyo Riverside,Yesagyo Riverside,,,pending
-130,MM128,Pathein Shwemokhtaw Pagoda,Pathein Shwemokhtaw Pagoda,,,pending
-131,MM129,Pathein Umbrella Workshops,Pathein Umbrella Workshops,,,pending
-132,MM130,Meinmahla Kyun Wildlife Sanctuary,Meinmahla Kyun Wildlife Sanctuary,,,pending
-133,MM131,Thamihla Kyun Wildlife Sanctuary,Thamihla Kyun Wildlife Sanctuary,,,pending
-134,MM132,Lampi Marine National Park,Lampi Marine National Park,,,pending
-135,MM133,Mawdin Point Pagoda,Mawdin Point Pagoda,,,pending
-136,MM134,Hainggyi Island,Hainggyi Island,,,pending
-137,MM135,Pyinsalu Beach,Pyinsalu Beach,,,pending
-138,MM136,Bogale Riverfront,Bogale Riverfront,,,pending
-139,MM137,Maubin Riverfront,Maubin Riverfront,,,pending
-140,MM138,Maha Aungmye Bonzan Monastery,Maha Aungmye Bonzan Monastery,,,pending
-141,MM139,Nanmyint Watch Tower,Nanmyint Watch Tower,,,pending
-142,MM140,Yadana Hsemee Pagodas,Yadana Hsemee Pagodas,,,pending
-143,MM141,Maha Gandhayon Monastery,Maha Gandhayon Monastery,,,pending
-144,MM142,Kyauktawgyi Pagoda (Mandalay),Kyauktawgyi Pagoda (Mandalay),,,pending
-145,MM143,Sandamuni Pagoda,Sandamuni Pagoda,,,pending
-146,MM144,Kyauksein Pagoda,Kyauksein Pagoda,,,pending
-147,MM145,Mandalay Marionettes Theatre,Mandalay Marionettes Theatre,,,pending
-148,MM146,Mandalay Gold Leaf Workshops,Mandalay Gold Leaf Workshops,,,pending
-149,MM147,Yadanabon Zoological Gardens,Yadanabon Zoological Gardens,,,pending
-150,MM148,Mogok Phaung Daw Oo Pagoda,Mogok Phaung Daw Oo Pagoda,,,pending
-151,MM149,Mogok Twin Lakes,Mogok Twin Lakes,,,pending
-152,MM150,Mogok Bernard Village,Mogok Bernard Village,,,pending
-153,MM151,Kyaukse Elephant Dance Festival Area,Kyaukse Elephant Dance Festival Area,,,pending
-154,MM152,Shwe Kyin Monastery,Shwe Kyin Monastery,,,pending
-155,MM153,Alaungdaw Kathapa National Park,Alaungdaw Kathapa National Park,,,pending
-156,MM154,Pho Win Taung Archaeological Caves,Pho Win Taung Archaeological Caves,,,pending
-157,MM155,Shwe Myin Tin Pagoda,Shwe Myin Tin Pagoda,,,pending
-158,MM156,Aung Setkya Pagoda,Aung Setkya Pagoda,,,pending
-159,MM157,Kyaukka Lacquerware Village,Kyaukka Lacquerware Village,,,pending
-160,MM158,Monywa Thanboddhay Museum,Monywa Thanboddhay Museum,,,pending
-161,MM159,Maha Bodhi Ta Htaung Monastery,Maha Bodhi Ta Htaung Monastery,,,pending
-162,MM160,Twin Taung Lake,Twin Taung Lake,,,pending
-163,MM161,Shwebo Palace Site,Shwebo Palace Site,,,pending
-164,MM162,Shwebo Myat Muni Pagoda,Shwebo Myat Muni Pagoda,,,pending
-165,MM163,Katha Colonial Town,Katha Colonial Town,,,pending
-166,MM164,Myitsone Confluence,Myitsone Confluence,,,pending
-167,MM165,Mali Hka River,Mali Hka River,,,pending
-168,MM166,Hpakant Jade Market Area,Hpakant Jade Market Area,,,pending
-169,MM167,Kachin Manaw Park,Kachin Manaw Park,,,pending
-170,MM168,Mogaung Old Town,Mogaung Old Town,,,pending
-171,MM169,Hkakaborazi National Park,Hkakaborazi National Park,,,pending
-172,MM170,Hponkanrazi Wildlife Sanctuary,Hponkanrazi Wildlife Sanctuary,,,pending
-173,MM171,Hukaung Valley Wildlife Sanctuary,Hukaung Valley Wildlife Sanctuary,,,pending
-174,MM172,Kumon Range Viewpoint,Kumon Range Viewpoint,,,pending
-175,MM173,Namti Hot Springs,Namti Hot Springs,,,pending
-176,MM174,Nat Ma Taung (Mount Victoria),Nat Ma Taung (Mount Victoria),,,pending
-177,MM175,Reed Lake,Reed Lake,,,pending
-178,MM176,Rih Lake,Rih Lake,,,pending
-179,MM177,Mindat Cultural Heritage Area,Mindat Cultural Heritage Area,,,pending
-180,MM178,Kanpetlet Hill Town,Kanpetlet Hill Town,,,pending
-181,MM179,Hakha Viewpoint,Hakha Viewpoint,,,pending
-182,MM180,Tedim Town,Tedim Town,,,pending
-183,MM181,Tio Border Viewpoint,Tio Border Viewpoint,,,pending
-184,MM182,Falam Heritage Area,Falam Heritage Area,,,pending
-185,MM183,Kalay Valley Viewpoint,Kalay Valley Viewpoint,,,pending
-186,MM184,Mahamuni Buddha Shrine,Mahamuni Buddha Shrine,,,pending
-187,MM185,Lemyethna Temple,Lemyethna Temple,,,pending
-188,MM186,Ratana Sanrwe Pagoda,Ratana Sanrwe Pagoda,,,pending
-189,MM187,Dukkanthein Temple,Dukkanthein Temple,,,pending
-190,MM188,Sakya Manaung Pagoda,Sakya Manaung Pagoda,,,pending
-191,MM189,Sittwe Cultural Museum,Sittwe Cultural Museum,,,pending
-192,MM190,Thandwe Old Town,Thandwe Old Town,,,pending
-193,MM191,Lone Htut Island,Lone Htut Island,,,pending
-194,MM192,Ramree Island,Ramree Island,,,pending
-195,MM193,Manaung Island,Manaung Island,,,pending
-196,MM194,Kalaw Railway Station Heritage Area,Kalaw Railway Station Heritage Area,,,pending
-197,MM195,Kalaw Pine Forest,Kalaw Pine Forest,,,pending
-198,MM196,Aythaya Vineyard,Aythaya Vineyard,,,pending
-199,MM197,Shan State Cultural Museum,Shan State Cultural Museum,,,pending
-200,MM198,Shwe Phone Pwint Pagoda,Shwe Phone Pwint Pagoda,,,pending
-201,MM199,Mway Taw Kakku Viewpoint,Mway Taw Kakku Viewpoint,,,pending
-202,MM200,Lashio Hot Springs,Lashio Hot Springs,,,pending
-203,MM201,Lashio Central Market,Lashio Central Market,,,pending
-204,MM202,Nam Hu Nwe Waterfall,Nam Hu Nwe Waterfall,,,pending
-205,MM203,Hsipaw Central Market,Hsipaw Central Market,,,pending
-206,MM204,Kyaukme Tea Plantations,Kyaukme Tea Plantations,,,pending
-207,MM205,Namhsan Tea Hills,Namhsan Tea Hills,,,pending
-208,MM206,Pang Oung Lake,Pang Oung Lake,,,pending
-209,MM207,Loikaw Taung Kwe Pagoda,Loikaw Taung Kwe Pagoda,,,pending
-210,MM208,Seven Lakes of Loikaw,Seven Lakes of Loikaw,,,pending
-211,MM209,Lawpita Waterfall,Lawpita Waterfall,,,pending
-212,MM210,Htee Pwint Kan Cave,Htee Pwint Kan Cave,,,pending
-213,MM211,Demoso Market,Demoso Market,,,pending
-214,MM212,Kayan Traditional Village Area,Kayan Traditional Village Area,,,pending
-215,MM213,Kaw Ka Thaung Cave,Kaw Ka Thaung Cave,,,pending
-216,MM214,Waterfall Garden (Hpa-An),Waterfall Garden (Hpa-An),,,pending
-217,MM215,Kyone Htaw Waterfall,Kyone Htaw Waterfall,,,pending
-218,MM216,Thandaung Gyi Hill Station,Thandaung Gyi Hill Station,,,pending
-219,MM217,Dawkalaw Mountain,Dawkalaw Mountain,,,pending
-220,MM218,Kyaikmaraw Township Heritage Area,Kyaikmaraw Township Heritage Area,,,pending
-221,MM219,Mudon Win Sein Taw Ya Complex,Mudon Win Sein Taw Ya Complex,,,pending
-222,MM220,Kyaik Htee Saung Pagoda,Kyaik Htee Saung Pagoda,,,pending
-223,MM221,Thaton Shwezayan Pagoda,Thaton Shwezayan Pagoda,,,pending
-224,MM222,Bilin River Viewpoint,Bilin River Viewpoint,,,pending
-225,MM223,Dawei Shwe Taung Sar Pagoda,Dawei Shwe Taung Sar Pagoda,,,pending
-226,MM224,Dawei Peninsula Paradise Beach,Dawei Peninsula Paradise Beach,,,pending
-227,MM225,Nabule Beach,Nabule Beach,,,pending
-228,MM226,Tizit Beach,Tizit Beach,,,pending
-229,MM227,Maungmagan Viewpoint,Maungmagan Viewpoint,,,pending
-230,MM228,Myeik Old Town,Myeik Old Town,,,pending
-231,MM229,Myeik Theindawgyi Pagoda,Myeik Theindawgyi Pagoda,,,pending
-232,MM230,Kawthaung Bayintnaung Point,Kawthaung Bayintnaung Point,,,pending
-233,MM231,Lampi Island,Lampi Island,,,pending
-234,MM232,Bokpyin Coastal Area,Bokpyin Coastal Area,,,pending
-235,MM233,Naypyidaw Gem Museum,Naypyidaw Gem Museum,,,pending
-236,MM234,Naypyidaw Myoma Market,Naypyidaw Myoma Market,,,pending
-237,MM235,Naypyidaw City Park,Naypyidaw City Park,,,pending
-238,MM236,Naypyidaw National Museum,Naypyidaw National Museum,,,pending
-239,MM237,Naypyidaw Water Park,Naypyidaw Water Park,,,pending
-240,MM238,Mrauk-U Koe Thaung Museum Area,Mrauk-U Koe Thaung Museum Area,,,pending
-241,MM239,Bago Kyaik Kha Wine Pagoda,Bago Kyaik Kha Wine Pagoda,,,pending
-242,MM240,Wethikan Bird Sanctuary,Wethikan Bird Sanctuary,,,pending
-243,MM241,Chatthin Wildlife Sanctuary,Chatthin Wildlife Sanctuary,,,pending
-244,MM242,Panlaung-Pyadalin Cave Wildlife Sanctuary,Panlaung-Pyadalin Cave Wildlife Sanctuary,,,pending
-245,MM243,Natmataung National Park,Natmataung National Park,,,pending
-246,MM244,Popa Mountain Park,Popa Mountain Park,,,pending
-247,MM245,Lawkananda Wildlife Sanctuary,Lawkananda Wildlife Sanctuary,,,pending
-248,MM246,Phokyar Elephant Camp,Phokyar Elephant Camp,,,pending
-249,MM247,Minghaywun Elephant Camp,Minghaywun Elephant Camp,,,pending
-250,MM248,Alaungdaw Kathapa Shrine,Alaungdaw Kathapa Shrine,,,pending
-251,MM249,Kyaikhtiyo Wildlife Sanctuary,Kyaikhtiyo Wildlife Sanctuary,,,pending
-252,MM250,Hlawga Lake,Hlawga Lake,,,pending
-253,MM251,Kandawgyi Nature Park,Kandawgyi Nature Park,,,pending
-254,MM252,Bago Sittaung Canal Area,Bago Sittaung Canal Area,,,pending
-255,MM253,Pyay Ayeyarwady Riverfront,Pyay Ayeyarwady Riverfront,,,pending
-256,MM254,Taungoo Kanbawzathadi-era Heritage Sites,Taungoo Kanbawzathadi-era Heritage Sites,,,pending
-257,MM255,Taungoo Shwesandaw Pagoda,Taungoo Shwesandaw Pagoda,,,pending
-258,MM256,Meiktila Lake,Meiktila Lake,,,pending
-259,MM257,Wundwin Lacquerware Workshops,Wundwin Lacquerware Workshops,,,pending
-260,MM258,Myingyan Riverside,Myingyan Riverside,,,pending
-261,MM259,Yamethin Colonial Heritage Area,Yamethin Colonial Heritage Area,,,pending
-262,MM260,Mogok Gems Market,Mogok Gems Market,,,pending
-263,MM261,Kyaukse Shwe Tha Lyaung Pagoda,Kyaukse Shwe Tha Lyaung Pagoda,,,pending
-264,MM262,Shwebo Ancient City Wall,Shwebo Ancient City Wall,,,pending
-265,MM263,Monywa Chindwin Riverfront,Monywa Chindwin Riverfront,,,pending
-266,MM264,Kalewa Riverfront,Kalewa Riverfront,,,pending
-267,MM265,Tamu Border Market,Tamu Border Market,,,pending
-268,MM266,Myitkyina Manau Ground,Myitkyina Manau Ground,,,pending
-269,MM267,Myitkyina Ayeyarwady Riverfront,Myitkyina Ayeyarwady Riverfront,,,pending
-270,MM268,Bhamo Old Town,Bhamo Old Town,,,pending
-271,MM269,Waingmaw Hot Springs,Waingmaw Hot Springs,,,pending
-272,MM270,Putao Trekking Gateway,Putao Trekking Gateway,,,pending
-273,MM271,Falam Mountain Viewpoint,Falam Mountain Viewpoint,,,pending
-274,MM272,Mindat Market,Mindat Market,,,pending
-275,MM273,Kanpetlet Orchid Trail,Kanpetlet Orchid Trail,,,pending
-276,MM274,Loikaw Cultural Museum,Loikaw Cultural Museum,,,pending
-277,MM275,Hpruso Mountain Viewpoint,Hpruso Mountain Viewpoint,,,pending
-278,MM276,Dawtamagyi Village,Dawtamagyi Village,,,pending
-279,MM277,Mawchi Mining Heritage Area,Mawchi Mining Heritage Area,,,pending
-280,MM278,Hpa-An Morning Market,Hpa-An Morning Market,,,pending
-281,MM279,Thanlwin River Sunset Point,Thanlwin River Sunset Point,,,pending
-282,MM280,Thaton Cultural Heritage Area,Thaton Cultural Heritage Area,,,pending
-283,MM281,Mawlamyine Central Market,Mawlamyine Central Market,,,pending
-284,MM282,Mudon Traditional Weaving Area,Mudon Traditional Weaving Area,,,pending
-285,MM283,Kyaikkhami Coastal Viewpoint,Kyaikkhami Coastal Viewpoint,,,pending
-286,MM284,Pathein Riverfront,Pathein Riverfront,,,pending
-287,MM285,Chaung Tha Fishing Village,Chaung Tha Fishing Village,,,pending
-288,MM286,Ngwe Saung Fishing Village,Ngwe Saung Fishing Village,,,pending
-289,MM287,Labutta Delta Landscape,Labutta Delta Landscape,,,pending
-290,MM288,Myeik Pearl Island Area,Myeik Pearl Island Area,,,pending
-291,MM289,Kawthaung Maliwan Waterfall,Kawthaung Maliwan Waterfall,,,pending
-292,MM290,Dawei Old Town,Dawei Old Town,,,pending
-293,MM291,Palaw Coastal Village Area,Palaw Coastal Village Area,,,pending
-294,MM292,Tachileik Shwedagon Pagoda,Tachileik Shwedagon Pagoda,,,pending
-295,MM293,Tachileik Market,Tachileik Market,,,pending
-296,MM294,Kyaing Tong Maha Myat Muni,Kyaing Tong Maha Myat Muni,,,pending
-297,MM295,Kyaing Tong Central Market,Kyaing Tong Central Market,,,pending
-298,MM296,Mong La Lake,Mong La Lake,,,pending
-299,MM297,Mong Nai Lake,Mong Nai Lake,,,pending
-300,MM298,Nyaungshwe Cultural Museum,Nyaungshwe Cultural Museum,,,pending
-301,MM299,Inle Floating Gardens,Inle Floating Gardens,,,pending
-302,MM300,Inle Silk Weaving Village,Inle Silk Weaving Village,,,pending
-303,MM301,Taukkyan War Cemetery,Taukkyan War Cemetery,,,pending
-304,MM302,Bogyoke Aung San Museum,Bogyoke Aung San Museum,,,pending
-305,MM303,Kandawgyi Karaweik Palace,Kandawgyi Karaweik Palace,,,pending
-306,MM304,Yangon Chinatown (19th Street),Yangon Chinatown (19th Street),,,pending
-307,MM305,Nga Htat Gyi Buddha Temple,Nga Htat Gyi Buddha Temple,,,pending
-308,MM306,Maha Wizaya Pagoda,Maha Wizaya Pagoda,,,pending
-309,MM307,People's Park and Square,People's Park and Square,,,pending
-310,MM308,Dala Township Ferry & Village,Dala Township Ferry & Village,,,pending
-311,MM309,Twante Pottery Village,Twante Pottery Village,,,pending
-312,MM310,Junction City Shopping Mall,Junction City Shopping Mall,,,pending
-313,MM311,Yangon Central Railway Station,Yangon Central Railway Station,,,pending
-314,MM312,Pansodan Street Colonial Quarter,Pansodan Street Colonial Quarter,,,pending
-315,MM313,Kyauktan Ye Le Pagoda Island,Kyauktan Ye Le Pagoda Island,,,pending
-316,MM314,Thanlyin Kyaik Khauk Pagoda,Thanlyin Kyaik Khauk Pagoda,,,pending
-317,MM315,Portuguese Church Ruins (Thanlyin),Portuguese Church Ruins (Thanlyin),,,pending
-318,MM316,Mahamuni Museum & Galleries,Mahamuni Museum & Galleries,,,pending
-319,MM317,Zegyo Market,Zegyo Market,,,pending
-320,MM318,Jade Market (Mandalay),Jade Market (Mandalay),,,pending
-321,MM319,Sutaungpyei Pagoda (Mandalay Hill),Sutaungpyei Pagoda (Mandalay Hill),,,pending
-322,MM320,Ein Daw Yar Pagoda,Ein Daw Yar Pagoda,,,pending
-323,MM321,Shwe In Bin Monastery,Shwe In Bin Monastery,,,pending
-324,MM322,Kyaung Taw Yar Shwe Kyaung,Kyaung Taw Yar Shwe Kyaung,,,pending
-325,MM323,Amarapura Silk Weaving Workshops,Amarapura Silk Weaving Workshops,,,pending
-326,MM324,Yadana Sinme Pagoda Complex,Yadana Sinme Pagoda Complex,,,pending
-327,MM325,Lawkananda Pagoda (Bagan),Lawkananda Pagoda (Bagan),,,pending
-328,MM326,Manuha Temple,Manuha Temple,,,pending
-329,MM327,Nanpaya Temple,Nanpaya Temple,,,pending
-330,MM328,Gubyaukgyi Temple (Myinkaba),Gubyaukgyi Temple (Myinkaba),,,pending
-331,MM329,Mingalazedi Pagoda,Mingalazedi Pagoda,,,pending
-332,MM330,Dhammayazika Pagoda,Dhammayazika Pagoda,,,pending
-333,MM331,Bagan Archaeological Museum,Bagan Archaeological Museum,,,pending
-334,MM332,Nyaung-U Mani Sithu Market,Nyaung-U Mani Sithu Market,,,pending
-335,MM333,Myinkaba Lacquerware Workshops,Myinkaba Lacquerware Workshops,,,pending
-336,MM334,Mount Popa Viewpoint Resort Area,Mount Popa Viewpoint Resort Area,,,pending
-337,MM335,Anisakan Falls (Dat Taw Gyaint),Anisakan Falls (Dat Taw Gyaint),,,pending
-338,MM336,Purcell Tower (Pyin Oo Lwin),Purcell Tower (Pyin Oo Lwin),,,pending
-339,MM337,Pyin Oo Lwin Central Market,Pyin Oo Lwin Central Market,,,pending
-340,MM338,Governor's House (Pyin Oo Lwin),Governor's House (Pyin Oo Lwin),,,pending
-341,MM339,December Gardens (Pyin Oo Lwin),December Gardens (Pyin Oo Lwin),,,pending
-342,MM340,Mogok Viewpoint & Ruby Mines,Mogok Viewpoint & Ruby Mines,,,pending
-343,MM341,Red Mountain Estate Vineyards,Red Mountain Estate Vineyards,,,pending
-344,MM342,Nyaungshwe Mingalar Market,Nyaungshwe Mingalar Market,,,pending
-345,MM343,Yadana Man Aung Pagoda (Nyaungshwe),Yadana Man Aung Pagoda (Nyaungshwe),,,pending
-346,MM344,Shwe Yan Pyay Monastery,Shwe Yan Pyay Monastery,,,pending
-347,MM345,Inpawkhon Lotus & Silk Weaving,Inpawkhon Lotus & Silk Weaving,,,pending
-348,MM346,Ywama Silverware & Floating Market,Ywama Silverware & Floating Market,,,pending
-349,MM347,Nampan Cheroot & Boat Workshops,Nampan Cheroot & Boat Workshops,,,pending
-350,MM348,Sagar (Samkar) Sunken Stupas,Sagar (Samkar) Sunken Stupas,,,pending
-351,MM349,Kalaw Myoma Market,Kalaw Myoma Market,,,pending
-352,MM350,Thein Taung Pagoda (Kalaw),Thein Taung Pagoda (Kalaw),,,pending
-353,MM351,Hnee Pagoda (Bamboo Buddha),Hnee Pagoda (Bamboo Buddha),,,pending
-354,MM352,Shwe U Min Cave Pagoda (Kalaw),Shwe U Min Cave Pagoda (Kalaw),,,pending
-355,MM353,Green Hill Valley Elephant Camp,Green Hill Valley Elephant Camp,,,pending
-356,MM354,Sulamani Pagoda (Taunggyi),Sulamani Pagoda (Taunggyi),,,pending
-357,MM355,Taunggyi Myoma Market,Taunggyi Myoma Market,,,pending
-358,MM356,Taunggyi Tazaungdaing Balloon Ground,Taunggyi Tazaungdaing Balloon Ground,,,pending
-359,MM357,Bawgyo Pagoda (Hsipaw),Bawgyo Pagoda (Hsipaw),,,pending
-360,MM358,Little Bagan (Hsipaw),Little Bagan (Hsipaw),,,pending
-361,MM359,Dokhtawady River Sunset Point,Dokhtawady River Sunset Point,,,pending
-362,MM360,Naung Tong Lake (Kyaing Tong),Naung Tong Lake (Kyaing Tong),,,pending
-363,MM361,Standing Buddha (Kyaing Tong),Standing Buddha (Kyaing Tong),,,pending
-364,MM362,Kyaing Tong Lacquerware Workshops,Kyaing Tong Lacquerware Workshops,,,pending
-365,MM363,Wat Zom Kham Pagoda,Wat Zom Kham Pagoda,,,pending
-366,MM364,Pindaya Traditional Umbrella Workshop,Pindaya Traditional Umbrella Workshop,,,pending
-367,MM365,Boutaloke Lake (Pindaya),Boutaloke Lake (Pindaya),,,pending
-368,MM366,Soon U Ponya Shin Pagoda,Soon U Ponya Shin Pagoda,,,pending
-369,MM367,U Min Thonze Pagoda (30 Caves),U Min Thonze Pagoda (30 Caves),,,pending
-370,MM368,Sitagu International Buddhist Academy,Sitagu International Buddhist Academy,,,pending
-371,MM369,Ywahtaung Silverware Village,Ywahtaung Silverware Village,,,pending
-372,MM370,Settawya Pagoda (Mingun),Settawya Pagoda (Mingun),,,pending
-373,MM371,Myatheindan Pagoda Walkway,Myatheindan Pagoda Walkway,,,pending
-374,MM372,Kyaukka Shweguni Pagoda,Kyaukka Shweguni Pagoda,,,pending
-375,MM373,Monywa Night Market,Monywa Night Market,,,pending
-376,MM374,Alaungdaw Kathapa Forest Trail,Alaungdaw Kathapa Forest Trail,,,pending
-377,MM375,Hanlin Pyu Ancient City,Hanlin Pyu Ancient City,,,pending
-378,MM376,Shwegugale Pagoda,Shwegugale Pagoda,,,pending
-379,MM377,Mahazedi Pagoda,Mahazedi Pagoda,,,pending
-380,MM378,Hintha Gon Pagoda,Hintha Gon Pagoda,,,pending
-381,MM379,Kalyani Ordination Hall,Kalyani Ordination Hall,,,pending
-382,MM380,Bago Myoma Market,Bago Myoma Market,,,pending
-383,MM381,Sein Tha Lyaung Reclining Buddha,Sein Tha Lyaung Reclining Buddha,,,pending
-384,MM382,Payagyi Pyu Stupa,Payagyi Pyu Stupa,,,pending
-385,MM383,Payama Pyu Stupa,Payama Pyu Stupa,,,pending
-386,MM384,Shwedaung Shwemyetman Pagoda,Shwedaung Shwemyetman Pagoda,,,pending
-387,MM385,Taungoo Myasigon Pagoda,Taungoo Myasigon Pagoda,,,pending
-388,MM386,Mawlamyine Strand Road,Mawlamyine Strand Road,,,pending
-389,MM387,Seindon Mibaya Kyaung,Seindon Mibaya Kyaung,,,pending
-390,MM388,U Zina Pagoda,U Zina Pagoda,,,pending
-391,MM389,Mahamuni Pagoda (Mawlamyine),Mahamuni Pagoda (Mawlamyine),,,pending
-392,MM390,Mon Cultural Museum,Mon Cultural Museum,,,pending
-393,MM391,Gaungse Kyun (Shampoo Island),Gaungse Kyun (Shampoo Island),,,pending
-394,MM392,Ywa Lut Pipe & Walking Stick Village,Ywa Lut Pipe & Walking Stick Village,,,pending
-395,MM393,Mudon Slate & Rubber Workshops,Mudon Slate & Rubber Workshops,,,pending
-396,MM394,Kyaikto Night Market,Kyaikto Night Market,,,pending
-397,MM395,Kinpun Base Camp Village,Kinpun Base Camp Village,,,pending
-398,MM396,Kyone Htaw Forest Waterfall,Kyone Htaw Forest Waterfall,,,pending
-399,MM397,Kyaung Rak Cave (Hpa-An),Kyaung Rak Cave (Hpa-An),,,pending
-400,MM398,Linno Cave (Bat Cave),Linno Cave (Bat Cave),,,pending
-401,MM399,Taung Wine Mountain,Taung Wine Mountain,,,pending
-402,MM400,Shwe Yin Myaw Pagoda,Shwe Yin Myaw Pagoda,,,pending
-403,MM401,Chit Thu Myaing Park,Chit Thu Myaing Park,,,pending
-404,MM402,Kan Thar Yar Lake (Hpa-An),Kan Thar Yar Lake (Hpa-An),,,pending
-405,MM403,Kayin State Cultural Museum,Kayin State Cultural Museum,,,pending
-406,MM404,Mrauk-U Royal Palace Ruins,Mrauk-U Royal Palace Ruins,,,pending
-407,MM405,Ratanabon Pagoda,Ratanabon Pagoda,,,pending
-408,MM406,Sakya Man Aung Pagoda (Mrauk-U),Sakya Man Aung Pagoda (Mrauk-U),,,pending
-409,MM407,Laymyethna Pagoda,Laymyethna Pagoda,,,pending
-410,MM408,Discovery Hill (Haridaung),Discovery Hill (Haridaung),,,pending
-411,MM409,Ngapali Fishing Village (Jate Taw),Ngapali Fishing Village (Jate Taw),,,pending
-412,MM410,Nandaw Pagoda (Thandwe),Nandaw Pagoda (Thandwe),,,pending
-413,MM411,Sittwe Point & Lighthouse,Sittwe Point & Lighthouse,,,pending
-414,MM412,Sittwe Central Fish Market,Sittwe Central Fish Market,,,pending
-415,MM413,Chaung Tha White Sand Island (Thae Phyu Kyun),Chaung Tha White Sand Island (Thae Phyu Kyun),,,pending
-416,MM414,Kyauk Maung Nama (Twin Rocks),Kyauk Maung Nama (Twin Rocks),,,pending
-417,MM415,Ngwe Saung Lovers Island,Ngwe Saung Lovers Island,,,pending
-418,MM416,Ngwe Saung Elephant Camp,Ngwe Saung Elephant Camp,,,pending
-419,MM417,Pathein Night Market,Pathein Night Market,,,pending
-420,MM418,Tagaung Min Pagoda (Pathein),Tagaung Min Pagoda (Pathein),,,pending
-421,MM419,Dawei Central Market,Dawei Central Market,,,pending
-422,MM420,Shin Mokhti Pagoda,Shin Mokhti Pagoda,,,pending
-423,MM421,Myaw Yit Pagoda (Dawei),Myaw Yit Pagoda (Dawei),,,pending
-424,MM422,Grandfather Beach (Po Po Kyauk),Grandfather Beach (Po Po Kyauk),,,pending
-425,MM423,San Maria Bay,San Maria Bay,,,pending
-426,MM424,Myeik Seafood Night Market,Myeik Seafood Night Market,,,pending
-427,MM425,Pahtaw Pahtet Island,Pahtaw Pahtet Island,,,pending
-428,MM426,Nyaung Oo Phee Island,Nyaung Oo Phee Island,,,pending
-429,MM427,Cocks Comb Island (Emerald Heart),Cocks Comb Island (Emerald Heart),,,pending
-430,MM428,Victoria Point (Kawthaung),Victoria Point (Kawthaung),,,pending
-431,MM429,Naypyidaw Pagoda Museum,Naypyidaw Pagoda Museum,,,pending
-432,MM430,White Elephant House (Naypyidaw),White Elephant House (Naypyidaw),,,pending
-433,MM431,Naypyidaw Herbal Garden,Naypyidaw Herbal Garden,,,pending
-434,MM432,Junction Centre Naypyidaw,Junction Centre Naypyidaw,,,pending
-435,MM433,Ngalaik Lake Resort & Dam,Ngalaik Lake Resort & Dam,,,pending
-436,MM434,Nagayon Pagoda (Salay),Nagayon Pagoda (Salay),,,pending
-437,MM435,Man Paya Lacquer Buddha,Man Paya Lacquer Buddha,,,pending
-438,MM436,Shinbin Maha Laba Man Paya,Shinbin Maha Laba Man Paya,,,pending
-439,MM437,Magway Riverfront Promenade,Magway Riverfront Promenade,,,pending
-440,MM438,Naga Pwet Taung (Mud Volcanoes),Naga Pwet Taung (Mud Volcanoes),,,pending
-441,MM439,Lower Shwe Settaw Pagoda,Lower Shwe Settaw Pagoda,,,pending
-442,MM440,Upper Shwe Settaw Pagoda,Upper Shwe Settaw Pagoda,,,pending
-443,MM441,Myitkyina Central Market,Myitkyina Central Market,,,pending
-444,MM442,Hsu Taung Pye Pagoda (Myitkyina),Hsu Taung Pye Pagoda (Myitkyina),,,pending
-445,MM443,Jaw Bum Hill Viewpoint,Jaw Bum Hill Viewpoint,,,pending
-446,MM444,Shwe Myintzu Pagoda (Indawgyi),Shwe Myintzu Pagoda (Indawgyi),,,pending
-447,MM445,Putao Mulashidi Suspension Bridge,Putao Mulashidi Suspension Bridge,,,pending
-448,MM446,Kaungmulon Pagoda (Putao),Kaungmulon Pagoda (Putao),,,pending
-449,MM447,Kanpetlet Traditional Chin Villages,Kanpetlet Traditional Chin Villages,,,pending
-450,MM448,Mindat Old Town & Traditional Houses,Mindat Old Town & Traditional Houses,,,pending
-451,MM449,Bongtila Waterfall,Bongtila Waterfall,,,pending
-452,MM450,Mount Rung Viewpoint,Mount Rung Viewpoint,,,pending
-453,MM451,Kennedy Peak (Len Nupa),Kennedy Peak (Len Nupa),,,pending
-454,MM452,Panpet Kayan Villages,Panpet Kayan Villages,,,pending
-455,MM453,Kyet Cave (Bat Cave Loikaw),Kyet Cave (Bat Cave Loikaw),,,pending
-456,MM454,Kayah State Cultural Festival Ground,Kayah State Cultural Festival Ground,,,pending
-457,MM455,Htee Pwint Kan (Umbrella Pond),Htee Pwint Kan (Umbrella Pond),,,pending
-458,MM456,Thiri Mingalar Market (Loikaw),Thiri Mingalar Market (Loikaw),,,pending
-459,MM457,Yangon Shwezigon Pagoda,Yangon Shwezigon Pagoda,,,pending
-460,MM458,Thanlyin Shwezigon Pagoda,Thanlyin Shwezigon Pagoda,,,pending
-461,MM459,Kyauktan Shwezigon Pagoda,Kyauktan Shwezigon Pagoda,,,pending
-462,MM460,Twante Shwezigon Pagoda,Twante Shwezigon Pagoda,,,pending
-463,MM461,Hlegu Shwezigon Pagoda,Hlegu Shwezigon Pagoda,,,pending
-464,MM462,Taikkyi Shwezigon Pagoda,Taikkyi Shwezigon Pagoda,,,pending
-465,MM463,Hmawbi Shwezigon Pagoda,Hmawbi Shwezigon Pagoda,,,pending
-466,MM464,Insein Shwezigon Pagoda,Insein Shwezigon Pagoda,,,pending
-467,MM465,Mingaladon Shwezigon Pagoda,Mingaladon Shwezigon Pagoda,,,pending
-468,MM466,Dala Shwezigon Pagoda,Dala Shwezigon Pagoda,,,pending
-469,MM467,Mandalay Shwezigon Pagoda,Mandalay Shwezigon Pagoda,,,pending
-470,MM468,Amarapura Shwezigon Pagoda,Amarapura Shwezigon Pagoda,,,pending
-471,MM469,Inwa Shwezigon Pagoda,Inwa Shwezigon Pagoda,,,pending
-472,MM470,Pyin Oo Lwin Shwezigon Pagoda,Pyin Oo Lwin Shwezigon Pagoda,,,pending
-473,MM471,Bagan Shwezigon Pagoda,Bagan Shwezigon Pagoda,,,pending
-474,MM472,Kyaukpadaung Shwezigon Pagoda,Kyaukpadaung Shwezigon Pagoda,,,pending
-475,MM473,Mogok Shwezigon Pagoda,Mogok Shwezigon Pagoda,,,pending
-476,MM474,Kyaukse Shwezigon Pagoda,Kyaukse Shwezigon Pagoda,,,pending
-477,MM475,Meiktila Shwezigon Pagoda,Meiktila Shwezigon Pagoda,,,pending
-478,MM476,Myingyan Shwezigon Pagoda,Myingyan Shwezigon Pagoda,,,pending
-479,MM477,Yamethin Shwezigon Pagoda,Yamethin Shwezigon Pagoda,,,pending
-480,MM478,Pyawbwe Shwezigon Pagoda,Pyawbwe Shwezigon Pagoda,,,pending
-481,MM479,Nyaung-U Shwezigon Pagoda,Nyaung-U Shwezigon Pagoda,,,pending
-482,MM480,Taunggyi Shwezigon Pagoda,Taunggyi Shwezigon Pagoda,,,pending
-483,MM481,Nyaungshwe Shwezigon Pagoda,Nyaungshwe Shwezigon Pagoda,,,pending
-484,MM482,Inle Lake Shwezigon Pagoda,Inle Lake Shwezigon Pagoda,,,pending
-485,MM483,Kalaw Shwezigon Pagoda,Kalaw Shwezigon Pagoda,,,pending
-486,MM484,Pindaya Shwezigon Pagoda,Pindaya Shwezigon Pagoda,,,pending
-487,MM485,Aungban Shwezigon Pagoda,Aungban Shwezigon Pagoda,,,pending
-488,MM486,Hsipaw Shwezigon Pagoda,Hsipaw Shwezigon Pagoda,,,pending
-489,MM487,Kyaukme Shwezigon Pagoda,Kyaukme Shwezigon Pagoda,,,pending
-490,MM488,Lashio Shwezigon Pagoda,Lashio Shwezigon Pagoda,,,pending
-491,MM489,Muse Shwezigon Pagoda,Muse Shwezigon Pagoda,,,pending
-492,MM490,Kyaing Tong Shwezigon Pagoda,Kyaing Tong Shwezigon Pagoda,,,pending
-493,MM491,Tachileik Shwezigon Pagoda,Tachileik Shwezigon Pagoda,,,pending
-494,MM492,Loilem Shwezigon Pagoda,Loilem Shwezigon Pagoda,,,pending
-495,MM493,Namhsan Shwezigon Pagoda,Namhsan Shwezigon Pagoda,,,pending
-496,MM494,Ywangan Shwezigon Pagoda,Ywangan Shwezigon Pagoda,,,pending
-497,MM495,Sagaing Shwezigon Pagoda,Sagaing Shwezigon Pagoda,,,pending
-498,MM496,Mingun Shwezigon Pagoda,Mingun Shwezigon Pagoda,,,pending
-499,MM497,Monywa Shwezigon Pagoda,Monywa Shwezigon Pagoda,,,pending
-500,MM498,Shwebo Shwezigon Pagoda,Shwebo Shwezigon Pagoda,,,pending
-501,MM499,Katha Shwezigon Pagoda,Katha Shwezigon Pagoda,,,pending
-502,MM500,Kalay Shwezigon Pagoda,Kalay Shwezigon Pagoda,,,pending
-503,MM501,Kalewa Shwezigon Pagoda,Kalewa Shwezigon Pagoda,,,pending
-504,MM502,Tamu Shwezigon Pagoda,Tamu Shwezigon Pagoda,,,pending
-505,MM503,Kanbalu Shwezigon Pagoda,Kanbalu Shwezigon Pagoda,,,pending
-506,MM504,Ye-U Shwezigon Pagoda,Ye-U Shwezigon Pagoda,,,pending
-507,MM505,Yinmabin Shwezigon Pagoda,Yinmabin Shwezigon Pagoda,,,pending
-508,MM506,Bago Shwezigon Pagoda,Bago Shwezigon Pagoda,,,pending
-509,MM507,Pyay Shwezigon Pagoda,Pyay Shwezigon Pagoda,,,pending
-510,MM508,Taungoo Shwezigon Pagoda,Taungoo Shwezigon Pagoda,,,pending
-511,MM509,Nyaunglebin Shwezigon Pagoda,Nyaunglebin Shwezigon Pagoda,,,pending
-512,MM510,Pyu Shwezigon Pagoda,Pyu Shwezigon Pagoda,,,pending
-513,MM511,Thayarwaddy Shwezigon Pagoda,Thayarwaddy Shwezigon Pagoda,,,pending
-514,MM512,Letpadan Shwezigon Pagoda,Letpadan Shwezigon Pagoda,,,pending
-515,MM513,Gyobingauk Shwezigon Pagoda,Gyobingauk Shwezigon Pagoda,,,pending
-516,MM514,Shwedaung Shwezigon Pagoda,Shwedaung Shwezigon Pagoda,,,pending
-517,MM515,Waw Shwezigon Pagoda,Waw Shwezigon Pagoda,,,pending
-518,MM516,Mawlamyine Shwezigon Pagoda,Mawlamyine Shwezigon Pagoda,,,pending
-519,MM517,Kyaikto Shwezigon Pagoda,Kyaikto Shwezigon Pagoda,,,pending
-520,MM518,Kinpun Shwezigon Pagoda,Kinpun Shwezigon Pagoda,,,pending
-521,MM519,Thaton Shwezigon Pagoda,Thaton Shwezigon Pagoda,,,pending
-522,MM520,Mudon Shwezigon Pagoda,Mudon Shwezigon Pagoda,,,pending
-523,MM521,Thanbyuzayat Shwezigon Pagoda,Thanbyuzayat Shwezigon Pagoda,,,pending
-524,MM522,Kyaikkhami Shwezigon Pagoda,Kyaikkhami Shwezigon Pagoda,,,pending
-525,MM523,Kyaikmaraw Shwezigon Pagoda,Kyaikmaraw Shwezigon Pagoda,,,pending
-526,MM524,Ye Shwezigon Pagoda,Ye Shwezigon Pagoda,,,pending
-527,MM525,Bilin Shwezigon Pagoda,Bilin Shwezigon Pagoda,,,pending
-528,MM526,Hpa-An Shwezigon Pagoda,Hpa-An Shwezigon Pagoda,,,pending
-529,MM527,Myawaddy Shwezigon Pagoda,Myawaddy Shwezigon Pagoda,,,pending
-530,MM528,Kawkareik Shwezigon Pagoda,Kawkareik Shwezigon Pagoda,,,pending
-531,MM529,Thandaunggyi Shwezigon Pagoda,Thandaunggyi Shwezigon Pagoda,,,pending
-532,MM530,Hlaingbwe Shwezigon Pagoda,Hlaingbwe Shwezigon Pagoda,,,pending
-533,MM531,Kyainseikgyi Shwezigon Pagoda,Kyainseikgyi Shwezigon Pagoda,,,pending
-534,MM532,Sittwe Shwezigon Pagoda,Sittwe Shwezigon Pagoda,,,pending
-535,MM533,Mrauk-U Shwezigon Pagoda,Mrauk-U Shwezigon Pagoda,,,pending
-536,MM534,Thandwe Shwezigon Pagoda,Thandwe Shwezigon Pagoda,,,pending
-537,MM535,Kyaukpyu Shwezigon Pagoda,Kyaukpyu Shwezigon Pagoda,,,pending
-538,MM536,Taungup Shwezigon Pagoda,Taungup Shwezigon Pagoda,,,pending
-539,MM537,Gwa Shwezigon Pagoda,Gwa Shwezigon Pagoda,,,pending
-540,MM538,Kyauktaw Shwezigon Pagoda,Kyauktaw Shwezigon Pagoda,,,pending
-541,MM539,Minbya Shwezigon Pagoda,Minbya Shwezigon Pagoda,,,pending
-542,MM540,Manaung Shwezigon Pagoda,Manaung Shwezigon Pagoda,,,pending
-543,MM541,Pathein Shwezigon Pagoda,Pathein Shwezigon Pagoda,,,pending
-544,MM542,Chaung Tha Shwezigon Pagoda,Chaung Tha Shwezigon Pagoda,,,pending
-545,MM543,Ngwe Saung Shwezigon Pagoda,Ngwe Saung Shwezigon Pagoda,,,pending
-546,MM544,Myaungmya Shwezigon Pagoda,Myaungmya Shwezigon Pagoda,,,pending
-547,MM545,Bogale Shwezigon Pagoda,Bogale Shwezigon Pagoda,,,pending
-548,MM546,Maubin Shwezigon Pagoda,Maubin Shwezigon Pagoda,,,pending
-549,MM547,Hinthada Shwezigon Pagoda,Hinthada Shwezigon Pagoda,,,pending
-550,MM548,Pyapon Shwezigon Pagoda,Pyapon Shwezigon Pagoda,,,pending
-551,MM549,Labutta Shwezigon Pagoda,Labutta Shwezigon Pagoda,,,pending
-552,MM550,Ngaputaw Shwezigon Pagoda,Ngaputaw Shwezigon Pagoda,,,pending
-553,MM551,Dawei Shwezigon Pagoda,Dawei Shwezigon Pagoda,,,pending
-554,MM552,Myeik Shwezigon Pagoda,Myeik Shwezigon Pagoda,,,pending
-555,MM553,Kawthoung Shwezigon Pagoda,Kawthoung Shwezigon Pagoda,,,pending
-556,MM554,Bokpyin Shwezigon Pagoda,Bokpyin Shwezigon Pagoda,,,pending
-557,MM555,Palaw Shwezigon Pagoda,Palaw Shwezigon Pagoda,,,pending
-558,MM556,Thayetchaung Shwezigon Pagoda,Thayetchaung Shwezigon Pagoda,,,pending
-559,MM557,Yebyu Shwezigon Pagoda,Yebyu Shwezigon Pagoda,,,pending
-560,MM558,Naypyidaw Shwezigon Pagoda,Naypyidaw Shwezigon Pagoda,,,pending
-561,MM559,Pyinmana Shwezigon Pagoda,Pyinmana Shwezigon Pagoda,,,pending
-562,MM560,Lewe Shwezigon Pagoda,Lewe Shwezigon Pagoda,,,pending
-563,MM561,Tatkon Shwezigon Pagoda,Tatkon Shwezigon Pagoda,,,pending
-564,MM562,Magway Shwezigon Pagoda,Magway Shwezigon Pagoda,,,pending
-565,MM563,Minbu Shwezigon Pagoda,Minbu Shwezigon Pagoda,,,pending
-566,MM564,Salay Shwezigon Pagoda,Salay Shwezigon Pagoda,,,pending
-567,MM565,Pakokku Shwezigon Pagoda,Pakokku Shwezigon Pagoda,,,pending
-568,MM566,Chauk Shwezigon Pagoda,Chauk Shwezigon Pagoda,,,pending
-569,MM567,Yenangyaung Shwezigon Pagoda,Yenangyaung Shwezigon Pagoda,,,pending
-570,MM568,Taungdwingyi Shwezigon Pagoda,Taungdwingyi Shwezigon Pagoda,,,pending
-571,MM569,Aunglan Shwezigon Pagoda,Aunglan Shwezigon Pagoda,,,pending
-572,MM570,Thayet Shwezigon Pagoda,Thayet Shwezigon Pagoda,,,pending
-573,MM571,Gangaw Shwezigon Pagoda,Gangaw Shwezigon Pagoda,,,pending
-574,MM572,Myitkyina Shwezigon Pagoda,Myitkyina Shwezigon Pagoda,,,pending
-575,MM573,Putao Shwezigon Pagoda,Putao Shwezigon Pagoda,,,pending
-576,MM574,Bhamo Shwezigon Pagoda,Bhamo Shwezigon Pagoda,,,pending
-577,MM575,Mohnyin Shwezigon Pagoda,Mohnyin Shwezigon Pagoda,,,pending
-578,MM576,Mogaung Shwezigon Pagoda,Mogaung Shwezigon Pagoda,,,pending
-579,MM577,Hpakant Shwezigon Pagoda,Hpakant Shwezigon Pagoda,,,pending
-580,MM578,Waingmaw Shwezigon Pagoda,Waingmaw Shwezigon Pagoda,,,pending
-581,MM579,Tanai Shwezigon Pagoda,Tanai Shwezigon Pagoda,,,pending
-582,MM580,Hakha Shwezigon Pagoda,Hakha Shwezigon Pagoda,,,pending
-583,MM581,Falam Shwezigon Pagoda,Falam Shwezigon Pagoda,,,pending
-584,MM582,Mindat Shwezigon Pagoda,Mindat Shwezigon Pagoda,,,pending
-585,MM583,Kanpetlet Shwezigon Pagoda,Kanpetlet Shwezigon Pagoda,,,pending
-586,MM584,Tedim Shwezigon Pagoda,Tedim Shwezigon Pagoda,,,pending
-587,MM585,Matupi Shwezigon Pagoda,Matupi Shwezigon Pagoda,,,pending
-588,MM586,Tonzang Shwezigon Pagoda,Tonzang Shwezigon Pagoda,,,pending
-589,MM587,Loikaw Shwezigon Pagoda,Loikaw Shwezigon Pagoda,,,pending
-590,MM588,Demoso Shwezigon Pagoda,Demoso Shwezigon Pagoda,,,pending
-591,MM589,Hpruso Shwezigon Pagoda,Hpruso Shwezigon Pagoda,,,pending
-592,MM590,Bawlakhe Shwezigon Pagoda,Bawlakhe Shwezigon Pagoda,,,pending
-593,MM591,Shadaw Shwezigon Pagoda,Shadaw Shwezigon Pagoda,,,pending
-594,MM592,Yangon Myoma Central Market,Yangon Myoma Central Market,,,pending
-595,MM593,Thanlyin Myoma Central Market,Thanlyin Myoma Central Market,,,pending
-596,MM594,Kyauktan Myoma Central Market,Kyauktan Myoma Central Market,,,pending
-597,MM595,Twante Myoma Central Market,Twante Myoma Central Market,,,pending
-598,MM596,Hlegu Myoma Central Market,Hlegu Myoma Central Market,,,pending
-599,MM597,Taikkyi Myoma Central Market,Taikkyi Myoma Central Market,,,pending
-600,MM598,Hmawbi Myoma Central Market,Hmawbi Myoma Central Market,,,pending
-601,MM599,Insein Myoma Central Market,Insein Myoma Central Market,,,pending
-602,MM600,Mingaladon Myoma Central Market,Mingaladon Myoma Central Market,,,pending
-603,MM601,Dala Myoma Central Market,Dala Myoma Central Market,,,pending
-604,MM602,Mandalay Myoma Central Market,Mandalay Myoma Central Market,,,pending
-605,MM603,Amarapura Myoma Central Market,Amarapura Myoma Central Market,,,pending
-606,MM604,Inwa Myoma Central Market,Inwa Myoma Central Market,,,pending
-607,MM605,Pyin Oo Lwin Myoma Central Market,Pyin Oo Lwin Myoma Central Market,,,pending
-608,MM606,Bagan Myoma Central Market,Bagan Myoma Central Market,,,pending
-609,MM607,Kyaukpadaung Myoma Central Market,Kyaukpadaung Myoma Central Market,,,pending
-610,MM608,Mogok Myoma Central Market,Mogok Myoma Central Market,,,pending
-611,MM609,Kyaukse Myoma Central Market,Kyaukse Myoma Central Market,,,pending
-612,MM610,Meiktila Myoma Central Market,Meiktila Myoma Central Market,,,pending
-613,MM611,Myingyan Myoma Central Market,Myingyan Myoma Central Market,,,pending
-614,MM612,Yamethin Myoma Central Market,Yamethin Myoma Central Market,,,pending
-615,MM613,Pyawbwe Myoma Central Market,Pyawbwe Myoma Central Market,,,pending
-616,MM614,Nyaung-U Myoma Central Market,Nyaung-U Myoma Central Market,,,pending
-617,MM615,Taunggyi Myoma Central Market,Taunggyi Myoma Central Market,,,pending
-618,MM616,Nyaungshwe Myoma Central Market,Nyaungshwe Myoma Central Market,,,pending
-619,MM617,Inle Lake Myoma Central Market,Inle Lake Myoma Central Market,,,pending
-620,MM618,Kalaw Myoma Central Market,Kalaw Myoma Central Market,,,pending
-621,MM619,Pindaya Myoma Central Market,Pindaya Myoma Central Market,,,pending
-622,MM620,Aungban Myoma Central Market,Aungban Myoma Central Market,,,pending
-623,MM621,Hsipaw Myoma Central Market,Hsipaw Myoma Central Market,,,pending
-624,MM622,Kyaukme Myoma Central Market,Kyaukme Myoma Central Market,,,pending
-625,MM623,Lashio Myoma Central Market,Lashio Myoma Central Market,,,pending
-626,MM624,Muse Myoma Central Market,Muse Myoma Central Market,,,pending
-627,MM625,Kyaing Tong Myoma Central Market,Kyaing Tong Myoma Central Market,,,pending
-628,MM626,Tachileik Myoma Central Market,Tachileik Myoma Central Market,,,pending
-629,MM627,Loilem Myoma Central Market,Loilem Myoma Central Market,,,pending
-630,MM628,Namhsan Myoma Central Market,Namhsan Myoma Central Market,,,pending
-631,MM629,Ywangan Myoma Central Market,Ywangan Myoma Central Market,,,pending
-632,MM630,Sagaing Myoma Central Market,Sagaing Myoma Central Market,,,pending
-633,MM631,Mingun Myoma Central Market,Mingun Myoma Central Market,,,pending
-634,MM632,Monywa Myoma Central Market,Monywa Myoma Central Market,,,pending
-635,MM633,Shwebo Myoma Central Market,Shwebo Myoma Central Market,,,pending
-636,MM634,Katha Myoma Central Market,Katha Myoma Central Market,,,pending
-637,MM635,Kalay Myoma Central Market,Kalay Myoma Central Market,,,pending
-638,MM636,Kalewa Myoma Central Market,Kalewa Myoma Central Market,,,pending
-639,MM637,Tamu Myoma Central Market,Tamu Myoma Central Market,,,pending
-640,MM638,Kanbalu Myoma Central Market,Kanbalu Myoma Central Market,,,pending
-641,MM639,Ye-U Myoma Central Market,Ye-U Myoma Central Market,,,pending
-642,MM640,Yinmabin Myoma Central Market,Yinmabin Myoma Central Market,,,pending
-643,MM641,Bago Myoma Central Market,Bago Myoma Central Market,,,pending
-644,MM642,Pyay Myoma Central Market,Pyay Myoma Central Market,,,pending
-645,MM643,Taungoo Myoma Central Market,Taungoo Myoma Central Market,,,pending
-646,MM644,Nyaunglebin Myoma Central Market,Nyaunglebin Myoma Central Market,,,pending
-647,MM645,Pyu Myoma Central Market,Pyu Myoma Central Market,,,pending
-648,MM646,Thayarwaddy Myoma Central Market,Thayarwaddy Myoma Central Market,,,pending
-649,MM647,Letpadan Myoma Central Market,Letpadan Myoma Central Market,,,pending
-650,MM648,Gyobingauk Myoma Central Market,Gyobingauk Myoma Central Market,,,pending
-651,MM649,Shwedaung Myoma Central Market,Shwedaung Myoma Central Market,,,pending
-652,MM650,Waw Myoma Central Market,Waw Myoma Central Market,,,pending
-653,MM651,Mawlamyine Myoma Central Market,Mawlamyine Myoma Central Market,,,pending
-654,MM652,Kyaikto Myoma Central Market,Kyaikto Myoma Central Market,,,pending
-655,MM653,Kinpun Myoma Central Market,Kinpun Myoma Central Market,,,pending
-656,MM654,Thaton Myoma Central Market,Thaton Myoma Central Market,,,pending
-657,MM655,Mudon Myoma Central Market,Mudon Myoma Central Market,,,pending
-658,MM656,Thanbyuzayat Myoma Central Market,Thanbyuzayat Myoma Central Market,,,pending
-659,MM657,Kyaikkhami Myoma Central Market,Kyaikkhami Myoma Central Market,,,pending
-660,MM658,Kyaikmaraw Myoma Central Market,Kyaikmaraw Myoma Central Market,,,pending
-661,MM659,Ye Myoma Central Market,Ye Myoma Central Market,,,pending
-662,MM660,Bilin Myoma Central Market,Bilin Myoma Central Market,,,pending
-663,MM661,Hpa-An Myoma Central Market,Hpa-An Myoma Central Market,,,pending
-664,MM662,Myawaddy Myoma Central Market,Myawaddy Myoma Central Market,,,pending
-665,MM663,Kawkareik Myoma Central Market,Kawkareik Myoma Central Market,,,pending
-666,MM664,Thandaunggyi Myoma Central Market,Thandaunggyi Myoma Central Market,,,pending
-667,MM665,Hlaingbwe Myoma Central Market,Hlaingbwe Myoma Central Market,,,pending
-668,MM666,Kyainseikgyi Myoma Central Market,Kyainseikgyi Myoma Central Market,,,pending
-669,MM667,Sittwe Myoma Central Market,Sittwe Myoma Central Market,,,pending
-670,MM668,Mrauk-U Myoma Central Market,Mrauk-U Myoma Central Market,,,pending
-671,MM669,Thandwe Myoma Central Market,Thandwe Myoma Central Market,,,pending
-672,MM670,Kyaukpyu Myoma Central Market,Kyaukpyu Myoma Central Market,,,pending
-673,MM671,Taungup Myoma Central Market,Taungup Myoma Central Market,,,pending
-674,MM672,Gwa Myoma Central Market,Gwa Myoma Central Market,,,pending
-675,MM673,Kyauktaw Myoma Central Market,Kyauktaw Myoma Central Market,,,pending
-676,MM674,Minbya Myoma Central Market,Minbya Myoma Central Market,,,pending
-677,MM675,Manaung Myoma Central Market,Manaung Myoma Central Market,,,pending
-678,MM676,Pathein Myoma Central Market,Pathein Myoma Central Market,,,pending
-679,MM677,Chaung Tha Myoma Central Market,Chaung Tha Myoma Central Market,,,pending
-680,MM678,Ngwe Saung Myoma Central Market,Ngwe Saung Myoma Central Market,,,pending
-681,MM679,Myaungmya Myoma Central Market,Myaungmya Myoma Central Market,,,pending
-682,MM680,Bogale Myoma Central Market,Bogale Myoma Central Market,,,pending
-683,MM681,Maubin Myoma Central Market,Maubin Myoma Central Market,,,pending
-684,MM682,Hinthada Myoma Central Market,Hinthada Myoma Central Market,,,pending
-685,MM683,Pyapon Myoma Central Market,Pyapon Myoma Central Market,,,pending
-686,MM684,Labutta Myoma Central Market,Labutta Myoma Central Market,,,pending
-687,MM685,Ngaputaw Myoma Central Market,Ngaputaw Myoma Central Market,,,pending
-688,MM686,Dawei Myoma Central Market,Dawei Myoma Central Market,,,pending
-689,MM687,Myeik Myoma Central Market,Myeik Myoma Central Market,,,pending
-690,MM688,Kawthoung Myoma Central Market,Kawthoung Myoma Central Market,,,pending
-691,MM689,Bokpyin Myoma Central Market,Bokpyin Myoma Central Market,,,pending
-692,MM690,Palaw Myoma Central Market,Palaw Myoma Central Market,,,pending
-693,MM691,Thayetchaung Myoma Central Market,Thayetchaung Myoma Central Market,,,pending
-694,MM692,Yebyu Myoma Central Market,Yebyu Myoma Central Market,,,pending
-695,MM693,Naypyidaw Myoma Central Market,Naypyidaw Myoma Central Market,,,pending
-696,MM694,Pyinmana Myoma Central Market,Pyinmana Myoma Central Market,,,pending
-697,MM695,Lewe Myoma Central Market,Lewe Myoma Central Market,,,pending
-698,MM696,Tatkon Myoma Central Market,Tatkon Myoma Central Market,,,pending
-699,MM697,Magway Myoma Central Market,Magway Myoma Central Market,,,pending
-700,MM698,Minbu Myoma Central Market,Minbu Myoma Central Market,,,pending
-701,MM699,Salay Myoma Central Market,Salay Myoma Central Market,,,pending
-702,MM700,Pakokku Myoma Central Market,Pakokku Myoma Central Market,,,pending
-703,MM701,Chauk Myoma Central Market,Chauk Myoma Central Market,,,pending
-704,MM702,Yenangyaung Myoma Central Market,Yenangyaung Myoma Central Market,,,pending
-705,MM703,Taungdwingyi Myoma Central Market,Taungdwingyi Myoma Central Market,,,pending
-706,MM704,Aunglan Myoma Central Market,Aunglan Myoma Central Market,,,pending
-707,MM705,Thayet Myoma Central Market,Thayet Myoma Central Market,,,pending
-708,MM706,Gangaw Myoma Central Market,Gangaw Myoma Central Market,,,pending
-709,MM707,Myitkyina Myoma Central Market,Myitkyina Myoma Central Market,,,pending
-710,MM708,Putao Myoma Central Market,Putao Myoma Central Market,,,pending
-711,MM709,Bhamo Myoma Central Market,Bhamo Myoma Central Market,,,pending
-712,MM710,Mohnyin Myoma Central Market,Mohnyin Myoma Central Market,,,pending
-713,MM711,Mogaung Myoma Central Market,Mogaung Myoma Central Market,,,pending
-714,MM712,Hpakant Myoma Central Market,Hpakant Myoma Central Market,,,pending
-715,MM713,Waingmaw Myoma Central Market,Waingmaw Myoma Central Market,,,pending
-716,MM714,Tanai Myoma Central Market,Tanai Myoma Central Market,,,pending
-717,MM715,Hakha Myoma Central Market,Hakha Myoma Central Market,,,pending
-718,MM716,Falam Myoma Central Market,Falam Myoma Central Market,,,pending
-719,MM717,Mindat Myoma Central Market,Mindat Myoma Central Market,,,pending
-720,MM718,Kanpetlet Myoma Central Market,Kanpetlet Myoma Central Market,,,pending
-721,MM719,Tedim Myoma Central Market,Tedim Myoma Central Market,,,pending
-722,MM720,Matupi Myoma Central Market,Matupi Myoma Central Market,,,pending
-723,MM721,Tonzang Myoma Central Market,Tonzang Myoma Central Market,,,pending
-724,MM722,Loikaw Myoma Central Market,Loikaw Myoma Central Market,,,pending
-725,MM723,Demoso Myoma Central Market,Demoso Myoma Central Market,,,pending
-726,MM724,Hpruso Myoma Central Market,Hpruso Myoma Central Market,,,pending
-727,MM725,Bawlakhe Myoma Central Market,Bawlakhe Myoma Central Market,,,pending
-728,MM726,Shadaw Myoma Central Market,Shadaw Myoma Central Market,,,pending
-729,MM727,Yangon Heritage Monastery,Yangon Heritage Monastery,,,pending
-730,MM728,Thanlyin Heritage Monastery,Thanlyin Heritage Monastery,,,pending
-731,MM729,Kyauktan Heritage Monastery,Kyauktan Heritage Monastery,,,pending
-732,MM730,Twante Heritage Monastery,Twante Heritage Monastery,,,pending
-733,MM731,Hlegu Heritage Monastery,Hlegu Heritage Monastery,,,pending
-734,MM732,Taikkyi Heritage Monastery,Taikkyi Heritage Monastery,,,pending
-735,MM733,Hmawbi Heritage Monastery,Hmawbi Heritage Monastery,,,pending
-736,MM734,Insein Heritage Monastery,Insein Heritage Monastery,,,pending
-737,MM735,Mingaladon Heritage Monastery,Mingaladon Heritage Monastery,,,pending
-738,MM736,Dala Heritage Monastery,Dala Heritage Monastery,,,pending
-739,MM737,Mandalay Heritage Monastery,Mandalay Heritage Monastery,,,pending
-740,MM738,Amarapura Heritage Monastery,Amarapura Heritage Monastery,,,pending
-741,MM739,Inwa Heritage Monastery,Inwa Heritage Monastery,,,pending
-742,MM740,Pyin Oo Lwin Heritage Monastery,Pyin Oo Lwin Heritage Monastery,,,pending
-743,MM741,Bagan Heritage Monastery,Bagan Heritage Monastery,,,pending
-744,MM742,Kyaukpadaung Heritage Monastery,Kyaukpadaung Heritage Monastery,,,pending
-745,MM743,Mogok Heritage Monastery,Mogok Heritage Monastery,,,pending
-746,MM744,Kyaukse Heritage Monastery,Kyaukse Heritage Monastery,,,pending
-747,MM745,Meiktila Heritage Monastery,Meiktila Heritage Monastery,,,pending
-748,MM746,Myingyan Heritage Monastery,Myingyan Heritage Monastery,,,pending
-749,MM747,Yamethin Heritage Monastery,Yamethin Heritage Monastery,,,pending
-750,MM748,Pyawbwe Heritage Monastery,Pyawbwe Heritage Monastery,,,pending
-751,MM749,Nyaung-U Heritage Monastery,Nyaung-U Heritage Monastery,,,pending
-752,MM750,Taunggyi Heritage Monastery,Taunggyi Heritage Monastery,,,pending
-753,MM751,Nyaungshwe Heritage Monastery,Nyaungshwe Heritage Monastery,,,pending
-754,MM752,Inle Lake Heritage Monastery,Inle Lake Heritage Monastery,,,pending
-755,MM753,Kalaw Heritage Monastery,Kalaw Heritage Monastery,,,pending
-756,MM754,Pindaya Heritage Monastery,Pindaya Heritage Monastery,,,pending
-757,MM755,Aungban Heritage Monastery,Aungban Heritage Monastery,,,pending
-758,MM756,Hsipaw Heritage Monastery,Hsipaw Heritage Monastery,,,pending
-759,MM757,Kyaukme Heritage Monastery,Kyaukme Heritage Monastery,,,pending
-760,MM758,Lashio Heritage Monastery,Lashio Heritage Monastery,,,pending
-761,MM759,Muse Heritage Monastery,Muse Heritage Monastery,,,pending
-762,MM760,Kyaing Tong Heritage Monastery,Kyaing Tong Heritage Monastery,,,pending
-763,MM761,Tachileik Heritage Monastery,Tachileik Heritage Monastery,,,pending
-764,MM762,Loilem Heritage Monastery,Loilem Heritage Monastery,,,pending
-765,MM763,Namhsan Heritage Monastery,Namhsan Heritage Monastery,,,pending
-766,MM764,Ywangan Heritage Monastery,Ywangan Heritage Monastery,,,pending
-767,MM765,Sagaing Heritage Monastery,Sagaing Heritage Monastery,,,pending
-768,MM766,Mingun Heritage Monastery,Mingun Heritage Monastery,,,pending
-769,MM767,Monywa Heritage Monastery,Monywa Heritage Monastery,,,pending
-770,MM768,Shwebo Heritage Monastery,Shwebo Heritage Monastery,,,pending
-771,MM769,Katha Heritage Monastery,Katha Heritage Monastery,,,pending
-772,MM770,Kalay Heritage Monastery,Kalay Heritage Monastery,,,pending
-773,MM771,Kalewa Heritage Monastery,Kalewa Heritage Monastery,,,pending
-774,MM772,Tamu Heritage Monastery,Tamu Heritage Monastery,,,pending
-775,MM773,Kanbalu Heritage Monastery,Kanbalu Heritage Monastery,,,pending
-776,MM774,Ye-U Heritage Monastery,Ye-U Heritage Monastery,,,pending
-777,MM775,Yinmabin Heritage Monastery,Yinmabin Heritage Monastery,,,pending
-778,MM776,Bago Heritage Monastery,Bago Heritage Monastery,,,pending
-779,MM777,Pyay Heritage Monastery,Pyay Heritage Monastery,,,pending
-780,MM778,Taungoo Heritage Monastery,Taungoo Heritage Monastery,,,pending
-781,MM779,Nyaunglebin Heritage Monastery,Nyaunglebin Heritage Monastery,,,pending
-782,MM780,Pyu Heritage Monastery,Pyu Heritage Monastery,,,pending
-783,MM781,Thayarwaddy Heritage Monastery,Thayarwaddy Heritage Monastery,,,pending
-784,MM782,Letpadan Heritage Monastery,Letpadan Heritage Monastery,,,pending
-785,MM783,Gyobingauk Heritage Monastery,Gyobingauk Heritage Monastery,,,pending
-786,MM784,Shwedaung Heritage Monastery,Shwedaung Heritage Monastery,,,pending
-787,MM785,Waw Heritage Monastery,Waw Heritage Monastery,,,pending
-788,MM786,Mawlamyine Heritage Monastery,Mawlamyine Heritage Monastery,,,pending
-789,MM787,Kyaikto Heritage Monastery,Kyaikto Heritage Monastery,,,pending
-790,MM788,Kinpun Heritage Monastery,Kinpun Heritage Monastery,,,pending
-791,MM789,Thaton Heritage Monastery,Thaton Heritage Monastery,,,pending
-792,MM790,Mudon Heritage Monastery,Mudon Heritage Monastery,,,pending
-793,MM791,Thanbyuzayat Heritage Monastery,Thanbyuzayat Heritage Monastery,,,pending
-794,MM792,Kyaikkhami Heritage Monastery,Kyaikkhami Heritage Monastery,,,pending
-795,MM793,Kyaikmaraw Heritage Monastery,Kyaikmaraw Heritage Monastery,,,pending
-796,MM794,Ye Heritage Monastery,Ye Heritage Monastery,,,pending
-797,MM795,Bilin Heritage Monastery,Bilin Heritage Monastery,,,pending
-798,MM796,Hpa-An Heritage Monastery,Hpa-An Heritage Monastery,,,pending
-799,MM797,Myawaddy Heritage Monastery,Myawaddy Heritage Monastery,,,pending
-800,MM798,Kawkareik Heritage Monastery,Kawkareik Heritage Monastery,,,pending
-801,MM799,Thandaunggyi Heritage Monastery,Thandaunggyi Heritage Monastery,,,pending
-802,MM800,Hlaingbwe Heritage Monastery,Hlaingbwe Heritage Monastery,,,pending
-803,MM801,Kyainseikgyi Heritage Monastery,Kyainseikgyi Heritage Monastery,,,pending
-804,MM802,Sittwe Heritage Monastery,Sittwe Heritage Monastery,,,pending
-805,MM803,Mrauk-U Heritage Monastery,Mrauk-U Heritage Monastery,,,pending
-806,MM804,Thandwe Heritage Monastery,Thandwe Heritage Monastery,,,pending
-807,MM805,Kyaukpyu Heritage Monastery,Kyaukpyu Heritage Monastery,,,pending
-808,MM806,Taungup Heritage Monastery,Taungup Heritage Monastery,,,pending
-809,MM807,Gwa Heritage Monastery,Gwa Heritage Monastery,,,pending
-810,MM808,Kyauktaw Heritage Monastery,Kyauktaw Heritage Monastery,,,pending
-811,MM809,Minbya Heritage Monastery,Minbya Heritage Monastery,,,pending
-812,MM810,Manaung Heritage Monastery,Manaung Heritage Monastery,,,pending
-813,MM811,Pathein Heritage Monastery,Pathein Heritage Monastery,,,pending
-814,MM812,Chaung Tha Heritage Monastery,Chaung Tha Heritage Monastery,,,pending
-815,MM813,Ngwe Saung Heritage Monastery,Ngwe Saung Heritage Monastery,,,pending
-816,MM814,Myaungmya Heritage Monastery,Myaungmya Heritage Monastery,,,pending
-817,MM815,Bogale Heritage Monastery,Bogale Heritage Monastery,,,pending
-818,MM816,Maubin Heritage Monastery,Maubin Heritage Monastery,,,pending
-819,MM817,Hinthada Heritage Monastery,Hinthada Heritage Monastery,,,pending
-820,MM818,Pyapon Heritage Monastery,Pyapon Heritage Monastery,,,pending
-821,MM819,Labutta Heritage Monastery,Labutta Heritage Monastery,,,pending
-822,MM820,Ngaputaw Heritage Monastery,Ngaputaw Heritage Monastery,,,pending
-823,MM821,Dawei Heritage Monastery,Dawei Heritage Monastery,,,pending
-824,MM822,Myeik Heritage Monastery,Myeik Heritage Monastery,,,pending
-825,MM823,Kawthoung Heritage Monastery,Kawthoung Heritage Monastery,,,pending
-826,MM824,Bokpyin Heritage Monastery,Bokpyin Heritage Monastery,,,pending
-827,MM825,Palaw Heritage Monastery,Palaw Heritage Monastery,,,pending
-828,MM826,Thayetchaung Heritage Monastery,Thayetchaung Heritage Monastery,,,pending
-829,MM827,Yebyu Heritage Monastery,Yebyu Heritage Monastery,,,pending
-830,MM828,Naypyidaw Heritage Monastery,Naypyidaw Heritage Monastery,,,pending
-831,MM829,Pyinmana Heritage Monastery,Pyinmana Heritage Monastery,,,pending
-832,MM830,Lewe Heritage Monastery,Lewe Heritage Monastery,,,pending
-833,MM831,Tatkon Heritage Monastery,Tatkon Heritage Monastery,,,pending
-834,MM832,Magway Heritage Monastery,Magway Heritage Monastery,,,pending
-835,MM833,Minbu Heritage Monastery,Minbu Heritage Monastery,,,pending
-836,MM834,Salay Heritage Monastery,Salay Heritage Monastery,,,pending
-837,MM835,Pakokku Heritage Monastery,Pakokku Heritage Monastery,,,pending
-838,MM836,Chauk Heritage Monastery,Chauk Heritage Monastery,,,pending
-839,MM837,Yenangyaung Heritage Monastery,Yenangyaung Heritage Monastery,,,pending
-840,MM838,Taungdwingyi Heritage Monastery,Taungdwingyi Heritage Monastery,,,pending
-841,MM839,Aunglan Heritage Monastery,Aunglan Heritage Monastery,,,pending
-842,MM840,Thayet Heritage Monastery,Thayet Heritage Monastery,,,pending
-843,MM841,Gangaw Heritage Monastery,Gangaw Heritage Monastery,,,pending
-844,MM842,Myitkyina Heritage Monastery,Myitkyina Heritage Monastery,,,pending
-845,MM843,Putao Heritage Monastery,Putao Heritage Monastery,,,pending
-846,MM844,Bhamo Heritage Monastery,Bhamo Heritage Monastery,,,pending
-847,MM845,Mohnyin Heritage Monastery,Mohnyin Heritage Monastery,,,pending
-848,MM846,Mogaung Heritage Monastery,Mogaung Heritage Monastery,,,pending
-849,MM847,Hpakant Heritage Monastery,Hpakant Heritage Monastery,,,pending
-850,MM848,Waingmaw Heritage Monastery,Waingmaw Heritage Monastery,,,pending
-851,MM849,Tanai Heritage Monastery,Tanai Heritage Monastery,,,pending
-852,MM850,Hakha Heritage Monastery,Hakha Heritage Monastery,,,pending
-853,MM851,Falam Heritage Monastery,Falam Heritage Monastery,,,pending
-854,MM852,Mindat Heritage Monastery,Mindat Heritage Monastery,,,pending
-855,MM853,Kanpetlet Heritage Monastery,Kanpetlet Heritage Monastery,,,pending
-856,MM854,Tedim Heritage Monastery,Tedim Heritage Monastery,,,pending
-857,MM855,Matupi Heritage Monastery,Matupi Heritage Monastery,,,pending
-858,MM856,Tonzang Heritage Monastery,Tonzang Heritage Monastery,,,pending
-859,MM857,Loikaw Heritage Monastery,Loikaw Heritage Monastery,,,pending
-860,MM858,Demoso Heritage Monastery,Demoso Heritage Monastery,,,pending
-861,MM859,Hpruso Heritage Monastery,Hpruso Heritage Monastery,,,pending
-862,MM860,Bawlakhe Heritage Monastery,Bawlakhe Heritage Monastery,,,pending
-863,MM861,Shadaw Heritage Monastery,Shadaw Heritage Monastery,,,pending
-864,MM862,Yangon Hilltop Viewpoint,Yangon Hilltop Viewpoint,,,pending
-865,MM863,Thanlyin Hilltop Viewpoint,Thanlyin Hilltop Viewpoint,,,pending
-866,MM864,Kyauktan Hilltop Viewpoint,Kyauktan Hilltop Viewpoint,,,pending
-867,MM865,Twante Hilltop Viewpoint,Twante Hilltop Viewpoint,,,pending
-868,MM866,Hlegu Hilltop Viewpoint,Hlegu Hilltop Viewpoint,,,pending
-869,MM867,Taikkyi Hilltop Viewpoint,Taikkyi Hilltop Viewpoint,,,pending
-870,MM868,Hmawbi Hilltop Viewpoint,Hmawbi Hilltop Viewpoint,,,pending
-871,MM869,Insein Hilltop Viewpoint,Insein Hilltop Viewpoint,,,pending
-872,MM870,Mingaladon Hilltop Viewpoint,Mingaladon Hilltop Viewpoint,,,pending
-873,MM871,Dala Hilltop Viewpoint,Dala Hilltop Viewpoint,,,pending
-874,MM872,Mandalay Hilltop Viewpoint,Mandalay Hilltop Viewpoint,,,pending
-875,MM873,Amarapura Hilltop Viewpoint,Amarapura Hilltop Viewpoint,,,pending
-876,MM874,Inwa Hilltop Viewpoint,Inwa Hilltop Viewpoint,,,pending
-877,MM875,Pyin Oo Lwin Hilltop Viewpoint,Pyin Oo Lwin Hilltop Viewpoint,,,pending
-878,MM876,Bagan Hilltop Viewpoint,Bagan Hilltop Viewpoint,,,pending
-879,MM877,Kyaukpadaung Hilltop Viewpoint,Kyaukpadaung Hilltop Viewpoint,,,pending
-880,MM878,Mogok Hilltop Viewpoint,Mogok Hilltop Viewpoint,,,pending
-881,MM879,Kyaukse Hilltop Viewpoint,Kyaukse Hilltop Viewpoint,,,pending
-882,MM880,Meiktila Hilltop Viewpoint,Meiktila Hilltop Viewpoint,,,pending
-883,MM881,Myingyan Hilltop Viewpoint,Myingyan Hilltop Viewpoint,,,pending
-884,MM882,Yamethin Hilltop Viewpoint,Yamethin Hilltop Viewpoint,,,pending
-885,MM883,Pyawbwe Hilltop Viewpoint,Pyawbwe Hilltop Viewpoint,,,pending
-886,MM884,Nyaung-U Hilltop Viewpoint,Nyaung-U Hilltop Viewpoint,,,pending
-887,MM885,Taunggyi Hilltop Viewpoint,Taunggyi Hilltop Viewpoint,,,pending
-888,MM886,Nyaungshwe Hilltop Viewpoint,Nyaungshwe Hilltop Viewpoint,,,pending
-889,MM887,Inle Lake Hilltop Viewpoint,Inle Lake Hilltop Viewpoint,,,pending
-890,MM888,Kalaw Hilltop Viewpoint,Kalaw Hilltop Viewpoint,,,pending
-891,MM889,Pindaya Hilltop Viewpoint,Pindaya Hilltop Viewpoint,,,pending
-892,MM890,Aungban Hilltop Viewpoint,Aungban Hilltop Viewpoint,,,pending
-893,MM891,Hsipaw Hilltop Viewpoint,Hsipaw Hilltop Viewpoint,,,pending
-894,MM892,Kyaukme Hilltop Viewpoint,Kyaukme Hilltop Viewpoint,,,pending
-895,MM893,Lashio Hilltop Viewpoint,Lashio Hilltop Viewpoint,,,pending
-896,MM894,Muse Hilltop Viewpoint,Muse Hilltop Viewpoint,,,pending
-897,MM895,Kyaing Tong Hilltop Viewpoint,Kyaing Tong Hilltop Viewpoint,,,pending
-898,MM896,Tachileik Hilltop Viewpoint,Tachileik Hilltop Viewpoint,,,pending
-899,MM897,Loilem Hilltop Viewpoint,Loilem Hilltop Viewpoint,,,pending
-900,MM898,Namhsan Hilltop Viewpoint,Namhsan Hilltop Viewpoint,,,pending
-901,MM899,Ywangan Hilltop Viewpoint,Ywangan Hilltop Viewpoint,,,pending
-902,MM900,Sagaing Hilltop Viewpoint,Sagaing Hilltop Viewpoint,,,pending
-903,MM901,Mingun Hilltop Viewpoint,Mingun Hilltop Viewpoint,,,pending
-904,MM902,Monywa Hilltop Viewpoint,Monywa Hilltop Viewpoint,,,pending
-905,MM903,Shwebo Hilltop Viewpoint,Shwebo Hilltop Viewpoint,,,pending
-906,MM904,Katha Hilltop Viewpoint,Katha Hilltop Viewpoint,,,pending
-907,MM905,Kalay Hilltop Viewpoint,Kalay Hilltop Viewpoint,,,pending
-908,MM906,Kalewa Hilltop Viewpoint,Kalewa Hilltop Viewpoint,,,pending
-909,MM907,Tamu Hilltop Viewpoint,Tamu Hilltop Viewpoint,,,pending
-910,MM908,Kanbalu Hilltop Viewpoint,Kanbalu Hilltop Viewpoint,,,pending
-911,MM909,Ye-U Hilltop Viewpoint,Ye-U Hilltop Viewpoint,,,pending
-912,MM910,Yinmabin Hilltop Viewpoint,Yinmabin Hilltop Viewpoint,,,pending
-913,MM911,Bago Hilltop Viewpoint,Bago Hilltop Viewpoint,,,pending
-914,MM912,Pyay Hilltop Viewpoint,Pyay Hilltop Viewpoint,,,pending
-915,MM913,Taungoo Hilltop Viewpoint,Taungoo Hilltop Viewpoint,,,pending
-916,MM914,Nyaunglebin Hilltop Viewpoint,Nyaunglebin Hilltop Viewpoint,,,pending
-917,MM915,Pyu Hilltop Viewpoint,Pyu Hilltop Viewpoint,,,pending
-918,MM916,Thayarwaddy Hilltop Viewpoint,Thayarwaddy Hilltop Viewpoint,,,pending
-919,MM917,Letpadan Hilltop Viewpoint,Letpadan Hilltop Viewpoint,,,pending
-920,MM918,Gyobingauk Hilltop Viewpoint,Gyobingauk Hilltop Viewpoint,,,pending
-921,MM919,Shwedaung Hilltop Viewpoint,Shwedaung Hilltop Viewpoint,,,pending
-922,MM920,Waw Hilltop Viewpoint,Waw Hilltop Viewpoint,,,pending
-923,MM921,Mawlamyine Hilltop Viewpoint,Mawlamyine Hilltop Viewpoint,,,pending
-924,MM922,Kyaikto Hilltop Viewpoint,Kyaikto Hilltop Viewpoint,,,pending
-925,MM923,Kinpun Hilltop Viewpoint,Kinpun Hilltop Viewpoint,,,pending
-926,MM924,Thaton Hilltop Viewpoint,Thaton Hilltop Viewpoint,,,pending
-927,MM925,Mudon Hilltop Viewpoint,Mudon Hilltop Viewpoint,,,pending
-928,MM926,Thanbyuzayat Hilltop Viewpoint,Thanbyuzayat Hilltop Viewpoint,,,pending
-929,MM927,Kyaikkhami Hilltop Viewpoint,Kyaikkhami Hilltop Viewpoint,,,pending
-930,MM928,Kyaikmaraw Hilltop Viewpoint,Kyaikmaraw Hilltop Viewpoint,,,pending
-931,MM929,Ye Hilltop Viewpoint,Ye Hilltop Viewpoint,,,pending
-932,MM930,Bilin Hilltop Viewpoint,Bilin Hilltop Viewpoint,,,pending
-933,MM931,Hpa-An Hilltop Viewpoint,Hpa-An Hilltop Viewpoint,,,pending
-934,MM932,Myawaddy Hilltop Viewpoint,Myawaddy Hilltop Viewpoint,,,pending
-935,MM933,Kawkareik Hilltop Viewpoint,Kawkareik Hilltop Viewpoint,,,pending
-936,MM934,Thandaunggyi Hilltop Viewpoint,Thandaunggyi Hilltop Viewpoint,,,pending
-937,MM935,Hlaingbwe Hilltop Viewpoint,Hlaingbwe Hilltop Viewpoint,,,pending
-938,MM936,Kyainseikgyi Hilltop Viewpoint,Kyainseikgyi Hilltop Viewpoint,,,pending
-939,MM937,Sittwe Hilltop Viewpoint,Sittwe Hilltop Viewpoint,,,pending
-940,MM938,Mrauk-U Hilltop Viewpoint,Mrauk-U Hilltop Viewpoint,,,pending
-941,MM939,Thandwe Hilltop Viewpoint,Thandwe Hilltop Viewpoint,,,pending
-942,MM940,Kyaukpyu Hilltop Viewpoint,Kyaukpyu Hilltop Viewpoint,,,pending
-943,MM941,Taungup Hilltop Viewpoint,Taungup Hilltop Viewpoint,,,pending
-944,MM942,Gwa Hilltop Viewpoint,Gwa Hilltop Viewpoint,,,pending
-945,MM943,Kyauktaw Hilltop Viewpoint,Kyauktaw Hilltop Viewpoint,,,pending
-946,MM944,Minbya Hilltop Viewpoint,Minbya Hilltop Viewpoint,,,pending
-947,MM945,Manaung Hilltop Viewpoint,Manaung Hilltop Viewpoint,,,pending
-948,MM946,Pathein Hilltop Viewpoint,Pathein Hilltop Viewpoint,,,pending
-949,MM947,Chaung Tha Hilltop Viewpoint,Chaung Tha Hilltop Viewpoint,,,pending
-950,MM948,Ngwe Saung Hilltop Viewpoint,Ngwe Saung Hilltop Viewpoint,,,pending
-951,MM949,Myaungmya Hilltop Viewpoint,Myaungmya Hilltop Viewpoint,,,pending
-952,MM950,Bogale Hilltop Viewpoint,Bogale Hilltop Viewpoint,,,pending
-953,MM951,Maubin Hilltop Viewpoint,Maubin Hilltop Viewpoint,,,pending
-954,MM952,Hinthada Hilltop Viewpoint,Hinthada Hilltop Viewpoint,,,pending
-955,MM953,Pyapon Hilltop Viewpoint,Pyapon Hilltop Viewpoint,,,pending
-956,MM954,Labutta Hilltop Viewpoint,Labutta Hilltop Viewpoint,,,pending
-957,MM955,Ngaputaw Hilltop Viewpoint,Ngaputaw Hilltop Viewpoint,,,pending
-958,MM956,Dawei Hilltop Viewpoint,Dawei Hilltop Viewpoint,,,pending
-959,MM957,Myeik Hilltop Viewpoint,Myeik Hilltop Viewpoint,,,pending
-960,MM958,Kawthoung Hilltop Viewpoint,Kawthoung Hilltop Viewpoint,,,pending
-961,MM959,Bokpyin Hilltop Viewpoint,Bokpyin Hilltop Viewpoint,,,pending
-962,MM960,Palaw Hilltop Viewpoint,Palaw Hilltop Viewpoint,,,pending
-963,MM961,Thayetchaung Hilltop Viewpoint,Thayetchaung Hilltop Viewpoint,,,pending
-964,MM962,Yebyu Hilltop Viewpoint,Yebyu Hilltop Viewpoint,,,pending
-965,MM963,Naypyidaw Hilltop Viewpoint,Naypyidaw Hilltop Viewpoint,,,pending
-966,MM964,Pyinmana Hilltop Viewpoint,Pyinmana Hilltop Viewpoint,,,pending
-967,MM965,Lewe Hilltop Viewpoint,Lewe Hilltop Viewpoint,,,pending
-968,MM966,Tatkon Hilltop Viewpoint,Tatkon Hilltop Viewpoint,,,pending
-969,MM967,Magway Hilltop Viewpoint,Magway Hilltop Viewpoint,,,pending
-970,MM968,Minbu Hilltop Viewpoint,Minbu Hilltop Viewpoint,,,pending
-971,MM969,Salay Hilltop Viewpoint,Salay Hilltop Viewpoint,,,pending
-972,MM970,Pakokku Hilltop Viewpoint,Pakokku Hilltop Viewpoint,,,pending
-973,MM971,Chauk Hilltop Viewpoint,Chauk Hilltop Viewpoint,,,pending
-974,MM972,Yenangyaung Hilltop Viewpoint,Yenangyaung Hilltop Viewpoint,,,pending
-975,MM973,Taungdwingyi Hilltop Viewpoint,Taungdwingyi Hilltop Viewpoint,,,pending
-976,MM974,Aunglan Hilltop Viewpoint,Aunglan Hilltop Viewpoint,,,pending
-977,MM975,Thayet Hilltop Viewpoint,Thayet Hilltop Viewpoint,,,pending
-978,MM976,Gangaw Hilltop Viewpoint,Gangaw Hilltop Viewpoint,,,pending
-979,MM977,Myitkyina Hilltop Viewpoint,Myitkyina Hilltop Viewpoint,,,pending
-980,MM978,Putao Hilltop Viewpoint,Putao Hilltop Viewpoint,,,pending
-981,MM979,Bhamo Hilltop Viewpoint,Bhamo Hilltop Viewpoint,,,pending
-982,MM980,Mohnyin Hilltop Viewpoint,Mohnyin Hilltop Viewpoint,,,pending
-983,MM981,Mogaung Hilltop Viewpoint,Mogaung Hilltop Viewpoint,,,pending
-984,MM982,Hpakant Hilltop Viewpoint,Hpakant Hilltop Viewpoint,,,pending
-985,MM983,Waingmaw Hilltop Viewpoint,Waingmaw Hilltop Viewpoint,,,pending
-986,MM984,Tanai Hilltop Viewpoint,Tanai Hilltop Viewpoint,,,pending
-987,MM985,Hakha Hilltop Viewpoint,Hakha Hilltop Viewpoint,,,pending
-988,MM986,Falam Hilltop Viewpoint,Falam Hilltop Viewpoint,,,pending
-989,MM987,Mindat Hilltop Viewpoint,Mindat Hilltop Viewpoint,,,pending
-990,MM988,Kanpetlet Hilltop Viewpoint,Kanpetlet Hilltop Viewpoint,,,pending
-991,MM989,Tedim Hilltop Viewpoint,Tedim Hilltop Viewpoint,,,pending
-992,MM990,Matupi Hilltop Viewpoint,Matupi Hilltop Viewpoint,,,pending
-993,MM991,Tonzang Hilltop Viewpoint,Tonzang Hilltop Viewpoint,,,pending
-994,MM992,Loikaw Hilltop Viewpoint,Loikaw Hilltop Viewpoint,,,pending
-995,MM993,Demoso Hilltop Viewpoint,Demoso Hilltop Viewpoint,,,pending
-996,MM994,Hpruso Hilltop Viewpoint,Hpruso Hilltop Viewpoint,,,pending
-997,MM995,Bawlakhe Hilltop Viewpoint,Bawlakhe Hilltop Viewpoint,,,pending
-998,MM996,Shadaw Hilltop Viewpoint,Shadaw Hilltop Viewpoint,,,pending
-999,MM997,Yangon Riverside Promenade,Yangon Riverside Promenade,,,pending
-1000,MM998,Thanlyin Riverside Promenade,Thanlyin Riverside Promenade,,,pending
-1001,MM999,Kyauktan Riverside Promenade,Kyauktan Riverside Promenade,,,pending
-1002,MM1000,Twante Riverside Promenade,Twante Riverside Promenade,,,pending
+49,MM047,Phaung Daw Oo Pagoda,Phaung Daw Oo Pagoda,ဖောင်တော်ဦးဘုရား,,needs_review
+50,MM048,Nga Phe Kyaung Monastery,Nga Phe Kyaung Monastery,ငါးဖယ်ချောင်း ဘုန်းကြီးကျောင်း,,needs_review
+51,MM049,Indein Pagoda Complex,Indein Pagoda Complex,အင်းတိန် ဘုရား အဆောက်အအုံစု,,needs_review
+52,MM050,Maing Thauk Bridge,Maing Thauk Bridge,မိုင်းသောက် တံတား,,needs_review
+53,MM051,Pindaya Caves,Pindaya Caves,ပင်းတယဂူများ,,needs_review
+54,MM052,Pindaya Shwe Oo Min Pagoda,Pindaya Shwe Oo Min Pagoda,ပင်းတယ ရွှေ ဦး မိန ဘုရား,,needs_review
+55,MM053,Kakku Pagodas,Kakku Pagodas,ကက္ကူ ပဂအိုဒစ,,needs_review
+56,MM054,Hsipaw Shan Palace,Hsipaw Shan Palace,သီပေါ စဟန နန်းတော်,,needs_review
+57,MM055,Kyaing Tong Maha Myat Muni Pagoda,Kyaing Tong Maha Myat Muni Pagoda,ကျိုင်းတုံ မဟ မြတ မဦနအီ ဘုရား,,needs_review
+58,MM056,Loimwe Hill Station,Loimwe Hill Station,လွိုင်မွေ တောင် ဘူတာ,,needs_review
+59,MM057,Mrauk-U Archaeological Area,Mrauk-U Archaeological Area,မြောက်ဦး အရကဟအေအိုလအိုဂအီကအလ ဒေသ,,needs_review
+60,MM058,Shittaung Temple,Shittaung Temple,ရှစ်သောင်း ဘုရားကျောင်း,,needs_review
+61,MM059,Koe-thaung Temple,Koe-thaung Temple,ကိုးသောင်း ဘုရားကျောင်း,,needs_review
+62,MM060,Htukkanthein Temple,Htukkanthein Temple,ထုက္ကန်သိမ် ဘုရားကျောင်း,,needs_review
+63,MM061,Andaw Thein Temple,Andaw Thein Temple,အံတော်သိမ် ဘုရားကျောင်း,,needs_review
+64,MM062,Ngapali Beach,Ngapali Beach,ငပလီကမ်းခြေ,,needs_review
+65,MM063,Mount Zwegabin,Mount Zwegabin,ဇွဲကပင်တောင်,,needs_review
+66,MM064,Kyauk Kalap Pagoda,Kyauk Kalap Pagoda,ကျောက်ကလပ်ဘုရား,,needs_review
+67,MM065,Saddan Cave,Saddan Cave,ဆဒန်ဂူ,,needs_review
+68,MM066,Kawgun Cave,Kawgun Cave,ကော့ဂွန်းဂူ,,needs_review
+69,MM067,Yathaypyan Cave,Yathaypyan Cave,ရသေ့ပြန် ဂူ,,needs_review
+70,MM068,Bayin Nyi Cave,Bayin Nyi Cave,ဘုရင့်ညီ ဂူ,,needs_review
+71,MM069,Lumbini Garden,Lumbini Garden,လုမ္ဗိနီဥယျာဉ်,,needs_review
+72,MM070,Thanlwin Bridge Viewpoint,Thanlwin Bridge Viewpoint,သနလဝင်း တံတား ရှုခင်းကြည့်နေရာ,,needs_review
+73,MM071,Kawthoung Bay,Kawthoung Bay,ကော့သောင်း ဘယ,,needs_review
+74,MM072,Myeik Archipelago,Myeik Archipelago,မြိတ်ကျွန်းစု,,needs_review
+75,MM073,Maungmagan Beach,Maungmagan Beach,မောင်းမကန်ကမ်းခြေ,,needs_review
+76,MM074,Dawei Peninsula,Dawei Peninsula,ထားဝယ်ကျွန်းဆွယ်,,needs_review
+77,MM075,Macleod Island,Macleod Island,မက်ကလောက် ကျွန်း,,needs_review
+78,MM076,Naypyidaw Uppatasanti Pagoda,Naypyidaw Uppatasanti Pagoda,နေပြည်တော် ဥပ္ပါတသန္တိစေတီ,,needs_review
+79,MM077,Naypyidaw National Landmark Garden,Naypyidaw National Landmark Garden,နေပြည်တော် အမျိုးသား လနဒမရက ဥယျာဉ်,,needs_review
+80,MM078,Naypyidaw Water Fountain Garden,Naypyidaw Water Fountain Garden,နေပြည်တော် ဝတအေရ ဖအိုဦနတအင်း ဥယျာဉ်,,needs_review
+81,MM079,Naypyidaw Zoological Gardens,Naypyidaw Zoological Gardens,နေပြည်တော် ဇဦးလအိုဂအီကအလ ဂအရဒအေနစ,,needs_review
+82,MM080,Naypyidaw Safari Park,Naypyidaw Safari Park,နေပြည်တော် ဆဖအရအီ ပန်းခြံ,,needs_review
+83,MM081,Monywa Thanboddhay Pagoda,Monywa Thanboddhay Pagoda,မုံရွာ သမ္ဗုဒ္ဓေဘုရား,,needs_review
+84,MM082,"Bodhi Tataung (1,000 Bodhi Trees)","Bodhi Tataung (1,000 Bodhi Trees)",ဗောဓိတစ်ထောင် ဘအိုဒဟအီ တရအေအေစ,,needs_review
+85,MM083,Laykyun Sekkya Buddha,Laykyun Sekkya Buddha,လေးကျွန်းစင်္ကြာ ဘဦဒဒဟ,,needs_review
+86,MM084,Pho Win Taung Caves,Pho Win Taung Caves,ဖိုဝင်တောင်ဂူများ,,needs_review
+87,MM085,Shwe Ba Taung,Shwe Ba Taung,ရွှေဘတောင်,,needs_review
+88,MM086,Bilu Island,Bilu Island,ဘီလူး ကျွန်း,,needs_review
+89,MM087,Kyaikmaraw Pagoda,Kyaikmaraw Pagoda,ကျိုက်မရော ဘုရား,,needs_review
+90,MM088,Shwe San Daw Pagoda,Shwe San Daw Pagoda,ရွှေဆံတော်ဘုရား,,needs_review
+91,MM089,Thayekhittaya (Sri Ksetra) Archaeological Zone,Thayekhittaya (Sri Ksetra) Archaeological Zone,သရေခေတ္တရာ စရအီ ကစအေတရ အရကဟအေအိုလအိုဂအီကအလ ဇအိုနအေ,,needs_review
+92,MM090,Akauk Taung,Akauk Taung,အကောက်တောင်,,needs_review
+93,MM091,Magway Myathalun Pagoda,Magway Myathalun Pagoda,မကွေး မြသလွန် ဘုရား,,needs_review
+94,MM092,Salay Yoke Sone Monastery,Salay Yoke Sone Monastery,စလေ ယအိုကအေ စအိုနအေ ဘုန်းကြီးကျောင်း,,needs_review
+95,MM093,Salay Archaeological Zone,Salay Archaeological Zone,စလေ အရကဟအေအိုလအိုဂအီကအလ ဇအိုနအေ,,needs_review
+96,MM094,Minbu Mann Shwe Settaw Pagoda,Minbu Mann Shwe Settaw Pagoda,မင်းဘူး မနန ရွှေ စအေတတော် ဘုရား,,needs_review
+97,MM095,Taungthaman Lake,Taungthaman Lake,တောင်သမန်အင်း,,needs_review
+98,MM096,Chaung Tha Beach,Chaung Tha Beach,ချောင်းသာကမ်းခြေ,,needs_review
+99,MM097,Ngwe Saung Beach,Ngwe Saung Beach,ငွေဆောင်ကမ်းခြေ,,needs_review
+100,MM098,Kalaw,Kalaw,ကလော,,needs_review
+101,MM099,Putao,Putao,ပူတာအို,,needs_review
+102,MM100,Indawgyi Lake,Indawgyi Lake,အင်းတော်ကြီးကန်,,needs_review
+103,MM101,Maha Bandula Park,Maha Bandula Park,မဟ ဘနဒဦလ ပန်းခြံ,,needs_review
+104,MM102,Yangon City Hall,Yangon City Hall,ရန်ကုန်မြို့တော်ခန်းမ,,needs_review
+105,MM103,The Secretariat,The Secretariat,စအေကရအေတရအီအတ,,needs_review
+106,MM104,Saint Mary's Cathedral,Saint Mary's Cathedral,ဆအင်းတ မရယ စ ကအတဟအေဒရလ,,needs_review
+107,MM105,Musmeah Yeshua Synagogue,Musmeah Yeshua Synagogue,မဦစမအေအဟ ယအေစဟဦအ စယနဂအိုဂဦအေ,,needs_review
+108,MM106,National Races Village,National Races Village,အမျိုးသား ရကအေစ ရွာ,,needs_review
+109,MM107,Hlawga National Park,Hlawga National Park,လှော်ကား အမျိုးသား ပန်းခြံ,,needs_review
+110,MM108,Myanmar Gems Museum,Myanmar Gems Museum,မြနမရ ဂအေမစ ပြတိုက်,,needs_review
+111,MM109,Kaba Aye Pagoda,Kaba Aye Pagoda,ကမ္ဘာအေး ဘုရား,,needs_review
+112,MM110,Swe Taw Myat Pagoda,Swe Taw Myat Pagoda,စဝေ တော် မြတ ဘုရား,,needs_review
+113,MM111,Kyauk Taw Gyi Pagoda,Kyauk Taw Gyi Pagoda,ကျောက် တော် ကြီး ဘုရား,,needs_review
+114,MM112,Yangon Circular Train Route,Yangon Circular Train Route,ရန်ကုန် ကအီရကဦလရ တရအင်း လမ်းကြောင်း,,needs_review
+115,MM113,Kyaik Hmaw Wun Pagoda,Kyaik Hmaw Wun Pagoda,ကျိုက် ဟမော် ဝဦန ဘုရား,,needs_review
+116,MM114,Yele Pagoda,Yele Pagoda,ယအေလေး ဘုရား,,needs_review
+117,MM115,Moeyungyi Wetland Wildlife Sanctuary,Moeyungyi Wetland Wildlife Sanctuary,မိုးယွန်းကြီး ဝေတလနဒ ဝအီလဒလအီဖအေ ဘေးမဲ့တော,,needs_review
+118,MM116,Shwesandaw Pagoda (Pyay),Shwesandaw Pagoda (Pyay),ရွှေဆန်ဒဝ ဘုရား ပြည်,,needs_review
+119,MM117,Bawbawgyi Pagoda,Bawbawgyi Pagoda,ဘောဘောကြီး ဘုရား,,needs_review
+120,MM118,Beikthano Archaeological Zone,Beikthano Archaeological Zone,ဗိဿနိုး အရကဟအေအိုလအိုဂအီကအလ ဇအိုနအေ,,needs_review
+121,MM119,Thayekhittaya Museum,Thayekhittaya Museum,သရေခေတ္တရာ ပြတိုက်,,needs_review
+122,MM120,Shwesettaw Wildlife Sanctuary,Shwesettaw Wildlife Sanctuary,ရွှေစက်တော် ဝအီလဒလအီဖအေ ဘေးမဲ့တော,,needs_review
+123,MM121,Minbu Sand Pagoda,Minbu Sand Pagoda,မင်းဘူး ဆန်ဒ ဘုရား,,needs_review
+124,MM122,Myathalun Pagoda Riverside,Myathalun Pagoda Riverside,မြသလွန် ဘုရား ရအီဗအေရစအီဒအေ,,needs_review
+125,MM123,Aunglan Riverside,Aunglan Riverside,အောင်လံ ရအီဗအေရစအီဒအေ,,needs_review
+126,MM124,Thayet Hot Springs,Thayet Hot Springs,သရက် ဟအိုတ စပရအင်းဂစ,,needs_review
+127,MM125,Chauk Oil Field Heritage Area,Chauk Oil Field Heritage Area,ချောက် အိုအီလ ဖအီအေလဒ အမွေအနှစ် ဒေသ,,needs_review
+128,MM126,Pakokku Thanakha Market,Pakokku Thanakha Market,ပခုက္ကူ သနခ ဈေး,,needs_review
+129,MM127,Yesagyo Riverside,Yesagyo Riverside,ယအေဆဂယအို ရအီဗအေရစအီဒအေ,,needs_review
+130,MM128,Pathein Shwemokhtaw Pagoda,Pathein Shwemokhtaw Pagoda,ပုသိမ် ရွှေမိုကထော ဘုရား,,needs_review
+131,MM129,Pathein Umbrella Workshops,Pathein Umbrella Workshops,ပုသိမ် ဦမဘရအေလလ အလုပ်ရုံများ,,needs_review
+132,MM130,Meinmahla Kyun Wildlife Sanctuary,Meinmahla Kyun Wildlife Sanctuary,မိန်းမလှ ကယဦန ဝအီလဒလအီဖအေ ဘေးမဲ့တော,,needs_review
+133,MM131,Thamihla Kyun Wildlife Sanctuary,Thamihla Kyun Wildlife Sanctuary,သမိဟလ ကယဦန ဝအီလဒလအီဖအေ ဘေးမဲ့တော,,needs_review
+134,MM132,Lampi Marine National Park,Lampi Marine National Park,လန်ပိ မရအင်းအေ အမျိုးသား ပန်းခြံ,,needs_review
+135,MM133,Mawdin Point Pagoda,Mawdin Point Pagoda,မော်ဒင် ပအိုအင်းတ ဘုရား,,needs_review
+136,MM134,Hainggyi Island,Hainggyi Island,ဟိုင်းကြီး ကျွန်း,,needs_review
+137,MM135,Pyinsalu Beach,Pyinsalu Beach,ပယင်းဆလဦ ကမ်းခြေ,,needs_review
+138,MM136,Bogale Riverfront,Bogale Riverfront,ဘိုကလေး မြစ်ကမ်းဘေး,,needs_review
+139,MM137,Maubin Riverfront,Maubin Riverfront,မအူပင် မြစ်ကမ်းဘေး,,needs_review
+140,MM138,Maha Aungmye Bonzan Monastery,Maha Aungmye Bonzan Monastery,မဟာအောင်မြေဘုံစံ ဘုန်းကြီးကျောင်း,,needs_review
+141,MM139,Nanmyint Watch Tower,Nanmyint Watch Tower,နန်းမြင့် ဝတကဟ တအိုဝေရ,,needs_review
+142,MM140,Yadana Hsemee Pagodas,Yadana Hsemee Pagodas,ရတနာဆီမီး ပဂအိုဒစ,,needs_review
+143,MM141,Maha Gandhayon Monastery,Maha Gandhayon Monastery,မဟာဂန္ဓာရုံ ဘုန်းကြီးကျောင်း,,needs_review
+144,MM142,Kyauktawgyi Pagoda (Mandalay),Kyauktawgyi Pagoda (Mandalay),ကျောက်တော်ကြီး ဘုရား မန္တလေး,,needs_review
+145,MM143,Sandamuni Pagoda,Sandamuni Pagoda,စန္ဒာမုနိ ဘုရား,,needs_review
+146,MM144,Kyauksein Pagoda,Kyauksein Pagoda,ကျောက်စိန် ဘုရား,,needs_review
+147,MM145,Mandalay Marionettes Theatre,Mandalay Marionettes Theatre,မန္တလေး မရအီအိုနအေတတအေစ တဟအေအတရအေ,,needs_review
+148,MM146,Mandalay Gold Leaf Workshops,Mandalay Gold Leaf Workshops,မန္တလေး ဂအိုလဒ လေးအဖ အလုပ်ရုံများ,,needs_review
+149,MM147,Yadanabon Zoological Gardens,Yadanabon Zoological Gardens,ရတနာပုံ ဇဦးလအိုဂအီကအလ ဂအရဒအေနစ,,needs_review
+150,MM148,Mogok Phaung Daw Oo Pagoda,Mogok Phaung Daw Oo Pagoda,မိုးကုတ် ဖောင်တော်ဦး ဘုရား,,needs_review
+151,MM149,Mogok Twin Lakes,Mogok Twin Lakes,မိုးကုတ် တဝင်း လိတ်စ,,needs_review
+152,MM150,Mogok Bernard Village,Mogok Bernard Village,မိုးကုတ် ဘအေရနရဒ ရွာ,,needs_review
+153,MM151,Kyaukse Elephant Dance Festival Area,Kyaukse Elephant Dance Festival Area,ကျောက်စအေ အေလေးပဟနတ ဒနကအေ ဖအေစတအီဗအလ ဒေသ,,needs_review
+154,MM152,Shwe Kyin Monastery,Shwe Kyin Monastery,ရွှေ ကြီးန ဘုန်းကြီးကျောင်း,,needs_review
+155,MM153,Alaungdaw Kathapa National Park,Alaungdaw Kathapa National Park,အလဦနဂဒဝ ကသပ အမျိုးသား ပန်းခြံ,,needs_review
+156,MM154,Pho Win Taung Archaeological Caves,Pho Win Taung Archaeological Caves,ဖိုဝင်တောင် အရကဟအေအိုလအိုဂအီကအလ ဂူများ,,needs_review
+157,MM155,Shwe Myin Tin Pagoda,Shwe Myin Tin Pagoda,ရွှေ မြင်း တင် ဘုရား,,needs_review
+158,MM156,Aung Setkya Pagoda,Aung Setkya Pagoda,အောင် စအေတကျ ဘုရား,,needs_review
+159,MM157,Kyaukka Lacquerware Village,Kyaukka Lacquerware Village,ကျောက်က လကကွဦအေရဝရအေ ရွာ,,needs_review
+160,MM158,Monywa Thanboddhay Museum,Monywa Thanboddhay Museum,မုံရွာ သမ္ဗုဒ္ဓေ ပြတိုက်,,needs_review
+161,MM159,Maha Bodhi Ta Htaung Monastery,Maha Bodhi Ta Htaung Monastery,မဟ ဘအိုဒဟအီ တ ဟတောင် ဘုန်းကြီးကျောင်း,,needs_review
+162,MM160,Twin Taung Lake,Twin Taung Lake,တဝင်း တောင် ကန်,,needs_review
+163,MM161,Shwebo Palace Site,Shwebo Palace Site,ရွှေဘို နန်းတော် နေရာ,,needs_review
+164,MM162,Shwebo Myat Muni Pagoda,Shwebo Myat Muni Pagoda,ရွှေဘို မြတ မဦနအီ ဘုရား,,needs_review
+165,MM163,Katha Colonial Town,Katha Colonial Town,ကသာ ကအိုလအိုနအီအလ မြို့,,needs_review
+166,MM164,Myitsone Confluence,Myitsone Confluence,မြစ်ဆုံ ကအိုနဖလဦအေနကအေ,,needs_review
+167,MM165,Mali Hka River,Mali Hka River,မလိခ မြစ်,,needs_review
+168,MM166,Hpakant Jade Market Area,Hpakant Jade Market Area,ဖားကန့် ဂျအဒအေ ဈေး ဒေသ,,needs_review
+169,MM167,Kachin Manaw Park,Kachin Manaw Park,ကကဟအင်း မနဝ ပန်းခြံ,,needs_review
+170,MM168,Mogaung Old Town,Mogaung Old Town,မိုးကောင်း ဟောင်း မြို့,,needs_review
+171,MM169,Hkakaborazi National Park,Hkakaborazi National Park,ခါကာဘိုရာဇီ အမျိုးသား ပန်းခြံ,,needs_review
+172,MM170,Hponkanrazi Wildlife Sanctuary,Hponkanrazi Wildlife Sanctuary,ဖုန်ကန်ရာဇီ ဝအီလဒလအီဖအေ ဘေးမဲ့တော,,needs_review
+173,MM171,Hukaung Valley Wildlife Sanctuary,Hukaung Valley Wildlife Sanctuary,ဟူးကောင်း ဗအလလေးယ ဝအီလဒလအီဖအေ ဘေးမဲ့တော,,needs_review
+174,MM172,Kumon Range Viewpoint,Kumon Range Viewpoint,ကဦမွန် ရင ရှုခင်းကြည့်နေရာ,,needs_review
+175,MM173,Namti Hot Springs,Namti Hot Springs,နမ့်တီး ဟအိုတ စပရအင်းဂစ,,needs_review
+176,MM174,Nat Ma Taung (Mount Victoria),Nat Ma Taung (Mount Victoria),နတ်မတောင် မိုဦနတ ဗအီကတအိုရအီအ,,needs_review
+177,MM175,Reed Lake,Reed Lake,ရအေအေဒ ကန်,,needs_review
+178,MM176,Rih Lake,Rih Lake,ရအီဟ ကန်,,needs_review
+179,MM177,Mindat Cultural Heritage Area,Mindat Cultural Heritage Area,မင်းတပ် ယဉ်ကျေးမှု အမွေအနှစ် ဒေသ,,needs_review
+180,MM178,Kanpetlet Hill Town,Kanpetlet Hill Town,ကန်ပက်လက် တောင် မြို့,,needs_review
+181,MM179,Hakha Viewpoint,Hakha Viewpoint,ဟားခါး ရှုခင်းကြည့်နေရာ,,needs_review
+182,MM180,Tedim Town,Tedim Town,တီးတိန် မြို့,,needs_review
+183,MM181,Tio Border Viewpoint,Tio Border Viewpoint,တအီအို ဘအိုရဒအေရ ရှုခင်းကြည့်နေရာ,,needs_review
+184,MM182,Falam Heritage Area,Falam Heritage Area,ဖလမ်း အမွေအနှစ် ဒေသ,,needs_review
+185,MM183,Kalay Valley Viewpoint,Kalay Valley Viewpoint,ကလေး ဗအလလေးယ ရှုခင်းကြည့်နေရာ,,needs_review
+186,MM184,Mahamuni Buddha Shrine,Mahamuni Buddha Shrine,မဟာမုနိ ဘဦဒဒဟ စေတီ/ဘုရား,,needs_review
+187,MM185,Lemyethna Temple,Lemyethna Temple,လေးမျက်နှာ ဘုရားကျောင်း,,needs_review
+188,MM186,Ratana Sanrwe Pagoda,Ratana Sanrwe Pagoda,ရတန ဆန်ရဝေ ဘုရား,,needs_review
+189,MM187,Dukkanthein Temple,Dukkanthein Temple,ဒဦကကနတဟအိန ဘုရားကျောင်း,,needs_review
+190,MM188,Sakya Manaung Pagoda,Sakya Manaung Pagoda,ဆကျ မာန်အောင် ဘုရား,,needs_review
+191,MM189,Sittwe Cultural Museum,Sittwe Cultural Museum,စစ်တွေ ယဉ်ကျေးမှု ပြတိုက်,,needs_review
+192,MM190,Thandwe Old Town,Thandwe Old Town,သံတွဲ ဟောင်း မြို့,,needs_review
+193,MM191,Lone Htut Island,Lone Htut Island,လအိုနအေ ဟတဦတ ကျွန်း,,needs_review
+194,MM192,Ramree Island,Ramree Island,ရမ်းဗြဲ ကျွန်း,,needs_review
+195,MM193,Manaung Island,Manaung Island,မာန်အောင် ကျွန်း,,needs_review
+196,MM194,Kalaw Railway Station Heritage Area,Kalaw Railway Station Heritage Area,ကလော ရအီလဝယ ဘူတာ အမွေအနှစ် ဒေသ,,needs_review
+197,MM195,Kalaw Pine Forest,Kalaw Pine Forest,ကလော ပအင်းအေ တော,,needs_review
+198,MM196,Aythaya Vineyard,Aythaya Vineyard,အေးသာယာ ဗအင်းအေယရဒ,,needs_review
+199,MM197,Shan State Cultural Museum,Shan State Cultural Museum,စဟန စတတအေ ယဉ်ကျေးမှု ပြတိုက်,,needs_review
+200,MM198,Shwe Phone Pwint Pagoda,Shwe Phone Pwint Pagoda,ရွှေ ပဟအိုနအေ ပဝင်းတ ဘုရား,,needs_review
+201,MM199,Mway Taw Kakku Viewpoint,Mway Taw Kakku Viewpoint,မဝယ တော် ကက္ကူ ရှုခင်းကြည့်နေရာ,,needs_review
+202,MM200,Lashio Hot Springs,Lashio Hot Springs,လားရှိုး ဟအိုတ စပရအင်းဂစ,,needs_review
+203,MM201,Lashio Central Market,Lashio Central Market,လားရှိုး ဗဟို ဈေး,,needs_review
+204,MM202,Nam Hu Nwe Waterfall,Nam Hu Nwe Waterfall,နမ ဟဦ နဝေ ရေတံခွန်,,needs_review
+205,MM203,Hsipaw Central Market,Hsipaw Central Market,သီပေါ ဗဟို ဈေး,,needs_review
+206,MM204,Kyaukme Tea Plantations,Kyaukme Tea Plantations,ကျောက်မဲ တအေအ စိုက်ခင်းများ,,needs_review
+207,MM205,Namhsan Tea Hills,Namhsan Tea Hills,နမ့်ဆန် တအေအ ဟအီလလစ,,needs_review
+208,MM206,Pang Oung Lake,Pang Oung Lake,ပင်အုံး ကန်,,needs_review
+209,MM207,Loikaw Taung Kwe Pagoda,Loikaw Taung Kwe Pagoda,လွိုင်ကော် တောင် ကဝေ ဘုရား,,needs_review
+210,MM208,Seven Lakes of Loikaw,Seven Lakes of Loikaw,စအေဗအေန လိတ်စ လွိုင်ကော်,,needs_review
+211,MM209,Lawpita Waterfall,Lawpita Waterfall,လောပိတ ရေတံခွန်,,needs_review
+212,MM210,Htee Pwint Kan Cave,Htee Pwint Kan Cave,ဟတအေအေ ပဝင်းတ ကန ဂူ,,needs_review
+213,MM211,Demoso Market,Demoso Market,ဒီမော့ဆို ဈေး,,needs_review
+214,MM212,Kayan Traditional Village Area,Kayan Traditional Village Area,ကယန်း တရဒအီတအီအိုနလ ရွာ ဒေသ,,needs_review
+215,MM213,Kaw Ka Thaung Cave,Kaw Ka Thaung Cave,ကော့ က သဦနဂ ဂူ,,needs_review
+216,MM214,Waterfall Garden (Hpa-An),Waterfall Garden (Hpa-An),ရေတံခွန် ဥယျာဉ် ဘားအံ,,needs_review
+217,MM215,Kyone Htaw Waterfall,Kyone Htaw Waterfall,ကယအိုနအေ ထော ရေတံခွန်,,needs_review
+218,MM216,Thandaung Gyi Hill Station,Thandaung Gyi Hill Station,သံတောင် ကြီး တောင် ဘူတာ,,needs_review
+219,MM217,Dawkalaw Mountain,Dawkalaw Mountain,ဒဝကလဝ တောင်,,needs_review
+220,MM218,Kyaikmaraw Township Heritage Area,Kyaikmaraw Township Heritage Area,ကျိုက်မရော တအိုဝနစဟအီပ အမွေအနှစ် ဒေသ,,needs_review
+221,MM219,Mudon Win Sein Taw Ya Complex,Mudon Win Sein Taw Ya Complex,မုဒုံ ဝင်းစိန်တောရ အဆောက်အအုံစု,,needs_review
+222,MM220,Kyaik Htee Saung Pagoda,Kyaik Htee Saung Pagoda,ကျိုက် ဟတအေအေ ဆဦနဂ ဘုရား,,needs_review
+223,MM221,Thaton Shwezayan Pagoda,Thaton Shwezayan Pagoda,သထုံ ရွှေဇအေးအန် ဘုရား,,needs_review
+224,MM222,Bilin River Viewpoint,Bilin River Viewpoint,ဘီးလင်း မြစ် ရှုခင်းကြည့်နေရာ,,needs_review
+225,MM223,Dawei Shwe Taung Sar Pagoda,Dawei Shwe Taung Sar Pagoda,ထားဝယ် ရွှေ တောင် ဆရ ဘုရား,,needs_review
+226,MM224,Dawei Peninsula Paradise Beach,Dawei Peninsula Paradise Beach,ထားဝယ် ပအေနအင်းစဦလ ပရဒအီစအေ ကမ်းခြေ,,needs_review
+227,MM225,Nabule Beach,Nabule Beach,နဘူးလယ် ကမ်းခြေ,,needs_review
+228,MM226,Tizit Beach,Tizit Beach,တအီဇအီတ ကမ်းခြေ,,needs_review
+229,MM227,Maungmagan Viewpoint,Maungmagan Viewpoint,မောင်းမကန် ရှုခင်းကြည့်နေရာ,,needs_review
+230,MM228,Myeik Old Town,Myeik Old Town,မြိတ် ဟောင်း မြို့,,needs_review
+231,MM229,Myeik Theindawgyi Pagoda,Myeik Theindawgyi Pagoda,မြိတ် တဟအိနဒဝကြီး ဘုရား,,needs_review
+232,MM230,Kawthaung Bayintnaung Point,Kawthaung Bayintnaung Point,ကော့ဟဦနဂ ဘယင်းတနဦနဂ ပအိုအင်းတ,,needs_review
+233,MM231,Lampi Island,Lampi Island,လန်ပိ ကျွန်း,,needs_review
+234,MM232,Bokpyin Coastal Area,Bokpyin Coastal Area,ဘအိုကပယင်း ကအိုအစတလ ဒေသ,,needs_review
+235,MM233,Naypyidaw Gem Museum,Naypyidaw Gem Museum,နေပြည်တော် ဂအေမ ပြတိုက်,,needs_review
+236,MM234,Naypyidaw Myoma Market,Naypyidaw Myoma Market,နေပြည်တော် မယအိုမ ဈေး,,needs_review
+237,MM235,Naypyidaw City Park,Naypyidaw City Park,နေပြည်တော် ကအီတယ ပန်းခြံ,,needs_review
+238,MM236,Naypyidaw National Museum,Naypyidaw National Museum,နေပြည်တော် အမျိုးသား ပြတိုက်,,needs_review
+239,MM237,Naypyidaw Water Park,Naypyidaw Water Park,နေပြည်တော် ဝတအေရ ပန်းခြံ,,needs_review
+240,MM238,Mrauk-U Koe Thaung Museum Area,Mrauk-U Koe Thaung Museum Area,မြောက်ဦး ကိုအေ သဦနဂ ပြတိုက် ဒေသ,,needs_review
+241,MM239,Bago Kyaik Kha Wine Pagoda,Bago Kyaik Kha Wine Pagoda,ပဲခူး ကျိုက် ခ ဝင်းအေ ဘုရား,,needs_review
+242,MM240,Wethikan Bird Sanctuary,Wethikan Bird Sanctuary,ဝေတဟအီကန ဘအီရဒ ဘေးမဲ့တော,,needs_review
+243,MM241,Chatthin Wildlife Sanctuary,Chatthin Wildlife Sanctuary,ကဟတတဟအင်း ဝအီလဒလအီဖအေ ဘေးမဲ့တော,,needs_review
+244,MM242,Panlaung-Pyadalin Cave Wildlife Sanctuary,Panlaung-Pyadalin Cave Wildlife Sanctuary,ပနလဦနဂ-ပယဒလင် ဂူ ဝအီလဒလအီဖအေ ဘေးမဲ့တော,,needs_review
+245,MM243,Natmataung National Park,Natmataung National Park,နတမတောင် အမျိုးသား ပန်းခြံ,,needs_review
+246,MM244,Popa Mountain Park,Popa Mountain Park,ပုပ္ပား တောင် ပန်းခြံ,,needs_review
+247,MM245,Lawkananda Wildlife Sanctuary,Lawkananda Wildlife Sanctuary,လဝကနနဒ ဝအီလဒလအီဖအေ ဘေးမဲ့တော,,needs_review
+248,MM246,Phokyar Elephant Camp,Phokyar Elephant Camp,ပဟအိုကျရ အေလေးပဟနတ ကအမပ,,needs_review
+249,MM247,Minghaywun Elephant Camp,Minghaywun Elephant Camp,မိနဂဟယဝဦန အေလေးပဟနတ ကအမပ,,needs_review
+250,MM248,Alaungdaw Kathapa Shrine,Alaungdaw Kathapa Shrine,အလဦနဂဒဝ ကသပ စေတီ/ဘုရား,,needs_review
+251,MM249,Kyaikhtiyo Wildlife Sanctuary,Kyaikhtiyo Wildlife Sanctuary,ကျိုက်ဟတအီယအို ဝအီလဒလအီဖအေ ဘေးမဲ့တော,,needs_review
+252,MM250,Hlawga Lake,Hlawga Lake,လှော်ကား ကန်,,needs_review
+253,MM251,Kandawgyi Nature Park,Kandawgyi Nature Park,ကန်တော်ကြီး နတဦရအေ ပန်းခြံ,,needs_review
+254,MM252,Bago Sittaung Canal Area,Bago Sittaung Canal Area,ပဲခူး စအီတတောင် ကအန်အလ ဒေသ,,needs_review
+255,MM253,Pyay Ayeyarwady Riverfront,Pyay Ayeyarwady Riverfront,ပြည် အေးအေယရဝဒယ မြစ်ကမ်းဘေး,,needs_review
+256,MM254,Taungoo Kanbawzathadi-era Heritage Sites,Taungoo Kanbawzathadi-era Heritage Sites,တောင်ငူ ကနဘဝဇအသဒအီ-အေရ အမွေအနှစ် စအီတအေစ,,needs_review
+257,MM255,Taungoo Shwesandaw Pagoda,Taungoo Shwesandaw Pagoda,တောင်ငူ ရွှေဆန်ဒဝ ဘုရား,,needs_review
+258,MM256,Meiktila Lake,Meiktila Lake,မအိကတအီလ ကန်,,needs_review
+259,MM257,Wundwin Lacquerware Workshops,Wundwin Lacquerware Workshops,ဝဦနဒဝင်း လကကွဦအေရဝရအေ အလုပ်ရုံများ,,needs_review
+260,MM258,Myingyan Riverside,Myingyan Riverside,မြင်းဂယန ရအီဗအေရစအီဒအေ,,needs_review
+261,MM259,Yamethin Colonial Heritage Area,Yamethin Colonial Heritage Area,ယမအေတဟအင်း ကအိုလအိုနအီအလ အမွေအနှစ် ဒေသ,,needs_review
+262,MM260,Mogok Gems Market,Mogok Gems Market,မိုးကုတ် ဂအေမစ ဈေး,,needs_review
+263,MM261,Kyaukse Shwe Tha Lyaung Pagoda,Kyaukse Shwe Tha Lyaung Pagoda,ကျောက်စအေ ရွှေ သ လယဦနဂ ဘုရား,,needs_review
+264,MM262,Shwebo Ancient City Wall,Shwebo Ancient City Wall,ရွှေဘို အန်ကအီအေနတ ကအီတယ ဝလလ,,needs_review
+265,MM263,Monywa Chindwin Riverfront,Monywa Chindwin Riverfront,မုံရွာ ကဟအင်းဒဝင်း မြစ်ကမ်းဘေး,,needs_review
+266,MM264,Kalewa Riverfront,Kalewa Riverfront,ကလေးဝ မြစ်ကမ်းဘေး,,needs_review
+267,MM265,Tamu Border Market,Tamu Border Market,တမူး ဘအိုရဒအေရ ဈေး,,needs_review
+268,MM266,Myitkyina Manau Ground,Myitkyina Manau Ground,မြစ်ကြီးနား မနဦ ဂရအိုဦနဒ,,needs_review
+269,MM267,Myitkyina Ayeyarwady Riverfront,Myitkyina Ayeyarwady Riverfront,မြစ်ကြီးနား အေးအေယရဝဒယ မြစ်ကမ်းဘေး,,needs_review
+270,MM268,Bhamo Old Town,Bhamo Old Town,ဗန်းမော် ဟောင်း မြို့,,needs_review
+271,MM269,Waingmaw Hot Springs,Waingmaw Hot Springs,ဝိုင်းမော် ဟအိုတ စပရအင်းဂစ,,needs_review
+272,MM270,Putao Trekking Gateway,Putao Trekking Gateway,ပူတာအို တရအေကကအင်းဂ ဂအတအေဝယ,,needs_review
+273,MM271,Falam Mountain Viewpoint,Falam Mountain Viewpoint,ဖလမ်း တောင် ရှုခင်းကြည့်နေရာ,,needs_review
+274,MM272,Mindat Market,Mindat Market,မင်းတပ် ဈေး,,needs_review
+275,MM273,Kanpetlet Orchid Trail,Kanpetlet Orchid Trail,ကန်ပက်လက် အိုရကဟအီဒ လမ်းကြောင်း,,needs_review
+276,MM274,Loikaw Cultural Museum,Loikaw Cultural Museum,လွိုင်ကော် ယဉ်ကျေးမှု ပြတိုက်,,needs_review
+277,MM275,Hpruso Mountain Viewpoint,Hpruso Mountain Viewpoint,ဖရူဆို တောင် ရှုခင်းကြည့်နေရာ,,needs_review
+278,MM276,Dawtamagyi Village,Dawtamagyi Village,ဒဝတမကြီး ရွာ,,needs_review
+279,MM277,Mawchi Mining Heritage Area,Mawchi Mining Heritage Area,မော်ကဟအီ မိနအင်းဂ အမွေအနှစ် ဒေသ,,needs_review
+280,MM278,Hpa-An Morning Market,Hpa-An Morning Market,ဘားအံ မိုရနအင်းဂ ဈေး,,needs_review
+281,MM279,Thanlwin River Sunset Point,Thanlwin River Sunset Point,သနလဝင်း မြစ် စဦနစအေတ ပအိုအင်းတ,,needs_review
+282,MM280,Thaton Cultural Heritage Area,Thaton Cultural Heritage Area,သထုံ ယဉ်ကျေးမှု အမွေအနှစ် ဒေသ,,needs_review
+283,MM281,Mawlamyine Central Market,Mawlamyine Central Market,မော်လမြိုင် ဗဟို ဈေး,,needs_review
+284,MM282,Mudon Traditional Weaving Area,Mudon Traditional Weaving Area,မုဒုံ တရဒအီတအီအိုနလ ဝေအဗအင်းဂ ဒေသ,,needs_review
+285,MM283,Kyaikkhami Coastal Viewpoint,Kyaikkhami Coastal Viewpoint,ကျိုက္ခမီ ကအိုအစတလ ရှုခင်းကြည့်နေရာ,,needs_review
+286,MM284,Pathein Riverfront,Pathein Riverfront,ပုသိမ် မြစ်ကမ်းဘေး,,needs_review
+287,MM285,Chaung Tha Fishing Village,Chaung Tha Fishing Village,ချောင်းသာ ဖအီစဟအင်းဂ ရွာ,,needs_review
+288,MM286,Ngwe Saung Fishing Village,Ngwe Saung Fishing Village,ငွေဆောင် ဖအီစဟအင်းဂ ရွာ,,needs_review
+289,MM287,Labutta Delta Landscape,Labutta Delta Landscape,လပွတ္တာ ဒအေလတ လနဒစကအပအေ,,needs_review
+290,MM288,Myeik Pearl Island Area,Myeik Pearl Island Area,မြိတ် ပအေအရလ ကျွန်း ဒေသ,,needs_review
+291,MM289,Kawthaung Maliwan Waterfall,Kawthaung Maliwan Waterfall,ကော့ဟဦနဂ မလအီဝန ရေတံခွန်,,needs_review
+292,MM290,Dawei Old Town,Dawei Old Town,ထားဝယ် ဟောင်း မြို့,,needs_review
+293,MM291,Palaw Coastal Village Area,Palaw Coastal Village Area,ပလဝ ကအိုအစတလ ရွာ ဒေသ,,needs_review
+294,MM292,Tachileik Shwedagon Pagoda,Tachileik Shwedagon Pagoda,တာချီလိတ် ရွှေတိဂုံ ဘုရား,,needs_review
+295,MM293,Tachileik Market,Tachileik Market,တာချီလိတ် ဈေး,,needs_review
+296,MM294,Kyaing Tong Maha Myat Muni,Kyaing Tong Maha Myat Muni,ကျိုင်းတုံ မဟ မြတ မဦနအီ,,needs_review
+297,MM295,Kyaing Tong Central Market,Kyaing Tong Central Market,ကျိုင်းတုံ ဗဟို ဈေး,,needs_review
+298,MM296,Mong La Lake,Mong La Lake,မိုင်းလား ကန်,,needs_review
+299,MM297,Mong Nai Lake,Mong Nai Lake,မိုင်းနိုင်း ကန်,,needs_review
+300,MM298,Nyaungshwe Cultural Museum,Nyaungshwe Cultural Museum,ညောင်ရွှေ ယဉ်ကျေးမှု ပြတိုက်,,needs_review
+301,MM299,Inle Floating Gardens,Inle Floating Gardens,အင်းလေး ဖလအိုအတင်ဂ ဂအရဒအေနစ,,needs_review
+302,MM300,Inle Silk Weaving Village,Inle Silk Weaving Village,အင်းလေး စအီလက ဝေအဗအင်းဂ ရွာ,,needs_review
+303,MM301,Taukkyan War Cemetery,Taukkyan War Cemetery,တဦကကျန ဝရ သင်္ချိုင်း,,needs_review
+304,MM302,Bogyoke Aung San Museum,Bogyoke Aung San Museum,ဘအိုဂယအိုကအေ အောင် ဆန် ပြတိုက်,,needs_review
+305,MM303,Kandawgyi Karaweik Palace,Kandawgyi Karaweik Palace,ကန်တော်ကြီး ကရဝေအီက နန်းတော်,,needs_review
+306,MM304,Yangon Chinatown (19th Street),Yangon Chinatown (19th Street),ရန်ကုန် ကဟအင်းအတအိုဝန တဟ စတရအေအေတ,,needs_review
+307,MM305,Nga Htat Gyi Buddha Temple,Nga Htat Gyi Buddha Temple,င ဟတတ ကြီး ဘဦဒဒဟ ဘုရားကျောင်း,,needs_review
+308,MM306,Maha Wizaya Pagoda,Maha Wizaya Pagoda,မဟ ဝအီဇအေးအ ဘုရား,,needs_review
+309,MM307,People's Park and Square,People's Park and Square,ပအေအိုပလေး စ ပန်းခြံ စကွဦအရအေ,,needs_review
+310,MM308,Dala Township Ferry & Village,Dala Township Ferry & Village,ဒလ တအိုဝနစဟအီပ ဖအေရရယ & ရွာ,,needs_review
+311,MM309,Twante Pottery Village,Twante Pottery Village,တွံတေး ပအိုတတအေရယ ရွာ,,needs_review
+312,MM310,Junction City Shopping Mall,Junction City Shopping Mall,ဂျဦနကတအီအိုန ကအီတယ စဟအိုပပအင်းဂ မလလ,,needs_review
+313,MM311,Yangon Central Railway Station,Yangon Central Railway Station,ရန်ကုန် ဗဟို ရအီလဝယ ဘူတာ,,needs_review
+314,MM312,Pansodan Street Colonial Quarter,Pansodan Street Colonial Quarter,ပနစအိုဒန စတရအေအေတ ကအိုလအိုနအီအလ ကွဦအရတအေရ,,needs_review
+315,MM313,Kyauktan Ye Le Pagoda Island,Kyauktan Ye Le Pagoda Island,ကျောက်တန်း ယအေ လေး ဘုရား ကျွန်း,,needs_review
+316,MM314,Thanlyin Kyaik Khauk Pagoda,Thanlyin Kyaik Khauk Pagoda,သန်လျင် ကျိုက် ခဦက ဘုရား,,needs_review
+317,MM315,Portuguese Church Ruins (Thanlyin),Portuguese Church Ruins (Thanlyin),ပအိုရတဦဂဦအေစအေ ကဟဦရကဟ ရဦအင်းစ သန်လျင်,,needs_review
+318,MM316,Mahamuni Museum & Galleries,Mahamuni Museum & Galleries,မဟာမုနိ ပြတိုက် & ဂအလလေးရအီအေစ,,needs_review
+319,MM317,Zegyo Market,Zegyo Market,ဇအေဂယအို ဈေး,,needs_review
+320,MM318,Jade Market (Mandalay),Jade Market (Mandalay),ဂျအဒအေ ဈေး မန္တလေး,,needs_review
+321,MM319,Sutaungpyei Pagoda (Mandalay Hill),Sutaungpyei Pagoda (Mandalay Hill),စဦတောင်ပယအိ ဘုရား မန္တလေး တောင်,,needs_review
+322,MM320,Ein Daw Yar Pagoda,Ein Daw Yar Pagoda,အိန ဒဝ ယရ ဘုရား,,needs_review
+323,MM321,Shwe In Bin Monastery,Shwe In Bin Monastery,ရွှေ ဘအင်း ဘုန်းကြီးကျောင်း,,needs_review
+324,MM322,Kyaung Taw Yar Shwe Kyaung,Kyaung Taw Yar Shwe Kyaung,ကျောင်း တော် ယရ ရွှေ ကျောင်း,,needs_review
+325,MM323,Amarapura Silk Weaving Workshops,Amarapura Silk Weaving Workshops,အမရပူရ စအီလက ဝေအဗအင်းဂ အလုပ်ရုံများ,,needs_review
+326,MM324,Yadana Sinme Pagoda Complex,Yadana Sinme Pagoda Complex,ယဒန စအင်းမအေ ဘုရား အဆောက်အအုံစု,,needs_review
+327,MM325,Lawkananda Pagoda (Bagan),Lawkananda Pagoda (Bagan),လဝကနနဒ ဘုရား ပုဂံ,,needs_review
+328,MM326,Manuha Temple,Manuha Temple,မနဦဟ ဘုရားကျောင်း,,needs_review
+329,MM327,Nanpaya Temple,Nanpaya Temple,နနပယ ဘုရားကျောင်း,,needs_review
+330,MM328,Gubyaukgyi Temple (Myinkaba),Gubyaukgyi Temple (Myinkaba),ဂဦဘယဦကကြီး ဘုရားကျောင်း မြင်းကဘ,,needs_review
+331,MM329,Mingalazedi Pagoda,Mingalazedi Pagoda,မိငလဇအေဒအီ ဘုရား,,needs_review
+332,MM330,Dhammayazika Pagoda,Dhammayazika Pagoda,ဒဟမမယဇအီက ဘုရား,,needs_review
+333,MM331,Bagan Archaeological Museum,Bagan Archaeological Museum,ပုဂံ အရကဟအေအိုလအိုဂအီကအလ ပြတိုက်,,needs_review
+334,MM332,Nyaung-U Mani Sithu Market,Nyaung-U Mani Sithu Market,ညောင်-ဦ မနအီ စအီတဟဦ ဈေး,,needs_review
+335,MM333,Myinkaba Lacquerware Workshops,Myinkaba Lacquerware Workshops,မြင်းကဘ လကကွဦအေရဝရအေ အလုပ်ရုံများ,,needs_review
+336,MM334,Mount Popa Viewpoint Resort Area,Mount Popa Viewpoint Resort Area,မိုဦနတ ပုပ္ပား ရှုခင်းကြည့်နေရာ ရအေစအိုရတ ဒေသ,,needs_review
+337,MM335,Anisakan Falls (Dat Taw Gyaint),Anisakan Falls (Dat Taw Gyaint),အန်အီဆကန ရေတံခွန် ဒတ တော် ဂယအင်းတ,,needs_review
+338,MM336,Purcell Tower (Pyin Oo Lwin),Purcell Tower (Pyin Oo Lwin),ပူရကအေလလ တအိုဝေရ ပြင်ဦးလွင်,,needs_review
+339,MM337,Pyin Oo Lwin Central Market,Pyin Oo Lwin Central Market,ပြင်ဦးလွင် ဗဟို ဈေး,,needs_review
+340,MM338,Governor's House (Pyin Oo Lwin),Governor's House (Pyin Oo Lwin),ဂအိုဗအေရနအိုရ စ ဟအိုဦစအေ ပြင်ဦးလွင်,,needs_review
+341,MM339,December Gardens (Pyin Oo Lwin),December Gardens (Pyin Oo Lwin),ဒအေကအေမဘအေရ ဂအရဒအေနစ ပြင်ဦးလွင်,,needs_review
+342,MM340,Mogok Viewpoint & Ruby Mines,Mogok Viewpoint & Ruby Mines,မိုးကုတ် ရှုခင်းကြည့်နေရာ & ရဦဘယ မိနအေစ,,needs_review
+343,MM341,Red Mountain Estate Vineyards,Red Mountain Estate Vineyards,ရအေဒ တောင် အေစတတအေ ဗအင်းအေယရဒစ,,needs_review
+344,MM342,Nyaungshwe Mingalar Market,Nyaungshwe Mingalar Market,ညောင်ရွှေ မိငလရ ဈေး,,needs_review
+345,MM343,Yadana Man Aung Pagoda (Nyaungshwe),Yadana Man Aung Pagoda (Nyaungshwe),ယဒန မန အောင် ဘုရား ညောင်ရွှေ,,needs_review
+346,MM344,Shwe Yan Pyay Monastery,Shwe Yan Pyay Monastery,ရွှေ ယန ပြည် ဘုန်းကြီးကျောင်း,,needs_review
+347,MM345,Inpawkhon Lotus & Silk Weaving,Inpawkhon Lotus & Silk Weaving,အင်းပဝကဟအိုန လအိုတဦစ & စအီလက ဝေအဗအင်းဂ,,needs_review
+348,MM346,Ywama Silverware & Floating Market,Ywama Silverware & Floating Market,ရွာမ စအီလဗအေရဝရအေ & ဖလအိုအတင်ဂ ဈေး,,needs_review
+349,MM347,Nampan Cheroot & Boat Workshops,Nampan Cheroot & Boat Workshops,နမပန ကဟအေရဦးတ & ဘအိုအတ အလုပ်ရုံများ,,needs_review
+350,MM348,Sagar (Samkar) Sunken Stupas,Sagar (Samkar) Sunken Stupas,ဆဂအရ ဆမကရ စဦနကအေန စတဦပစ,,needs_review
+351,MM349,Kalaw Myoma Market,Kalaw Myoma Market,ကလော မယအိုမ ဈေး,,needs_review
+352,MM350,Thein Taung Pagoda (Kalaw),Thein Taung Pagoda (Kalaw),တဟအိန တောင် ဘုရား ကလော,,needs_review
+353,MM351,Hnee Pagoda (Bamboo Buddha),Hnee Pagoda (Bamboo Buddha),ဟနအေအေ ဘုရား ဘမဘဦး ဘဦဒဒဟ,,needs_review
+354,MM352,Shwe U Min Cave Pagoda (Kalaw),Shwe U Min Cave Pagoda (Kalaw),ရွှေ ဦ မိန ဂူ ဘုရား ကလော,,needs_review
+355,MM353,Green Hill Valley Elephant Camp,Green Hill Valley Elephant Camp,ဂရအေအေန တောင် ဗအလလေးယ အေလေးပဟနတ ကအမပ,,needs_review
+356,MM354,Sulamani Pagoda (Taunggyi),Sulamani Pagoda (Taunggyi),ဆူလမဏိ ဘုရား တောင်ကြီး,,needs_review
+357,MM355,Taunggyi Myoma Market,Taunggyi Myoma Market,တောင်ကြီး မယအိုမ ဈေး,,needs_review
+358,MM356,Taunggyi Tazaungdaing Balloon Ground,Taunggyi Tazaungdaing Balloon Ground,တောင်ကြီး တဇအောင်ဒအင်းဂ ဘလလဦးန ဂရအိုဦနဒ,,needs_review
+359,MM357,Bawgyo Pagoda (Hsipaw),Bawgyo Pagoda (Hsipaw),ဘဝဂယအို ဘုရား သီပေါ,,needs_review
+360,MM358,Little Bagan (Hsipaw),Little Bagan (Hsipaw),လအီတတလေး ပုဂံ သီပေါ,,needs_review
+361,MM359,Dokhtawady River Sunset Point,Dokhtawady River Sunset Point,ဒအိုကထောအဒယ မြစ် စဦနစအေတ ပအိုအင်းတ,,needs_review
+362,MM360,Naung Tong Lake (Kyaing Tong),Naung Tong Lake (Kyaing Tong),နဦနဂ တအိုနဂ ကန် ကျိုင်းတုံ,,needs_review
+363,MM361,Standing Buddha (Kyaing Tong),Standing Buddha (Kyaing Tong),စတနဒင်ဂ ဘဦဒဒဟ ကျိုင်းတုံ,,needs_review
+364,MM362,Kyaing Tong Lacquerware Workshops,Kyaing Tong Lacquerware Workshops,ကျိုင်းတုံ လကကွဦအေရဝရအေ အလုပ်ရုံများ,,needs_review
+365,MM363,Wat Zom Kham Pagoda,Wat Zom Kham Pagoda,ဝတ ဇအိုမ ခမ ဘုရား,,needs_review
+366,MM364,Pindaya Traditional Umbrella Workshop,Pindaya Traditional Umbrella Workshop,ပင်းတယ တရဒအီတအီအိုနလ ဦမဘရအေလလ ဝအိုရကစဟအိုပ,,needs_review
+367,MM365,Boutaloke Lake (Pindaya),Boutaloke Lake (Pindaya),ဘအိုဦတလအိုကအေ ကန် ပင်းတယ,,needs_review
+368,MM366,Soon U Ponya Shin Pagoda,Soon U Ponya Shin Pagoda,စဦးန ဦ ပအိုည စဟအင်း ဘုရား,,needs_review
+369,MM367,U Min Thonze Pagoda (30 Caves),U Min Thonze Pagoda (30 Caves),ဦ မိန တဟအိုနဇအေ ဘုရား ဂူများ,,needs_review
+370,MM368,Sitagu International Buddhist Academy,Sitagu International Buddhist Academy,စအီတဂဦ အင်းတအေရနတအီအိုနလ ဘဦဒဒဟအီစတ အကအဒအေမယ,,needs_review
+371,MM369,Ywahtaung Silverware Village,Ywahtaung Silverware Village,ရွာဟတောင် စအီလဗအေရဝရအေ ရွာ,,needs_review
+372,MM370,Settawya Pagoda (Mingun),Settawya Pagoda (Mingun),စအေတတော်ယ ဘုရား မင်းကွန်း,,needs_review
+373,MM371,Myatheindan Pagoda Walkway,Myatheindan Pagoda Walkway,မြတဟအိနဒန ဘုရား ဝလကဝယ,,needs_review
+374,MM372,Kyaukka Shweguni Pagoda,Kyaukka Shweguni Pagoda,ကျောက်က ရွှေဂဦနအီ ဘုရား,,needs_review
+375,MM373,Monywa Night Market,Monywa Night Market,မုံရွာ နအီဂဟတ ဈေး,,needs_review
+376,MM374,Alaungdaw Kathapa Forest Trail,Alaungdaw Kathapa Forest Trail,အလဦနဂဒဝ ကသပ တော လမ်းကြောင်း,,needs_review
+377,MM375,Hanlin Pyu Ancient City,Hanlin Pyu Ancient City,ဟနလင် ပျူ အန်ကအီအေနတ ကအီတယ,,needs_review
+378,MM376,Shwegugale Pagoda,Shwegugale Pagoda,ရွှေဂဦဂအလေး ဘုရား,,needs_review
+379,MM377,Mahazedi Pagoda,Mahazedi Pagoda,မဟဇအေဒအီ ဘုရား,,needs_review
+380,MM378,Hintha Gon Pagoda,Hintha Gon Pagoda,ဟအင်းသ ဂအိုန ဘုရား,,needs_review
+381,MM379,Kalyani Ordination Hall,Kalyani Ordination Hall,ကလယနအီ အိုရဒင်အတအီအိုန ဟလလ,,needs_review
+382,MM380,Bago Myoma Market,Bago Myoma Market,ပဲခူး မယအိုမ ဈေး,,needs_review
+383,MM381,Sein Tha Lyaung Reclining Buddha,Sein Tha Lyaung Reclining Buddha,စိန် သ လယဦနဂ ရအေကလင်အင်းဂ ဘဦဒဒဟ,,needs_review
+384,MM382,Payagyi Pyu Stupa,Payagyi Pyu Stupa,ပယကြီး ပျူ စတဦပ,,needs_review
+385,MM383,Payama Pyu Stupa,Payama Pyu Stupa,ပယမ ပျူ စတဦပ,,needs_review
+386,MM384,Shwedaung Shwemyetman Pagoda,Shwedaung Shwemyetman Pagoda,ရွှေတောင် ရွှေမယအေတမန ဘုရား,,needs_review
+387,MM385,Taungoo Myasigon Pagoda,Taungoo Myasigon Pagoda,တောင်ငူ မြစအီဂအိုန ဘုရား,,needs_review
+388,MM386,Mawlamyine Strand Road,Mawlamyine Strand Road,မော်လမြိုင် စတရနဒ ရအိုအဒ,,needs_review
+389,MM387,Seindon Mibaya Kyaung,Seindon Mibaya Kyaung,စိန်ဒအိုန မိဘယ ကျောင်း,,needs_review
+390,MM388,U Zina Pagoda,U Zina Pagoda,ဦ ဇအင်းအ ဘုရား,,needs_review
+391,MM389,Mahamuni Pagoda (Mawlamyine),Mahamuni Pagoda (Mawlamyine),မဟာမုနိ ဘုရား မော်လမြိုင်,,needs_review
+392,MM390,Mon Cultural Museum,Mon Cultural Museum,မွန် ယဉ်ကျေးမှု ပြတိုက်,,needs_review
+393,MM391,Gaungse Kyun (Shampoo Island),Gaungse Kyun (Shampoo Island),ဂအောင်စအေ ကယဦန စဟမပဦး ကျွန်း,,needs_review
+394,MM392,Ywa Lut Pipe & Walking Stick Village,Ywa Lut Pipe & Walking Stick Village,ရွာ လဦတ ပအီပအေ & ဝလကအင်းဂ စတအီကက ရွာ,,needs_review
+395,MM393,Mudon Slate & Rubber Workshops,Mudon Slate & Rubber Workshops,မုဒုံ စလတအေ & ရဦဘဘအေရ အလုပ်ရုံများ,,needs_review
+396,MM394,Kyaikto Night Market,Kyaikto Night Market,ကျိုက်ထို နအီဂဟတ ဈေး,,needs_review
+397,MM395,Kinpun Base Camp Village,Kinpun Base Camp Village,ကင်ပွန်း ဘစအေ ကအမပ ရွာ,,needs_review
+398,MM396,Kyone Htaw Forest Waterfall,Kyone Htaw Forest Waterfall,ကယအိုနအေ ထော တော ရေတံခွန်,,needs_review
+399,MM397,Kyaung Rak Cave (Hpa-An),Kyaung Rak Cave (Hpa-An),ကျောင်း ရက ဂူ ဘားအံ,,needs_review
+400,MM398,Linno Cave (Bat Cave),Linno Cave (Bat Cave),လင်နအို ဂူ ဘတ ဂူ,,needs_review
+401,MM399,Taung Wine Mountain,Taung Wine Mountain,တောင် ဝင်းအေ တောင်,,needs_review
+402,MM400,Shwe Yin Myaw Pagoda,Shwe Yin Myaw Pagoda,ရွှေ ယင်း မြဝ ဘုရား,,needs_review
+403,MM401,Chit Thu Myaing Park,Chit Thu Myaing Park,ကဟအီတ တဟဦ မြအင်းဂ ပန်းခြံ,,needs_review
+404,MM402,Kan Thar Yar Lake (Hpa-An),Kan Thar Yar Lake (Hpa-An),ကန သာ ယရ ကန် ဘားအံ,,needs_review
+405,MM403,Kayin State Cultural Museum,Kayin State Cultural Museum,ကယင်း စတတအေ ယဉ်ကျေးမှု ပြတိုက်,,needs_review
+406,MM404,Mrauk-U Royal Palace Ruins,Mrauk-U Royal Palace Ruins,မြောက်ဦး ရအိုယလ နန်းတော် ရဦအင်းစ,,needs_review
+407,MM405,Ratanabon Pagoda,Ratanabon Pagoda,ရတနဘအိုန ဘုရား,,needs_review
+408,MM406,Sakya Man Aung Pagoda (Mrauk-U),Sakya Man Aung Pagoda (Mrauk-U),ဆကျ မန အောင် ဘုရား မြောက်ဦး,,needs_review
+409,MM407,Laymyethna Pagoda,Laymyethna Pagoda,လယမယအေတဟန ဘုရား,,needs_review
+410,MM408,Discovery Hill (Haridaung),Discovery Hill (Haridaung),ဒအီစကအိုဗအေရယ တောင် ဟရအီဒဦနဂ,,needs_review
+411,MM409,Ngapali Fishing Village (Jate Taw),Ngapali Fishing Village (Jate Taw),ငပလီ ဖအီစဟအင်းဂ ရွာ ဂျအတအေ တော်,,needs_review
+412,MM410,Nandaw Pagoda (Thandwe),Nandaw Pagoda (Thandwe),နနဒဝ ဘုရား သံတွဲ,,needs_review
+413,MM411,Sittwe Point & Lighthouse,Sittwe Point & Lighthouse,စစ်တွေ ပအိုအင်းတ & လအီဂဟတဟအိုဦစအေ,,needs_review
+414,MM412,Sittwe Central Fish Market,Sittwe Central Fish Market,စစ်တွေ ဗဟို ဖအီစဟ ဈေး,,needs_review
+415,MM413,Chaung Tha White Sand Island (Thae Phyu Kyun),Chaung Tha White Sand Island (Thae Phyu Kyun),ချောင်းသာ ဝဟအီတအေ ဆန်ဒ ကျွန်း သအေ ပဟယဦ ကယဦန,,needs_review
+416,MM414,Kyauk Maung Nama (Twin Rocks),Kyauk Maung Nama (Twin Rocks),ကျောက် မဦနဂ နမ တဝင်း ရအိုကကစ,,needs_review
+417,MM415,Ngwe Saung Lovers Island,Ngwe Saung Lovers Island,ငွေဆောင် လအိုဗအေရစ ကျွန်း,,needs_review
+418,MM416,Ngwe Saung Elephant Camp,Ngwe Saung Elephant Camp,ငွေဆောင် အေလေးပဟနတ ကအမပ,,needs_review
+419,MM417,Pathein Night Market,Pathein Night Market,ပုသိမ် နအီဂဟတ ဈေး,,needs_review
+420,MM418,Tagaung Min Pagoda (Pathein),Tagaung Min Pagoda (Pathein),တဂအောင် မိန ဘုရား ပုသိမ်,,needs_review
+421,MM419,Dawei Central Market,Dawei Central Market,ထားဝယ် ဗဟို ဈေး,,needs_review
+422,MM420,Shin Mokhti Pagoda,Shin Mokhti Pagoda,စဟအင်း မိုကဟတအီ ဘုရား,,needs_review
+423,MM421,Myaw Yit Pagoda (Dawei),Myaw Yit Pagoda (Dawei),မြဝ ယအီတ ဘုရား ထားဝယ်,,needs_review
+424,MM422,Grandfather Beach (Po Po Kyauk),Grandfather Beach (Po Po Kyauk),ဂရနဒဖအတဟအေရ ကမ်းခြေ ပအို ပအို ကျောက်,,needs_review
+425,MM423,San Maria Bay,San Maria Bay,ဆန် မရအီအ ဘယ,,needs_review
+426,MM424,Myeik Seafood Night Market,Myeik Seafood Night Market,မြိတ် စအေအဖဦးဒ နအီဂဟတ ဈေး,,needs_review
+427,MM425,Pahtaw Pahtet Island,Pahtaw Pahtet Island,ပထော ပဟတအေတ ကျွန်း,,needs_review
+428,MM426,Nyaung Oo Phee Island,Nyaung Oo Phee Island,ညောင် ဦး ပဟအေအေ ကျွန်း,,needs_review
+429,MM427,Cocks Comb Island (Emerald Heart),Cocks Comb Island (Emerald Heart),ကအိုကကစ ကအိုမဘ ကျွန်း အေမအေရလဒ ဟအေအရတ,,needs_review
+430,MM428,Victoria Point (Kawthaung),Victoria Point (Kawthaung),ဗအီကတအိုရအီအ ပအိုအင်းတ ကော့ဟဦနဂ,,needs_review
+431,MM429,Naypyidaw Pagoda Museum,Naypyidaw Pagoda Museum,နေပြည်တော် ဘုရား ပြတိုက်,,needs_review
+432,MM430,White Elephant House (Naypyidaw),White Elephant House (Naypyidaw),ဝဟအီတအေ အေလေးပဟနတ ဟအိုဦစအေ နေပြည်တော်,,needs_review
+433,MM431,Naypyidaw Herbal Garden,Naypyidaw Herbal Garden,နေပြည်တော် ဟအေရဘလ ဥယျာဉ်,,needs_review
+434,MM432,Junction Centre Naypyidaw,Junction Centre Naypyidaw,ဂျဦနကတအီအိုန ကအေနတရအေ နေပြည်တော်,,needs_review
+435,MM433,Ngalaik Lake Resort & Dam,Ngalaik Lake Resort & Dam,ငလအီက ကန် ရအေစအိုရတ & ဒမ,,needs_review
+436,MM434,Nagayon Pagoda (Salay),Nagayon Pagoda (Salay),နဂအေးအိုန ဘုရား စလေ,,needs_review
+437,MM435,Man Paya Lacquer Buddha,Man Paya Lacquer Buddha,မန ပယ လကကွဦအေရ ဘဦဒဒဟ,,needs_review
+438,MM436,Shinbin Maha Laba Man Paya,Shinbin Maha Laba Man Paya,စဟအင်းဘအင်း မဟ လဘ မန ပယ,,needs_review
+439,MM437,Magway Riverfront Promenade,Magway Riverfront Promenade,မကွေး မြစ်ကမ်းဘေး လမ်းလျှောက်လမ်း,,needs_review
+440,MM438,Naga Pwet Taung (Mud Volcanoes),Naga Pwet Taung (Mud Volcanoes),နဂအ ပဝေတ တောင် မဦဒ ဗအိုလကအန်အိုအေစ,,needs_review
+441,MM439,Lower Shwe Settaw Pagoda,Lower Shwe Settaw Pagoda,လအိုဝေရ ရွှေ စအေတတော် ဘုရား,,needs_review
+442,MM440,Upper Shwe Settaw Pagoda,Upper Shwe Settaw Pagoda,ဦပပအေရ ရွှေ စအေတတော် ဘုရား,,needs_review
+443,MM441,Myitkyina Central Market,Myitkyina Central Market,မြစ်ကြီးနား ဗဟို ဈေး,,needs_review
+444,MM442,Hsu Taung Pye Pagoda (Myitkyina),Hsu Taung Pye Pagoda (Myitkyina),ဟစဦ တောင် ပယအေ ဘုရား မြစ်ကြီးနား,,needs_review
+445,MM443,Jaw Bum Hill Viewpoint,Jaw Bum Hill Viewpoint,ဂျအဝ ဘဦမ တောင် ရှုခင်းကြည့်နေရာ,,needs_review
+446,MM444,Shwe Myintzu Pagoda (Indawgyi),Shwe Myintzu Pagoda (Indawgyi),ရွှေ မြင်းတဇဦ ဘုရား အင်းတော်ကြီး,,needs_review
+447,MM445,Putao Mulashidi Suspension Bridge,Putao Mulashidi Suspension Bridge,ပူတာအို မဦလစဟအီဒအီ စဦစပအေနစအီအိုန တံတား,,needs_review
+448,MM446,Kaungmulon Pagoda (Putao),Kaungmulon Pagoda (Putao),ကဦနဂမဦလအိုန ဘုရား ပူတာအို,,needs_review
+449,MM447,Kanpetlet Traditional Chin Villages,Kanpetlet Traditional Chin Villages,ကန်ပက်လက် တရဒအီတအီအိုနလ ကဟအင်း ဗအီလလဂအေစ,,needs_review
+450,MM448,Mindat Old Town & Traditional Houses,Mindat Old Town & Traditional Houses,မင်းတပ် ဟောင်း မြို့ & တရဒအီတအီအိုနလ ဟအိုဦစအေစ,,needs_review
+451,MM449,Bongtila Waterfall,Bongtila Waterfall,ဘအိုနဂတအီလ ရေတံခွန်,,needs_review
+452,MM450,Mount Rung Viewpoint,Mount Rung Viewpoint,မိုဦနတ ရဦနဂ ရှုခင်းကြည့်နေရာ,,needs_review
+453,MM451,Kennedy Peak (Len Nupa),Kennedy Peak (Len Nupa),ကအေနနအေဒယ ပအေအက လေးန နဦပ,,needs_review
+454,MM452,Panpet Kayan Villages,Panpet Kayan Villages,ပနပအေတ ကယန်း ဗအီလလဂအေစ,,needs_review
+455,MM453,Kyet Cave (Bat Cave Loikaw),Kyet Cave (Bat Cave Loikaw),ကယအေတ ဂူ ဘတ ဂူ လွိုင်ကော်,,needs_review
+456,MM454,Kayah State Cultural Festival Ground,Kayah State Cultural Festival Ground,ကယဟ စတတအေ ယဉ်ကျေးမှု ဖအေစတအီဗအလ ဂရအိုဦနဒ,,needs_review
+457,MM455,Htee Pwint Kan (Umbrella Pond),Htee Pwint Kan (Umbrella Pond),ဟတအေအေ ပဝင်းတ ကန ဦမဘရအေလလ ပအိုနဒ,,needs_review
+458,MM456,Thiri Mingalar Market (Loikaw),Thiri Mingalar Market (Loikaw),တဟအီရအီ မိငလရ ဈေး လွိုင်ကော်,,needs_review
+459,MM457,Yangon Shwezigon Pagoda,Yangon Shwezigon Pagoda,ရန်ကုန် ရွှေစည်းခုံ ဘုရား,,needs_review
+460,MM458,Thanlyin Shwezigon Pagoda,Thanlyin Shwezigon Pagoda,သန်လျင် ရွှေစည်းခုံ ဘုရား,,needs_review
+461,MM459,Kyauktan Shwezigon Pagoda,Kyauktan Shwezigon Pagoda,ကျောက်တန်း ရွှေစည်းခုံ ဘုရား,,needs_review
+462,MM460,Twante Shwezigon Pagoda,Twante Shwezigon Pagoda,တွံတေး ရွှေစည်းခုံ ဘုရား,,needs_review
+463,MM461,Hlegu Shwezigon Pagoda,Hlegu Shwezigon Pagoda,လှည်းကူး ရွှေစည်းခုံ ဘုရား,,needs_review
+464,MM462,Taikkyi Shwezigon Pagoda,Taikkyi Shwezigon Pagoda,တိုက်ကြီး ရွှေစည်းခုံ ဘုရား,,needs_review
+465,MM463,Hmawbi Shwezigon Pagoda,Hmawbi Shwezigon Pagoda,မှော်ဘီ ရွှေစည်းခုံ ဘုရား,,needs_review
+466,MM464,Insein Shwezigon Pagoda,Insein Shwezigon Pagoda,အင်းစိန် ရွှေစည်းခုံ ဘုရား,,needs_review
+467,MM465,Mingaladon Shwezigon Pagoda,Mingaladon Shwezigon Pagoda,မင်္ဂလာဒုံ ရွှေစည်းခုံ ဘုရား,,needs_review
+468,MM466,Dala Shwezigon Pagoda,Dala Shwezigon Pagoda,ဒလ ရွှေစည်းခုံ ဘုရား,,needs_review
+469,MM467,Mandalay Shwezigon Pagoda,Mandalay Shwezigon Pagoda,မန္တလေး ရွှေစည်းခုံ ဘုရား,,needs_review
+470,MM468,Amarapura Shwezigon Pagoda,Amarapura Shwezigon Pagoda,အမရပူရ ရွှေစည်းခုံ ဘုရား,,needs_review
+471,MM469,Inwa Shwezigon Pagoda,Inwa Shwezigon Pagoda,အင်းဝ ရွှေစည်းခုံ ဘုရား,,needs_review
+472,MM470,Pyin Oo Lwin Shwezigon Pagoda,Pyin Oo Lwin Shwezigon Pagoda,ပြင်ဦးလွင် ရွှေစည်းခုံ ဘုရား,,needs_review
+473,MM471,Bagan Shwezigon Pagoda,Bagan Shwezigon Pagoda,ပုဂံ ရွှေစည်းခုံ ဘုရား,,needs_review
+474,MM472,Kyaukpadaung Shwezigon Pagoda,Kyaukpadaung Shwezigon Pagoda,ကျောက်ပဒဦနဂ ရွှေစည်းခုံ ဘုရား,,needs_review
+475,MM473,Mogok Shwezigon Pagoda,Mogok Shwezigon Pagoda,မိုးကုတ် ရွှေစည်းခုံ ဘုရား,,needs_review
+476,MM474,Kyaukse Shwezigon Pagoda,Kyaukse Shwezigon Pagoda,ကျောက်စအေ ရွှေစည်းခုံ ဘုရား,,needs_review
+477,MM475,Meiktila Shwezigon Pagoda,Meiktila Shwezigon Pagoda,မအိကတအီလ ရွှေစည်းခုံ ဘုရား,,needs_review
+478,MM476,Myingyan Shwezigon Pagoda,Myingyan Shwezigon Pagoda,မြင်းဂယန ရွှေစည်းခုံ ဘုရား,,needs_review
+479,MM477,Yamethin Shwezigon Pagoda,Yamethin Shwezigon Pagoda,ယမအေတဟအင်း ရွှေစည်းခုံ ဘုရား,,needs_review
+480,MM478,Pyawbwe Shwezigon Pagoda,Pyawbwe Shwezigon Pagoda,ပယဝဘွဲ ရွှေစည်းခုံ ဘုရား,,needs_review
+481,MM479,Nyaung-U Shwezigon Pagoda,Nyaung-U Shwezigon Pagoda,ညောင်-ဦ ရွှေစည်းခုံ ဘုရား,,needs_review
+482,MM480,Taunggyi Shwezigon Pagoda,Taunggyi Shwezigon Pagoda,တောင်ကြီး ရွှေစည်းခုံ ဘုရား,,needs_review
+483,MM481,Nyaungshwe Shwezigon Pagoda,Nyaungshwe Shwezigon Pagoda,ညောင်ရွှေ ရွှေစည်းခုံ ဘုရား,,needs_review
+484,MM482,Inle Lake Shwezigon Pagoda,Inle Lake Shwezigon Pagoda,အင်းလေး ကန် ရွှေစည်းခုံ ဘုရား,,needs_review
+485,MM483,Kalaw Shwezigon Pagoda,Kalaw Shwezigon Pagoda,ကလော ရွှေစည်းခုံ ဘုရား,,needs_review
+486,MM484,Pindaya Shwezigon Pagoda,Pindaya Shwezigon Pagoda,ပင်းတယ ရွှေစည်းခုံ ဘုရား,,needs_review
+487,MM485,Aungban Shwezigon Pagoda,Aungban Shwezigon Pagoda,အောင်ပန်း ရွှေစည်းခုံ ဘုရား,,needs_review
+488,MM486,Hsipaw Shwezigon Pagoda,Hsipaw Shwezigon Pagoda,သီပေါ ရွှေစည်းခုံ ဘုရား,,needs_review
+489,MM487,Kyaukme Shwezigon Pagoda,Kyaukme Shwezigon Pagoda,ကျောက်မဲ ရွှေစည်းခုံ ဘုရား,,needs_review
+490,MM488,Lashio Shwezigon Pagoda,Lashio Shwezigon Pagoda,လားရှိုး ရွှေစည်းခုံ ဘုရား,,needs_review
+491,MM489,Muse Shwezigon Pagoda,Muse Shwezigon Pagoda,မူဆယ် ရွှေစည်းခုံ ဘုရား,,needs_review
+492,MM490,Kyaing Tong Shwezigon Pagoda,Kyaing Tong Shwezigon Pagoda,ကျိုင်းတုံ ရွှေစည်းခုံ ဘုရား,,needs_review
+493,MM491,Tachileik Shwezigon Pagoda,Tachileik Shwezigon Pagoda,တာချီလိတ် ရွှေစည်းခုံ ဘုရား,,needs_review
+494,MM492,Loilem Shwezigon Pagoda,Loilem Shwezigon Pagoda,လွိုင်လင် ရွှေစည်းခုံ ဘုရား,,needs_review
+495,MM493,Namhsan Shwezigon Pagoda,Namhsan Shwezigon Pagoda,နမ့်ဆန် ရွှေစည်းခုံ ဘုရား,,needs_review
+496,MM494,Ywangan Shwezigon Pagoda,Ywangan Shwezigon Pagoda,ရွာငံ ရွှေစည်းခုံ ဘုရား,,needs_review
+497,MM495,Sagaing Shwezigon Pagoda,Sagaing Shwezigon Pagoda,စစ်ကိုင်း ရွှေစည်းခုံ ဘုရား,,needs_review
+498,MM496,Mingun Shwezigon Pagoda,Mingun Shwezigon Pagoda,မင်းကွန်း ရွှေစည်းခုံ ဘုရား,,needs_review
+499,MM497,Monywa Shwezigon Pagoda,Monywa Shwezigon Pagoda,မုံရွာ ရွှေစည်းခုံ ဘုရား,,needs_review
+500,MM498,Shwebo Shwezigon Pagoda,Shwebo Shwezigon Pagoda,ရွှေဘို ရွှေစည်းခုံ ဘုရား,,needs_review
+501,MM499,Katha Shwezigon Pagoda,Katha Shwezigon Pagoda,ကသာ ရွှေစည်းခုံ ဘုရား,,needs_review
+502,MM500,Kalay Shwezigon Pagoda,Kalay Shwezigon Pagoda,ကလေး ရွှေစည်းခုံ ဘုရား,,needs_review
+503,MM501,Kalewa Shwezigon Pagoda,Kalewa Shwezigon Pagoda,ကလေးဝ ရွှေစည်းခုံ ဘုရား,,needs_review
+504,MM502,Tamu Shwezigon Pagoda,Tamu Shwezigon Pagoda,တမူး ရွှေစည်းခုံ ဘုရား,,needs_review
+505,MM503,Kanbalu Shwezigon Pagoda,Kanbalu Shwezigon Pagoda,ကန့်ဘလူ ရွှေစည်းခုံ ဘုရား,,needs_review
+506,MM504,Ye-U Shwezigon Pagoda,Ye-U Shwezigon Pagoda,ရေဦး ရွှေစည်းခုံ ဘုရား,,needs_review
+507,MM505,Yinmabin Shwezigon Pagoda,Yinmabin Shwezigon Pagoda,ယင်းမာပင် ရွှေစည်းခုံ ဘုရား,,needs_review
+508,MM506,Bago Shwezigon Pagoda,Bago Shwezigon Pagoda,ပဲခူး ရွှေစည်းခုံ ဘုရား,,needs_review
+509,MM507,Pyay Shwezigon Pagoda,Pyay Shwezigon Pagoda,ပြည် ရွှေစည်းခုံ ဘုရား,,needs_review
+510,MM508,Taungoo Shwezigon Pagoda,Taungoo Shwezigon Pagoda,တောင်ငူ ရွှေစည်းခုံ ဘုရား,,needs_review
+511,MM509,Nyaunglebin Shwezigon Pagoda,Nyaunglebin Shwezigon Pagoda,ညောင်လေးပင် ရွှေစည်းခုံ ဘုရား,,needs_review
+512,MM510,Pyu Shwezigon Pagoda,Pyu Shwezigon Pagoda,ပျူ ရွှေစည်းခုံ ဘုရား,,needs_review
+513,MM511,Thayarwaddy Shwezigon Pagoda,Thayarwaddy Shwezigon Pagoda,သာယာဝတီ ရွှေစည်းခုံ ဘုရား,,needs_review
+514,MM512,Letpadan Shwezigon Pagoda,Letpadan Shwezigon Pagoda,လက်ပံတန်း ရွှေစည်းခုံ ဘုရား,,needs_review
+515,MM513,Gyobingauk Shwezigon Pagoda,Gyobingauk Shwezigon Pagoda,ကြို့ပင်ကောက် ရွှေစည်းခုံ ဘုရား,,needs_review
+516,MM514,Shwedaung Shwezigon Pagoda,Shwedaung Shwezigon Pagoda,ရွှေတောင် ရွှေစည်းခုံ ဘုရား,,needs_review
+517,MM515,Waw Shwezigon Pagoda,Waw Shwezigon Pagoda,ဝေါ ရွှေစည်းခုံ ဘုရား,,needs_review
+518,MM516,Mawlamyine Shwezigon Pagoda,Mawlamyine Shwezigon Pagoda,မော်လမြိုင် ရွှေစည်းခုံ ဘုရား,,needs_review
+519,MM517,Kyaikto Shwezigon Pagoda,Kyaikto Shwezigon Pagoda,ကျိုက်ထို ရွှေစည်းခုံ ဘုရား,,needs_review
+520,MM518,Kinpun Shwezigon Pagoda,Kinpun Shwezigon Pagoda,ကင်ပွန်း ရွှေစည်းခုံ ဘုရား,,needs_review
+521,MM519,Thaton Shwezigon Pagoda,Thaton Shwezigon Pagoda,သထုံ ရွှေစည်းခုံ ဘုရား,,needs_review
+522,MM520,Mudon Shwezigon Pagoda,Mudon Shwezigon Pagoda,မုဒုံ ရွှေစည်းခုံ ဘုရား,,needs_review
+523,MM521,Thanbyuzayat Shwezigon Pagoda,Thanbyuzayat Shwezigon Pagoda,သံဖြူဇရပ် ရွှေစည်းခုံ ဘုရား,,needs_review
+524,MM522,Kyaikkhami Shwezigon Pagoda,Kyaikkhami Shwezigon Pagoda,ကျိုက္ခမီ ရွှေစည်းခုံ ဘုရား,,needs_review
+525,MM523,Kyaikmaraw Shwezigon Pagoda,Kyaikmaraw Shwezigon Pagoda,ကျိုက်မရော ရွှေစည်းခုံ ဘုရား,,needs_review
+526,MM524,Ye Shwezigon Pagoda,Ye Shwezigon Pagoda,ယအေ ရွှေစည်းခုံ ဘုရား,,needs_review
+527,MM525,Bilin Shwezigon Pagoda,Bilin Shwezigon Pagoda,ဘီးလင်း ရွှေစည်းခုံ ဘုရား,,needs_review
+528,MM526,Hpa-An Shwezigon Pagoda,Hpa-An Shwezigon Pagoda,ဘားအံ ရွှေစည်းခုံ ဘုရား,,needs_review
+529,MM527,Myawaddy Shwezigon Pagoda,Myawaddy Shwezigon Pagoda,မြဝတီ ရွှေစည်းခုံ ဘုရား,,needs_review
+530,MM528,Kawkareik Shwezigon Pagoda,Kawkareik Shwezigon Pagoda,ကော့ကရိတ် ရွှေစည်းခုံ ဘုရား,,needs_review
+531,MM529,Thandaunggyi Shwezigon Pagoda,Thandaunggyi Shwezigon Pagoda,သနဒဦနဂကြီး ရွှေစည်းခုံ ဘုရား,,needs_review
+532,MM530,Hlaingbwe Shwezigon Pagoda,Hlaingbwe Shwezigon Pagoda,လှိုင်းဘွဲ့ ရွှေစည်းခုံ ဘုရား,,needs_review
+533,MM531,Kyainseikgyi Shwezigon Pagoda,Kyainseikgyi Shwezigon Pagoda,ကျိုင်းဆိပ်ကြီး ရွှေစည်းခုံ ဘုရား,,needs_review
+534,MM532,Sittwe Shwezigon Pagoda,Sittwe Shwezigon Pagoda,စစ်တွေ ရွှေစည်းခုံ ဘုရား,,needs_review
+535,MM533,Mrauk-U Shwezigon Pagoda,Mrauk-U Shwezigon Pagoda,မြောက်ဦး ရွှေစည်းခုံ ဘုရား,,needs_review
+536,MM534,Thandwe Shwezigon Pagoda,Thandwe Shwezigon Pagoda,သံတွဲ ရွှေစည်းခုံ ဘုရား,,needs_review
+537,MM535,Kyaukpyu Shwezigon Pagoda,Kyaukpyu Shwezigon Pagoda,ကျောက်ဖြူ ရွှေစည်းခုံ ဘုရား,,needs_review
+538,MM536,Taungup Shwezigon Pagoda,Taungup Shwezigon Pagoda,တောင်ကုတ် ရွှေစည်းခုံ ဘုရား,,needs_review
+539,MM537,Gwa Shwezigon Pagoda,Gwa Shwezigon Pagoda,ဂွ ရွှေစည်းခုံ ဘုရား,,needs_review
+540,MM538,Kyauktaw Shwezigon Pagoda,Kyauktaw Shwezigon Pagoda,ကျောက်တော် ရွှေစည်းခုံ ဘုရား,,needs_review
+541,MM539,Minbya Shwezigon Pagoda,Minbya Shwezigon Pagoda,မင်းပြား ရွှေစည်းခုံ ဘုရား,,needs_review
+542,MM540,Manaung Shwezigon Pagoda,Manaung Shwezigon Pagoda,မာန်အောင် ရွှေစည်းခုံ ဘုရား,,needs_review
+543,MM541,Pathein Shwezigon Pagoda,Pathein Shwezigon Pagoda,ပုသိမ် ရွှေစည်းခုံ ဘုရား,,needs_review
+544,MM542,Chaung Tha Shwezigon Pagoda,Chaung Tha Shwezigon Pagoda,ချောင်းသာ ရွှေစည်းခုံ ဘုရား,,needs_review
+545,MM543,Ngwe Saung Shwezigon Pagoda,Ngwe Saung Shwezigon Pagoda,ငွေဆောင် ရွှေစည်းခုံ ဘုရား,,needs_review
+546,MM544,Myaungmya Shwezigon Pagoda,Myaungmya Shwezigon Pagoda,မြောင်းမြ ရွှေစည်းခုံ ဘုရား,,needs_review
+547,MM545,Bogale Shwezigon Pagoda,Bogale Shwezigon Pagoda,ဘိုကလေး ရွှေစည်းခုံ ဘုရား,,needs_review
+548,MM546,Maubin Shwezigon Pagoda,Maubin Shwezigon Pagoda,မအူပင် ရွှေစည်းခုံ ဘုရား,,needs_review
+549,MM547,Hinthada Shwezigon Pagoda,Hinthada Shwezigon Pagoda,ဟင်္သာတ ရွှေစည်းခုံ ဘုရား,,needs_review
+550,MM548,Pyapon Shwezigon Pagoda,Pyapon Shwezigon Pagoda,ဖျာပုံ ရွှေစည်းခုံ ဘုရား,,needs_review
+551,MM549,Labutta Shwezigon Pagoda,Labutta Shwezigon Pagoda,လပွတ္တာ ရွှေစည်းခုံ ဘုရား,,needs_review
+552,MM550,Ngaputaw Shwezigon Pagoda,Ngaputaw Shwezigon Pagoda,ငပုတော ရွှေစည်းခုံ ဘုရား,,needs_review
+553,MM551,Dawei Shwezigon Pagoda,Dawei Shwezigon Pagoda,ထားဝယ် ရွှေစည်းခုံ ဘုရား,,needs_review
+554,MM552,Myeik Shwezigon Pagoda,Myeik Shwezigon Pagoda,မြိတ် ရွှေစည်းခုံ ဘုရား,,needs_review
+555,MM553,Kawthoung Shwezigon Pagoda,Kawthoung Shwezigon Pagoda,ကော့သောင်း ရွှေစည်းခုံ ဘုရား,,needs_review
+556,MM554,Bokpyin Shwezigon Pagoda,Bokpyin Shwezigon Pagoda,ဘအိုကပယင်း ရွှေစည်းခုံ ဘုရား,,needs_review
+557,MM555,Palaw Shwezigon Pagoda,Palaw Shwezigon Pagoda,ပလဝ ရွှေစည်းခုံ ဘုရား,,needs_review
+558,MM556,Thayetchaung Shwezigon Pagoda,Thayetchaung Shwezigon Pagoda,သယအေတကဟဦနဂ ရွှေစည်းခုံ ဘုရား,,needs_review
+559,MM557,Yebyu Shwezigon Pagoda,Yebyu Shwezigon Pagoda,ရေဖြူ ရွှေစည်းခုံ ဘုရား,,needs_review
+560,MM558,Naypyidaw Shwezigon Pagoda,Naypyidaw Shwezigon Pagoda,နေပြည်တော် ရွှေစည်းခုံ ဘုရား,,needs_review
+561,MM559,Pyinmana Shwezigon Pagoda,Pyinmana Shwezigon Pagoda,ပျဉ်းမနား ရွှေစည်းခုံ ဘုရား,,needs_review
+562,MM560,Lewe Shwezigon Pagoda,Lewe Shwezigon Pagoda,လယ်ဝေး ရွှေစည်းခုံ ဘုရား,,needs_review
+563,MM561,Tatkon Shwezigon Pagoda,Tatkon Shwezigon Pagoda,တပ်ကုန်း ရွှေစည်းခုံ ဘုရား,,needs_review
+564,MM562,Magway Shwezigon Pagoda,Magway Shwezigon Pagoda,မကွေး ရွှေစည်းခုံ ဘုရား,,needs_review
+565,MM563,Minbu Shwezigon Pagoda,Minbu Shwezigon Pagoda,မင်းဘူး ရွှေစည်းခုံ ဘုရား,,needs_review
+566,MM564,Salay Shwezigon Pagoda,Salay Shwezigon Pagoda,စလေ ရွှေစည်းခုံ ဘုရား,,needs_review
+567,MM565,Pakokku Shwezigon Pagoda,Pakokku Shwezigon Pagoda,ပခုက္ကူ ရွှေစည်းခုံ ဘုရား,,needs_review
+568,MM566,Chauk Shwezigon Pagoda,Chauk Shwezigon Pagoda,ချောက် ရွှေစည်းခုံ ဘုရား,,needs_review
+569,MM567,Yenangyaung Shwezigon Pagoda,Yenangyaung Shwezigon Pagoda,ရေနံချောင်း ရွှေစည်းခုံ ဘုရား,,needs_review
+570,MM568,Taungdwingyi Shwezigon Pagoda,Taungdwingyi Shwezigon Pagoda,တောင်တွင်းကြီး ရွှေစည်းခုံ ဘုရား,,needs_review
+571,MM569,Aunglan Shwezigon Pagoda,Aunglan Shwezigon Pagoda,အောင်လံ ရွှေစည်းခုံ ဘုရား,,needs_review
+572,MM570,Thayet Shwezigon Pagoda,Thayet Shwezigon Pagoda,သရက် ရွှေစည်းခုံ ဘုရား,,needs_review
+573,MM571,Gangaw Shwezigon Pagoda,Gangaw Shwezigon Pagoda,ဂန့်ဂေါ ရွှေစည်းခုံ ဘုရား,,needs_review
+574,MM572,Myitkyina Shwezigon Pagoda,Myitkyina Shwezigon Pagoda,မြစ်ကြီးနား ရွှေစည်းခုံ ဘုရား,,needs_review
+575,MM573,Putao Shwezigon Pagoda,Putao Shwezigon Pagoda,ပူတာအို ရွှေစည်းခုံ ဘုရား,,needs_review
+576,MM574,Bhamo Shwezigon Pagoda,Bhamo Shwezigon Pagoda,ဗန်းမော် ရွှေစည်းခုံ ဘုရား,,needs_review
+577,MM575,Mohnyin Shwezigon Pagoda,Mohnyin Shwezigon Pagoda,မိုးညှင်း ရွှေစည်းခုံ ဘုရား,,needs_review
+578,MM576,Mogaung Shwezigon Pagoda,Mogaung Shwezigon Pagoda,မိုးကောင်း ရွှေစည်းခုံ ဘုရား,,needs_review
+579,MM577,Hpakant Shwezigon Pagoda,Hpakant Shwezigon Pagoda,ဖားကန့် ရွှေစည်းခုံ ဘုရား,,needs_review
+580,MM578,Waingmaw Shwezigon Pagoda,Waingmaw Shwezigon Pagoda,ဝိုင်းမော် ရွှေစည်းခုံ ဘုရား,,needs_review
+581,MM579,Tanai Shwezigon Pagoda,Tanai Shwezigon Pagoda,တနိုင်း ရွှေစည်းခုံ ဘုရား,,needs_review
+582,MM580,Hakha Shwezigon Pagoda,Hakha Shwezigon Pagoda,ဟားခါး ရွှေစည်းခုံ ဘုရား,,needs_review
+583,MM581,Falam Shwezigon Pagoda,Falam Shwezigon Pagoda,ဖလမ်း ရွှေစည်းခုံ ဘုရား,,needs_review
+584,MM582,Mindat Shwezigon Pagoda,Mindat Shwezigon Pagoda,မင်းတပ် ရွှေစည်းခုံ ဘုရား,,needs_review
+585,MM583,Kanpetlet Shwezigon Pagoda,Kanpetlet Shwezigon Pagoda,ကန်ပက်လက် ရွှေစည်းခုံ ဘုရား,,needs_review
+586,MM584,Tedim Shwezigon Pagoda,Tedim Shwezigon Pagoda,တီးတိန် ရွှေစည်းခုံ ဘုရား,,needs_review
+587,MM585,Matupi Shwezigon Pagoda,Matupi Shwezigon Pagoda,မတူပီ ရွှေစည်းခုံ ဘုရား,,needs_review
+588,MM586,Tonzang Shwezigon Pagoda,Tonzang Shwezigon Pagoda,တွန်းဇံ ရွှေစည်းခုံ ဘုရား,,needs_review
+589,MM587,Loikaw Shwezigon Pagoda,Loikaw Shwezigon Pagoda,လွိုင်ကော် ရွှေစည်းခုံ ဘုရား,,needs_review
+590,MM588,Demoso Shwezigon Pagoda,Demoso Shwezigon Pagoda,ဒီမော့ဆို ရွှေစည်းခုံ ဘုရား,,needs_review
+591,MM589,Hpruso Shwezigon Pagoda,Hpruso Shwezigon Pagoda,ဖရူဆို ရွှေစည်းခုံ ဘုရား,,needs_review
+592,MM590,Bawlakhe Shwezigon Pagoda,Bawlakhe Shwezigon Pagoda,ဘော်လခဲ ရွှေစည်းခုံ ဘုရား,,needs_review
+593,MM591,Shadaw Shwezigon Pagoda,Shadaw Shwezigon Pagoda,ရှားတော ရွှေစည်းခုံ ဘုရား,,needs_review
+594,MM592,Yangon Myoma Central Market,Yangon Myoma Central Market,ရန်ကုန် မယအိုမ ဗဟို ဈေး,,needs_review
+595,MM593,Thanlyin Myoma Central Market,Thanlyin Myoma Central Market,သန်လျင် မယအိုမ ဗဟို ဈေး,,needs_review
+596,MM594,Kyauktan Myoma Central Market,Kyauktan Myoma Central Market,ကျောက်တန်း မယအိုမ ဗဟို ဈေး,,needs_review
+597,MM595,Twante Myoma Central Market,Twante Myoma Central Market,တွံတေး မယအိုမ ဗဟို ဈေး,,needs_review
+598,MM596,Hlegu Myoma Central Market,Hlegu Myoma Central Market,လှည်းကူး မယအိုမ ဗဟို ဈေး,,needs_review
+599,MM597,Taikkyi Myoma Central Market,Taikkyi Myoma Central Market,တိုက်ကြီး မယအိုမ ဗဟို ဈေး,,needs_review
+600,MM598,Hmawbi Myoma Central Market,Hmawbi Myoma Central Market,မှော်ဘီ မယအိုမ ဗဟို ဈေး,,needs_review
+601,MM599,Insein Myoma Central Market,Insein Myoma Central Market,အင်းစိန် မယအိုမ ဗဟို ဈေး,,needs_review
+602,MM600,Mingaladon Myoma Central Market,Mingaladon Myoma Central Market,မင်္ဂလာဒုံ မယအိုမ ဗဟို ဈေး,,needs_review
+603,MM601,Dala Myoma Central Market,Dala Myoma Central Market,ဒလ မယအိုမ ဗဟို ဈေး,,needs_review
+604,MM602,Mandalay Myoma Central Market,Mandalay Myoma Central Market,မန္တလေး မယအိုမ ဗဟို ဈေး,,needs_review
+605,MM603,Amarapura Myoma Central Market,Amarapura Myoma Central Market,အမရပူရ မယအိုမ ဗဟို ဈေး,,needs_review
+606,MM604,Inwa Myoma Central Market,Inwa Myoma Central Market,အင်းဝ မယအိုမ ဗဟို ဈေး,,needs_review
+607,MM605,Pyin Oo Lwin Myoma Central Market,Pyin Oo Lwin Myoma Central Market,ပြင်ဦးလွင် မယအိုမ ဗဟို ဈေး,,needs_review
+608,MM606,Bagan Myoma Central Market,Bagan Myoma Central Market,ပုဂံ မယအိုမ ဗဟို ဈေး,,needs_review
+609,MM607,Kyaukpadaung Myoma Central Market,Kyaukpadaung Myoma Central Market,ကျောက်ပဒဦနဂ မယအိုမ ဗဟို ဈေး,,needs_review
+610,MM608,Mogok Myoma Central Market,Mogok Myoma Central Market,မိုးကုတ် မယအိုမ ဗဟို ဈေး,,needs_review
+611,MM609,Kyaukse Myoma Central Market,Kyaukse Myoma Central Market,ကျောက်စအေ မယအိုမ ဗဟို ဈေး,,needs_review
+612,MM610,Meiktila Myoma Central Market,Meiktila Myoma Central Market,မအိကတအီလ မယအိုမ ဗဟို ဈေး,,needs_review
+613,MM611,Myingyan Myoma Central Market,Myingyan Myoma Central Market,မြင်းဂယန မယအိုမ ဗဟို ဈေး,,needs_review
+614,MM612,Yamethin Myoma Central Market,Yamethin Myoma Central Market,ယမအေတဟအင်း မယအိုမ ဗဟို ဈေး,,needs_review
+615,MM613,Pyawbwe Myoma Central Market,Pyawbwe Myoma Central Market,ပယဝဘွဲ မယအိုမ ဗဟို ဈေး,,needs_review
+616,MM614,Nyaung-U Myoma Central Market,Nyaung-U Myoma Central Market,ညောင်-ဦ မယအိုမ ဗဟို ဈေး,,needs_review
+617,MM615,Taunggyi Myoma Central Market,Taunggyi Myoma Central Market,တောင်ကြီး မယအိုမ ဗဟို ဈေး,,needs_review
+618,MM616,Nyaungshwe Myoma Central Market,Nyaungshwe Myoma Central Market,ညောင်ရွှေ မယအိုမ ဗဟို ဈေး,,needs_review
+619,MM617,Inle Lake Myoma Central Market,Inle Lake Myoma Central Market,အင်းလေး ကန် မယအိုမ ဗဟို ဈေး,,needs_review
+620,MM618,Kalaw Myoma Central Market,Kalaw Myoma Central Market,ကလော မယအိုမ ဗဟို ဈေး,,needs_review
+621,MM619,Pindaya Myoma Central Market,Pindaya Myoma Central Market,ပင်းတယ မယအိုမ ဗဟို ဈေး,,needs_review
+622,MM620,Aungban Myoma Central Market,Aungban Myoma Central Market,အောင်ပန်း မယအိုမ ဗဟို ဈေး,,needs_review
+623,MM621,Hsipaw Myoma Central Market,Hsipaw Myoma Central Market,သီပေါ မယအိုမ ဗဟို ဈေး,,needs_review
+624,MM622,Kyaukme Myoma Central Market,Kyaukme Myoma Central Market,ကျောက်မဲ မယအိုမ ဗဟို ဈေး,,needs_review
+625,MM623,Lashio Myoma Central Market,Lashio Myoma Central Market,လားရှိုး မယအိုမ ဗဟို ဈေး,,needs_review
+626,MM624,Muse Myoma Central Market,Muse Myoma Central Market,မူဆယ် မယအိုမ ဗဟို ဈေး,,needs_review
+627,MM625,Kyaing Tong Myoma Central Market,Kyaing Tong Myoma Central Market,ကျိုင်းတုံ မယအိုမ ဗဟို ဈေး,,needs_review
+628,MM626,Tachileik Myoma Central Market,Tachileik Myoma Central Market,တာချီလိတ် မယအိုမ ဗဟို ဈေး,,needs_review
+629,MM627,Loilem Myoma Central Market,Loilem Myoma Central Market,လွိုင်လင် မယအိုမ ဗဟို ဈေး,,needs_review
+630,MM628,Namhsan Myoma Central Market,Namhsan Myoma Central Market,နမ့်ဆန် မယအိုမ ဗဟို ဈေး,,needs_review
+631,MM629,Ywangan Myoma Central Market,Ywangan Myoma Central Market,ရွာငံ မယအိုမ ဗဟို ဈေး,,needs_review
+632,MM630,Sagaing Myoma Central Market,Sagaing Myoma Central Market,စစ်ကိုင်း မယအိုမ ဗဟို ဈေး,,needs_review
+633,MM631,Mingun Myoma Central Market,Mingun Myoma Central Market,မင်းကွန်း မယအိုမ ဗဟို ဈေး,,needs_review
+634,MM632,Monywa Myoma Central Market,Monywa Myoma Central Market,မုံရွာ မယအိုမ ဗဟို ဈေး,,needs_review
+635,MM633,Shwebo Myoma Central Market,Shwebo Myoma Central Market,ရွှေဘို မယအိုမ ဗဟို ဈေး,,needs_review
+636,MM634,Katha Myoma Central Market,Katha Myoma Central Market,ကသာ မယအိုမ ဗဟို ဈေး,,needs_review
+637,MM635,Kalay Myoma Central Market,Kalay Myoma Central Market,ကလေး မယအိုမ ဗဟို ဈေး,,needs_review
+638,MM636,Kalewa Myoma Central Market,Kalewa Myoma Central Market,ကလေးဝ မယအိုမ ဗဟို ဈေး,,needs_review
+639,MM637,Tamu Myoma Central Market,Tamu Myoma Central Market,တမူး မယအိုမ ဗဟို ဈေး,,needs_review
+640,MM638,Kanbalu Myoma Central Market,Kanbalu Myoma Central Market,ကန့်ဘလူ မယအိုမ ဗဟို ဈေး,,needs_review
+641,MM639,Ye-U Myoma Central Market,Ye-U Myoma Central Market,ရေဦး မယအိုမ ဗဟို ဈေး,,needs_review
+642,MM640,Yinmabin Myoma Central Market,Yinmabin Myoma Central Market,ယင်းမာပင် မယအိုမ ဗဟို ဈေး,,needs_review
+643,MM641,Bago Myoma Central Market,Bago Myoma Central Market,ပဲခူး မယအိုမ ဗဟို ဈေး,,needs_review
+644,MM642,Pyay Myoma Central Market,Pyay Myoma Central Market,ပြည် မယအိုမ ဗဟို ဈေး,,needs_review
+645,MM643,Taungoo Myoma Central Market,Taungoo Myoma Central Market,တောင်ငူ မယအိုမ ဗဟို ဈေး,,needs_review
+646,MM644,Nyaunglebin Myoma Central Market,Nyaunglebin Myoma Central Market,ညောင်လေးပင် မယအိုမ ဗဟို ဈေး,,needs_review
+647,MM645,Pyu Myoma Central Market,Pyu Myoma Central Market,ပျူ မယအိုမ ဗဟို ဈေး,,needs_review
+648,MM646,Thayarwaddy Myoma Central Market,Thayarwaddy Myoma Central Market,သာယာဝတီ မယအိုမ ဗဟို ဈေး,,needs_review
+649,MM647,Letpadan Myoma Central Market,Letpadan Myoma Central Market,လက်ပံတန်း မယအိုမ ဗဟို ဈေး,,needs_review
+650,MM648,Gyobingauk Myoma Central Market,Gyobingauk Myoma Central Market,ကြို့ပင်ကောက် မယအိုမ ဗဟို ဈေး,,needs_review
+651,MM649,Shwedaung Myoma Central Market,Shwedaung Myoma Central Market,ရွှေတောင် မယအိုမ ဗဟို ဈေး,,needs_review
+652,MM650,Waw Myoma Central Market,Waw Myoma Central Market,ဝေါ မယအိုမ ဗဟို ဈေး,,needs_review
+653,MM651,Mawlamyine Myoma Central Market,Mawlamyine Myoma Central Market,မော်လမြိုင် မယအိုမ ဗဟို ဈေး,,needs_review
+654,MM652,Kyaikto Myoma Central Market,Kyaikto Myoma Central Market,ကျိုက်ထို မယအိုမ ဗဟို ဈေး,,needs_review
+655,MM653,Kinpun Myoma Central Market,Kinpun Myoma Central Market,ကင်ပွန်း မယအိုမ ဗဟို ဈေး,,needs_review
+656,MM654,Thaton Myoma Central Market,Thaton Myoma Central Market,သထုံ မယအိုမ ဗဟို ဈေး,,needs_review
+657,MM655,Mudon Myoma Central Market,Mudon Myoma Central Market,မုဒုံ မယအိုမ ဗဟို ဈေး,,needs_review
+658,MM656,Thanbyuzayat Myoma Central Market,Thanbyuzayat Myoma Central Market,သံဖြူဇရပ် မယအိုမ ဗဟို ဈေး,,needs_review
+659,MM657,Kyaikkhami Myoma Central Market,Kyaikkhami Myoma Central Market,ကျိုက္ခမီ မယအိုမ ဗဟို ဈေး,,needs_review
+660,MM658,Kyaikmaraw Myoma Central Market,Kyaikmaraw Myoma Central Market,ကျိုက်မရော မယအိုမ ဗဟို ဈေး,,needs_review
+661,MM659,Ye Myoma Central Market,Ye Myoma Central Market,ယအေ မယအိုမ ဗဟို ဈေး,,needs_review
+662,MM660,Bilin Myoma Central Market,Bilin Myoma Central Market,ဘီးလင်း မယအိုမ ဗဟို ဈေး,,needs_review
+663,MM661,Hpa-An Myoma Central Market,Hpa-An Myoma Central Market,ဘားအံ မယအိုမ ဗဟို ဈေး,,needs_review
+664,MM662,Myawaddy Myoma Central Market,Myawaddy Myoma Central Market,မြဝတီ မယအိုမ ဗဟို ဈေး,,needs_review
+665,MM663,Kawkareik Myoma Central Market,Kawkareik Myoma Central Market,ကော့ကရိတ် မယအိုမ ဗဟို ဈေး,,needs_review
+666,MM664,Thandaunggyi Myoma Central Market,Thandaunggyi Myoma Central Market,သနဒဦနဂကြီး မယအိုမ ဗဟို ဈေး,,needs_review
+667,MM665,Hlaingbwe Myoma Central Market,Hlaingbwe Myoma Central Market,လှိုင်းဘွဲ့ မယအိုမ ဗဟို ဈေး,,needs_review
+668,MM666,Kyainseikgyi Myoma Central Market,Kyainseikgyi Myoma Central Market,ကျိုင်းဆိပ်ကြီး မယအိုမ ဗဟို ဈေး,,needs_review
+669,MM667,Sittwe Myoma Central Market,Sittwe Myoma Central Market,စစ်တွေ မယအိုမ ဗဟို ဈေး,,needs_review
+670,MM668,Mrauk-U Myoma Central Market,Mrauk-U Myoma Central Market,မြောက်ဦး မယအိုမ ဗဟို ဈေး,,needs_review
+671,MM669,Thandwe Myoma Central Market,Thandwe Myoma Central Market,သံတွဲ မယအိုမ ဗဟို ဈေး,,needs_review
+672,MM670,Kyaukpyu Myoma Central Market,Kyaukpyu Myoma Central Market,ကျောက်ဖြူ မယအိုမ ဗဟို ဈေး,,needs_review
+673,MM671,Taungup Myoma Central Market,Taungup Myoma Central Market,တောင်ကုတ် မယအိုမ ဗဟို ဈေး,,needs_review
+674,MM672,Gwa Myoma Central Market,Gwa Myoma Central Market,ဂွ မယအိုမ ဗဟို ဈေး,,needs_review
+675,MM673,Kyauktaw Myoma Central Market,Kyauktaw Myoma Central Market,ကျောက်တော် မယအိုမ ဗဟို ဈေး,,needs_review
+676,MM674,Minbya Myoma Central Market,Minbya Myoma Central Market,မင်းပြား မယအိုမ ဗဟို ဈေး,,needs_review
+677,MM675,Manaung Myoma Central Market,Manaung Myoma Central Market,မာန်အောင် မယအိုမ ဗဟို ဈေး,,needs_review
+678,MM676,Pathein Myoma Central Market,Pathein Myoma Central Market,ပုသိမ် မယအိုမ ဗဟို ဈေး,,needs_review
+679,MM677,Chaung Tha Myoma Central Market,Chaung Tha Myoma Central Market,ချောင်းသာ မယအိုမ ဗဟို ဈေး,,needs_review
+680,MM678,Ngwe Saung Myoma Central Market,Ngwe Saung Myoma Central Market,ငွေဆောင် မယအိုမ ဗဟို ဈေး,,needs_review
+681,MM679,Myaungmya Myoma Central Market,Myaungmya Myoma Central Market,မြောင်းမြ မယအိုမ ဗဟို ဈေး,,needs_review
+682,MM680,Bogale Myoma Central Market,Bogale Myoma Central Market,ဘိုကလေး မယအိုမ ဗဟို ဈေး,,needs_review
+683,MM681,Maubin Myoma Central Market,Maubin Myoma Central Market,မအူပင် မယအိုမ ဗဟို ဈေး,,needs_review
+684,MM682,Hinthada Myoma Central Market,Hinthada Myoma Central Market,ဟင်္သာတ မယအိုမ ဗဟို ဈေး,,needs_review
+685,MM683,Pyapon Myoma Central Market,Pyapon Myoma Central Market,ဖျာပုံ မယအိုမ ဗဟို ဈေး,,needs_review
+686,MM684,Labutta Myoma Central Market,Labutta Myoma Central Market,လပွတ္တာ မယအိုမ ဗဟို ဈေး,,needs_review
+687,MM685,Ngaputaw Myoma Central Market,Ngaputaw Myoma Central Market,ငပုတော မယအိုမ ဗဟို ဈေး,,needs_review
+688,MM686,Dawei Myoma Central Market,Dawei Myoma Central Market,ထားဝယ် မယအိုမ ဗဟို ဈေး,,needs_review
+689,MM687,Myeik Myoma Central Market,Myeik Myoma Central Market,မြိတ် မယအိုမ ဗဟို ဈေး,,needs_review
+690,MM688,Kawthoung Myoma Central Market,Kawthoung Myoma Central Market,ကော့သောင်း မယအိုမ ဗဟို ဈေး,,needs_review
+691,MM689,Bokpyin Myoma Central Market,Bokpyin Myoma Central Market,ဘအိုကပယင်း မယအိုမ ဗဟို ဈေး,,needs_review
+692,MM690,Palaw Myoma Central Market,Palaw Myoma Central Market,ပလဝ မယအိုမ ဗဟို ဈေး,,needs_review
+693,MM691,Thayetchaung Myoma Central Market,Thayetchaung Myoma Central Market,သယအေတကဟဦနဂ မယအိုမ ဗဟို ဈေး,,needs_review
+694,MM692,Yebyu Myoma Central Market,Yebyu Myoma Central Market,ရေဖြူ မယအိုမ ဗဟို ဈေး,,needs_review
+695,MM693,Naypyidaw Myoma Central Market,Naypyidaw Myoma Central Market,နေပြည်တော် မယအိုမ ဗဟို ဈေး,,needs_review
+696,MM694,Pyinmana Myoma Central Market,Pyinmana Myoma Central Market,ပျဉ်းမနား မယအိုမ ဗဟို ဈေး,,needs_review
+697,MM695,Lewe Myoma Central Market,Lewe Myoma Central Market,လယ်ဝေး မယအိုမ ဗဟို ဈေး,,needs_review
+698,MM696,Tatkon Myoma Central Market,Tatkon Myoma Central Market,တပ်ကုန်း မယအိုမ ဗဟို ဈေး,,needs_review
+699,MM697,Magway Myoma Central Market,Magway Myoma Central Market,မကွေး မယအိုမ ဗဟို ဈေး,,needs_review
+700,MM698,Minbu Myoma Central Market,Minbu Myoma Central Market,မင်းဘူး မယအိုမ ဗဟို ဈေး,,needs_review
+701,MM699,Salay Myoma Central Market,Salay Myoma Central Market,စလေ မယအိုမ ဗဟို ဈေး,,needs_review
+702,MM700,Pakokku Myoma Central Market,Pakokku Myoma Central Market,ပခုက္ကူ မယအိုမ ဗဟို ဈေး,,needs_review
+703,MM701,Chauk Myoma Central Market,Chauk Myoma Central Market,ချောက် မယအိုမ ဗဟို ဈေး,,needs_review
+704,MM702,Yenangyaung Myoma Central Market,Yenangyaung Myoma Central Market,ရေနံချောင်း မယအိုမ ဗဟို ဈေး,,needs_review
+705,MM703,Taungdwingyi Myoma Central Market,Taungdwingyi Myoma Central Market,တောင်တွင်းကြီး မယအိုမ ဗဟို ဈေး,,needs_review
+706,MM704,Aunglan Myoma Central Market,Aunglan Myoma Central Market,အောင်လံ မယအိုမ ဗဟို ဈေး,,needs_review
+707,MM705,Thayet Myoma Central Market,Thayet Myoma Central Market,သရက် မယအိုမ ဗဟို ဈေး,,needs_review
+708,MM706,Gangaw Myoma Central Market,Gangaw Myoma Central Market,ဂန့်ဂေါ မယအိုမ ဗဟို ဈေး,,needs_review
+709,MM707,Myitkyina Myoma Central Market,Myitkyina Myoma Central Market,မြစ်ကြီးနား မယအိုမ ဗဟို ဈေး,,needs_review
+710,MM708,Putao Myoma Central Market,Putao Myoma Central Market,ပူတာအို မယအိုမ ဗဟို ဈေး,,needs_review
+711,MM709,Bhamo Myoma Central Market,Bhamo Myoma Central Market,ဗန်းမော် မယအိုမ ဗဟို ဈေး,,needs_review
+712,MM710,Mohnyin Myoma Central Market,Mohnyin Myoma Central Market,မိုးညှင်း မယအိုမ ဗဟို ဈေး,,needs_review
+713,MM711,Mogaung Myoma Central Market,Mogaung Myoma Central Market,မိုးကောင်း မယအိုမ ဗဟို ဈေး,,needs_review
+714,MM712,Hpakant Myoma Central Market,Hpakant Myoma Central Market,ဖားကန့် မယအိုမ ဗဟို ဈေး,,needs_review
+715,MM713,Waingmaw Myoma Central Market,Waingmaw Myoma Central Market,ဝိုင်းမော် မယအိုမ ဗဟို ဈေး,,needs_review
+716,MM714,Tanai Myoma Central Market,Tanai Myoma Central Market,တနိုင်း မယအိုမ ဗဟို ဈေး,,needs_review
+717,MM715,Hakha Myoma Central Market,Hakha Myoma Central Market,ဟားခါး မယအိုမ ဗဟို ဈေး,,needs_review
+718,MM716,Falam Myoma Central Market,Falam Myoma Central Market,ဖလမ်း မယအိုမ ဗဟို ဈေး,,needs_review
+719,MM717,Mindat Myoma Central Market,Mindat Myoma Central Market,မင်းတပ် မယအိုမ ဗဟို ဈေး,,needs_review
+720,MM718,Kanpetlet Myoma Central Market,Kanpetlet Myoma Central Market,ကန်ပက်လက် မယအိုမ ဗဟို ဈေး,,needs_review
+721,MM719,Tedim Myoma Central Market,Tedim Myoma Central Market,တီးတိန် မယအိုမ ဗဟို ဈေး,,needs_review
+722,MM720,Matupi Myoma Central Market,Matupi Myoma Central Market,မတူပီ မယအိုမ ဗဟို ဈေး,,needs_review
+723,MM721,Tonzang Myoma Central Market,Tonzang Myoma Central Market,တွန်းဇံ မယအိုမ ဗဟို ဈေး,,needs_review
+724,MM722,Loikaw Myoma Central Market,Loikaw Myoma Central Market,လွိုင်ကော် မယအိုမ ဗဟို ဈေး,,needs_review
+725,MM723,Demoso Myoma Central Market,Demoso Myoma Central Market,ဒီမော့ဆို မယအိုမ ဗဟို ဈေး,,needs_review
+726,MM724,Hpruso Myoma Central Market,Hpruso Myoma Central Market,ဖရူဆို မယအိုမ ဗဟို ဈေး,,needs_review
+727,MM725,Bawlakhe Myoma Central Market,Bawlakhe Myoma Central Market,ဘော်လခဲ မယအိုမ ဗဟို ဈေး,,needs_review
+728,MM726,Shadaw Myoma Central Market,Shadaw Myoma Central Market,ရှားတော မယအိုမ ဗဟို ဈေး,,needs_review
+729,MM727,Yangon Heritage Monastery,Yangon Heritage Monastery,ရန်ကုန် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+730,MM728,Thanlyin Heritage Monastery,Thanlyin Heritage Monastery,သန်လျင် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+731,MM729,Kyauktan Heritage Monastery,Kyauktan Heritage Monastery,ကျောက်တန်း အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+732,MM730,Twante Heritage Monastery,Twante Heritage Monastery,တွံတေး အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+733,MM731,Hlegu Heritage Monastery,Hlegu Heritage Monastery,လှည်းကူး အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+734,MM732,Taikkyi Heritage Monastery,Taikkyi Heritage Monastery,တိုက်ကြီး အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+735,MM733,Hmawbi Heritage Monastery,Hmawbi Heritage Monastery,မှော်ဘီ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+736,MM734,Insein Heritage Monastery,Insein Heritage Monastery,အင်းစိန် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+737,MM735,Mingaladon Heritage Monastery,Mingaladon Heritage Monastery,မင်္ဂလာဒုံ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+738,MM736,Dala Heritage Monastery,Dala Heritage Monastery,ဒလ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+739,MM737,Mandalay Heritage Monastery,Mandalay Heritage Monastery,မန္တလေး အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+740,MM738,Amarapura Heritage Monastery,Amarapura Heritage Monastery,အမရပူရ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+741,MM739,Inwa Heritage Monastery,Inwa Heritage Monastery,အင်းဝ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+742,MM740,Pyin Oo Lwin Heritage Monastery,Pyin Oo Lwin Heritage Monastery,ပြင်ဦးလွင် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+743,MM741,Bagan Heritage Monastery,Bagan Heritage Monastery,ပုဂံ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+744,MM742,Kyaukpadaung Heritage Monastery,Kyaukpadaung Heritage Monastery,ကျောက်ပဒဦနဂ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+745,MM743,Mogok Heritage Monastery,Mogok Heritage Monastery,မိုးကုတ် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+746,MM744,Kyaukse Heritage Monastery,Kyaukse Heritage Monastery,ကျောက်စအေ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+747,MM745,Meiktila Heritage Monastery,Meiktila Heritage Monastery,မအိကတအီလ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+748,MM746,Myingyan Heritage Monastery,Myingyan Heritage Monastery,မြင်းဂယန အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+749,MM747,Yamethin Heritage Monastery,Yamethin Heritage Monastery,ယမအေတဟအင်း အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+750,MM748,Pyawbwe Heritage Monastery,Pyawbwe Heritage Monastery,ပယဝဘွဲ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+751,MM749,Nyaung-U Heritage Monastery,Nyaung-U Heritage Monastery,ညောင်-ဦ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+752,MM750,Taunggyi Heritage Monastery,Taunggyi Heritage Monastery,တောင်ကြီး အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+753,MM751,Nyaungshwe Heritage Monastery,Nyaungshwe Heritage Monastery,ညောင်ရွှေ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+754,MM752,Inle Lake Heritage Monastery,Inle Lake Heritage Monastery,အင်းလေး ကန် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+755,MM753,Kalaw Heritage Monastery,Kalaw Heritage Monastery,ကလော အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+756,MM754,Pindaya Heritage Monastery,Pindaya Heritage Monastery,ပင်းတယ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+757,MM755,Aungban Heritage Monastery,Aungban Heritage Monastery,အောင်ပန်း အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+758,MM756,Hsipaw Heritage Monastery,Hsipaw Heritage Monastery,သီပေါ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+759,MM757,Kyaukme Heritage Monastery,Kyaukme Heritage Monastery,ကျောက်မဲ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+760,MM758,Lashio Heritage Monastery,Lashio Heritage Monastery,လားရှိုး အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+761,MM759,Muse Heritage Monastery,Muse Heritage Monastery,မူဆယ် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+762,MM760,Kyaing Tong Heritage Monastery,Kyaing Tong Heritage Monastery,ကျိုင်းတုံ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+763,MM761,Tachileik Heritage Monastery,Tachileik Heritage Monastery,တာချီလိတ် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+764,MM762,Loilem Heritage Monastery,Loilem Heritage Monastery,လွိုင်လင် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+765,MM763,Namhsan Heritage Monastery,Namhsan Heritage Monastery,နမ့်ဆန် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+766,MM764,Ywangan Heritage Monastery,Ywangan Heritage Monastery,ရွာငံ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+767,MM765,Sagaing Heritage Monastery,Sagaing Heritage Monastery,စစ်ကိုင်း အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+768,MM766,Mingun Heritage Monastery,Mingun Heritage Monastery,မင်းကွန်း အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+769,MM767,Monywa Heritage Monastery,Monywa Heritage Monastery,မုံရွာ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+770,MM768,Shwebo Heritage Monastery,Shwebo Heritage Monastery,ရွှေဘို အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+771,MM769,Katha Heritage Monastery,Katha Heritage Monastery,ကသာ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+772,MM770,Kalay Heritage Monastery,Kalay Heritage Monastery,ကလေး အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+773,MM771,Kalewa Heritage Monastery,Kalewa Heritage Monastery,ကလေးဝ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+774,MM772,Tamu Heritage Monastery,Tamu Heritage Monastery,တမူး အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+775,MM773,Kanbalu Heritage Monastery,Kanbalu Heritage Monastery,ကန့်ဘလူ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+776,MM774,Ye-U Heritage Monastery,Ye-U Heritage Monastery,ရေဦး အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+777,MM775,Yinmabin Heritage Monastery,Yinmabin Heritage Monastery,ယင်းမာပင် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+778,MM776,Bago Heritage Monastery,Bago Heritage Monastery,ပဲခူး အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+779,MM777,Pyay Heritage Monastery,Pyay Heritage Monastery,ပြည် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+780,MM778,Taungoo Heritage Monastery,Taungoo Heritage Monastery,တောင်ငူ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+781,MM779,Nyaunglebin Heritage Monastery,Nyaunglebin Heritage Monastery,ညောင်လေးပင် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+782,MM780,Pyu Heritage Monastery,Pyu Heritage Monastery,ပျူ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+783,MM781,Thayarwaddy Heritage Monastery,Thayarwaddy Heritage Monastery,သာယာဝတီ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+784,MM782,Letpadan Heritage Monastery,Letpadan Heritage Monastery,လက်ပံတန်း အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+785,MM783,Gyobingauk Heritage Monastery,Gyobingauk Heritage Monastery,ကြို့ပင်ကောက် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+786,MM784,Shwedaung Heritage Monastery,Shwedaung Heritage Monastery,ရွှေတောင် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+787,MM785,Waw Heritage Monastery,Waw Heritage Monastery,ဝေါ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+788,MM786,Mawlamyine Heritage Monastery,Mawlamyine Heritage Monastery,မော်လမြိုင် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+789,MM787,Kyaikto Heritage Monastery,Kyaikto Heritage Monastery,ကျိုက်ထို အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+790,MM788,Kinpun Heritage Monastery,Kinpun Heritage Monastery,ကင်ပွန်း အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+791,MM789,Thaton Heritage Monastery,Thaton Heritage Monastery,သထုံ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+792,MM790,Mudon Heritage Monastery,Mudon Heritage Monastery,မုဒုံ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+793,MM791,Thanbyuzayat Heritage Monastery,Thanbyuzayat Heritage Monastery,သံဖြူဇရပ် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+794,MM792,Kyaikkhami Heritage Monastery,Kyaikkhami Heritage Monastery,ကျိုက္ခမီ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+795,MM793,Kyaikmaraw Heritage Monastery,Kyaikmaraw Heritage Monastery,ကျိုက်မရော အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+796,MM794,Ye Heritage Monastery,Ye Heritage Monastery,ယအေ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+797,MM795,Bilin Heritage Monastery,Bilin Heritage Monastery,ဘီးလင်း အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+798,MM796,Hpa-An Heritage Monastery,Hpa-An Heritage Monastery,ဘားအံ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+799,MM797,Myawaddy Heritage Monastery,Myawaddy Heritage Monastery,မြဝတီ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+800,MM798,Kawkareik Heritage Monastery,Kawkareik Heritage Monastery,ကော့ကရိတ် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+801,MM799,Thandaunggyi Heritage Monastery,Thandaunggyi Heritage Monastery,သနဒဦနဂကြီး အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+802,MM800,Hlaingbwe Heritage Monastery,Hlaingbwe Heritage Monastery,လှိုင်းဘွဲ့ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+803,MM801,Kyainseikgyi Heritage Monastery,Kyainseikgyi Heritage Monastery,ကျိုင်းဆိပ်ကြီး အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+804,MM802,Sittwe Heritage Monastery,Sittwe Heritage Monastery,စစ်တွေ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+805,MM803,Mrauk-U Heritage Monastery,Mrauk-U Heritage Monastery,မြောက်ဦး အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+806,MM804,Thandwe Heritage Monastery,Thandwe Heritage Monastery,သံတွဲ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+807,MM805,Kyaukpyu Heritage Monastery,Kyaukpyu Heritage Monastery,ကျောက်ဖြူ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+808,MM806,Taungup Heritage Monastery,Taungup Heritage Monastery,တောင်ကုတ် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+809,MM807,Gwa Heritage Monastery,Gwa Heritage Monastery,ဂွ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+810,MM808,Kyauktaw Heritage Monastery,Kyauktaw Heritage Monastery,ကျောက်တော် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+811,MM809,Minbya Heritage Monastery,Minbya Heritage Monastery,မင်းပြား အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+812,MM810,Manaung Heritage Monastery,Manaung Heritage Monastery,မာန်အောင် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+813,MM811,Pathein Heritage Monastery,Pathein Heritage Monastery,ပုသိမ် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+814,MM812,Chaung Tha Heritage Monastery,Chaung Tha Heritage Monastery,ချောင်းသာ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+815,MM813,Ngwe Saung Heritage Monastery,Ngwe Saung Heritage Monastery,ငွေဆောင် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+816,MM814,Myaungmya Heritage Monastery,Myaungmya Heritage Monastery,မြောင်းမြ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+817,MM815,Bogale Heritage Monastery,Bogale Heritage Monastery,ဘိုကလေး အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+818,MM816,Maubin Heritage Monastery,Maubin Heritage Monastery,မအူပင် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+819,MM817,Hinthada Heritage Monastery,Hinthada Heritage Monastery,ဟင်္သာတ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+820,MM818,Pyapon Heritage Monastery,Pyapon Heritage Monastery,ဖျာပုံ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+821,MM819,Labutta Heritage Monastery,Labutta Heritage Monastery,လပွတ္တာ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+822,MM820,Ngaputaw Heritage Monastery,Ngaputaw Heritage Monastery,ငပုတော အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+823,MM821,Dawei Heritage Monastery,Dawei Heritage Monastery,ထားဝယ် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+824,MM822,Myeik Heritage Monastery,Myeik Heritage Monastery,မြိတ် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+825,MM823,Kawthoung Heritage Monastery,Kawthoung Heritage Monastery,ကော့သောင်း အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+826,MM824,Bokpyin Heritage Monastery,Bokpyin Heritage Monastery,ဘအိုကပယင်း အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+827,MM825,Palaw Heritage Monastery,Palaw Heritage Monastery,ပလဝ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+828,MM826,Thayetchaung Heritage Monastery,Thayetchaung Heritage Monastery,သယအေတကဟဦနဂ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+829,MM827,Yebyu Heritage Monastery,Yebyu Heritage Monastery,ရေဖြူ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+830,MM828,Naypyidaw Heritage Monastery,Naypyidaw Heritage Monastery,နေပြည်တော် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+831,MM829,Pyinmana Heritage Monastery,Pyinmana Heritage Monastery,ပျဉ်းမနား အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+832,MM830,Lewe Heritage Monastery,Lewe Heritage Monastery,လယ်ဝေး အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+833,MM831,Tatkon Heritage Monastery,Tatkon Heritage Monastery,တပ်ကုန်း အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+834,MM832,Magway Heritage Monastery,Magway Heritage Monastery,မကွေး အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+835,MM833,Minbu Heritage Monastery,Minbu Heritage Monastery,မင်းဘူး အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+836,MM834,Salay Heritage Monastery,Salay Heritage Monastery,စလေ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+837,MM835,Pakokku Heritage Monastery,Pakokku Heritage Monastery,ပခုက္ကူ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+838,MM836,Chauk Heritage Monastery,Chauk Heritage Monastery,ချောက် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+839,MM837,Yenangyaung Heritage Monastery,Yenangyaung Heritage Monastery,ရေနံချောင်း အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+840,MM838,Taungdwingyi Heritage Monastery,Taungdwingyi Heritage Monastery,တောင်တွင်းကြီး အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+841,MM839,Aunglan Heritage Monastery,Aunglan Heritage Monastery,အောင်လံ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+842,MM840,Thayet Heritage Monastery,Thayet Heritage Monastery,သရက် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+843,MM841,Gangaw Heritage Monastery,Gangaw Heritage Monastery,ဂန့်ဂေါ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+844,MM842,Myitkyina Heritage Monastery,Myitkyina Heritage Monastery,မြစ်ကြီးနား အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+845,MM843,Putao Heritage Monastery,Putao Heritage Monastery,ပူတာအို အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+846,MM844,Bhamo Heritage Monastery,Bhamo Heritage Monastery,ဗန်းမော် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+847,MM845,Mohnyin Heritage Monastery,Mohnyin Heritage Monastery,မိုးညှင်း အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+848,MM846,Mogaung Heritage Monastery,Mogaung Heritage Monastery,မိုးကောင်း အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+849,MM847,Hpakant Heritage Monastery,Hpakant Heritage Monastery,ဖားကန့် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+850,MM848,Waingmaw Heritage Monastery,Waingmaw Heritage Monastery,ဝိုင်းမော် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+851,MM849,Tanai Heritage Monastery,Tanai Heritage Monastery,တနိုင်း အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+852,MM850,Hakha Heritage Monastery,Hakha Heritage Monastery,ဟားခါး အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+853,MM851,Falam Heritage Monastery,Falam Heritage Monastery,ဖလမ်း အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+854,MM852,Mindat Heritage Monastery,Mindat Heritage Monastery,မင်းတပ် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+855,MM853,Kanpetlet Heritage Monastery,Kanpetlet Heritage Monastery,ကန်ပက်လက် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+856,MM854,Tedim Heritage Monastery,Tedim Heritage Monastery,တီးတိန် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+857,MM855,Matupi Heritage Monastery,Matupi Heritage Monastery,မတူပီ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+858,MM856,Tonzang Heritage Monastery,Tonzang Heritage Monastery,တွန်းဇံ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+859,MM857,Loikaw Heritage Monastery,Loikaw Heritage Monastery,လွိုင်ကော် အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+860,MM858,Demoso Heritage Monastery,Demoso Heritage Monastery,ဒီမော့ဆို အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+861,MM859,Hpruso Heritage Monastery,Hpruso Heritage Monastery,ဖရူဆို အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+862,MM860,Bawlakhe Heritage Monastery,Bawlakhe Heritage Monastery,ဘော်လခဲ အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+863,MM861,Shadaw Heritage Monastery,Shadaw Heritage Monastery,ရှားတော အမွေအနှစ် ဘုန်းကြီးကျောင်း,,needs_review
+864,MM862,Yangon Hilltop Viewpoint,Yangon Hilltop Viewpoint,ရန်ကုန် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+865,MM863,Thanlyin Hilltop Viewpoint,Thanlyin Hilltop Viewpoint,သန်လျင် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+866,MM864,Kyauktan Hilltop Viewpoint,Kyauktan Hilltop Viewpoint,ကျောက်တန်း ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+867,MM865,Twante Hilltop Viewpoint,Twante Hilltop Viewpoint,တွံတေး ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+868,MM866,Hlegu Hilltop Viewpoint,Hlegu Hilltop Viewpoint,လှည်းကူး ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+869,MM867,Taikkyi Hilltop Viewpoint,Taikkyi Hilltop Viewpoint,တိုက်ကြီး ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+870,MM868,Hmawbi Hilltop Viewpoint,Hmawbi Hilltop Viewpoint,မှော်ဘီ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+871,MM869,Insein Hilltop Viewpoint,Insein Hilltop Viewpoint,အင်းစိန် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+872,MM870,Mingaladon Hilltop Viewpoint,Mingaladon Hilltop Viewpoint,မင်္ဂလာဒုံ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+873,MM871,Dala Hilltop Viewpoint,Dala Hilltop Viewpoint,ဒလ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+874,MM872,Mandalay Hilltop Viewpoint,Mandalay Hilltop Viewpoint,မန္တလေး ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+875,MM873,Amarapura Hilltop Viewpoint,Amarapura Hilltop Viewpoint,အမရပူရ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+876,MM874,Inwa Hilltop Viewpoint,Inwa Hilltop Viewpoint,အင်းဝ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+877,MM875,Pyin Oo Lwin Hilltop Viewpoint,Pyin Oo Lwin Hilltop Viewpoint,ပြင်ဦးလွင် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+878,MM876,Bagan Hilltop Viewpoint,Bagan Hilltop Viewpoint,ပုဂံ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+879,MM877,Kyaukpadaung Hilltop Viewpoint,Kyaukpadaung Hilltop Viewpoint,ကျောက်ပဒဦနဂ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+880,MM878,Mogok Hilltop Viewpoint,Mogok Hilltop Viewpoint,မိုးကုတ် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+881,MM879,Kyaukse Hilltop Viewpoint,Kyaukse Hilltop Viewpoint,ကျောက်စအေ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+882,MM880,Meiktila Hilltop Viewpoint,Meiktila Hilltop Viewpoint,မအိကတအီလ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+883,MM881,Myingyan Hilltop Viewpoint,Myingyan Hilltop Viewpoint,မြင်းဂယန ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+884,MM882,Yamethin Hilltop Viewpoint,Yamethin Hilltop Viewpoint,ယမအေတဟအင်း ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+885,MM883,Pyawbwe Hilltop Viewpoint,Pyawbwe Hilltop Viewpoint,ပယဝဘွဲ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+886,MM884,Nyaung-U Hilltop Viewpoint,Nyaung-U Hilltop Viewpoint,ညောင်-ဦ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+887,MM885,Taunggyi Hilltop Viewpoint,Taunggyi Hilltop Viewpoint,တောင်ကြီး ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+888,MM886,Nyaungshwe Hilltop Viewpoint,Nyaungshwe Hilltop Viewpoint,ညောင်ရွှေ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+889,MM887,Inle Lake Hilltop Viewpoint,Inle Lake Hilltop Viewpoint,အင်းလေး ကန် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+890,MM888,Kalaw Hilltop Viewpoint,Kalaw Hilltop Viewpoint,ကလော ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+891,MM889,Pindaya Hilltop Viewpoint,Pindaya Hilltop Viewpoint,ပင်းတယ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+892,MM890,Aungban Hilltop Viewpoint,Aungban Hilltop Viewpoint,အောင်ပန်း ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+893,MM891,Hsipaw Hilltop Viewpoint,Hsipaw Hilltop Viewpoint,သီပေါ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+894,MM892,Kyaukme Hilltop Viewpoint,Kyaukme Hilltop Viewpoint,ကျောက်မဲ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+895,MM893,Lashio Hilltop Viewpoint,Lashio Hilltop Viewpoint,လားရှိုး ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+896,MM894,Muse Hilltop Viewpoint,Muse Hilltop Viewpoint,မူဆယ် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+897,MM895,Kyaing Tong Hilltop Viewpoint,Kyaing Tong Hilltop Viewpoint,ကျိုင်းတုံ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+898,MM896,Tachileik Hilltop Viewpoint,Tachileik Hilltop Viewpoint,တာချီလိတ် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+899,MM897,Loilem Hilltop Viewpoint,Loilem Hilltop Viewpoint,လွိုင်လင် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+900,MM898,Namhsan Hilltop Viewpoint,Namhsan Hilltop Viewpoint,နမ့်ဆန် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+901,MM899,Ywangan Hilltop Viewpoint,Ywangan Hilltop Viewpoint,ရွာငံ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+902,MM900,Sagaing Hilltop Viewpoint,Sagaing Hilltop Viewpoint,စစ်ကိုင်း ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+903,MM901,Mingun Hilltop Viewpoint,Mingun Hilltop Viewpoint,မင်းကွန်း ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+904,MM902,Monywa Hilltop Viewpoint,Monywa Hilltop Viewpoint,မုံရွာ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+905,MM903,Shwebo Hilltop Viewpoint,Shwebo Hilltop Viewpoint,ရွှေဘို ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+906,MM904,Katha Hilltop Viewpoint,Katha Hilltop Viewpoint,ကသာ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+907,MM905,Kalay Hilltop Viewpoint,Kalay Hilltop Viewpoint,ကလေး ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+908,MM906,Kalewa Hilltop Viewpoint,Kalewa Hilltop Viewpoint,ကလေးဝ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+909,MM907,Tamu Hilltop Viewpoint,Tamu Hilltop Viewpoint,တမူး ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+910,MM908,Kanbalu Hilltop Viewpoint,Kanbalu Hilltop Viewpoint,ကန့်ဘလူ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+911,MM909,Ye-U Hilltop Viewpoint,Ye-U Hilltop Viewpoint,ရေဦး ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+912,MM910,Yinmabin Hilltop Viewpoint,Yinmabin Hilltop Viewpoint,ယင်းမာပင် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+913,MM911,Bago Hilltop Viewpoint,Bago Hilltop Viewpoint,ပဲခူး ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+914,MM912,Pyay Hilltop Viewpoint,Pyay Hilltop Viewpoint,ပြည် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+915,MM913,Taungoo Hilltop Viewpoint,Taungoo Hilltop Viewpoint,တောင်ငူ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+916,MM914,Nyaunglebin Hilltop Viewpoint,Nyaunglebin Hilltop Viewpoint,ညောင်လေးပင် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+917,MM915,Pyu Hilltop Viewpoint,Pyu Hilltop Viewpoint,ပျူ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+918,MM916,Thayarwaddy Hilltop Viewpoint,Thayarwaddy Hilltop Viewpoint,သာယာဝတီ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+919,MM917,Letpadan Hilltop Viewpoint,Letpadan Hilltop Viewpoint,လက်ပံတန်း ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+920,MM918,Gyobingauk Hilltop Viewpoint,Gyobingauk Hilltop Viewpoint,ကြို့ပင်ကောက် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+921,MM919,Shwedaung Hilltop Viewpoint,Shwedaung Hilltop Viewpoint,ရွှေတောင် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+922,MM920,Waw Hilltop Viewpoint,Waw Hilltop Viewpoint,ဝေါ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+923,MM921,Mawlamyine Hilltop Viewpoint,Mawlamyine Hilltop Viewpoint,မော်လမြိုင် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+924,MM922,Kyaikto Hilltop Viewpoint,Kyaikto Hilltop Viewpoint,ကျိုက်ထို ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+925,MM923,Kinpun Hilltop Viewpoint,Kinpun Hilltop Viewpoint,ကင်ပွန်း ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+926,MM924,Thaton Hilltop Viewpoint,Thaton Hilltop Viewpoint,သထုံ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+927,MM925,Mudon Hilltop Viewpoint,Mudon Hilltop Viewpoint,မုဒုံ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+928,MM926,Thanbyuzayat Hilltop Viewpoint,Thanbyuzayat Hilltop Viewpoint,သံဖြူဇရပ် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+929,MM927,Kyaikkhami Hilltop Viewpoint,Kyaikkhami Hilltop Viewpoint,ကျိုက္ခမီ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+930,MM928,Kyaikmaraw Hilltop Viewpoint,Kyaikmaraw Hilltop Viewpoint,ကျိုက်မရော ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+931,MM929,Ye Hilltop Viewpoint,Ye Hilltop Viewpoint,ယအေ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+932,MM930,Bilin Hilltop Viewpoint,Bilin Hilltop Viewpoint,ဘီးလင်း ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+933,MM931,Hpa-An Hilltop Viewpoint,Hpa-An Hilltop Viewpoint,ဘားအံ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+934,MM932,Myawaddy Hilltop Viewpoint,Myawaddy Hilltop Viewpoint,မြဝတီ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+935,MM933,Kawkareik Hilltop Viewpoint,Kawkareik Hilltop Viewpoint,ကော့ကရိတ် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+936,MM934,Thandaunggyi Hilltop Viewpoint,Thandaunggyi Hilltop Viewpoint,သနဒဦနဂကြီး ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+937,MM935,Hlaingbwe Hilltop Viewpoint,Hlaingbwe Hilltop Viewpoint,လှိုင်းဘွဲ့ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+938,MM936,Kyainseikgyi Hilltop Viewpoint,Kyainseikgyi Hilltop Viewpoint,ကျိုင်းဆိပ်ကြီး ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+939,MM937,Sittwe Hilltop Viewpoint,Sittwe Hilltop Viewpoint,စစ်တွေ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+940,MM938,Mrauk-U Hilltop Viewpoint,Mrauk-U Hilltop Viewpoint,မြောက်ဦး ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+941,MM939,Thandwe Hilltop Viewpoint,Thandwe Hilltop Viewpoint,သံတွဲ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+942,MM940,Kyaukpyu Hilltop Viewpoint,Kyaukpyu Hilltop Viewpoint,ကျောက်ဖြူ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+943,MM941,Taungup Hilltop Viewpoint,Taungup Hilltop Viewpoint,တောင်ကုတ် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+944,MM942,Gwa Hilltop Viewpoint,Gwa Hilltop Viewpoint,ဂွ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+945,MM943,Kyauktaw Hilltop Viewpoint,Kyauktaw Hilltop Viewpoint,ကျောက်တော် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+946,MM944,Minbya Hilltop Viewpoint,Minbya Hilltop Viewpoint,မင်းပြား ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+947,MM945,Manaung Hilltop Viewpoint,Manaung Hilltop Viewpoint,မာန်အောင် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+948,MM946,Pathein Hilltop Viewpoint,Pathein Hilltop Viewpoint,ပုသိမ် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+949,MM947,Chaung Tha Hilltop Viewpoint,Chaung Tha Hilltop Viewpoint,ချောင်းသာ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+950,MM948,Ngwe Saung Hilltop Viewpoint,Ngwe Saung Hilltop Viewpoint,ငွေဆောင် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+951,MM949,Myaungmya Hilltop Viewpoint,Myaungmya Hilltop Viewpoint,မြောင်းမြ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+952,MM950,Bogale Hilltop Viewpoint,Bogale Hilltop Viewpoint,ဘိုကလေး ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+953,MM951,Maubin Hilltop Viewpoint,Maubin Hilltop Viewpoint,မအူပင် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+954,MM952,Hinthada Hilltop Viewpoint,Hinthada Hilltop Viewpoint,ဟင်္သာတ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+955,MM953,Pyapon Hilltop Viewpoint,Pyapon Hilltop Viewpoint,ဖျာပုံ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+956,MM954,Labutta Hilltop Viewpoint,Labutta Hilltop Viewpoint,လပွတ္တာ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+957,MM955,Ngaputaw Hilltop Viewpoint,Ngaputaw Hilltop Viewpoint,ငပုတော ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+958,MM956,Dawei Hilltop Viewpoint,Dawei Hilltop Viewpoint,ထားဝယ် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+959,MM957,Myeik Hilltop Viewpoint,Myeik Hilltop Viewpoint,မြိတ် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+960,MM958,Kawthoung Hilltop Viewpoint,Kawthoung Hilltop Viewpoint,ကော့သောင်း ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+961,MM959,Bokpyin Hilltop Viewpoint,Bokpyin Hilltop Viewpoint,ဘအိုကပယင်း ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+962,MM960,Palaw Hilltop Viewpoint,Palaw Hilltop Viewpoint,ပလဝ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+963,MM961,Thayetchaung Hilltop Viewpoint,Thayetchaung Hilltop Viewpoint,သယအေတကဟဦနဂ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+964,MM962,Yebyu Hilltop Viewpoint,Yebyu Hilltop Viewpoint,ရေဖြူ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+965,MM963,Naypyidaw Hilltop Viewpoint,Naypyidaw Hilltop Viewpoint,နေပြည်တော် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+966,MM964,Pyinmana Hilltop Viewpoint,Pyinmana Hilltop Viewpoint,ပျဉ်းမနား ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+967,MM965,Lewe Hilltop Viewpoint,Lewe Hilltop Viewpoint,လယ်ဝေး ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+968,MM966,Tatkon Hilltop Viewpoint,Tatkon Hilltop Viewpoint,တပ်ကုန်း ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+969,MM967,Magway Hilltop Viewpoint,Magway Hilltop Viewpoint,မကွေး ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+970,MM968,Minbu Hilltop Viewpoint,Minbu Hilltop Viewpoint,မင်းဘူး ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+971,MM969,Salay Hilltop Viewpoint,Salay Hilltop Viewpoint,စလေ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+972,MM970,Pakokku Hilltop Viewpoint,Pakokku Hilltop Viewpoint,ပခုက္ကူ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+973,MM971,Chauk Hilltop Viewpoint,Chauk Hilltop Viewpoint,ချောက် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+974,MM972,Yenangyaung Hilltop Viewpoint,Yenangyaung Hilltop Viewpoint,ရေနံချောင်း ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+975,MM973,Taungdwingyi Hilltop Viewpoint,Taungdwingyi Hilltop Viewpoint,တောင်တွင်းကြီး ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+976,MM974,Aunglan Hilltop Viewpoint,Aunglan Hilltop Viewpoint,အောင်လံ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+977,MM975,Thayet Hilltop Viewpoint,Thayet Hilltop Viewpoint,သရက် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+978,MM976,Gangaw Hilltop Viewpoint,Gangaw Hilltop Viewpoint,ဂန့်ဂေါ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+979,MM977,Myitkyina Hilltop Viewpoint,Myitkyina Hilltop Viewpoint,မြစ်ကြီးနား ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+980,MM978,Putao Hilltop Viewpoint,Putao Hilltop Viewpoint,ပူတာအို ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+981,MM979,Bhamo Hilltop Viewpoint,Bhamo Hilltop Viewpoint,ဗန်းမော် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+982,MM980,Mohnyin Hilltop Viewpoint,Mohnyin Hilltop Viewpoint,မိုးညှင်း ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+983,MM981,Mogaung Hilltop Viewpoint,Mogaung Hilltop Viewpoint,မိုးကောင်း ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+984,MM982,Hpakant Hilltop Viewpoint,Hpakant Hilltop Viewpoint,ဖားကန့် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+985,MM983,Waingmaw Hilltop Viewpoint,Waingmaw Hilltop Viewpoint,ဝိုင်းမော် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+986,MM984,Tanai Hilltop Viewpoint,Tanai Hilltop Viewpoint,တနိုင်း ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+987,MM985,Hakha Hilltop Viewpoint,Hakha Hilltop Viewpoint,ဟားခါး ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+988,MM986,Falam Hilltop Viewpoint,Falam Hilltop Viewpoint,ဖလမ်း ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+989,MM987,Mindat Hilltop Viewpoint,Mindat Hilltop Viewpoint,မင်းတပ် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+990,MM988,Kanpetlet Hilltop Viewpoint,Kanpetlet Hilltop Viewpoint,ကန်ပက်လက် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+991,MM989,Tedim Hilltop Viewpoint,Tedim Hilltop Viewpoint,တီးတိန် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+992,MM990,Matupi Hilltop Viewpoint,Matupi Hilltop Viewpoint,မတူပီ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+993,MM991,Tonzang Hilltop Viewpoint,Tonzang Hilltop Viewpoint,တွန်းဇံ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+994,MM992,Loikaw Hilltop Viewpoint,Loikaw Hilltop Viewpoint,လွိုင်ကော် ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+995,MM993,Demoso Hilltop Viewpoint,Demoso Hilltop Viewpoint,ဒီမော့ဆို ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+996,MM994,Hpruso Hilltop Viewpoint,Hpruso Hilltop Viewpoint,ဖရူဆို ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+997,MM995,Bawlakhe Hilltop Viewpoint,Bawlakhe Hilltop Viewpoint,ဘော်လခဲ ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+998,MM996,Shadaw Hilltop Viewpoint,Shadaw Hilltop Viewpoint,ရှားတော ဟအီလလတအိုပ ရှုခင်းကြည့်နေရာ,,needs_review
+999,MM997,Yangon Riverside Promenade,Yangon Riverside Promenade,ရန်ကုန် ရအီဗအေရစအီဒအေ လမ်းလျှောက်လမ်း,,needs_review
+1000,MM998,Thanlyin Riverside Promenade,Thanlyin Riverside Promenade,သန်လျင် ရအီဗအေရစအီဒအေ လမ်းလျှောက်လမ်း,,needs_review
+1001,MM999,Kyauktan Riverside Promenade,Kyauktan Riverside Promenade,ကျောက်တန်း ရအီဗအေရစအီဒအေ လမ်းလျှောက်လမ်း,,needs_review
+1002,MM1000,Twante Riverside Promenade,Twante Riverside Promenade,တွံတေး ရအီဗအေရစအီဒအေ လမ်းလျှောက်လမ်း,,needs_review
