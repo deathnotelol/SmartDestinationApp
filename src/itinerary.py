@@ -1,14 +1,214 @@
+"""Budget-aware itinerary generation with illustrative MMK estimates."""
 
-"""Rule-based itinerary generation using AI-ranked destinations."""
+from typing import Any, Dict, List, Optional, Tuple
 
-from typing import Any, Dict, List
-
+import math
 import pandas as pd
+
+
+# Reference travel hubs used for approximate distance-based transport estimates.
+# Coordinates are approximate city centers, not exact user GPS locations.
+ORIGIN_HUBS = {
+    "Yangon": (16.8661, 96.1951),
+    "Mandalay": (21.9588, 96.0891),
+    "Naypyidaw": (19.7633, 96.0785),
+    "Taunggyi": (20.7892, 97.0378),
+    "Mawlamyine": (16.4905, 97.6283),
+    "Bagan": (21.1717, 94.8585),
+}
+
+ROAD_DISTANCE_FACTOR = 1.35
+ILLUSTRATIVE_TRANSPORT_RATE_MMK_PER_KM = 100
+
 
 def _clean(value: Any) -> str:
     if value is None or pd.isna(value):
         return ""
     return str(value).strip()
+
+
+def _number(value: Any, default: float = 0) -> float:
+    try:
+        if value is None or pd.isna(value):
+            return default
+        result = float(value)
+        return result if math.isfinite(result) and result >= 0 else default
+    except (TypeError, ValueError):
+        return default
+
+
+def _haversine_km(
+    point_a: Tuple[float, float],
+    point_b: Tuple[float, float],
+) -> float:
+    """Calculate straight-line distance; road distance is approximated separately."""
+    lat1, lon1 = map(math.radians, point_a)
+    lat2, lon2 = map(math.radians, point_b)
+    dlat = lat2 - lat1
+    dlon = lon2 - lon1
+    value = (
+        math.sin(dlat / 2) ** 2
+        + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2) ** 2
+    )
+    return 6371.0 * 2 * math.atan2(math.sqrt(value), math.sqrt(max(0.0, 1 - value)))
+
+
+def _coordinates(row: pd.Series) -> Optional[Tuple[float, float]]:
+    lat = _number(row.get("latitude"), -999)
+    lon = _number(row.get("longitude"), -999)
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        return None
+    if lat == -999 or lon == -999:
+        return None
+    return lat, lon
+
+
+def _transport_cost(
+    start: Optional[Tuple[float, float]],
+    end: Optional[Tuple[float, float]],
+) -> int:
+    if start is None or end is None:
+        return 0
+    straight_distance = _haversine_km(start, end)
+    estimated_road_distance = straight_distance * ROAD_DISTANCE_FACTOR
+    amount = estimated_road_distance * ILLUSTRATIVE_TRANSPORT_RATE_MMK_PER_KM
+    return int(round(amount / 1000.0) * 1000)
+
+
+def _empty_result(
+    region: str,
+    category: str,
+    budget: str,
+    origin: str,
+    budget_limit: int,
+) -> Dict[str, Any]:
+    return {
+        "days": {},
+        "daily_breakdown": {},
+        "total_places": 0,
+        "estimated_total_mmk": None,
+        "known_cost_places": 0,
+        "missing_cost_places": 0,
+        "remaining_budget_mmk": None,
+        "budget_limit_mmk": budget_limit,
+        "origin": origin,
+        "filters": {"region": region, "category": category, "budget": budget},
+        "cost_breakdown": {},
+        "estimate_note": (
+            "Illustrative demo estimates only. Transport uses approximate "
+            "straight-line distance with a road-distance multiplier; it is not live routing."
+        ),
+    }
+
+
+def _build_costed_plan(
+    selected: pd.DataFrame,
+    days: int,
+    places_per_day: int,
+    origin: str,
+) -> Dict[str, Any]:
+    origin_point = ORIGIN_HUBS.get(origin, ORIGIN_HUBS["Yangon"])
+    day_plan: Dict[str, List[Dict[str, Any]]] = {}
+    daily_breakdown: Dict[str, Dict[str, int]] = {}
+
+    selected = selected.reset_index(drop=True)
+    actual_days = min(days, int(math.ceil(len(selected) / places_per_day)))
+    previous_day_end = origin_point
+
+    totals = {
+        "transport_mmk": 0,
+        "accommodation_mmk": 0,
+        "food_mmk": 0,
+        "entrance_mmk": 0,
+        "local_transport_mmk": 0,
+        "other_mmk": 0,
+    }
+
+    for day_index in range(actual_days):
+        start = day_index * places_per_day
+        end = min(start + places_per_day, len(selected))
+        day_rows = selected.iloc[start:end]
+        day_key = f"Day {day_index + 1}"
+
+        first_point = _coordinates(day_rows.iloc[0])
+        last_point = _coordinates(day_rows.iloc[-1])
+
+        transport = _transport_cost(previous_day_end, first_point)
+        if day_index == actual_days - 1:
+            transport += _transport_cost(last_point, origin_point)
+
+        accommodation_values = [
+            _number(row.get("estimated_accommodation_per_night_mmk"))
+            for _, row in day_rows.iterrows()
+        ]
+        food_values = [
+            _number(row.get("estimated_food_per_day_mmk"))
+            for _, row in day_rows.iterrows()
+        ]
+        entrance = sum(
+            _number(row.get("estimated_entrance_fee_mmk"))
+            for _, row in day_rows.iterrows()
+        )
+        local_values = [
+            _number(row.get("estimated_local_transport_per_day_mmk"))
+            for _, row in day_rows.iterrows()
+        ]
+        other_values = [
+            _number(row.get("estimated_other_per_day_mmk"))
+            for _, row in day_rows.iterrows()
+        ]
+
+        # One overnight stay between travel days; no accommodation on the final day.
+        accommodation = (
+            int(round(sum(accommodation_values) / max(1, len(accommodation_values))))
+            if day_index < actual_days - 1 and accommodation_values
+            else 0
+        )
+        food = int(round(sum(food_values) / max(1, len(food_values)))) if food_values else 0
+        local_transport = (
+            int(round(sum(local_values) / max(1, len(local_values))))
+            if local_values else 0
+        )
+        other = int(round(sum(other_values) / max(1, len(other_values)))) if other_values else 0
+
+        breakdown = {
+            "transport_mmk": transport,
+            "accommodation_mmk": accommodation,
+            "food_mmk": food,
+            "entrance_mmk": int(entrance),
+            "local_transport_mmk": local_transport,
+            "other_mmk": other,
+        }
+        breakdown["total_mmk"] = sum(breakdown.values())
+        daily_breakdown[day_key] = breakdown
+
+        for key in totals:
+            totals[key] += breakdown[key]
+
+        places = []
+        for visit_order, (_, row) in enumerate(day_rows.iterrows(), start=1):
+            rec = row.to_dict()
+            rec["day"] = day_index + 1
+            rec["visit_order"] = visit_order
+            rec["estimated_cost_mmk"] = int(
+                _number(row.get("estimated_entrance_fee_mmk"))
+            )
+            places.append(rec)
+
+        day_plan[day_key] = places
+        if last_point is not None:
+            previous_day_end = last_point
+
+    totals["total_mmk"] = sum(totals.values())
+
+    return {
+        "days": day_plan,
+        "daily_breakdown": daily_breakdown,
+        "cost_breakdown": totals,
+        "estimated_total_mmk": totals["total_mmk"],
+        "actual_days": actual_days,
+    }
+
 
 def generate_itinerary(
     ranked_df: pd.DataFrame,
@@ -18,133 +218,107 @@ def generate_itinerary(
     category: str = "All",
     budget: str = "All",
     max_total_budget_mmk: int = 0,
+    origin: str = "Yangon",
 ) -> Dict[str, Any]:
     """
-    Generate a day-by-day itinerary from AI-ranked destinations.
+    Build an AI-ranked itinerary constrained by an illustrative total MMK budget.
 
-    This is a dataset-based planning function, not live route optimization.
+    The destination ranking comes from the recommendation model. Cost estimates
+    are seeded from destination budget tiers; transport is approximated from
+    the selected origin and destination coordinates.
     """
-
     days = max(1, min(int(days), 14))
     places_per_day = max(1, min(int(places_per_day), 5))
+    max_total_budget_mmk = max(0, int(max_total_budget_mmk))
+    origin = origin if origin in ORIGIN_HUBS else "Yangon"
 
-    empty_result = {
-        "days": {},
-        "total_places": 0,
-        "estimated_total_mmk": None,
-        "known_cost_places": 0,
-        "missing_cost_places": 0,
-        "filters": {
-            "region": region,
-            "category": category,
-            "budget": budget,
-        },
-    }
-
+    empty = _empty_result(
+        region, category, budget, origin, max_total_budget_mmk
+    )
     if ranked_df is None or ranked_df.empty:
-        return empty_result
+        return empty
 
     df = ranked_df.copy()
-
-    # Apply optional filters.
     filter_columns = [
         ("region", region),
         ("category", category),
         ("budget", budget),
     ]
 
-    for column, selected in filter_columns:
-        if selected == "All" or not selected:
+    for column, selected_value in filter_columns:
+        if selected_value == "All" or not selected_value:
             continue
-
         if column not in df.columns:
-            return empty_result
-
+            return empty
         df = df[
             df[column].fillna("").astype(str).str.casefold()
-            == str(selected).casefold()
+            == str(selected_value).casefold()
         ]
 
     if df.empty:
-        return empty_result
+        return empty
 
-    # Keep AI ranking order when available.
     if "match_score" in df.columns:
-        df = df.sort_values("match_score", ascending=False)
+        df = df.sort_values("match_score", ascending=False, kind="stable")
 
-    # Parse costs without treating missing values as zero.
-    if "est_cost_mmk" in df.columns:
-        df["_itinerary_cost"] = pd.to_numeric(
-            df["est_cost_mmk"], errors="coerce"
-        )
-        df.loc[df["_itinerary_cost"] <= 0, "_itinerary_cost"] = pd.NA
-    else:
-        df["_itinerary_cost"] = pd.NA
+    cost_columns = [
+        "estimated_accommodation_per_night_mmk",
+        "estimated_food_per_day_mmk",
+        "estimated_entrance_fee_mmk",
+        "estimated_local_transport_per_day_mmk",
+        "estimated_other_per_day_mmk",
+    ]
+    for column in cost_columns:
+        if column not in df.columns:
+            df[column] = 0
 
-    # Optional total budget constraint.
-    if max_total_budget_mmk > 0:
-        selected_rows = []
-        running_cost = 0
-
-        for _, row in df.iterrows():
-            cost = row["_itinerary_cost"]
-
-            # Unknown costs are not assumed to be free.
-            if pd.isna(cost):
-                continue
-
-            cost = int(cost)
-
-            if running_cost + cost <= max_total_budget_mmk:
-                selected_rows.append(row)
-                running_cost += cost
-
-        if not selected_rows:
-            return empty_result
-
-        df = pd.DataFrame(selected_rows)
+    if "latitude" not in df.columns:
+        df["latitude"] = pd.NA
+    if "longitude" not in df.columns:
+        df["longitude"] = pd.NA
 
     max_places = days * places_per_day
-    df = df.head(max_places).reset_index(drop=True)
+    candidates = df.head(max(100, max_places)).copy()
+    selected_rows = []
 
-    day_plan: Dict[str, List[Dict[str, Any]]] = {}
-    known_total = 0
-    known_cost_places = 0
-    missing_cost_places = 0
+    for _, row in candidates.iterrows():
+        if len(selected_rows) >= max_places:
+            break
 
-    for index, row in df.iterrows():
-        day_number = index // places_per_day + 1
-        day_key = f"Day {day_number}"
+        trial = pd.DataFrame(selected_rows + [row.to_dict()])
+        trial_plan = _build_costed_plan(trial, days, places_per_day, origin)
+        trial_total = trial_plan["estimated_total_mmk"]
 
-        rec = row.drop(labels=["_itinerary_cost"]).to_dict()
+        if max_total_budget_mmk <= 0 or trial_total <= max_total_budget_mmk:
+            selected_rows.append(row.to_dict())
 
-        cost = row["_itinerary_cost"]
+    if not selected_rows:
+        result = dict(empty)
+        result["budget_unavailable"] = max_total_budget_mmk > 0
+        return result
 
-        if pd.notna(cost):
-            cost = int(cost)
-            known_total += cost
-            known_cost_places += 1
-            rec["estimated_cost_mmk"] = cost
-        else:
-            missing_cost_places += 1
-            rec["estimated_cost_mmk"] = None
-
-        rec["day"] = day_number
-        rec["visit_order"] = index % places_per_day + 1
-
-        day_plan.setdefault(day_key, []).append(rec)
+    selected = pd.DataFrame(selected_rows)
+    plan = _build_costed_plan(selected, days, places_per_day, origin)
+    total = plan["estimated_total_mmk"]
 
     return {
-        "days": day_plan,
-        "total_places": len(df),
-        "estimated_total_mmk": (
-            known_total if known_cost_places > 0 else None
+        "days": plan["days"],
+        "daily_breakdown": plan["daily_breakdown"],
+        "total_places": len(selected),
+        "estimated_total_mmk": total,
+        "known_cost_places": len(selected),
+        "missing_cost_places": 0,
+        "remaining_budget_mmk": (
+            max_total_budget_mmk - total
+            if max_total_budget_mmk > 0 else None
         ),
-        "known_cost_places": known_cost_places,
-        "missing_cost_places": missing_cost_places,
-        "filters": {
-            "region": region,
-            "category": category,
-            "budget": budget,
-        },
+        "budget_limit_mmk": max_total_budget_mmk,
+        "origin": origin,
+        "filters": {"region": region, "category": category, "budget": budget},
+        "cost_breakdown": plan["cost_breakdown"],
+        "estimate_note": (
+            "Illustrative demo estimates only. Transport uses approximate "
+            "straight-line distance with a road-distance multiplier; it is not live routing."
+        ),
+        "budget_unavailable": False,
     }
