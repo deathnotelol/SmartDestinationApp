@@ -249,3 +249,15 @@ Decision for now:
 ## 8. Important limitation
 
 No live geocoding service or authoritative map database was queried in this pass. The audit identifies a highly systematic pattern and lists records requiring verification; it does not claim to supply correct replacement coordinates. No source CSV, SQLite database, or model artifact was changed.
+
+## 9. Database reconciliation helper
+
+A read-only script is available at `scripts/audit_database.py`. It opens SQLite using `mode=ro`, lists the manual database rows with internal IDs 1 and 2, reports database-only records, and compares CSV IDs with `source_destination_id`. It does not call `init_db()`, run cost seeding, import records, or change the database.
+
+Run it from the Codespace repository root after pulling the GitHub changes:
+
+```bash
+python scripts/audit_database.py
+```
+
+Review the output before deciding whether the two manual records should be retained, enriched, or removed. No deletion is performed by this script.
