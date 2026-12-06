@@ -153,20 +153,22 @@ def _seed_destination_cost_estimates(conn: sqlite3.Connection) -> None:
     """
     rows = conn.execute(
         """
-        SELECT id, budget, budget_level, category, entrance_fee_status
+        SELECT id, budget, budget_level, category, entrance_fee_status,
+               estimated_accommodation_per_night_mmk,
+               estimated_food_per_day_mmk,
+               estimated_entrance_fee_mmk,
+               estimated_local_transport_per_day_mmk,
+               estimated_other_per_day_mmk
         FROM destinations
-        WHERE estimated_accommodation_per_night_mmk IS NULL
-           OR estimated_food_per_day_mmk IS NULL
-           OR estimated_entrance_fee_mmk IS NULL
-           OR estimated_local_transport_per_day_mmk IS NULL
-           OR estimated_other_per_day_mmk IS NULL
         """
     ).fetchall()
 
+    # Minimum illustrative lodging estimate is 50,000 MMK per night everywhere.
+    # Tier differences remain so higher-cost destinations can still cost more.
     tier_values = {
-        "low": (25000, 10000, 8000, 5000),
-        "medium": (45000, 18000, 12000, 8000),
-        "high": (80000, 28000, 18000, 12000),
+        "low": (50000, 12000, 10000, 7000),
+        "medium": (65000, 20000, 15000, 10000),
+        "high": (90000, 30000, 20000, 15000),
     }
 
     for row in rows:
@@ -187,28 +189,28 @@ def _seed_destination_cost_estimates(conn: sqlite3.Connection) -> None:
         else:
             entrance = {"low": 5000, "medium": 10000, "high": 15000}.get(tier, 10000)
 
+        # Refresh the previous demo estimates as well as filling missing values.
+        # Existing non-lodging values are retained when already populated.
+        accommodation = max(
+            50000,
+            int(row["estimated_accommodation_per_night_mmk"] or 0),
+            accommodation,
+        )
+        food = int(row["estimated_food_per_day_mmk"] or food)
+        entrance = int(row["estimated_entrance_fee_mmk"] if row["estimated_entrance_fee_mmk"] is not None else entrance)
+        local_transport = int(row["estimated_local_transport_per_day_mmk"] or local_transport)
+        other = int(row["estimated_other_per_day_mmk"] or other)
+
         conn.execute(
             """
             UPDATE destinations
-            SET estimated_accommodation_per_night_mmk = COALESCE(
-                    estimated_accommodation_per_night_mmk, ?
-                ),
-                estimated_food_per_day_mmk = COALESCE(
-                    estimated_food_per_day_mmk, ?
-                ),
-                estimated_entrance_fee_mmk = COALESCE(
-                    estimated_entrance_fee_mmk, ?
-                ),
-                estimated_local_transport_per_day_mmk = COALESCE(
-                    estimated_local_transport_per_day_mmk, ?
-                ),
-                estimated_other_per_day_mmk = COALESCE(
-                    estimated_other_per_day_mmk, ?
-                ),
-                cost_estimate_basis = COALESCE(
-                    cost_estimate_basis,
-                    'Illustrative demo estimate; not a verified market price'
-                )
+            SET estimated_accommodation_per_night_mmk = ?,
+                estimated_food_per_day_mmk = ?,
+                estimated_entrance_fee_mmk = ?,
+                estimated_local_transport_per_day_mmk = ?,
+                estimated_other_per_day_mmk = ?,
+                cost_estimate_basis =
+                    'Illustrative demo estimate with 50,000 MMK lodging floor; not a verified market price'
             WHERE id = ?
             """,
             (accommodation, food, entrance, local_transport, other, row["id"]),
