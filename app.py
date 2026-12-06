@@ -1023,27 +1023,39 @@ def get_filter_options(dataframe, column):
 
 with st.container(border=True):
 
-    filter_col1, filter_col2, filter_col3 = st.columns(3)
+    filter_col1, filter_col2, filter_col3, filter_col4 = st.columns(4)
 
+    origin_options = [
+        "Yangon", "Mandalay", "Naypyidaw",
+        "Taunggyi", "Mawlamyine", "Bagan",
+    ]
     region_options = get_filter_options(df_all, "region")
     category_options = get_filter_options(df_all, "category")
     budget_options = get_filter_options(df_all, "budget")
 
     with filter_col1:
+        origin_location = st.selectbox(
+            "🚩 Starting City",
+            origin_options,
+            key="itinerary_origin",
+            help="Transport cost is estimated from this city.",
+        )
+
+    with filter_col2:
         selected_region = st.selectbox(
             "📍 Region",
             region_options,
             key="itinerary_region",
         )
 
-    with filter_col2:
+    with filter_col3:
         selected_category = st.selectbox(
             "🏷️ Category",
             category_options,
             key="itinerary_category",
         )
 
-    with filter_col3:
+    with filter_col4:
         selected_budget = st.selectbox(
             "💰 Budget Level",
             budget_options,
@@ -1110,6 +1122,7 @@ with st.container(border=True):
                     category=selected_category,
                     budget=selected_budget,
                     max_total_budget_mmk=int(max_budget),
+                    origin=origin_location,
                 )
 
                 st.session_state["generated_itinerary"] = itinerary_result
@@ -1127,14 +1140,20 @@ if itinerary_result:
 
     if itinerary_result["total_places"] == 0:
 
-        st.warning(
-            "No destinations match the selected filters and budget. "
-            "Try changing your selections."
-        )
+        if itinerary_result.get("budget_unavailable"):
+            st.warning(
+                "No destination combination fits the selected total budget. "
+                "Try increasing the budget, reducing trip days, or choosing another starting city."
+            )
+        else:
+            st.warning(
+                "No destinations match the selected filters. "
+                "Try changing your selections."
+            )
 
     else:
 
-        metric1, metric2, metric3 = st.columns(3)
+        metric1, metric2, metric3, metric4 = st.columns(4)
 
         metric1.metric(
             "Total Places",
@@ -1147,23 +1166,38 @@ if itinerary_result:
         )
 
         estimated_total = itinerary_result["estimated_total_mmk"]
-
         metric3.metric(
-            "Estimated Cost",
-            (
-                f"{estimated_total:,.0f} MMK"
-                if estimated_total is not None
-                else "Not available"
-            ),
+            "Estimated Total",
+            f"{estimated_total:,.0f} MMK",
         )
 
-        if itinerary_result["missing_cost_places"] > 0:
-            st.info(
-                f"Cost information is unavailable for "
-                f"{itinerary_result['missing_cost_places']} selected "
-                f"destination(s). The estimate includes only destinations "
-                f"with recorded costs."
+        remaining = itinerary_result.get("remaining_budget_mmk")
+        metric4.metric(
+            "Budget Remaining",
+            f"{remaining:,.0f} MMK" if remaining is not None else "No limit",
+        )
+
+        st.markdown("#### 💰 Estimated Trip Cost Breakdown")
+        cost = itinerary_result.get("cost_breakdown", {})
+        cost_labels = [
+            ("Transport (intercity)", "transport_mmk"),
+            ("Accommodation", "accommodation_mmk"),
+            ("Food", "food_mmk"),
+            ("Entrance fees", "entrance_mmk"),
+            ("Local transport", "local_transport_mmk"),
+            ("Other expenses", "other_mmk"),
+        ]
+
+        cost_columns = st.columns(3)
+        for index, (label, key) in enumerate(cost_labels):
+            cost_columns[index % 3].metric(
+                label,
+                f"{cost.get(key, 0):,.0f} MMK",
             )
+
+        st.caption(
+            f"Starting city: {itinerary_result.get('origin', origin_location)}"
+        )
 
         for day_name, places in itinerary_result["days"].items():
 
@@ -1171,6 +1205,26 @@ if itinerary_result:
                 f"📅 {day_name} — {len(places)} destination(s)",
                 expanded=True,
             ):
+
+                daily_cost = itinerary_result.get("daily_breakdown", {}).get(day_name, {})
+                st.markdown("**Estimated daily expenses**")
+                daily_labels = [
+                    ("Transport", "transport_mmk"),
+                    ("Accommodation", "accommodation_mmk"),
+                    ("Food", "food_mmk"),
+                    ("Entrance fees", "entrance_mmk"),
+                    ("Local transport", "local_transport_mmk"),
+                    ("Other", "other_mmk"),
+                ]
+                expense_text = " · ".join(
+                    f"{label}: {daily_cost.get(key, 0):,.0f} MMK"
+                    for label, key in daily_labels
+                )
+                st.caption(expense_text)
+                st.markdown(
+                    f"**Daily total: {daily_cost.get('total_mmk', 0):,.0f} MMK**"
+                )
+                st.divider()
 
                 for place in places:
 
@@ -1189,7 +1243,7 @@ if itinerary_result:
                         "General",
                     )
 
-                    place_cost = place.get("estimated_cost_mmk")
+                    entrance_fee = place.get("estimated_cost_mmk", 0)
 
                     st.markdown(
                         f"**{place.get('visit_order', '')}. "
@@ -1200,29 +1254,17 @@ if itinerary_result:
                         f"📍 {place_region} "
                         f"| 🏷️ {place_category}"
                     )
-
-                    if place_cost is not None:
-                        st.caption(
-                            f"💰 Estimated cost: {place_cost:,.0f} MMK"
-                        )
-                    else:
-                        st.caption("💰 Cost: Not available")
-
-                    description = safe_value(
-                        place.get("description")
+                    st.caption(
+                        f"🎟️ Estimated entrance fee: {entrance_fee:,.0f} MMK"
                     )
 
+                    description = safe_value(place.get("description"))
                     if description:
                         st.write(description)
 
                     st.divider()
 
-        st.caption(
-            "Note: This is a dataset-based itinerary generated from "
-            "AI recommendation rankings. Cost estimates are indicative "
-            "and actual travel expenses may differ. It does not perform "
-            "live road-route optimization."
-        )
+        st.caption(itinerary_result.get("estimate_note", ""))
 
 st.divider()
 
