@@ -19,7 +19,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 
-from src.database import get_all_destinations, parse_image_list
+from src.database import get_all_destinations, get_destination_cost_coverage, parse_image_list
 from src.ai_assistant import ask_about_destination
 
 # =========================================================
@@ -1002,6 +1002,21 @@ st.caption(
     "Create a day-by-day travel plan using AI-ranked destinations "
     "from the Myanmar tourism dataset."
 )
+
+# Show real database coverage after automatic schema migration and cost seeding.
+try:
+    cost_coverage = get_destination_cost_coverage()
+    coverage_total = cost_coverage["total_destinations"]
+    coverage_complete = cost_coverage["complete_destinations"]
+    coverage_missing = cost_coverage["missing_destinations"]
+    if coverage_total:
+        st.caption(
+            f"💾 Destination cost data: {coverage_complete:,}/{coverage_total:,} "
+            f"destinations complete ({coverage_complete / coverage_total:.1%}). "
+            "All figures are illustrative estimates, not verified market prices."
+        )
+except Exception as coverage_error:
+    st.caption(f"Cost coverage status unavailable: {coverage_error}")
 
 def get_filter_options(dataframe, column):
     if column not in dataframe.columns:
