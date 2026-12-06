@@ -1,5 +1,6 @@
 
 import os
+import re
 import sys
 
 import pandas as pd
@@ -535,26 +536,73 @@ with chat_col:
                         f"Source: {message['source']}"
                     )
 
-    st.markdown("**💡 Suggested questions**")
+    # Context-aware suggested questions
+    def get_contextual_suggestions(question, answer):
+        q = str(question or "").lower()
+        a = str(answer or "").lower()
 
-    suggestions = [
-        "Tell me about Inle Lake",
-        "Recommend places similar to Bagan",
-        "Where should I visit in Shan State?",
-        "ဘယ်နေရာတွေက Nature အမျိုးအစားလဲ။",
-        "Recommend beautiful places in Myanmar",
-    ]
+        if any(word in q for word in ["similar", "ဆင်တူ", "အလားတူ", "တူညီ"]):
+            return [
+                "ဒီနေရာတွေထဲက ဘယ်နေရာကို ပိုအကြံပြုချင်လဲ။",
+                "ဒီနေရာတွေကို ၃ ရက်တာ itinerary ဆွဲပေးပါ။",
+                "အကြံပြုထားတဲ့ နေရာတွေရဲ့ ကုန်ကျစရိတ်ကို နှိုင်းယှဉ်ပေးပါ။",
+            ]
 
-    for index, suggestion in enumerate(suggestions):
+        if any(word in q for word in ["itinerary", "ခရီးစဉ်", "ခရီးစီစဉ်"]):
+            return [
+                "ဒီခရီးစဉ်ရဲ့ ကုန်ကျစရိတ်ကို လျှော့ချနိုင်မလား။",
+                "အစားထိုးသွားရောက်နိုင်တဲ့ နေရာတွေ အကြံပြုပေးပါ။",
+                "တစ်ရက်ချင်းစီအတွက် လည်ပတ်စရာတွေ ထပ်ရှင်းပြပါ။",
+            ]
 
-        if st.button(
-            suggestion,
-            key=f"suggestion_{index}",
-            use_container_width=True,
-        ):
+        if any(word in q for word in ["nature", "သဘာဝ", "beach", "ကမ်းခြေ", "religious", "ဘုရား"]):
+            return [
+                "ဒီအမျိုးအစားထဲက လူကြိုက်များတဲ့ နေရာ ၅ ခု ပြပေးပါ။",
+                "ဒီနေရာတွေကို သွားဖို့ အကောင်းဆုံးရာသီက ဘယ်အချိန်လဲ။",
+                "ဒီနေရာတွေကို အခြေခံပြီး ၃ ရက်တာ ခရီးစဉ်ဆွဲပေးပါ။",
+            ]
 
-            st.session_state.pending_prompt = suggestion
-            st.rerun()
+        if any(word in q for word in ["shan", "ရှမ်း", "mandalay", "မန္တလေး", "yangon", "ရန်ကုန်"]):
+            return [
+                "ဒီဒေသမှာ သွားလည်သင့်တဲ့ နေရာ ၅ ခု ထပ်ပြပေးပါ။",
+                "ဒီဒေသကို သွားဖို့ ဘယ်ရာသီက အသင့်တော်ဆုံးလဲ။",
+                "ဒီဒေသအတွက် ၃ ရက်တာ itinerary ဆွဲပေးပါ။",
+            ]
+
+        if any(word in q for word in ["bagan", "ပုဂံ", "inle", "အင်းလေး", "destination", "နေရာ"]):
+            return [
+                "ဒီနေရာနဲ့ ဆင်တူတဲ့ ခရီးသွားနေရာတွေ ပြပေးပါ။",
+                "ဒီနေရာကို သွားဖို့ အကောင်းဆုံးရာသီက ဘယ်အချိန်လဲ။",
+                "ဒီနေရာအတွက် ခန့်မှန်းဘတ်ဂျက်နဲ့ ခရီးစဉ်ဆွဲပေးပါ။",
+            ]
+
+        if answer:
+            return [
+                "ဒီအကြောင်းအရာကို ပိုပြီးအသေးစိတ်ရှင်းပြပါ။",
+                "ဆက်စပ်တဲ့ ခရီးသွားနေရာတွေ အကြံပြုပေးပါ။",
+                "ဒီအချက်အလက်တွေကို အခြေခံပြီး ခရီးစဉ်ဆွဲပေးပါ။",
+            ]
+
+        return [
+            "ပုဂံအကြောင်း ပြောပြပါ။",
+            "အင်းလေးကန်နဲ့ ဆင်တူတဲ့ နေရာတွေ ပြပေးပါ။",
+            "ရှမ်းပြည်နယ်က သဘာဝနေရာတွေ ရှာပေးပါ။",
+        ]
+
+    suggestions = get_contextual_suggestions(
+        st.session_state.last_question,
+        st.session_state.last_answer,
+    )
+
+    with st.expander("💡 Suggested questions", expanded=False):
+        for index, suggestion in enumerate(suggestions):
+            if st.button(
+                suggestion,
+                key=f"suggestion_{index}",
+                use_container_width=True,
+            ):
+                st.session_state.pending_prompt = suggestion
+                st.rerun()
 
     # Chat input
     with st.form(
@@ -633,44 +681,40 @@ with result_col:
             "သို့မဟုတ် ကိုယ်တိုင် ရိုက်ထည့်ပါ။"
         )
 
-    # Assistant response
-    if st.session_state.last_answer:
+    # Recommendation responses are represented by destination cards only.
+    is_recommendation_result = (
+        not result_df.empty
+        and "recommendation" in str(st.session_state.last_source).lower()
+    )
 
+    if st.session_state.last_answer and not is_recommendation_result:
         with st.container(border=True):
-
             st.markdown("**🤖 Assistant Response**")
-
-            st.markdown(
-                st.session_state.last_answer
-            )
+            st.markdown(st.session_state.last_answer)
 
             if st.session_state.last_source:
-                st.caption(
-                    f"Source: {st.session_state.last_source}"
-                )
+                st.caption(f"Source: {st.session_state.last_source}")
+
+    # Extract the model similarity values in the same order as the answer.
+    similarity_scores = re.findall(
+        r"(?:Similarity score|တူညီမှုရမှတ်)\\s*[:：]\\s*([0-9]*\\.?[0-9]+)",
+        str(st.session_state.last_answer or ""),
+        flags=re.IGNORECASE,
+    )
 
     # Destination cards
     if not result_df.empty:
+        st.markdown("### 🏞️ Recommended Destinations")
+        if is_recommendation_result:
+            st.caption(f"{len(result_df)} destinations recommended for your question.")
 
-        st.markdown("### 🏞️ Related Destinations")
-
-        for _, rec in result_df.iterrows():
-
+        for index, (_, rec) in enumerate(result_df.iterrows(), start=1):
             with st.container(border=True):
-
-                image = get_destination_image(
-                    rec.get("image_path", "")
-                )
+                image = get_destination_image(rec.get("image_path", ""))
 
                 if image:
-
-                    st.image(
-                        image,
-                        use_container_width=True,
-                    )
-
+                    st.image(image, use_container_width=True)
                 else:
-
                     st.markdown(
                         """
                         <div style="
@@ -690,7 +734,7 @@ with result_col:
                     )
 
                 st.markdown(
-                    f"### {safe_value(rec.get('name'), 'Unknown Destination')}"
+                    f"### {index}. {safe_value(rec.get('name'), 'Unknown Destination')}"
                 )
 
                 st.caption(
@@ -699,27 +743,19 @@ with result_col:
                     f"| ⭐ {get_rating(rec)}"
                 )
 
-                metric_col1, metric_col2 = st.columns(2)
+                metric_col1, metric_col2, metric_col3 = st.columns(3)
+                metric_col1.metric("Budget", get_budget(rec))
+                metric_col2.metric("Duration", get_duration(rec))
 
-                metric_col1.metric(
-                    "Budget",
-                    get_budget(rec),
+                score_index = index - 1
+                score_value = (
+                    f"{float(similarity_scores[score_index]):.3f}"
+                    if score_index < len(similarity_scores)
+                    else "N/A"
                 )
+                metric_col3.metric("Similarity Score", score_value)
 
-                metric_col2.metric(
-                    "Recommended Duration",
-                    get_duration(rec),
-                )
-
-                description = safe_value(
-                    rec.get("description")
-                )
-
-                if not description:
-                    description = safe_value(
-                        rec.get("description")
-                    )
-
+                description = safe_value(rec.get("description"))
                 if description:
                     st.write(description)
 
@@ -727,28 +763,20 @@ with result_col:
                     safe_value(rec.get("season"))
                     or safe_value(rec.get("best_season"))
                 )
-
                 if season:
-                    st.caption(
-                        f"🌤️ Best Season: {season}"
-                    )
+                    st.caption(f"🌤️ Best Season: {season}")
 
-                activities = safe_value(
-                    rec.get("activity_tags")
-                )
-
+                activities = safe_value(rec.get("activity_tags"))
                 if activities:
-                    st.caption(
-                        f"🎯 Activities: {activities}"
-                    )
+                    st.caption(f"🎯 Activities: {activities}")
 
     elif st.session_state.last_question:
-
-        st.info(
-            "ဒီမေးခွန်းအတွက် Destination Card "
-            "အဖြစ်ပြသနိုင်တဲ့ အချက်အလက် မတွေ့သေးပါ။ "
-            "Assistant ရဲ့ အဖြေကို အပေါ်မှာ ဖတ်ရှုနိုင်ပါတယ်။"
-        )
+        if st.session_state.last_answer:
+            st.info(
+                "ဒီမေးခွန်းအတွက် Destination Card အဖြစ်ပြသနိုင်တဲ့ "
+                "အချက်အလက် မတွေ့သေးပါ။ Assistant ရဲ့ အဖြေကို "
+                "အပေါ်မှာ ဖတ်ရှုနိုင်ပါတယ်။"
+            )
 
 # =========================================================
 # RIGHT COLUMN - MAP & APPROXIMATE ROUTE
