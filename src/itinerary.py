@@ -323,21 +323,25 @@ def generate_itinerary_options(
     category: str = "All",
     budget: str = "All",
 ) -> List[Dict[str, Any]]:
-    """Create distinct, budget-checked itinerary alternatives by destination region.
+    """Create regional trip alternatives with a five-place cap and budget guidance.
 
-    Each option is a separate regional trip. Long-distance intercity services are not
-    assumed: the current feasibility engine checks the coordinate-based estimated route
-    from the selected starting city. These are alternatives, not consecutive legs.
+    The minimum budget is calculated from the lowest-cost feasible plan found for
+    that region and requested duration. All travel and price values remain illustrative.
     """
     if ranked_df is None or ranked_df.empty:
         return []
+
+    days = max(1, min(int(days), 14))
+    max_total_budget_mmk = max(0, int(max_total_budget_mmk))
+    # The planner targets up to five places in total, distributed across the trip days.
+    target_places = 5
+    per_day = max(1, math.ceil(target_places / days))
+    per_day = min(per_day, target_places)
+
     working = ranked_df.copy()
-    if region and region != "All" and "region" in working.columns:
-        working = working[working["region"].fillna("").astype(str) == str(region)]
-    if category and category != "All" and "category" in working.columns:
-        working = working[working["category"].fillna("").astype(str) == str(category)]
-    if budget and budget != "All" and "budget" in working.columns:
-        working = working[working["budget"].fillna("").astype(str) == str(budget)]
+    for column, selected_value in (("region", region), ("category", category), ("budget", budget)):
+        if selected_value and selected_value != "All" and column in working.columns:
+            working = working[working[column].fillna("").astype(str).str.casefold() == str(selected_value).casefold()]
     if "region" not in working.columns or working.empty:
         return []
 
@@ -349,34 +353,60 @@ def generate_itinerary_options(
         region_name = str(region_name).strip()
         if not region_name or region_name.lower() in {"nan", "none", "null"}:
             continue
-        plan = generate_itinerary(
+
+        # First calculate the minimum estimated cost for the best feasible plan,
+        # without applying the user's budget ceiling.
+        minimum_plan = generate_itinerary(
             ranked_df=region_df,
             days=days,
-            places_per_day=places_per_day,
-            region="All",
-            category="All",
-            budget="All",
-            max_total_budget_mmk=max_total_budget_mmk,
+            places_per_day=per_day,
+            max_total_budget_mmk=0,
             origin=origin,
         )
-        if plan.get("total_places", 0) <= 0:
+        if minimum_plan.get("total_places", 0) <= 0:
             continue
-        plan["option_id"] = len(options) + 1
-        plan["option_title"] = f"{origin} → {region_name} → {origin}"
-        plan["destination_region"] = region_name
-        plan["option_summary"] = (
-            f"{plan['total_places']} places · {plan['planned_days']} days · "
-            f"{plan['estimated_total_mmk']:,.0f} MMK"
-        )
-        options.append(plan)
 
+        minimum_budget = int(minimum_plan["estimated_total_mmk"])
+        selected_plan = minimum_plan
+        budget_sufficient = max_total_budget_mmk <= 0 or minimum_budget <= max_total_budget_mmk
+
+        # If the full plan exceeds the budget, try to find a smaller plan that fits.
+        # Keep the minimum-budget full plan as a fallback so the user sees the amount needed.
+        if max_total_budget_mmk > 0 and not budget_sufficient:
+            affordable_plan = generate_itinerary(
+                ranked_df=region_df,
+                days=days,
+                places_per_day=per_day,
+                max_total_budget_mmk=max_total_budget_mmk,
+                origin=origin,
+            )
+            if affordable_plan.get("total_places", 0) > 0:
+                selected_plan = affordable_plan
+
+        selected_plan["option_id"] = len(options) + 1
+        selected_plan["option_title"] = f"{origin} → {region_name} → {origin}"
+        selected_plan["destination_region"] = region_name
+        selected_plan["minimum_budget_mmk"] = minimum_budget
+        selected_plan["budget_sufficient"] = budget_sufficient
+        selected_plan["budget_shortfall_mmk"] = max(0, minimum_budget - max_total_budget_mmk) if max_total_budget_mmk > 0 else 0
+        selected_plan["minimum_plan_places"] = minimum_plan["total_places"]
+        selected_plan["minimum_plan_days"] = minimum_plan.get("planned_days", days)
+        selected_plan["option_summary"] = (
+            f"{selected_plan['total_places']} places · "
+            f"{selected_plan.get('planned_days', days)} days · "
+            f"{selected_plan['estimated_total_mmk']:,.0f} MMK"
+        )
+        options.append(selected_plan)
+
+    # Put plans that fit the entered budget first, then show the most useful alternatives.
     options.sort(
         key=lambda item: (
-            item.get("estimated_total_mmk", float("inf")),
+            not item.get("budget_sufficient", True),
             -item.get("total_places", 0),
+            item.get("estimated_total_mmk", float("inf")),
         )
     )
-    for index, option in enumerate(options[:max(1, min(int(max_options), 5))], start=1):
+    limit = max(1, min(int(max_options), 5))
+    for index, option in enumerate(options[:limit], start=1):
         option["option_id"] = index
-    return options[:max(1, min(int(max_options), 5))]
-
+    return options[:limit]
