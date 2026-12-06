@@ -1241,129 +1241,129 @@ if itinerary_result:
 
     metric1, metric2, metric3, metric4 = st.columns(4)
 
-        metric1.metric(
-            "Total Places",
-            itinerary_result["total_places"],
+    metric1.metric(
+        "Total Places",
+        itinerary_result["total_places"],
+    )
+
+    metric2.metric(
+        "Planned Days",
+        len(itinerary_result["days"]),
+    )
+
+    estimated_total = itinerary_result["estimated_total_mmk"]
+    metric3.metric(
+        "Estimated Total",
+        f"{estimated_total:,.0f} MMK",
+    )
+
+    remaining = itinerary_result.get("remaining_budget_mmk")
+    metric4.metric(
+        "Budget Remaining",
+        f"{remaining:,.0f} MMK" if remaining is not None else "No limit",
+    )
+
+    st.markdown("#### 💰 Estimated Trip Cost Breakdown")
+    cost = itinerary_result.get("cost_breakdown", {})
+    cost_labels = [
+        ("Transport (intercity)", "transport_mmk"),
+        ("Accommodation", "accommodation_mmk"),
+        ("Food", "food_mmk"),
+        ("Entrance fees", "entrance_mmk"),
+        ("Local transport", "local_transport_mmk"),
+        ("Other expenses", "other_mmk"),
+    ]
+
+    cost_columns = st.columns(3)
+    for index, (label, key) in enumerate(cost_labels):
+        cost_columns[index % 3].metric(
+            label,
+            f"{cost.get(key, 0):,.0f} MMK",
         )
 
-        metric2.metric(
-            "Planned Days",
-            len(itinerary_result["days"]),
-        )
-
-        estimated_total = itinerary_result["estimated_total_mmk"]
-        metric3.metric(
-            "Estimated Total",
-            f"{estimated_total:,.0f} MMK",
-        )
-
-        remaining = itinerary_result.get("remaining_budget_mmk")
-        metric4.metric(
-            "Budget Remaining",
-            f"{remaining:,.0f} MMK" if remaining is not None else "No limit",
-        )
-
-        st.markdown("#### 💰 Estimated Trip Cost Breakdown")
-        cost = itinerary_result.get("cost_breakdown", {})
-        cost_labels = [
-            ("Transport (intercity)", "transport_mmk"),
-            ("Accommodation", "accommodation_mmk"),
-            ("Food", "food_mmk"),
-            ("Entrance fees", "entrance_mmk"),
-            ("Local transport", "local_transport_mmk"),
-            ("Other expenses", "other_mmk"),
-        ]
-
-        cost_columns = st.columns(3)
-        for index, (label, key) in enumerate(cost_labels):
-            cost_columns[index % 3].metric(
-                label,
-                f"{cost.get(key, 0):,.0f} MMK",
-            )
-
+    st.caption(
+        f"Starting city: {itinerary_result.get('origin', origin_location)}"
+    )
+    st.info(itinerary_result.get("estimate_note", "Travel time and costs are estimates, not live route data."))
+    if itinerary_result.get("planned_days", 0) < itinerary_result.get("requested_days", 0):
         st.caption(
-            f"Starting city: {itinerary_result.get('origin', origin_location)}"
+            f"Only {itinerary_result.get('planned_days', 0)} day(s) could be filled within the travel-time and destination limits. "
+            "The planner does not add distant places just to fill every requested day."
         )
-        st.info(itinerary_result.get("estimate_note", "Travel time and costs are estimates, not live route data."))
-        if itinerary_result.get("planned_days", 0) < itinerary_result.get("requested_days", 0):
-            st.caption(
-                f"Only {itinerary_result.get('planned_days', 0)} day(s) could be filled within the travel-time and destination limits. "
-                "The planner does not add distant places just to fill every requested day."
+
+    for day_name, places in itinerary_result["days"].items():
+
+        with st.expander(
+            f"📅 {day_name} — {len(places)} destination(s)",
+            expanded=True,
+        ):
+
+            daily_cost = itinerary_result.get("daily_breakdown", {}).get(day_name, {})
+            st.markdown("**Estimated daily expenses**")
+            daily_labels = [
+                ("Transport", "transport_mmk"),
+                ("Accommodation", "accommodation_mmk"),
+                ("Food", "food_mmk"),
+                ("Entrance fees", "entrance_mmk"),
+                ("Local transport", "local_transport_mmk"),
+                ("Other", "other_mmk"),
+            ]
+            expense_text = " · ".join(
+                f"{label}: {daily_cost.get(key, 0):,.0f} MMK"
+                for label, key in daily_labels
             )
+            st.caption(expense_text)
+            st.markdown(
+                f"**Daily total: {daily_cost.get('total_mmk', 0):,.0f} MMK**"
+            )
+            st.caption(
+                f"Estimated schedule: {daily_cost.get('travel_hours', 0):.1f} h travel + "
+                f"{daily_cost.get('visit_hours', 0):.1f} h visits = "
+                f"{daily_cost.get('total_time_hours', 0):.1f} h / "
+                f"{itinerary_result.get('daily_time_limit_hours', 10):.0f} h daily limit · "
+                f"Approx. route distance: {daily_cost.get('route_distance_km', 0):,.0f} km"
+            )
+            st.divider()
 
-        for day_name, places in itinerary_result["days"].items():
+            for place in places:
 
-            with st.expander(
-                f"📅 {day_name} — {len(places)} destination(s)",
-                expanded=True,
-            ):
-
-                daily_cost = itinerary_result.get("daily_breakdown", {}).get(day_name, {})
-                st.markdown("**Estimated daily expenses**")
-                daily_labels = [
-                    ("Transport", "transport_mmk"),
-                    ("Accommodation", "accommodation_mmk"),
-                    ("Food", "food_mmk"),
-                    ("Entrance fees", "entrance_mmk"),
-                    ("Local transport", "local_transport_mmk"),
-                    ("Other", "other_mmk"),
-                ]
-                expense_text = " · ".join(
-                    f"{label}: {daily_cost.get(key, 0):,.0f} MMK"
-                    for label, key in daily_labels
+                place_name = safe_value(
+                    place.get("name"),
+                    "Unknown Destination",
                 )
-                st.caption(expense_text)
+
+                place_region = safe_value(
+                    place.get("region"),
+                    "Myanmar",
+                )
+
+                place_category = safe_value(
+                    place.get("category"),
+                    "General",
+                )
+
+                entrance_fee = place.get("estimated_cost_mmk", 0)
+
                 st.markdown(
-                    f"**Daily total: {daily_cost.get('total_mmk', 0):,.0f} MMK**"
+                    f"**{place.get('visit_order', '')}. "
+                    f"{place_name}**"
+                )
+
+                st.caption(
+                    f"📍 {place_region} "
+                    f"| 🏷️ {place_category}"
                 )
                 st.caption(
-                    f"Estimated schedule: {daily_cost.get('travel_hours', 0):.1f} h travel + "
-                    f"{daily_cost.get('visit_hours', 0):.1f} h visits = "
-                    f"{daily_cost.get('total_time_hours', 0):.1f} h / "
-                    f"{itinerary_result.get('daily_time_limit_hours', 10):.0f} h daily limit · "
-                    f"Approx. route distance: {daily_cost.get('route_distance_km', 0):,.0f} km"
+                    f"🎟️ Estimated entrance fee: {entrance_fee:,.0f} MMK"
                 )
+
+                description = safe_value(place.get("description"))
+                if description:
+                    st.write(description)
+
                 st.divider()
 
-                for place in places:
-
-                    place_name = safe_value(
-                        place.get("name"),
-                        "Unknown Destination",
-                    )
-
-                    place_region = safe_value(
-                        place.get("region"),
-                        "Myanmar",
-                    )
-
-                    place_category = safe_value(
-                        place.get("category"),
-                        "General",
-                    )
-
-                    entrance_fee = place.get("estimated_cost_mmk", 0)
-
-                    st.markdown(
-                        f"**{place.get('visit_order', '')}. "
-                        f"{place_name}**"
-                    )
-
-                    st.caption(
-                        f"📍 {place_region} "
-                        f"| 🏷️ {place_category}"
-                    )
-                    st.caption(
-                        f"🎟️ Estimated entrance fee: {entrance_fee:,.0f} MMK"
-                    )
-
-                    description = safe_value(place.get("description"))
-                    if description:
-                        st.write(description)
-
-                    st.divider()
-
-        st.caption(itinerary_result.get("estimate_note", ""))
+    st.caption(itinerary_result.get("estimate_note", ""))
 
 st.divider()
 
