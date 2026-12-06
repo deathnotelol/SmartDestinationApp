@@ -5,6 +5,9 @@ import sys
 import pandas as pd
 import pydeck as pdk
 import streamlit as st
+from src.ai_assistant import ask_about_destination
+from src.recommender import rank_destinations
+from src.itinerary import generate_itinerary
 
 # =========================================================
 # PROJECT PATH & IMPORTS
@@ -959,6 +962,239 @@ with map_col:
 # =========================================================
 # FOOTER
 # =========================================================
+
+# =========================================================
+# ITINERARY PLANNER
+# =========================================================
+
+st.divider()
+
+st.markdown("## 🧳 AI Itinerary Planner")
+st.caption(
+    "Create a day-by-day travel plan using AI-ranked destinations "
+    "from the Myanmar tourism dataset."
+)
+
+def get_filter_options(dataframe, column):
+    if column not in dataframe.columns:
+        return ["All"]
+
+    values = (
+        dataframe[column]
+        .dropna()
+        .astype(str)
+        .str.strip()
+    )
+
+    values = sorted([
+        value for value in values.unique()
+        if value and value.lower() not in ("nan", "none", "null")
+    ])
+
+    return ["All"] + values
+
+with st.container(border=True):
+
+    filter_col1, filter_col2, filter_col3 = st.columns(3)
+
+    region_options = get_filter_options(df_all, "region")
+    category_options = get_filter_options(df_all, "category")
+    budget_options = get_filter_options(df_all, "budget")
+
+    with filter_col1:
+        selected_region = st.selectbox(
+            "📍 Region",
+            region_options,
+            key="itinerary_region",
+        )
+
+    with filter_col2:
+        selected_category = st.selectbox(
+            "🏷️ Category",
+            category_options,
+            key="itinerary_category",
+        )
+
+    with filter_col3:
+        selected_budget = st.selectbox(
+            "💰 Budget Level",
+            budget_options,
+            key="itinerary_budget",
+        )
+
+    setting_col1, setting_col2, setting_col3 = st.columns(3)
+
+    with setting_col1:
+        itinerary_days = st.number_input(
+            "📅 Number of Days",
+            min_value=1,
+            max_value=14,
+            value=3,
+            step=1,
+            key="itinerary_days",
+        )
+
+    with setting_col2:
+        places_per_day = st.number_input(
+            "🏞️ Places per Day",
+            min_value=1,
+            max_value=5,
+            value=2,
+            step=1,
+            key="itinerary_places",
+        )
+
+    with setting_col3:
+        max_budget = st.number_input(
+            "Maximum Total Budget (MMK)",
+            min_value=0,
+            value=0,
+            step=50000,
+            help="Enter 0 to ignore the total budget limit.",
+            key="itinerary_max_budget",
+        )
+
+    generate_button = st.button(
+        "✨ Generate My Itinerary",
+        type="primary",
+        use_container_width=True,
+        key="generate_itinerary_button",
+    )
+
+    if generate_button:
+
+        with st.spinner("Generating your AI-ranked travel plan..."):
+
+            try:
+                ranked_destinations = rank_destinations(
+                    df=df_all,
+                    region=selected_region,
+                    category=selected_category,
+                    budget=selected_budget,
+                    top_n=100,
+                )
+
+                itinerary_result = generate_itinerary(
+                    ranked_df=ranked_destinations,
+                    days=int(itinerary_days),
+                    places_per_day=int(places_per_day),
+                    region=selected_region,
+                    category=selected_category,
+                    budget=selected_budget,
+                    max_total_budget_mmk=int(max_budget),
+                )
+
+                st.session_state["generated_itinerary"] = itinerary_result
+
+            except Exception as error:
+                st.error(f"Could not generate itinerary: {error}")
+                st.session_state.pop("generated_itinerary", None)
+
+# Display generated itinerary
+itinerary_result = st.session_state.get("generated_itinerary")
+
+if itinerary_result:
+
+    st.markdown("### 🗓️ Your Travel Plan")
+
+    if itinerary_result["total_places"] == 0:
+
+        st.warning(
+            "No destinations match the selected filters and budget. "
+            "Try changing your selections."
+        )
+
+    else:
+
+        metric1, metric2, metric3 = st.columns(3)
+
+        metric1.metric(
+            "Total Places",
+            itinerary_result["total_places"],
+        )
+
+        metric2.metric(
+            "Planned Days",
+            len(itinerary_result["days"]),
+        )
+
+        estimated_total = itinerary_result["estimated_total_mmk"]
+
+        metric3.metric(
+            "Estimated Cost",
+            (
+                f"{estimated_total:,.0f} MMK"
+                if estimated_total is not None
+                else "Not available"
+            ),
+        )
+
+        if itinerary_result["missing_cost_places"] > 0:
+            st.info(
+                f"Cost information is unavailable for "
+                f"{itinerary_result['missing_cost_places']} selected "
+                f"destination(s). The estimate includes only destinations "
+                f"with recorded costs."
+            )
+
+        for day_name, places in itinerary_result["days"].items():
+
+            with st.expander(
+                f"📅 {day_name} — {len(places)} destination(s)",
+                expanded=True,
+            ):
+
+                for place in places:
+
+                    place_name = safe_value(
+                        place.get("name"),
+                        "Unknown Destination",
+                    )
+
+                    place_region = safe_value(
+                        place.get("region"),
+                        "Myanmar",
+                    )
+
+                    place_category = safe_value(
+                        place.get("category"),
+                        "General",
+                    )
+
+                    place_cost = place.get("estimated_cost_mmk")
+
+                    st.markdown(
+                        f"**{place.get('visit_order', '')}. "
+                        f"{place_name}**"
+                    )
+
+                    st.caption(
+                        f"📍 {place_region} "
+                        f"| 🏷️ {place_category}"
+                    )
+
+                    if place_cost is not None:
+                        st.caption(
+                            f"💰 Estimated cost: {place_cost:,.0f} MMK"
+                        )
+                    else:
+                        st.caption("💰 Cost: Not available")
+
+                    description = safe_value(
+                        place.get("description")
+                    )
+
+                    if description:
+                        st.write(description)
+
+                    st.divider()
+
+        st.caption(
+            "Note: This is a dataset-based itinerary generated from "
+            "AI recommendation rankings. Cost estimates are indicative "
+            "and actual travel expenses may differ. It does not perform "
+            "live road-route optimization."
+        )
 
 st.divider()
 
