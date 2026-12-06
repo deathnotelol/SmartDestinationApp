@@ -117,14 +117,14 @@ def _build_costed_plan(selected: pd.DataFrame, days: int, places_per_day: int, o
                 break
 
             feasible.sort(key=lambda item: (item[0], item[1]), reverse=True)
-            _, _, chosen, point, leg_km, leg_hours, visit_hours = feasible[0]
-            chosen = dict(chosen)
+            _, _, chosen_row, point, leg_km, leg_hours, visit_hours = feasible[0]
+            chosen = dict(chosen_row)
             chosen["estimated_leg_travel_hours"] = round(leg_hours, 1)
             chosen["estimated_visit_duration_hours"] = round(visit_hours, 1)
             chosen["travel_feasibility_status"] = "Estimated feasible"
             chosen["travel_feasibility_note"] = "Fits the illustrative daily travel-time limit"
             group.append(chosen)
-            remaining.remove(next(row for row in remaining if row.get("id") == chosen.get("id")) if chosen.get("id") is not None else next(row for row in remaining if row.get("name") == chosen.get("name")))
+            remaining.remove(chosen_row)
             day_hours += leg_hours + visit_hours
             day_travel_hours += leg_hours
             day_visit_hours += visit_hours
