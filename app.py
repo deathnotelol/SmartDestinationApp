@@ -19,7 +19,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 
-from src.database import get_all_destinations, get_destination_cost_coverage, parse_image_list
+from src.database import get_all_destinations, get_destination_cost_coverage, get_travel_data_coverage, parse_image_list
 from src.ai_assistant import ask_about_destination
 
 # =========================================================
@@ -1018,6 +1018,26 @@ try:
 except Exception as coverage_error:
     st.caption(f"Cost coverage status unavailable: {coverage_error}")
 
+try:
+    travel_coverage = get_travel_data_coverage()
+    travel_total = travel_coverage["total_destinations"]
+    travel_fields = travel_coverage["field_counts"]
+    if travel_total:
+        coord_count = travel_fields["valid_coordinate_pair"]
+        duration_count = travel_fields["visit_duration"]
+        st.caption(
+            f"🧭 Travel data: coordinates {coord_count:,}/{travel_total:,}; "
+            f"visit duration {duration_count:,}/{travel_total:,}; "
+            f"transport, accessibility and nearby-group metadata are checked separately."
+        )
+        if coord_count < travel_total:
+            st.warning(
+                f"{travel_total - coord_count:,} destination(s) have missing or out-of-range coordinates "
+                "and will be excluded from travel-feasible itinerary planning."
+            )
+except Exception as travel_coverage_error:
+    st.caption(f"Travel data coverage unavailable: {travel_coverage_error}")
+
 def get_filter_options(dataframe, column):
     if column not in dataframe.columns:
         return ["All"]
@@ -1157,8 +1177,17 @@ if itinerary_result:
 
         if itinerary_result.get("budget_unavailable"):
             st.warning(
-                "No destination combination fits the selected total budget. "
-                "Try increasing the budget, reducing trip days, or choosing another starting city."
+                "No travel-feasible destination combination fits the selected total budget. "
+                "Try increasing the budget or changing the filters."
+            )
+        elif itinerary_result.get("travel_data_unavailable"):
+            st.warning(
+                "No destinations have usable coordinates. Add valid latitude and longitude data before planning this trip."
+            )
+        elif itinerary_result.get("travel_feasibility_unavailable"):
+            st.warning(
+                "No destinations from the current recommendations fit the estimated daily travel-time limit. "
+                "Try another starting city, more travel days, or a different region."
             )
         else:
             st.warning(
@@ -1213,6 +1242,12 @@ if itinerary_result:
         st.caption(
             f"Starting city: {itinerary_result.get('origin', origin_location)}"
         )
+        st.info(itinerary_result.get("estimate_note", "Travel time and costs are estimates, not live route data."))
+        if itinerary_result.get("planned_days", 0) < itinerary_result.get("requested_days", 0):
+            st.caption(
+                f"Only {itinerary_result.get('planned_days', 0)} day(s) could be filled within the travel-time and destination limits. "
+                "The planner does not add distant places just to fill every requested day."
+            )
 
         for day_name, places in itinerary_result["days"].items():
 
@@ -1238,6 +1273,13 @@ if itinerary_result:
                 st.caption(expense_text)
                 st.markdown(
                     f"**Daily total: {daily_cost.get('total_mmk', 0):,.0f} MMK**"
+                )
+                st.caption(
+                    f"Estimated schedule: {daily_cost.get('travel_hours', 0):.1f} h travel + "
+                    f"{daily_cost.get('visit_hours', 0):.1f} h visits = "
+                    f"{daily_cost.get('total_time_hours', 0):.1f} h / "
+                    f"{itinerary_result.get('daily_time_limit_hours', 10):.0f} h daily limit · "
+                    f"Approx. route distance: {daily_cost.get('route_distance_km', 0):,.0f} km"
                 )
                 st.divider()
 
