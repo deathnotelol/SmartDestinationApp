@@ -82,12 +82,24 @@ def _group_destinations(selected: pd.DataFrame, days: int, places_per_day: int, 
                     continue
                 center_j = _centroid(groups[j])
                 if center_i is None or center_j is None:
-                    distance = float("inf")
+                    # If coordinates are missing, prefer destinations in the same
+                    # region instead of silently leaving an extra itinerary day.
+                    regions_i = {
+                        str(row.get("region") or row.get("state") or "").strip().casefold()
+                        for row in groups[i]
+                    }
+                    regions_j = {
+                        str(row.get("region") or row.get("state") or "").strip().casefold()
+                        for row in groups[j]
+                    }
+                    distance = 0.0 if regions_i & regions_j else 1_000_000.0
                 else:
                     distance = _haversine_km(center_i, center_j)
-                if distance < best_distance:
+                if best is None or distance < best_distance:
                     best_distance, best = distance, (i, j)
         if best is None:
+            # With enough destinations and places_per_day capacity, a pair
+            # should always be mergeable. Keep a safe fallback for unusual data.
             break
         i, j = best
         groups[i].extend(groups[j])
