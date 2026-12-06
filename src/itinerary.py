@@ -175,6 +175,11 @@ def _build_costed_plan(selected: pd.DataFrame, days: int, places_per_day: int, o
         first_point = _coordinates(group[0])
         last_point = _coordinates(group[-1])
         transport = _transport_cost(start_point, first_point)
+        # Include every transfer between destinations on the same day.
+        for previous_place, next_place in zip(group, group[1:]):
+            transport += _transport_cost(
+                _coordinates(previous_place), _coordinates(next_place)
+            )
         if day_index == len(groups) - 1:
             transport += _transport_cost(last_point, _origin_point(origin))
 
