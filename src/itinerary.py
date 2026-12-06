@@ -391,6 +391,11 @@ def generate_itinerary_options(
         selected_plan["budget_shortfall_mmk"] = max(0, minimum_budget - max_total_budget_mmk) if max_total_budget_mmk > 0 else 0
         selected_plan["minimum_plan_places"] = minimum_plan["total_places"]
         selected_plan["minimum_plan_days"] = minimum_plan.get("planned_days", days)
+        selected_plan["remaining_budget_mmk"] = (
+            max_total_budget_mmk - selected_plan["estimated_total_mmk"]
+            if max_total_budget_mmk > 0 and selected_plan.get("budget_sufficient", True)
+            else None
+        )
         selected_plan["option_summary"] = (
             f"{selected_plan['total_places']} places · "
             f"{selected_plan.get('planned_days', days)} days · "
