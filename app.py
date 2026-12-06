@@ -697,7 +697,7 @@ with result_col:
 
     # Extract the model similarity values in the same order as the answer.
     similarity_scores = re.findall(
-        r"(?:Similarity score|တူညီမှုရမှတ်)\\s*[:：]\\s*([0-9]*\\.?[0-9]+)",
+        r"(?:Similarity score|တူညီမှုရမှတ်)[^0-9\n]*([0-9]*\.?[0-9]+)",
         str(st.session_state.last_answer or ""),
         flags=re.IGNORECASE,
     )
