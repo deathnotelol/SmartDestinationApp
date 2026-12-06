@@ -6,6 +6,7 @@ import pandas as pd
 
 from src.database import get_all_destinations
 from src.recommender import rank_destinations
+from src.language_mapping import normalize_query_to_english
 
 # ---------------------------------------------------------
 # LANGUAGE / INTENT HELPERS
@@ -395,7 +396,9 @@ def ask_about_destination(
             "Database",
         )
 
-    q = _clean_text(cleaned_q)
+    # Convert Myanmar destination names and terms into English.
+    normalized_q = normalize_query_to_english(cleaned_q)
+    q = _clean_text(normalized_q)
 
     # Similar-destination intent must be checked before general information
     # intent because Myanmar questions may contain both "အကြောင်း" and
@@ -426,16 +429,16 @@ def ask_about_destination(
         "ခရီးစဉ်", "ခရီးစီစဉ်", "ရက်တာ",
     ])
 
-    mentioned_place = _find_destination(df, cleaned_q)
+    mentioned_place = _find_destination(df, normalized_q)
 
     selected_place = mentioned_place if mentioned_place else (
         place if isinstance(place, dict) and place else None
     )
 
-    region = _detect_region(df, cleaned_q)
-    category = _detect_category(df, cleaned_q)
-    budget = _detect_budget(cleaned_q)
-    season = _detect_season(cleaned_q)
+    region = _detect_region(df, normalized_q)
+    category = _detect_category(df, normalized_q)
+    budget = _detect_budget(normalized_q)
+    season = _detect_season(normalized_q)
 
     # 1. Similar destination recommendation.
     # This branch intentionally takes priority over destination information.
