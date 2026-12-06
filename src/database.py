@@ -180,10 +180,10 @@ def _seed_destination_cost_estimates(conn: sqlite3.Connection) -> None:
             accommodation += 5000
 
         entrance_text = str(row["entrance_fee_status"] or "").lower()
-        if any(word in entrance_text for word in ("free", "no admission", "donation")):
-            entrance = 0
-        elif "foreign visitor" in entrance_text:
+        if "foreign visitor" in entrance_text:
             entrance = 15000 if tier == "low" else 25000
+        elif any(word in entrance_text for word in ("free", "no admission", "donation")):
+            entrance = 0
         else:
             entrance = {"low": 5000, "medium": 10000, "high": 15000}.get(tier, 10000)
 
