@@ -1003,43 +1003,6 @@ st.caption(
     "from the Myanmar tourism dataset."
 )
 
-# Show real database coverage after automatic schema migration and cost seeding.
-try:
-    cost_coverage = get_destination_cost_coverage()
-    coverage_total = cost_coverage["total_destinations"]
-    coverage_complete = cost_coverage["complete_destinations"]
-    coverage_missing = cost_coverage["missing_destinations"]
-    if coverage_total:
-        st.caption(
-            f"💾 Destination cost data: {coverage_complete:,}/{coverage_total:,} "
-            f"destinations complete ({coverage_complete / coverage_total:.1%}). "
-            "All figures are illustrative estimates, not verified market prices."
-        )
-except Exception as coverage_error:
-    st.caption(f"Cost coverage status unavailable: {coverage_error}")
-
-try:
-    travel_coverage = get_travel_data_coverage()
-    travel_total = travel_coverage["total_destinations"]
-    travel_fields = travel_coverage["field_counts"]
-    if travel_total:
-        coord_count = travel_fields["valid_coordinate_pair"]
-        duration_count = travel_fields["visit_duration"]
-        st.caption(
-            f"🧭 Travel data: coordinates {coord_count:,}/{travel_total:,}; "
-            f"visit duration {duration_count:,}/{travel_total:,}; "
-            f"transport options {travel_fields['transport_options']:,}/{travel_total:,}; "
-            f"accessibility {travel_fields['mobility_accessibility']:,}/{travel_total:,}; "
-            f"nearby groups {travel_fields['nearby_destination_group']:,}/{travel_total:,}."
-        )
-        if coord_count < travel_total:
-            st.warning(
-                f"{travel_total - coord_count:,} destination(s) have missing or out-of-range coordinates "
-                "and will be excluded from travel-feasible itinerary planning."
-            )
-except Exception as travel_coverage_error:
-    st.caption(f"Travel data coverage unavailable: {travel_coverage_error}")
-
 def get_filter_options(dataframe, column):
     if column not in dataframe.columns:
         return ["All"]
