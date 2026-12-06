@@ -328,6 +328,37 @@ def get_destination_cost_coverage(db_path: str = DB_PATH) -> Dict[str, Any]:
     finally:
         conn.close()
 
+
+def get_travel_data_coverage(db_path: str = DB_PATH) -> Dict[str, Any]:
+    """Report completeness of fields used by travel-feasibility planning."""
+    init_db(db_path)
+    conn = get_connection(db_path)
+    try:
+        total = conn.execute("SELECT COUNT(*) FROM destinations").fetchone()[0]
+        checks = {
+            "valid_coordinate_pair": """
+                latitude BETWEEN 9 AND 29 AND longitude BETWEEN 92 AND 102
+            """,
+            "visit_duration": "recommended_duration_hours > 0",
+            "transport_options": "transport_options IS NOT NULL AND TRIM(transport_options) != ''",
+            "mobility_accessibility": "mobility_accessibility IS NOT NULL AND TRIM(mobility_accessibility) != ''",
+            "nearby_destination_group": "nearby_destination_group IS NOT NULL AND TRIM(nearby_destination_group) != ''",
+        }
+        counts = {}
+        for key, condition in checks.items():
+            counts[key] = conn.execute(
+                f"SELECT COUNT(*) FROM destinations WHERE {condition}"
+            ).fetchone()[0]
+        return {
+            "total_destinations": total,
+            "field_counts": counts,
+            "coordinate_missing_or_outside_myanmar": total - counts["valid_coordinate_pair"],
+            "visit_duration_missing": total - counts["visit_duration"],
+        }
+    finally:
+        conn.close()
+
+
 def _normalize_images_field(data: Dict[str, Any]) -> str:
     if isinstance(data.get("images"), list):
         return serialize_image_list(data["images"])
