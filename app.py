@@ -1099,7 +1099,7 @@ with st.container(border=True):
             key="itinerary_budget",
         )
 
-    setting_col1, setting_col2, setting_col3 = st.columns(3)
+    setting_col1, setting_col2 = st.columns(2)
 
     with setting_col1:
         itinerary_days = st.number_input(
@@ -1112,16 +1112,6 @@ with st.container(border=True):
         )
 
     with setting_col2:
-        places_per_day = st.number_input(
-            "🏞️ Places per Day",
-            min_value=1,
-            max_value=5,
-            value=2,
-            step=1,
-            key="itinerary_places",
-        )
-
-    with setting_col3:
         max_budget = st.number_input(
             "Maximum Total Budget (MMK)",
             min_value=0,
@@ -1130,6 +1120,8 @@ with st.container(border=True):
             help="Enter 0 to ignore the total budget limit.",
             key="itinerary_max_budget",
         )
+
+    st.caption("The planner selects up to 5 destinations in total and distributes them across your selected travel days.")
 
     st.caption(
         "Long-distance bus, train, ferry and flight schedules/fares are not connected yet. "
@@ -1168,7 +1160,6 @@ with st.container(border=True):
                 itinerary_options = generate_itinerary_options(
                     ranked_df=ranked_destinations,
                     days=int(itinerary_days),
-                    places_per_day=int(places_per_day),
                     max_total_budget_mmk=int(max_budget),
                     origin=origin_location,
                     max_options=int(option_count),
@@ -1258,10 +1249,16 @@ if itinerary_result:
     )
 
     remaining = itinerary_result.get("remaining_budget_mmk")
-    metric4.metric(
-        "Budget Remaining",
-        f"{remaining:,.0f} MMK" if remaining is not None else "No limit",
-    )
+    if not itinerary_result.get("budget_sufficient", True) and itinerary_result.get("budget_shortfall_mmk", 0) > 0:
+        metric4.metric(
+            "Additional Budget Needed",
+            f"{itinerary_result['budget_shortfall_mmk']:,.0f} MMK",
+        )
+    else:
+        metric4.metric(
+            "Budget Remaining",
+            f"{remaining:,.0f} MMK" if remaining is not None else "No limit",
+        )
 
     st.markdown("#### 💰 Estimated Trip Cost Breakdown")
     cost = itinerary_result.get("cost_breakdown", {})
@@ -1285,6 +1282,20 @@ if itinerary_result:
         f"Starting city: {itinerary_result.get('origin', origin_location)}"
     )
     st.info(itinerary_result.get("estimate_note", "Travel time and costs are estimates, not live route data."))
+    minimum_budget = itinerary_result.get("minimum_budget_mmk")
+    if minimum_budget is not None:
+        st.caption(
+            f"Estimated minimum budget for the full regional plan: {minimum_budget:,.0f} MMK "
+            "(illustrative estimate; actual prices may differ)."
+        )
+    if not itinerary_result.get("budget_sufficient", True):
+        st.warning(
+            f"Your current budget is not enough for the full {itinerary_result.get('minimum_plan_places', 5)}-place plan "
+            f"over {itinerary_result.get('minimum_plan_days', itinerary_days)} day(s). "
+            f"Estimated minimum: {minimum_budget:,.0f} MMK. "
+            f"Additional amount needed: {itinerary_result.get('budget_shortfall_mmk', 0):,.0f} MMK. "
+            "The displayed itinerary shows the best plan that fits your current budget, if one is available."
+        )
     if itinerary_result.get("planned_days", 0) < itinerary_result.get("requested_days", 0):
         st.caption(
             f"Only {itinerary_result.get('planned_days', 0)} day(s) could be filled within the travel-time and destination limits. "
