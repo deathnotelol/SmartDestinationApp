@@ -8,7 +8,7 @@ import pydeck as pdk
 import streamlit as st
 from src.ai_assistant import ask_about_destination
 from src.recommender import rank_destinations
-from src.itinerary import generate_itinerary
+from src.itinerary import generate_itinerary_options
 
 # =========================================================
 # PROJECT PATH & IMPORTS
@@ -1131,6 +1131,14 @@ with st.container(border=True):
             key="itinerary_max_budget",
         )
 
+    option_count = st.selectbox(
+        "🧭 Number of trip alternatives",
+        [3, 5],
+        index=0,
+        help="Generate 3 or 5 separate regional trip options to compare.",
+        key="itinerary_option_count",
+    )
+
     generate_button = st.button(
         "✨ Generate My Itinerary",
         type="primary",
@@ -1148,32 +1156,50 @@ with st.container(border=True):
                     region=selected_region,
                     category=selected_category,
                     budget=selected_budget,
-                    top_n=100,
+                    top_n=1000,
                 )
 
-                itinerary_result = generate_itinerary(
+                itinerary_options = generate_itinerary_options(
                     ranked_df=ranked_destinations,
                     days=int(itinerary_days),
                     places_per_day=int(places_per_day),
+                    max_total_budget_mmk=int(max_budget),
+                    origin=origin_location,
+                    max_options=int(option_count),
                     region=selected_region,
                     category=selected_category,
                     budget=selected_budget,
-                    max_total_budget_mmk=int(max_budget),
-                    origin=origin_location,
                 )
 
-                st.session_state["generated_itinerary"] = itinerary_result
+                st.session_state["generated_itinerary_options"] = itinerary_options
 
             except Exception as error:
                 st.error(f"Could not generate itinerary: {error}")
-                st.session_state.pop("generated_itinerary", None)
+                st.session_state.pop("generated_itinerary_options", None)
 
-# Display generated itinerary
-itinerary_result = st.session_state.get("generated_itinerary")
+# Display generated itinerary alternatives
+itinerary_options = st.session_state.get("generated_itinerary_options", [])
 
-if itinerary_result:
+if itinerary_options:
+    st.markdown("### 🧭 Choose Your Trip")
+    st.caption("Each option is a separate trip alternative. Compare the estimated cost, places and daily schedule before choosing.")
 
-    st.markdown("### 🗓️ Your Travel Plan")
+    option_labels = [
+        f"Option {i + 1} · {item['destination_region']} · {item['estimated_total_mmk']:,.0f} MMK"
+        for i, item in enumerate(itinerary_options)
+    ]
+    selected_option_label = st.radio(
+        "Available trip options",
+        option_labels,
+        horizontal=True,
+        key="selected_itinerary_option",
+        label_visibility="collapsed",
+    )
+    selected_option_index = option_labels.index(selected_option_label)
+    itinerary_result = itinerary_options[selected_option_index]
+
+    st.markdown(f"### 🗓️ Option {selected_option_index + 1}: {itinerary_result['option_title']}")
+    st.caption(itinerary_result.get("option_summary", ""))
 
     if itinerary_result["total_places"] == 0:
 
@@ -1197,9 +1223,17 @@ if itinerary_result:
                 "Try changing your selections."
             )
 
-    else:
+else:
+    itinerary_result = None
+    if "generated_itinerary_options" in st.session_state:
+        st.info(
+            "No separate regional trip options fit the selected days, budget and estimated travel-time limits. "
+            "Try a larger budget, more days, or another starting city."
+        )
 
-        metric1, metric2, metric3, metric4 = st.columns(4)
+if itinerary_result:
+
+    metric1, metric2, metric3, metric4 = st.columns(4)
 
         metric1.metric(
             "Total Places",
