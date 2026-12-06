@@ -1,7 +1,11 @@
-"""Budget-aware itinerary generation with geographically grouped illustrative MMK estimates."""
+"""Travel-feasible, budget-aware itinerary planning using destination coordinates and visit metadata.
 
+Travel durations are illustrative estimates derived from straight-line distance. They are
+not live road, ferry, flight, traffic, or timetable data.
+"""
 from typing import Any, Dict, List, Optional, Tuple
 import math
+import re
 import pandas as pd
 
 ORIGIN_HUBS = {
@@ -14,6 +18,10 @@ ORIGIN_HUBS = {
 }
 ROAD_DISTANCE_FACTOR = 1.35
 ILLUSTRATIVE_TRANSPORT_RATE_MMK_PER_KM = 100
+AVERAGE_ROAD_SPEED_KMH = 35.0
+LOCAL_ROAD_SPEED_KMH = 22.0
+DAILY_TRAVEL_LIMIT_HOURS = 10.0
+TRANSFER_BUFFER_HOURS = 0.5
 
 
 def _number(value: Any, default: float = 0) -> float:
@@ -26,7 +34,9 @@ def _number(value: Any, default: float = 0) -> float:
         return default
 
 
-def _coordinates(row: pd.Series) -> Optional[Tuple[float, float]]:
+def _coordinates(row: Any) -> Optional[Tuple[float, float]]:
+    if not isinstance(row, (dict, pd.Series)):
+        return None
     lat = _number(row.get("latitude"), -999)
     lon = _number(row.get("longitude"), -999)
     if lat == -999 or lon == -999 or not (-90 <= lat <= 90 and -180 <= lon <= 180):
@@ -42,111 +52,116 @@ def _haversine_km(a: Tuple[float, float], b: Tuple[float, float]) -> float:
     return 6371.0 * 2 * math.atan2(math.sqrt(value), math.sqrt(max(0.0, 1 - value)))
 
 
-def _distance_rows(a: Dict[str, Any], b: Dict[str, Any]) -> float:
-    point_a, point_b = _coordinates(pd.Series(a)), _coordinates(pd.Series(b))
-    if point_a is None or point_b is None:
-        return float("inf")
-    return _haversine_km(point_a, point_b)
+def _leg_metrics(start: Optional[Tuple[float, float]], end: Optional[Tuple[float, float]]) -> Tuple[float, float]:
+    if start is None or end is None:
+        return float("inf"), float("inf")
+    straight_km = _haversine_km(start, end)
+    if straight_km < 1:
+        return straight_km, 0.1
+    road_km = straight_km * ROAD_DISTANCE_FACTOR
+    speed = LOCAL_ROAD_SPEED_KMH if road_km <= 35 else AVERAGE_ROAD_SPEED_KMH
+    hours = road_km / speed + TRANSFER_BUFFER_HOURS
+    return road_km, hours
 
 
 def _transport_cost(start: Optional[Tuple[float, float]], end: Optional[Tuple[float, float]]) -> int:
-    if start is None or end is None:
+    road_km, _ = _leg_metrics(start, end)
+    if not math.isfinite(road_km):
         return 0
-    distance = _haversine_km(start, end) * ROAD_DISTANCE_FACTOR
-    return int(round((distance * ILLUSTRATIVE_TRANSPORT_RATE_MMK_PER_KM) / 1000.0) * 1000)
+    return int(round((road_km * ILLUSTRATIVE_TRANSPORT_RATE_MMK_PER_KM) / 1000.0) * 1000)
 
 
-def _centroid(group: List[Dict[str, Any]]) -> Optional[Tuple[float, float]]:
-    points = [_coordinates(pd.Series(row)) for row in group]
-    points = [point for point in points if point is not None]
-    if not points:
-        return None
-    return (sum(p[0] for p in points) / len(points), sum(p[1] for p in points) / len(points))
+def _visit_duration(row: Dict[str, Any]) -> float:
+    hours = _number(row.get("recommended_duration_hours"), 0)
+    if hours > 0:
+        return min(hours, 10.0)
+    raw = str(row.get("recommended_duration") or "")
+    match = re.search(r"(\d+(?:\.\d+)?)", raw)
+    return float(match.group(1)) if match else 1.5
 
 
-def _group_destinations(selected: pd.DataFrame, days: int, places_per_day: int, origin_point: Tuple[float, float]) -> List[List[Dict[str, Any]]]:
-    """Merge geographically closest destinations while preserving requested day count."""
-    rows = selected.to_dict("records")
-    groups: List[List[Dict[str, Any]]] = [[row] for row in rows]
-    target_days = min(days, len(rows))
-
-    while len(groups) > target_days:
-        best = None
-        best_distance = float("inf")
-        for i in range(len(groups)):
-            if len(groups[i]) >= places_per_day:
-                continue
-            center_i = _centroid(groups[i])
-            for j in range(i + 1, len(groups)):
-                if len(groups[i]) + len(groups[j]) > places_per_day:
-                    continue
-                center_j = _centroid(groups[j])
-                if center_i is None or center_j is None:
-                    # If coordinates are missing, prefer destinations in the same
-                    # region instead of silently leaving an extra itinerary day.
-                    regions_i = {
-                        str(row.get("region") or row.get("state") or "").strip().casefold()
-                        for row in groups[i]
-                    }
-                    regions_j = {
-                        str(row.get("region") or row.get("state") or "").strip().casefold()
-                        for row in groups[j]
-                    }
-                    distance = 0.0 if regions_i & regions_j else 1_000_000.0
-                else:
-                    distance = _haversine_km(center_i, center_j)
-                if best is None or distance < best_distance:
-                    best_distance, best = distance, (i, j)
-        if best is None:
-            # With enough destinations and places_per_day capacity, a pair
-            # should always be mergeable. Keep a safe fallback for unusual data.
-            break
-        i, j = best
-        groups[i].extend(groups[j])
-        groups.pop(j)
-
-    # Visit nearby places in each day in nearest-neighbour order.
-    ordered_groups = []
-    for group in groups:
-        remaining = group[:]
-        current = origin_point
-        ordered = []
-        while remaining:
-            def distance_from_current(row):
-                point = _coordinates(pd.Series(row))
-                return _haversine_km(current, point) if point is not None else float("inf")
-            next_row = min(remaining, key=distance_from_current)
-            ordered.append(next_row)
-            remaining.remove(next_row)
-            point = _coordinates(pd.Series(next_row))
-            if point is not None:
-                current = point
-        ordered_groups.append(ordered)
-
-    def group_distance(group):
-        point = _coordinates(pd.Series(group[0]))
-        return _haversine_km(origin_point, point) if point is not None else float("inf")
-
-    return sorted(ordered_groups, key=group_distance)
+def _origin_point(origin: str) -> Tuple[float, float]:
+    return ORIGIN_HUBS.get(origin, ORIGIN_HUBS["Yangon"])
 
 
 def _build_costed_plan(selected: pd.DataFrame, days: int, places_per_day: int, origin: str) -> Dict[str, Any]:
-    origin_point = ORIGIN_HUBS.get(origin, ORIGIN_HUBS["Yangon"])
-    groups = _group_destinations(selected, days, places_per_day, origin_point)
+    """Build a sequential day-by-day route and reject plans exceeding daily time limits."""
+    remaining = selected.to_dict("records")
+    current_point = _origin_point(origin)
+    groups: List[List[Dict[str, Any]]] = []
+    group_metrics: List[Dict[str, float]] = []
+
+    for day_index in range(days):
+        group: List[Dict[str, Any]] = []
+        day_hours = 0.0
+        day_distance = 0.0
+
+        while remaining and len(group) < places_per_day:
+            feasible = []
+            for row in remaining:
+                point = _coordinates(row)
+                leg_km, leg_hours = _leg_metrics(current_point, point)
+                visit_hours = _visit_duration(row)
+                if not math.isfinite(leg_hours):
+                    continue
+                if day_hours + leg_hours + visit_hours > DAILY_TRAVEL_LIMIT_HOURS:
+                    continue
+                score = _number(row.get("match_score"), 0)
+                # Keep AI ranking relevant while preferring shorter, practical transfers.
+                utility = (score + 0.05) / (1.0 + 0.18 * leg_hours)
+                feasible.append((utility, -leg_hours, row, point, leg_km, leg_hours, visit_hours))
+
+            if not feasible:
+                break
+
+            feasible.sort(key=lambda item: (item[0], item[1]), reverse=True)
+            _, _, chosen, point, leg_km, leg_hours, visit_hours = feasible[0]
+            chosen = dict(chosen)
+            chosen["estimated_leg_travel_hours"] = round(leg_hours, 1)
+            chosen["estimated_visit_duration_hours"] = round(visit_hours, 1)
+            chosen["travel_feasibility_status"] = "Estimated feasible"
+            chosen["travel_feasibility_note"] = "Fits the illustrative daily travel-time limit"
+            group.append(chosen)
+            remaining.remove(next(row for row in remaining if row.get("id") == chosen.get("id")) if chosen.get("id") is not None else next(row for row in remaining if row.get("name") == chosen.get("name")))
+            day_hours += leg_hours + visit_hours
+            day_distance += leg_km
+            current_point = point
+
+        if group:
+            groups.append(group)
+            group_metrics.append({"travel_hours": day_hours, "visit_hours": sum(_visit_duration(x) for x in group), "route_distance_km": day_distance})
+
+        if not remaining:
+            break
+
+    if remaining or not groups:
+        return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": len(remaining)}
+
+    # Include the return leg in the final day. If it exceeds the day limit, reject the plan.
+    final_group = groups[-1]
+    final_point = _coordinates(final_group[-1])
+    return_km, return_hours = _leg_metrics(final_point, _origin_point(origin))
+    if not math.isfinite(return_hours):
+        return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": 0}
+    group_metrics[-1]["travel_hours"] += return_hours
+    group_metrics[-1]["route_distance_km"] += return_km
+    if group_metrics[-1]["travel_hours"] > DAILY_TRAVEL_LIMIT_HOURS:
+        return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": 0}
+
     day_plan: Dict[str, List[Dict[str, Any]]] = {}
-    daily_breakdown: Dict[str, Dict[str, int]] = {}
+    daily_breakdown: Dict[str, Dict[str, Any]] = {}
     totals = {key: 0 for key in ("transport_mmk", "accommodation_mmk", "food_mmk", "entrance_mmk", "local_transport_mmk", "other_mmk")}
-    previous_day_end = origin_point
 
     for day_index, group in enumerate(groups):
         day_key = f"Day {day_index + 1}"
-        first_point = _coordinates(pd.Series(group[0]))
-        last_point = _coordinates(pd.Series(group[-1]))
-        transport = _transport_cost(previous_day_end, first_point)
+        start_point = _origin_point(origin) if day_index == 0 else _coordinates(groups[day_index - 1][-1])
+        first_point = _coordinates(group[0])
+        last_point = _coordinates(group[-1])
+        transport = _transport_cost(start_point, first_point)
         if day_index == len(groups) - 1:
-            transport += _transport_cost(last_point, origin_point)
+            transport += _transport_cost(last_point, _origin_point(origin))
 
-        def average_cost(column):
+        def average_cost(column: str) -> int:
             values = [_number(row.get(column)) for row in group]
             return int(round(sum(values) / max(1, len(values))))
 
@@ -155,6 +170,7 @@ def _build_costed_plan(selected: pd.DataFrame, days: int, places_per_day: int, o
         entrance = int(sum(_number(row.get("estimated_entrance_fee_mmk")) for row in group))
         local_transport = average_cost("estimated_local_transport_per_day_mmk")
         other = average_cost("estimated_other_per_day_mmk")
+        metrics = group_metrics[day_index]
         breakdown = {
             "transport_mmk": transport,
             "accommodation_mmk": accommodation,
@@ -162,8 +178,12 @@ def _build_costed_plan(selected: pd.DataFrame, days: int, places_per_day: int, o
             "entrance_mmk": entrance,
             "local_transport_mmk": local_transport,
             "other_mmk": other,
+            "travel_hours": round(metrics["travel_hours"], 1),
+            "visit_hours": round(metrics["visit_hours"], 1),
+            "total_time_hours": round(metrics["travel_hours"] + metrics["visit_hours"], 1),
+            "route_distance_km": round(metrics["route_distance_km"]),
         }
-        breakdown["total_mmk"] = sum(breakdown.values())
+        breakdown["total_mmk"] = sum(breakdown[key] for key in totals)
         daily_breakdown[day_key] = breakdown
         for key in totals:
             totals[key] += breakdown[key]
@@ -176,11 +196,13 @@ def _build_costed_plan(selected: pd.DataFrame, days: int, places_per_day: int, o
             rec["estimated_cost_mmk"] = int(_number(row.get("estimated_entrance_fee_mmk")))
             places.append(rec)
         day_plan[day_key] = places
-        if last_point is not None:
-            previous_day_end = last_point
 
     totals["total_mmk"] = sum(totals.values())
-    return {"days": day_plan, "daily_breakdown": daily_breakdown, "cost_breakdown": totals, "estimated_total_mmk": totals["total_mmk"], "actual_days": len(groups)}
+    return {
+        "feasible": True, "days": day_plan, "daily_breakdown": daily_breakdown,
+        "cost_breakdown": totals, "estimated_total_mmk": totals["total_mmk"],
+        "actual_days": len(groups), "unplanned_places": 0,
+    }
 
 
 def _empty_result(region: str, category: str, budget: str, origin: str, budget_limit: int) -> Dict[str, Any]:
@@ -190,7 +212,7 @@ def _empty_result(region: str, category: str, budget: str, origin: str, budget_l
         "remaining_budget_mmk": None, "budget_limit_mmk": budget_limit, "origin": origin,
         "filters": {"region": region, "category": category, "budget": budget},
         "cost_breakdown": {},
-        "estimate_note": "Illustrative demo estimates only. Destinations are grouped by geographic proximity; transport uses approximate straight-line distance with a road-distance multiplier, not live road routing.",
+        "estimate_note": "Travel time and transport cost are illustrative estimates from straight-line coordinates (road multiplier and average speed). They are not live road routes, traffic, ferry, flight, or timetable data. Daily plan limit: 10 hours including visits.",
     }
 
 
@@ -204,7 +226,7 @@ def generate_itinerary(
     max_total_budget_mmk: int = 0,
     origin: str = "Yangon",
 ) -> Dict[str, Any]:
-    """Create a budget-constrained itinerary from AI-ranked destinations."""
+    """Select AI-ranked destinations only when the sequential travel plan is time-feasible."""
     days = max(1, min(int(days), 14))
     places_per_day = max(1, min(int(places_per_day), 5))
     max_total_budget_mmk = max(0, int(max_total_budget_mmk))
@@ -224,6 +246,7 @@ def generate_itinerary(
 
     if "match_score" in df.columns:
         df = df.sort_values("match_score", ascending=False, kind="stable")
+
     cost_columns = [
         "estimated_accommodation_per_night_mmk", "estimated_food_per_day_mmk",
         "estimated_entrance_fee_mmk", "estimated_local_transport_per_day_mmk",
@@ -233,36 +256,52 @@ def generate_itinerary(
         if column not in df.columns:
             df[column] = 0
         df[column] = pd.to_numeric(df[column], errors="coerce").fillna(0)
-    for column in ("latitude", "longitude"):
+    for column in ("latitude", "longitude", "recommended_duration_hours"):
         if column not in df.columns:
             df[column] = pd.NA
 
+    # Destinations without coordinates cannot be safely scheduled in this version.
+    df = df[df.apply(lambda row: _coordinates(row.to_dict()) is not None, axis=1)].copy()
+    if df.empty:
+        result = dict(empty)
+        result["travel_data_unavailable"] = True
+        return result
+
     max_places = days * places_per_day
     candidates = df.head(max(100, max_places)).copy()
-    selected_rows = []
+    selected_rows: List[Dict[str, Any]] = []
+    best_plan = None
+
     for _, row in candidates.iterrows():
         if len(selected_rows) >= max_places:
             break
-        trial = pd.DataFrame(selected_rows + [row.to_dict()])
-        trial_total = _build_costed_plan(trial, days, places_per_day, origin)["estimated_total_mmk"]
-        if max_total_budget_mmk <= 0 or trial_total <= max_total_budget_mmk:
-            selected_rows.append(row.to_dict())
+        trial_rows = selected_rows + [row.to_dict()]
+        trial_plan = _build_costed_plan(pd.DataFrame(trial_rows), days, places_per_day, origin)
+        if not trial_plan.get("feasible"):
+            continue
+        if max_total_budget_mmk > 0 and trial_plan["estimated_total_mmk"] > max_total_budget_mmk:
+            continue
+        selected_rows = trial_rows
+        best_plan = trial_plan
 
-    if not selected_rows:
+    if not selected_rows or best_plan is None:
         result = dict(empty)
+        result["travel_feasibility_unavailable"] = True
         result["budget_unavailable"] = max_total_budget_mmk > 0
         return result
 
-    selected = pd.DataFrame(selected_rows)
-    plan = _build_costed_plan(selected, days, places_per_day, origin)
-    total = plan["estimated_total_mmk"]
+    total = best_plan["estimated_total_mmk"]
     return {
-        "days": plan["days"], "daily_breakdown": plan["daily_breakdown"],
-        "total_places": len(selected), "estimated_total_mmk": total,
-        "known_cost_places": len(selected), "missing_cost_places": 0,
+        "days": best_plan["days"], "daily_breakdown": best_plan["daily_breakdown"],
+        "total_places": len(selected_rows), "estimated_total_mmk": total,
+        "known_cost_places": len(selected_rows), "missing_cost_places": 0,
         "remaining_budget_mmk": max_total_budget_mmk - total if max_total_budget_mmk > 0 else None,
         "budget_limit_mmk": max_total_budget_mmk, "origin": origin,
         "filters": {"region": region, "category": category, "budget": budget},
-        "cost_breakdown": plan["cost_breakdown"],
+        "cost_breakdown": best_plan["cost_breakdown"],
         "estimate_note": empty["estimate_note"], "budget_unavailable": False,
+        "travel_feasibility_unavailable": False,
+        "planned_days": best_plan["actual_days"],
+        "requested_days": days,
+        "daily_time_limit_hours": DAILY_TRAVEL_LIMIT_HOURS,
     }
