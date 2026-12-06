@@ -233,8 +233,13 @@ def _detect_season(question: str) -> str:
 # RESPONSE HELPERS
 # ---------------------------------------------------------
 
-def _format_destination(place: Dict) -> str:
-    """Destination အချက်အလက်ကို Markdown ပြောင်းသည်။"""
+def _detect_language(question: str) -> str:
+    """မေးခွန်းထဲတွင် မြန်မာ Unicode ပါဝင်မှုကို စစ်၍ ဘာသာစကားရွေးသည်။"""
+    return "my" if re.search(r"[\u1000-\u109F]", str(question or "")) else "en"
+
+
+def _format_destination(place: Dict, language: str = "en") -> str:
+    """Destination အချက်အလက်ကို မေးခွန်း၏ ဘာသာစကားအလိုက် Markdown ပြောင်းသည်."""
 
     name = _get_value(place, "name")
     region = _get_value(place, "region", "state_region")
@@ -243,26 +248,35 @@ def _format_destination(place: Dict) -> str:
     season = _get_value(place, "season", "best_season")
     description = _get_value(place, "description")
     rating = _get_value(place, "rating", "user_rating")
-    days = _get_value(
-        place,
-        "recommended_days",
-        "recommended_duration",
-    )
+    days = _get_value(place, "recommended_days", "recommended_duration")
 
-    cost = _get_value(
-        place,
-        "est_cost_mmk",
-        default=None,
-    )
+    cost = _get_value(place, "est_cost_mmk", default=None)
+    try:
+        numeric_cost = float(cost) if cost is not None else 0
+    except (ValueError, TypeError):
+        numeric_cost = 0
 
-    if cost is not None:
-        try:
-            cost_text = f"{int(float(cost)):,} MMK/day"
-        except (ValueError, TypeError):
-            cost_text = "Not available"
+    if numeric_cost > 0:
+        cost_text = f"{int(numeric_cost):,} MMK/day"
     else:
-        cost_text = str(
-            _get_value(place, "estimated_cost_tier")
+        cost_tier = _get_value(place, "estimated_cost_tier", default=None)
+        cost_text = (
+            str(cost_tier)
+            if cost_tier and str(cost_tier).lower() not in ("none", "nan", "n/a")
+            else ("အချက်အလက်မရှိသေးပါ" if language == "my" else "Not available")
+        )
+
+    if language == "my":
+        return (
+            f"### {name}\n\n"
+            f"- **တိုင်းဒေသကြီး / ပြည်နယ်:** {region}\n"
+            f"- **အမျိုးအစား:** {category}\n"
+            f"- **ခရီးစရိတ်အဆင့်:** {budget}\n"
+            f"- **ခန့်မှန်းကုန်ကျစရိတ်:** {cost_text}\n"
+            f"- **သွားရောက်ရန် သင့်တော်သောရာသီ:** {season}\n"
+            f"- **အကြံပြုကြာချိန်:** {days}\n"
+            f"- **အဆင့်သတ်မှတ်ချက်:** {rating}\n\n"
+            f"**နေရာအကြောင်း**\n\n{description}\n"
         )
 
     return (
@@ -274,46 +288,71 @@ def _format_destination(place: Dict) -> str:
         f"- **Best season:** {season}\n"
         f"- **Recommended duration:** {days}\n"
         f"- **Rating:** {rating}\n\n"
-        f"**About this destination**\n\n"
-        f"{description}\n"
+        f"**About this destination**\n\n{description}\n"
     )
+
 
 def _format_recommendations(
     results: pd.DataFrame,
     intro: str,
+    language: str = "en",
 ) -> str:
-    """Recommendation results များကို Markdown ပြောင်းသည်။"""
+    """Similarity score အမြင့်ဆုံးမှ အနိမ့်ဆုံးအတိုင်း စီပြီး Markdown ပြောင်းသည်."""
 
-    if results.empty:
-        return (
-            f"{intro}\n\n"
-            "သက်ဆိုင်ရာ destination ကို database ထဲမှာ "
-            "ရှာမတွေ့သေးပါဘူး။"
+    if results is None or results.empty:
+        if language == "my":
+            return f"{intro}\n\nသက်ဆိုင်ရာ ခရီးသွားနေရာကို database ထဲတွင် ရှာမတွေ့သေးပါ။"
+        return f"{intro}\n\nNo matching destinations were found in the database."
+
+    results = results.copy()
+
+    if "similarity_score" in results.columns:
+        results["similarity_score"] = pd.to_numeric(
+            results["similarity_score"], errors="coerce"
+        ).fillna(0)
+        results = results.sort_values(
+            "similarity_score", ascending=False, kind="stable"
         )
 
     lines = [intro, ""]
 
-    for index, (_, row) in enumerate(results.iterrows(), start=1):
+    for index, (_, row) in enumerate(results.head(5).iterrows(), start=1):
         name = row.get("name", "Unknown")
         region = row.get("region", "N/A")
         category = row.get("category", "N/A")
         budget = row.get("budget", "N/A")
-        score = float(row.get("similarity_score", 0))
+        score = float(row.get("similarity_score", 0) or 0)
 
+        if language == "my":
+            lines.append(
+                f"**{index}. {name}**\n"
+                f"- **တိုင်းဒေသကြီး / ပြည်နယ်:** {region}\n"
+                f"- **အမျိုးအစား:** {category}\n"
+                f"- **ခရီးစရိတ်အဆင့်:** {budget}\n"
+                f"- **တူညီမှုရမှတ်:** {score:.3f}\n"
+            )
+        else:
+            lines.append(
+                f"**{index}. {name}**\n"
+                f"- **Region:** {region}\n"
+                f"- **Category:** {category}\n"
+                f"- **Budget:** {budget}\n"
+                f"- **Similarity score:** {score:.3f}\n"
+            )
+
+    if language == "my":
         lines.append(
-            f"**{index}. {name}**\n"
-            f"- Region: {region}\n"
-            f"- Category: {category}\n"
-            f"- Budget: {budget}\n"
-            f"- Similarity score: {score:.3f}\n"
+            "\n*တူညီမှုရမှတ်သည် AI model ၏ ranking တန်ဖိုးသာဖြစ်ပြီး "
+            "ခရီးသွားအတွေ့အကြုံ သို့မဟုတ် အောင်မြင်နိုင်ခြေ ရာခိုင်နှုန်း မဟုတ်ပါ။*"
+        )
+    else:
+        lines.append(
+            "\n*The similarity score is a model ranking value, not a "
+            "probability or a guarantee of travel experience.*"
         )
 
-    lines.append(
-        "\n*Similarity score သည် model ၏ ranking value ဖြစ်ပြီး "
-        "ခရီးသွားအတွေ့အကြုံ သို့မဟုတ် အောင်မြင်နိုင်ခြေ ရာခိုင်နှုန်း မဟုတ်ပါ။*"
-    )
-
     return "\n".join(lines)
+
 
 # ---------------------------------------------------------
 # MAIN ASSISTANT
@@ -330,142 +369,143 @@ def ask_about_destination(
     enable_reasoning: bool = False,
 ) -> Tuple[str, str]:
     """
-    API-free Myanmar Travel Assistant.
+    API-free bilingual Myanmar Travel Assistant.
 
-    Returns:
-        (answer_markdown, source_label)
-
-    Old API-related parameters are retained for app.py compatibility.
-    They are not used.
+    English questions receive English responses; Myanmar questions receive
+    Myanmar responses. Legacy API parameters remain for app.py compatibility.
     """
 
     cleaned_q = (question or "").strip()
+    language = _detect_language(cleaned_q)
 
     if not cleaned_q:
-        return "မေးခွန်းတစ်ခု ရိုက်ထည့်ပေးပါ။", "Input Prompt"
+        return (
+            "မေးခွန်းတစ်ခု ရိုက်ထည့်ပေးပါ။" if language == "my"
+            else "Please enter a question.",
+            "Input Prompt",
+        )
 
     df = _get_destination_dataframe()
 
     if df.empty:
         return (
-            "Database ထဲမှာ destination data မရှိသေးပါဘူး။",
+            "Database ထဲမှာ destination data မရှိသေးပါ။"
+            if language == "my"
+            else "There are no destination records in the database yet.",
             "Database",
         )
 
     q = _clean_text(cleaned_q)
 
-    # Detect question intent
+    # Similar-destination intent must be checked before general information
+    # intent because Myanmar questions may contain both "အကြောင်း" and
+    # "တူညီတဲ့နေရာ" in the same sentence.
     similar_intent = _contains_any(q, [
-        "similar",
-        "similarity",
-        "like this",
-        "related places",
-        "recommend",
-        "recommendation",
-        "ဆင်တူ",
-        "အကြံပြု",
-        "တူတဲ့နေရာ",
+        "similar", "similarity", "similar to", "like this",
+        "related places", "recommend", "recommendation",
+        "alternative destinations", "places like",
+        "ဆင်တူ", "ဆင်တူတဲ့", "တူတဲ့နေရာ", "တူညီ",
+        "အလားတူ", "နဲ့တူ", "လိုမျိုး", "အကြံပြု",
         "နောက်ထပ်နေရာ",
     ])
 
     list_intent = _contains_any(q, [
-        "where should",
-        "where can",
-        "places in",
-        "destinations in",
-        "show me",
-        "list",
-        "ဘယ်နေရာ",
-        "ဘယ်ကို",
-        "နေရာတွေ",
-        "ပြပေး",
-        "ရှာပေး",
+        "where should", "where can", "places in", "destinations in",
+        "show me", "list", "find places", "recommend places",
+        "ဘယ်နေရာ", "ဘယ်ကို", "နေရာတွေ", "ပြပေး", "ရှာပေး",
+        "နေရာများ", "ခရီးသွားနေရာ",
     ])
 
     info_intent = _contains_any(q, [
-        "about",
-        "information",
-        "tell me",
-        "describe",
-        "အကြောင်း",
-        "အချက်အလက်",
-        "ရှင်းပြ",
-        "ပြောပြ",
+        "about", "information", "tell me", "describe", "details",
+        "အကြောင်း", "အချက်အလက်", "ရှင်းပြ", "ပြောပြ",
     ])
 
     itinerary_intent = _contains_any(q, [
-        "itinerary",
-        "travel plan",
-        "trip plan",
-        "ခရီးစဉ်",
-        "ခရီးစီစဉ်",
-        "ရက်တာ",
+        "itinerary", "travel plan", "trip plan", "plan a trip",
+        "ခရီးစဉ်", "ခရီးစီစဉ်", "ရက်တာ",
     ])
 
-    # Find destination mentioned in question.
     mentioned_place = _find_destination(df, cleaned_q)
 
-    selected_place = None
+    selected_place = mentioned_place if mentioned_place else (
+        place if isinstance(place, dict) and place else None
+    )
 
-    if mentioned_place:
-        selected_place = mentioned_place
-    elif place:
-        selected_place = place
-
-    # Detect filters
     region = _detect_region(df, cleaned_q)
     category = _detect_category(df, cleaned_q)
     budget = _detect_budget(cleaned_q)
     season = _detect_season(cleaned_q)
 
-    # -----------------------------------------------------
-    # 1. Similar destination recommendation
-    # -----------------------------------------------------
+    # 1. Similar destination recommendation.
+    # This branch intentionally takes priority over destination information.
+    if similar_intent:
+        if selected_place:
+            destination_name = str(selected_place.get("name", "")).strip()
+            if not destination_name:
+                destination_name = "the selected destination"
 
-    if similar_intent and selected_place:
-        destination_name = str(
-            selected_place.get("name", "")
-        ).strip()
+            results = rank_destinations(
+                df=df,
+                keyword=destination_name,
+                top_n=5,
+            )
 
-        results = rank_destinations(
-            df=df,
-            keyword=destination_name,
-            top_n=5,
-        )
+            if language == "my":
+                intro = (
+                    f"**{destination_name}** နဲ့ ဆင်တူတဲ့ "
+                    "ခရီးသွားနေရာ ၅ ခုကို ရှာပေးထားပါတယ်။"
+                )
+            else:
+                intro = (
+                    f"Here are 5 destinations similar to "
+                    f"**{destination_name}**."
+                )
 
+            return (
+                _format_recommendations(results, intro, language),
+                "Autoencoder + TF-IDF Recommendation",
+            )
+
+        # Similarity request without a destination name: use active filters
+        # if supplied, otherwise ask for a reference destination.
+        if language == "my":
+            return (
+                "ဘယ်ခရီးသွားနေရာနဲ့ ဆင်တူတာတွေကို ရှာပေးရမလဲ။ "
+                "ဥပမာ - Inle Lake နဲ့ ဆင်တူတဲ့နေရာ ၅ ခု ပြပေးပါ။",
+                "Knowledge Base Assistant",
+            )
         return (
-            _format_recommendations(
-                results,
-                f"**{destination_name}** နဲ့ ဆင်တူတဲ့ "
-                "ခရီးသွားနေရာတွေကို ရှာပေးထားပါတယ်။",
-            ),
-            "Autoencoder + TF-IDF Recommendation",
+            "Which destination should I use as the reference? "
+            "For example: “Recommend 5 destinations similar to Inle Lake.”",
+            "Knowledge Base Assistant",
         )
 
-    # -----------------------------------------------------
-    # 2. Destination information
-    # -----------------------------------------------------
-
+    # 2. Destination information.
     if selected_place and (
         mentioned_place or info_intent or itinerary_intent
     ):
-        answer = _format_destination(selected_place)
+        answer = _format_destination(selected_place, language)
 
         if itinerary_intent:
-            answer += (
-                "\n\n**Itinerary Note**\n\n"
-                "ဒီ destination အတွက် recommended duration ကို "
-                "အခြေခံပြီး ခရီးစဉ်ဆွဲနိုင်ပါတယ်။ "
-                "အနီးအနား destination များကိုလည်း "
-                "ထပ်မံရွေးချယ်နိုင်ပါတယ်။"
-            )
+            if language == "my":
+                answer += (
+                    "\n\n**ခရီးစဉ်အကြံပြုချက်**\n\n"
+                    "အကြံပြုထားသော ကြာချိန်ကို အခြေခံပြီး ခရီးစဉ် "
+                    "ရေးဆွဲနိုင်ပါတယ်။ အနီးအနားရှိ နေရာများကိုလည်း "
+                    "ထပ်မံရွေးချယ်နိုင်ပါတယ်။"
+                )
+            else:
+                answer += (
+                    "\n\n**Itinerary note**\n\n"
+                    "Use the recommended duration as a starting point "
+                    "for planning your trip. Nearby destinations can also "
+                    "be added to your itinerary."
+                )
 
         return answer, "SQLite Destination Knowledge Base"
 
-    # -----------------------------------------------------
-    # 3. Filter-based destination search
-    # -----------------------------------------------------
-
+    # 3. Filter-based destination search.
     if (
         region != "All"
         or category != "All"
@@ -483,57 +523,59 @@ def ask_about_destination(
         )
 
         filters = []
-
         if region != "All":
             filters.append(region)
-
         if category != "All":
             filters.append(category)
-
         if budget != "All":
             filters.append(f"{budget} budget")
-
         if season != "All":
             filters.append(f"{season} season")
 
-        description = (
-            ", ".join(filters)
-            if filters
-            else "သင့်တော်သော"
+        description = ", ".join(filters) if filters else (
+            "သင့်တော်သော" if language == "my" else "matching"
         )
 
-        return (
-            _format_recommendations(
-                results,
+        if language == "my":
+            intro = (
                 f"**{description}** အတွက် destination "
-                "အကြံပြုချက်တွေကို ရှာပေးထားပါတယ်။",
-            ),
+                "အကြံပြုချက် ၅ ခုကို ရှာပေးထားပါတယ်။"
+            )
+        else:
+            intro = f"Here are 5 destinations matching **{description}**."
+
+        return (
+            _format_recommendations(results, intro, language),
             "SQLite + Recommendation Model",
         )
 
-    # -----------------------------------------------------
-    # 4. Default selected destination information
-    # -----------------------------------------------------
-
+    # 4. Default selected destination information.
     if selected_place:
         return (
-            _format_destination(selected_place),
+            _format_destination(selected_place, language),
             "SQLite Destination Knowledge Base",
         )
 
-    # -----------------------------------------------------
-    # 5. No matching intent / no matching destination
-    # -----------------------------------------------------
+    # 5. No matching intent.
+    if language == "my":
+        return (
+            "သင့်မေးခွန်းကို ပိုမိုတိကျစွာ ဖြေပေးနိုင်ဖို့ "
+            "destination အမည်၊ Region၊ Category သို့မဟုတ် Budget "
+            "တစ်ခုခု ထည့်ရေးပေးပါ။\n\n"
+            "**ဥပမာများ**\n"
+            "- Inle Lake အကြောင်းပြောပြပါ။\n"
+            "- Inle Lake နဲ့ ဆင်တူတဲ့နေရာ ၅ ခု ပြပေးပါ။\n"
+            "- ရှမ်းပြည်နယ်က သဘာဝအလှနေရာတွေ ပြပေးပါ။\n"
+            "- ဘတ်ဂျက်နည်းတဲ့ ခရီးသွားနေရာတွေ ရှာပေးပါ။",
+            "Knowledge Base Assistant",
+        )
 
     return (
-        "သင့်မေးခွန်းကို ပိုမိုတိကျစွာ ဖြေပေးနိုင်ဖို့ "
-        "destination အမည်၊ Region၊ Category သို့မဟုတ် Budget "
-        "တစ်ခုခု ထည့်ရေးပေးပါ။\n\n"
-        "**ဥပမာများ**\n"
-        "- Inle Lake အကြောင်းပြောပြပါ။\n"
-        "- Recommend similar places to Bagan.\n"
-        "- Nature places in Shan State.\n"
-        "- Budget friendly destinations in Myanmar.\n"
-        "- ရွှေတိဂုံဘုရားနဲ့ ဆင်တူတဲ့နေရာတွေ ပြပါ။",
+        "To help you, include a destination name, region, category, or budget.\n\n"
+        "**Examples**\n"
+        "- Tell me about Inle Lake.\n"
+        "- Recommend 5 destinations similar to Inle Lake.\n"
+        "- Show nature destinations in Shan State.\n"
+        "- Find budget-friendly destinations in Myanmar.",
         "Knowledge Base Assistant",
     )

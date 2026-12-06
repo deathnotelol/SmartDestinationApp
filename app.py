@@ -276,8 +276,9 @@ def find_destinations_in_answer(answer, dataframe):
 
     return pd.DataFrame(selected_rows).reset_index(drop=True)
 
+
 def get_duration(row):
-    """Display the best available duration field."""
+    """Return a readable destination duration."""
 
     duration = safe_value(row.get("recommended_duration"))
 
@@ -287,7 +288,15 @@ def get_duration(row):
     hours = safe_value(row.get("recommended_duration_hours"))
 
     if hours:
-        return f"{hours} hours"
+        try:
+            hours_num = float(hours)
+
+            if hours_num.is_integer():
+                hours_num = int(hours_num)
+
+            return f"{hours_num} hours"
+        except (ValueError, TypeError):
+            return f"{hours} hours"
 
     days = safe_value(row.get("recommended_days"))
 
@@ -297,17 +306,17 @@ def get_duration(row):
     return "Not available"
 
 def get_budget(row):
-    """Display available budget information."""
+    """Return available budget information without inventing MMK."""
 
-    budget = safe_value(row.get("budget"))
+    for column in (
+        "budget",
+        "budget_level",
+        "estimated_cost_tier",
+    ):
+        value = safe_value(row.get(column))
 
-    if budget:
-        return budget
-
-    tier = safe_value(row.get("budget_level"))
-
-    if tier:
-        return tier
+        if value:
+            return value
 
     return "Not available"
 

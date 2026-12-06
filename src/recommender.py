@@ -1,4 +1,3 @@
-
 import os
 from functools import lru_cache
 from typing import Optional
@@ -11,6 +10,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 from src.database import DB_PATH, get_all_destinations
 
+
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 EMBEDDINGS_PATH = os.path.join(
@@ -20,6 +20,11 @@ EMBEDDINGS_PATH = os.path.join(
 DESTINATION_IDS_PATH = os.path.join(
     BASE_DIR, "data", "processed", "destination_ids.csv"
 )
+
+
+# ---------------------------------------------------------
+# DATA LOADING
+# ---------------------------------------------------------
 
 @lru_cache(maxsize=1)
 def load_autoencoder_data():
@@ -39,6 +44,10 @@ def load_autoencoder_data():
             DESTINATION_IDS_PATH,
             dtype=str,
         )
+
+        if ids_df.empty or embeddings.ndim != 2:
+            print("Warning: Invalid embedding or destination ID data.")
+            return None, None
 
         if "destination_id" in ids_df.columns:
             id_column = "destination_id"
@@ -60,6 +69,10 @@ def load_autoencoder_data():
             )
             return None, None
 
+        if any(not value for value in destination_ids):
+            print("Warning: Empty destination IDs found.")
+            return None, None
+
         if len(set(destination_ids)) != len(destination_ids):
             print("Warning: Duplicate destination IDs found.")
             return None, None
@@ -79,114 +92,236 @@ def load_autoencoder_data():
         print(f"Autoencoder loading error: {exc}")
         return None, None
 
+
+# ---------------------------------------------------------
+# DATA NORMALIZATION HELPERS
+# ---------------------------------------------------------
+
+def _clean_text_series(series: pd.Series) -> pd.Series:
+    """NaN/None စသည့် တန်ဖိုးများကို empty string အဖြစ် ပြောင်းသည်."""
+    result = series.fillna("").astype(str).str.strip()
+
+    invalid_values = {"nan", "none", "null", "n/a"}
+    result = result.mask(
+        result.str.lower().isin(invalid_values),
+        "",
+    )
+
+    return result
+
+
+def _first_available_column(
+    df: pd.DataFrame,
+    column_names: list,
+) -> pd.Series:
+    """
+    ပေးထားသော column များထဲမှ ပထမဆုံး non-empty value ကို ယူသည်။
+    Database legacy field နှင့် CSV field နှစ်မျိုးလုံးကို ထောက်ပံ့သည်။
+    """
+    result = pd.Series("", index=df.index, dtype="object")
+
+    for column in column_names:
+        if column not in df.columns:
+            continue
+
+        values = _clean_text_series(df[column])
+        result = result.where(result.astype(str).str.strip() != "", values)
+
+    return result
+
+
+def _normalize_destination_columns(df: pd.DataFrame) -> pd.DataFrame:
+    """Database နှင့် CSV column အမည်ကွဲပြားမှုများကို ညှိပေးသည်."""
+    working = df.copy()
+
+    aliases = {
+        "name": ["name", "destination_name"],
+        "region": ["region", "state_region"],
+        "category": ["category"],
+        "budget": ["budget", "budget_level"],
+        "season": ["season", "best_season"],
+        "rating": ["rating", "user_rating"],
+        "tags": ["tags", "activity_tags", "travel_style_tags"],
+        "description": ["description"],
+        "attraction_type": ["attraction_type"],
+        "landscape_type": ["landscape_type"],
+        "activity_tags": ["activity_tags"],
+        "travel_style_tags": ["travel_style_tags"],
+        "hotel_name": ["hotel_name"],
+        "estimated_cost_tier": ["estimated_cost_tier"],
+    }
+
+    for target, source_columns in aliases.items():
+        values = _first_available_column(working, source_columns)
+
+        if target not in working.columns:
+            working[target] = values
+        else:
+            current = _clean_text_series(working[target])
+            working[target] = current.where(current != "", values)
+
+    return working
+
+
+# ---------------------------------------------------------
+# TEXT FEATURES FOR TF-IDF
+# ---------------------------------------------------------
+
 def build_combined_text(df: pd.DataFrame) -> pd.Series:
-    """Recommendation အတွက် text fields များကို ပေါင်းစပ်သည်။"""
+    """
+    Destination feature များကို weighting ထည့်ပြီး TF-IDF corpus တည်ဆောက်သည်။
 
-    cols = [
-        "name",
-        "category",
-        "region",
-        "budget",
-        "season",
-        "tags",
-        "description",
-        "hotel_name",
-    ]
+    Category, attraction type နှင့် landscape type ကို ပိုအလေးပေးသည်။
+    Autoencoder embedding ကို ဤ function က မပြောင်းလဲပါ။
+    """
+    working = _normalize_destination_columns(df)
 
-    for col in cols:
-        if col not in df.columns:
-            df[col] = ""
+    category = _clean_text_series(working["category"])
+    attraction = _clean_text_series(working["attraction_type"])
+    landscape = _clean_text_series(working["landscape_type"])
+    region = _clean_text_series(working["region"])
+    budget = _clean_text_series(working["budget"])
+    season = _clean_text_series(working["season"])
+    activities = _clean_text_series(working["activity_tags"])
+    travel_style = _clean_text_series(working["travel_style_tags"])
+    tags = _clean_text_series(working["tags"])
+    name = _clean_text_series(working["name"])
+    description = _clean_text_series(working["description"])
+    hotel_name = _clean_text_series(working["hotel_name"])
+
+    combined_activities = (
+        activities + " " + travel_style + " " + tags
+    ).str.strip()
 
     return (
-        (df["category"].fillna("").astype(str) + " ") * 2
-        + (df["region"].fillna("").astype(str) + " ") * 2
-        + df["budget"].fillna("").astype(str) + " "
-        + df["season"].fillna("").astype(str) + " "
-        + (df["tags"].fillna("").astype(str) + " ") * 2
-        + df["name"].fillna("").astype(str) + " "
-        + df["hotel_name"].fillna("").astype(str) + " "
-        + df["description"].fillna("").astype(str)
-    ).str.lower()
+        (category + " ") * 3
+        + (attraction + " ") * 3
+        + (landscape + " ") * 3
+        + (combined_activities + " ") * 2
+        + (region + " ") * 2
+        + budget + " "
+        + season + " "
+        + name + " "
+        + hotel_name + " "
+        + description
+    ).str.lower().str.strip()
+
+
+# ---------------------------------------------------------
+# DESTINATION LOOKUP
+# ---------------------------------------------------------
+# မြန်မာအမည် -> Database ထဲရှိ English Destination Name
+DESTINATION_ALIASES = {
+    "အင်းလေးကန်": "Inle Lake",
+    "အင်းလေး": "Inle Lake",
+    "အင်းလေးရေကန်": "Inle Lake",
+}
+
+def _canonical_destination_query(keyword: str) -> str:
+    """မြန်မာ Destination alias ကို English canonical name သို့ ပြောင်းသည်။"""
+    if not keyword:
+        return ""
+
+    query = str(keyword).strip()
+    query_lower = query.lower()
+
+    # Alias အရှည်ဆုံးကို အရင်စစ်သည်။
+    for alias in sorted(DESTINATION_ALIASES, key=len, reverse=True):
+        if alias.lower() in query_lower:
+            return DESTINATION_ALIASES[alias]
+
+    return query
 
 def find_query_destination(
     df: pd.DataFrame,
     keyword: str,
 ) -> Optional[str]:
     """
-    Keyword က destination name သို့မဟုတ် destination ID
-    ဖြစ်နေလျှင် သက်ဆိုင်ရာ source ID ကို ရှာပေးသည်။
+    Destination name, Myanmar alias သို့မဟုတ် destination ID
+    ကို အသုံးပြုပြီး သက်ဆိုင်ရာ source ID ကို ရှာသည်။
     """
-    if not keyword or not keyword.strip():
+    if not keyword or not str(keyword).strip():
         return None
 
-    query = keyword.strip().lower()
+    working = _normalize_destination_columns(df)
+
+    # မြန်မာ alias ကို English name သို့ ပြောင်းသည်။
+    query = _canonical_destination_query(keyword).lower().strip()
 
     id_col = (
         "source_destination_id"
-        if "source_destination_id" in df.columns
+        if "source_destination_id" in working.columns
         else "destination_id"
     )
 
-    if id_col not in df.columns:
+    if id_col not in working.columns or "name" not in working.columns:
         return None
 
-    ids = df[id_col].fillna("").astype(str).str.strip()
+    ids = _clean_text_series(working[id_col])
 
-    # Destination ID ဖြင့် exact match
+    # Destination ID အတိအကျ
     exact_id = ids.str.lower() == query
-
     if exact_id.any():
         return ids[exact_id].iloc[0]
 
-    # Destination name ဖြင့် exact match
-    names = df["name"].fillna("").astype(str).str.strip().str.lower()
-    exact_name = names == query
+    names = _clean_text_series(working["name"]).str.lower()
 
+    # English Destination Name အတိအကျ
+    exact_name = names == query
     if exact_name.any():
-        return ids[exact_name].iloc[0] or None
+        result_id = ids[exact_name].iloc[0]
+        return result_id or None
 
     # Partial name match
     partial = names.str.contains(query, regex=False, na=False)
 
     if partial.any():
-        matches = df.loc[partial].copy()
+        matches = working.loc[partial].copy()
         matches["_name_length"] = (
-            matches["name"].fillna("").astype(str).str.len()
+            _clean_text_series(matches["name"]).str.len()
         )
 
         matches = matches.sort_values("_name_length")
-
         result_id = str(matches.iloc[0][id_col]).strip()
 
         return result_id or None
 
     return None
 
+# ---------------------------------------------------------
+# SIMILARITY CALCULATIONS
+# ---------------------------------------------------------
+
 def calculate_tfidf_scores(
     working: pd.DataFrame,
     query_str: str,
 ) -> np.ndarray:
-    """TF-IDF similarity ကိုတွက်ချက်သည်။"""
-
-    if not query_str.strip():
+    """TF-IDF cosine similarity ကိုတွက်ချက်သည်."""
+    if not query_str or not query_str.strip():
         return np.zeros(len(working), dtype=np.float32)
 
     try:
         vectorizer = TfidfVectorizer(
             stop_words="english",
-            max_features=10000,
+            max_features=15000,
+            ngram_range=(1, 2),
+            sublinear_tf=True,
         )
 
         matrix = vectorizer.fit_transform(working["_corpus"])
         query_vector = vectorizer.transform([query_str])
 
+        if query_vector.nnz == 0:
+            return np.zeros(len(working), dtype=np.float32)
+
         return cosine_similarity(
             query_vector,
             matrix,
-        ).flatten()
+        ).flatten().astype(np.float32)
 
     except ValueError:
         return np.zeros(len(working), dtype=np.float32)
+
 
 def calculate_autoencoder_scores(
     working: pd.DataFrame,
@@ -194,8 +329,8 @@ def calculate_autoencoder_scores(
     embedding_map: dict,
 ) -> Optional[np.ndarray]:
     """
-    ရွေးထားသော destination ၏ embedding နှင့်
-    destination အားလုံး၏ cosine similarity ကိုတွက်သည်။
+    ရွေးထားသော destination embedding နှင့် candidate embeddings များ၏
+    cosine similarity ကိုတွက်သည်။
     """
     if not embedding_map:
         return None
@@ -214,16 +349,16 @@ def calculate_autoencoder_scores(
     if id_col not in working.columns:
         return None
 
-    scores = np.zeros(len(working), dtype=np.float32)
-
     query_norm = np.linalg.norm(query_embedding)
 
     if query_norm == 0:
         return None
 
-    for i, destination_id in enumerate(
-        working[id_col].fillna("").astype(str).str.strip()
-    ):
+    scores = np.zeros(len(working), dtype=np.float32)
+
+    ids = _clean_text_series(working[id_col])
+
+    for i, destination_id in enumerate(ids):
         candidate = embedding_map.get(destination_id)
 
         if candidate is None:
@@ -239,10 +374,53 @@ def calculate_autoencoder_scores(
             candidate,
         ) / (query_norm * candidate_norm)
 
-        scores[i] = float(np.clip(similarity, -1.0, 1.0))
+        # Cosine similarity [-1, 1] ကို [0, 1] သို့ ပြောင်းသည်။
+        scores[i] = float(
+            np.clip((similarity + 1.0) / 2.0, 0.0, 1.0)
+        )
 
-    # Cosine similarity [-1, 1] ကို [0, 1] သို့ ပြောင်းသည်။
-    return (scores + 1.0) / 2.0
+    return scores
+
+
+def _metadata_match_bonus(
+    working: pd.DataFrame,
+    query_row: pd.Series,
+) -> np.ndarray:
+    """
+    Query destination နှင့် category/attraction/landscape တူညီမှုအလိုက်
+    အနည်းငယ် bonus ပေးသည်။ ဤ bonus များသည် similarity score မဟုတ်ပါ။
+    """
+    bonus = np.zeros(len(working), dtype=np.float32)
+
+    feature_weights = {
+        "category": 0.08,
+        "attraction_type": 0.08,
+        "landscape_type": 0.10,
+    }
+
+    for column, weight in feature_weights.items():
+        if column not in working.columns:
+            continue
+
+        query_value = str(query_row.get(column, "")).strip().lower()
+
+        if not query_value or query_value in {"nan", "none", "n/a"}:
+            continue
+
+        candidate_values = _clean_text_series(
+            working[column]
+        ).str.lower()
+
+        bonus += (
+            candidate_values == query_value
+        ).to_numpy(dtype=np.float32) * weight
+
+    return bonus
+
+
+# ---------------------------------------------------------
+# MAIN RECOMMENDATION FUNCTION
+# ---------------------------------------------------------
 
 def rank_destinations(
     df: Optional[pd.DataFrame] = None,
@@ -257,23 +435,26 @@ def rank_destinations(
     """
     Autoencoder + TF-IDF Hybrid Recommendation.
 
-    - Destination name / ID ရွေးထားလျှင် Autoencoder similarity ကို သုံးသည်။
-    - Autoencoder မရှိလျှင် TF-IDF fallback သုံးသည်။
+    - Destination name/ID ရှာဖွေမှုတွင် Autoencoder 80% + TF-IDF 20% သုံးသည်။
+    - Autoencoder မရှိလျှင် TF-IDF ကို fallback အဖြစ် သုံးသည်။
     - Category, region, budget, season filters များကို ထိန်းထားသည်။
+    - Category, attraction type, landscape type တူညီမှုကို ထပ်မံစဉ်းစားသည်။
+    - မရှိသော estimated cost ကို အတုအယောင် default မထည့်ပါ။
     """
-
     base_df = (
         get_all_destinations(db_path)
         if df is None
         else df.copy()
     )
 
-    if base_df.empty:
-        return base_df
+    if base_df is None or base_df.empty:
+        return pd.DataFrame() if base_df is None else base_df
 
-    working = base_df.copy().reset_index(drop=True)
+    working = _normalize_destination_columns(
+        base_df
+    ).reset_index(drop=True)
 
-    # Required legacy fields
+    # လိုအပ်သော legacy columns များကိုသာ default ထားသည်။
     required_defaults = {
         "name": "",
         "category": "",
@@ -283,30 +464,54 @@ def rank_destinations(
         "tags": "",
         "description": "",
         "hotel_name": "",
-        "rating": 4.5,
-        "est_cost_mmk": 75000,
-        "recommended_days": 2,
+        "attraction_type": "",
+        "landscape_type": "",
+        "activity_tags": "",
+        "travel_style_tags": "",
+        "rating": np.nan,
+        "est_cost_mmk": np.nan,
+        "recommended_days": np.nan,
     }
 
-    for col, default in required_defaults.items():
-        if col not in working.columns:
-            working[col] = default
+    for column, default in required_defaults.items():
+        if column not in working.columns:
+            working[column] = default
 
+    # Rating ကို user_rating မှလည်း ယူနိုင်သည်။
     working["rating"] = pd.to_numeric(
-        working["rating"], errors="coerce"
-    ).fillna(4.5)
+        working["rating"],
+        errors="coerce",
+    )
 
+    # Ranking အတွက် rating မရှိပါက bonus သုညသာပေးမည်။
+    rating_for_score = (
+        working["rating"]
+        .fillna(0)
+        .clip(lower=0, upper=5)
+    )
+
+    # Cost ကို numeric ပြောင်းသော်လည်း 75,000 ကဲ့သို့
+    # အတုအယောင် default မထည့်ပါ။
     working["est_cost_mmk"] = pd.to_numeric(
-        working["est_cost_mmk"], errors="coerce"
-    ).fillna(75000)
+        working["est_cost_mmk"],
+        errors="coerce",
+    )
+
+    working.loc[
+        working["est_cost_mmk"] <= 0,
+        "est_cost_mmk",
+    ] = np.nan
 
     working["recommended_days"] = pd.to_numeric(
-        working["recommended_days"], errors="coerce"
-    ).fillna(2).astype(int)
+        working["recommended_days"],
+        errors="coerce",
+    )
 
     working["_corpus"] = build_combined_text(working)
 
-    # Build user query from filters
+    # -----------------------------------------------------
+    # Build query from filters
+    # -----------------------------------------------------
     query_parts = []
 
     if category and category != "All":
@@ -326,26 +531,58 @@ def rank_destinations(
 
     query_str = " ".join(query_parts).lower().strip()
 
-    # 1. TF-IDF scores
-    tfidf_scores = calculate_tfidf_scores(
-        working,
-        query_str,
-    )
-
-    # Default: TF-IDF only
-    similarity_scores = tfidf_scores.copy()
-    recommendation_method = "TF-IDF"
-
-    # 2. Load Autoencoder embeddings
-    embedding_map, _ = load_autoencoder_data()
-
-    # 3. Find selected destination from keyword
+    # -----------------------------------------------------
+    # Identify query destination
+    # -----------------------------------------------------
     query_destination_id = find_query_destination(
         working,
         keyword,
     )
 
-    # 4. Autoencoder similarity
+    query_row = None
+    query_profile_text = ""
+
+    if query_destination_id:
+        id_col = (
+            "source_destination_id"
+            if "source_destination_id" in working.columns
+            else "destination_id"
+        )
+
+        if id_col in working.columns:
+            matching_rows = (
+                _clean_text_series(working[id_col])
+                == query_destination_id
+            )
+
+            if matching_rows.any():
+                query_index = working.index[matching_rows][0]
+                query_row = working.loc[query_index]
+                query_profile_text = str(
+                    working.loc[query_index, "_corpus"]
+                )
+
+    # For destination-to-destination recommendation, use the full
+    # destination profile as the TF-IDF query instead of only its name.
+    tfidf_query = (
+        query_profile_text
+        if query_profile_text
+        else query_str
+    )
+
+    tfidf_scores = calculate_tfidf_scores(
+        working,
+        tfidf_query,
+    )
+
+    similarity_scores = tfidf_scores.copy()
+    recommendation_method = "TF-IDF"
+
+    # -----------------------------------------------------
+    # Hybrid Autoencoder + TF-IDF (80/20 preserved)
+    # -----------------------------------------------------
+    embedding_map, _ = load_autoencoder_data()
+
     if query_destination_id and embedding_map:
         autoencoder_scores = calculate_autoencoder_scores(
             working,
@@ -354,36 +591,23 @@ def rank_destinations(
         )
 
         if autoencoder_scores is not None:
-            # Hybrid: 80% Autoencoder + 20% TF-IDF
             similarity_scores = (
                 0.80 * autoencoder_scores
                 + 0.20 * tfidf_scores
             )
 
-            recommendation_method = "Autoencoder + TF-IDF"
-
-            id_col = (
-                "source_destination_id"
-                if "source_destination_id" in working.columns
-                else "destination_id"
-            )
-
-            working["_is_query_destination"] = (
-                working[id_col]
-                .fillna("")
-                .astype(str)
-                .str.strip()
-                == query_destination_id
-            )
+            recommendation_method = "Autoencoder + TF-IDF (80/20)"
 
     working["similarity_score"] = similarity_scores
     working["recommendation_method"] = recommendation_method
 
-    # Metadata bonuses
+    # -----------------------------------------------------
+    # Filter-based metadata bonuses
+    # -----------------------------------------------------
     cat_bonus = (
         (
-            working["category"].astype(str).str.lower()
-            == category.lower()
+            _clean_text_series(working["category"]).str.lower()
+            == category.strip().lower()
         ).astype(float) * 0.25
         if category and category != "All"
         else 0.0
@@ -391,8 +615,8 @@ def rank_destinations(
 
     reg_bonus = (
         (
-            working["region"].astype(str).str.lower()
-            == region.lower()
+            _clean_text_series(working["region"]).str.lower()
+            == region.strip().lower()
         ).astype(float) * 0.25
         if region and region != "All"
         else 0.0
@@ -400,30 +624,34 @@ def rank_destinations(
 
     bud_bonus = (
         (
-            working["budget"].astype(str).str.lower()
-            == budget.lower()
+            _clean_text_series(working["budget"]).str.lower()
+            == budget.strip().lower()
         ).astype(float) * 0.10
         if budget and budget != "All"
         else 0.0
     )
 
+    season_values = _clean_text_series(
+        working["season"]
+    ).str.lower()
+
     sea_bonus = (
         (
-            (
-                working["season"].astype(str).str.lower()
-                == season.lower()
-            )
-            |
-            (
-                working["season"].astype(str).str.lower()
-                == "all"
-            )
+            (season_values == season.strip().lower())
+            | (season_values == "all")
         ).astype(float) * 0.10
         if season and season != "All"
         else 0.0
     )
 
-    rating_bonus = (working["rating"] / 5.0) * 0.15
+    # Query destination profile matching bonus.
+    profile_bonus = (
+        _metadata_match_bonus(working, query_row)
+        if query_row is not None
+        else 0.0
+    )
+
+    rating_bonus = (rating_for_score / 5.0) * 0.15
 
     working["match_score"] = (
         working["similarity_score"]
@@ -431,23 +659,49 @@ def rank_destinations(
         + reg_bonus
         + bud_bonus
         + sea_bonus
+        + profile_bonus
         + rating_bonus
     )
 
-    # Don't recommend the selected destination itself.
-    if "_is_query_destination" in working.columns:
-        working = working[
-            ~working["_is_query_destination"]
-        ].copy()
-
-        working.drop(
-            columns=["_is_query_destination"],
-            inplace=True,
+    # Query destination ကို recommendation result ထဲ မထည့်ပါ။
+    # Query destination နှင့် ၎င်း၏ Myanmar alias duplicate
+# record များကို recommendation result ထဲ မထည့်ပါ။
+    if query_row is not None:
+        query_id_col = (
+            "source_destination_id"
+            if "source_destination_id" in working.columns
+            else "destination_id"
         )
 
+        # မူရင်း destination ၏ canonical name
+        target_name = _canonical_destination_query(
+            str(query_row.get("name", ""))
+        ).strip().lower()
+
+        # Candidate များ၏ Myanmar alias များကိုလည်း canonical name ပြောင်းစစ်သည်။
+        canonical_names = (
+            _clean_text_series(working["name"])
+            .map(_canonical_destination_query)
+            .str.strip()
+            .str.lower()
+        )
+
+        # ID တူတာနှင့် နာမည်တူ/alias တူတာအားလုံးကို ဖယ်ထုတ်သည်။
+        keep_mask = canonical_names != target_name
+
+        if query_id_col in working.columns:
+            keep_mask &= (
+                _clean_text_series(working[query_id_col])
+                != query_destination_id
+            )
+
+        working = working.loc[keep_mask].copy()
+
+    # Ranking score ကို အရင်၊ rating ကို tie-breaker အဖြစ် သုံးသည်။
     ranked = working.sort_values(
         by=["match_score", "rating"],
         ascending=[False, False],
+        na_position="last",
     )
 
     ranked = ranked.drop(
