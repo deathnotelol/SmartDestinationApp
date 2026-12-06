@@ -261,3 +261,16 @@ python scripts/audit_database.py
 ```
 
 Review the output before deciding whether the two manual records should be retained, enriched, or removed. No deletion is performed by this script.
+
+## 5. Repeatable read-only coordinate screening
+
+A repeatable script is available:
+
+```bash
+python scripts/audit_geographic_coordinates.py
+```
+
+It checks all CSV rows for missing or non-numeric coordinates, points outside broad Myanmar screening bounds, points inside the Naypyidaw screening box, and exact duplicate coordinate pairs. It prints a JSON summary and writes `reports/geographic_coordinate_review.csv` for manual inspection.
+
+The script does **not** edit the source CSV or SQLite database. The Naypyidaw box is a heuristic based on the Phase 1 finding; records it flags are marked for verification, not automatically classified as incorrect. Do not replace coordinates until each destination has been checked against a reliable location reference.
+
