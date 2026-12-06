@@ -65,10 +65,19 @@ def _leg_metrics(start: Optional[Tuple[float, float]], end: Optional[Tuple[float
 
 
 def _transport_cost(start: Optional[Tuple[float, float]], end: Optional[Tuple[float, float]]) -> int:
+    """Estimate one-way transport using distance bands and a realistic intercity floor.
+
+    For intercity journeys (100 km+), use at least 50,000 MMK per leg.
+    Short local transfers use a separate lower per-km estimate.
+    """
     road_km, _ = _leg_metrics(start, end)
-    if not math.isfinite(road_km):
+    if not math.isfinite(road_km) or road_km <= 0:
         return 0
-    return int(round((road_km * ILLUSTRATIVE_TRANSPORT_RATE_MMK_PER_KM) / 1000.0) * 1000)
+    if road_km >= 100:
+        estimate = max(50000, road_km * 170)
+        return int(math.ceil(estimate / 5000) * 5000)
+    estimate = max(5000, road_km * 1200)
+    return int(math.ceil(estimate / 1000) * 1000)
 
 
 def _visit_duration(row: Dict[str, Any]) -> float:
@@ -109,8 +118,12 @@ def _build_costed_plan(selected: pd.DataFrame, days: int, places_per_day: int, o
                 if day_hours + leg_hours + visit_hours > DAILY_TRAVEL_LIMIT_HOURS:
                     continue
                 score = _number(row.get("match_score"), 0)
-                # Keep AI ranking relevant while preferring shorter, practical transfers.
-                utility = (score + 0.05) / (1.0 + 0.18 * leg_hours)
+                # Balance AI relevance with proximity from the actual current city/location.
+                remaining_scores = [_number(item.get("match_score"), 0) for item in remaining]
+                max_score = max(remaining_scores, default=1.0) or 1.0
+                normalized_score = score / max_score
+                proximity_score = 1.0 / (1.0 + leg_hours / 2.0)
+                utility = (0.55 * normalized_score) + (0.45 * proximity_score)
                 feasible.append((utility, -leg_hours, row, point, leg_km, leg_hours, visit_hours))
 
             if not feasible:
@@ -272,7 +285,22 @@ def generate_itinerary(
         return result
 
     max_places = min(5, days * places_per_day)
-    candidates = df.head(max(100, max_places)).copy()
+    # Keep highly ranked AI results while also considering destinations nearest to
+    # the selected origin, so changing the starting city changes the actual route.
+    origin_coords = _origin_point(origin)
+    distance_frame = df.copy()
+    distance_frame["_origin_distance_km"] = distance_frame.apply(
+        lambda row: _leg_metrics(origin_coords, _coordinates(row.to_dict()))[0],
+        axis=1,
+    )
+    ranked_candidates = distance_frame.head(150)
+    nearby_candidates = distance_frame.sort_values(
+        "_origin_distance_km", ascending=True, kind="stable"
+    ).head(150)
+    candidates = pd.concat([ranked_candidates, nearby_candidates]).drop_duplicates(
+        subset=["name", "latitude", "longitude"] if {"name", "latitude", "longitude"}.issubset(distance_frame.columns)
+        else None
+    ).head(250).copy()
     selected_rows: List[Dict[str, Any]] = []
     best_plan = None
     feasible_but_over_budget = False
