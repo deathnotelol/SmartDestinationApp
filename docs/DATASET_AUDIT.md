@@ -179,3 +179,8 @@ Priority definitions:
 - Cost completeness refers to generated illustrative values, not verified prices.
 
 **Decision:** Do not retrain the model yet. Correct and validate the location data first, reconcile CSV/database identity, then decide which features need enrichment and retraining.
+
+
+## Geographic audit follow-up (2026-12-07)
+
+The separate [Geographic Audit](GEOGRAPHIC_AUDIT.md) identified a systematic coordinate-template issue: 165 of 544 `expanded_regional_catalog` rows fall in a tight Naypyidaw coordinate box despite being labelled as distant townships. These rows are flagged for verification, not automatically corrected. The owner also confirmed DB internal IDs 1 and 2 are original manual records, not CSV duplicates; preserve them pending inspection and a separate decision.
