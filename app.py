@@ -1131,6 +1131,12 @@ with st.container(border=True):
             key="itinerary_max_budget",
         )
 
+    st.caption(
+        "Long-distance bus, train, ferry and flight schedules/fares are not connected yet. "
+        "Options are filtered using illustrative coordinate-based travel estimates; "
+        "do not treat them as confirmed transport bookings."
+    )
+
     option_count = st.selectbox(
         "🧭 Number of trip alternatives",
         [3, 5],
@@ -1182,7 +1188,7 @@ itinerary_options = st.session_state.get("generated_itinerary_options", [])
 
 if itinerary_options:
     st.markdown("### 🧭 Choose Your Trip")
-    st.caption("Each option is a separate trip alternative. Compare the estimated cost, places and daily schedule before choosing.")
+    st.caption("Each option is a separate regional trip alternative. Compare estimated cost, places and daily schedule before choosing.")
 
     option_labels = [
         f"Option {i + 1} · {item['destination_region']} · {item['estimated_total_mmk']:,.0f} MMK"
