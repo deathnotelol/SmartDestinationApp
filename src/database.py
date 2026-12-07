@@ -430,7 +430,7 @@ def get_all_destinations(
     conn = get_connection(db_path)
 
     try:
-        return pd.read_sql_query(
+        destinations = pd.read_sql_query(
             """
             SELECT *
             FROM destinations
@@ -438,9 +438,52 @@ def get_all_destinations(
             """,
             conn,
         )
-
     finally:
         conn.close()
+
+    # Destination image manifest is maintained separately from the main
+    # destination catalogue. Overlay its selected HTTP(S) image URLs at read
+    # time so Streamlit Cloud does not depend on a locally updated SQLite DB.
+    image_manifest_path = os.path.join(
+        BASE_DIR, "data", "supporting", "destination_images.csv"
+    )
+    if os.path.exists(image_manifest_path) and not destinations.empty:
+        try:
+            image_manifest = pd.read_csv(
+                image_manifest_path, encoding="utf-8-sig"
+            )
+            required = {"destination_id", "image_path"}
+            if required.issubset(image_manifest.columns):
+                image_manifest = image_manifest[
+                    ["destination_id", "image_path"]
+                ].copy()
+                image_manifest["destination_id"] = (
+                    image_manifest["destination_id"].astype("string").str.strip()
+                )
+                image_manifest["image_path"] = (
+                    image_manifest["image_path"].fillna("").astype(str).str.strip()
+                )
+                image_lookup = image_manifest.set_index("destination_id")[
+                    "image_path"
+                ].to_dict()
+                source_ids = destinations.get(
+                    "source_destination_id", pd.Series("", index=destinations.index)
+                ).astype("string").str.strip()
+                manifest_images = source_ids.map(image_lookup).fillna("")
+                has_manifest_image = manifest_images.str.startswith(
+                    ("http://", "https://")
+                )
+                if "image_path" not in destinations.columns:
+                    destinations["image_path"] = ""
+                destinations.loc[has_manifest_image, "image_path"] = (
+                    manifest_images[has_manifest_image]
+                )
+        except Exception:
+            # Keep the destination catalogue available if the optional image
+            # manifest is absent or malformed.
+            pass
+
+    return destinations
 
 def get_destination_by_id(
     dest_id: int,
