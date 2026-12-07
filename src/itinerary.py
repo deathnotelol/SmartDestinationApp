@@ -21,6 +21,9 @@ ILLUSTRATIVE_TRANSPORT_RATE_MMK_PER_KM = 100
 AVERAGE_ROAD_SPEED_KMH = 55.0
 LOCAL_ROAD_SPEED_KMH = 22.0
 DAILY_TRAVEL_LIMIT_HOURS = 10.0
+# Keep a single day's estimated driving burden reasonable, including the return leg.
+MAX_DAILY_TRAVEL_HOURS = 6.0
+MAX_DAILY_ROUTE_DISTANCE_KM = 250.0
 TRANSFER_BUFFER_HOURS = 0.5
 
 
@@ -145,6 +148,13 @@ def _build_costed_plan(selected: pd.DataFrame, days: int, places_per_day: int, o
             current_point = point
 
         if group:
+            # Reject a day that is technically under the 10-hour total limit but
+            # still requires an excessive amount of travel or distance.
+            if (
+                day_travel_hours > MAX_DAILY_TRAVEL_HOURS
+                or day_distance > MAX_DAILY_ROUTE_DISTANCE_KM
+            ):
+                return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": len(remaining)}
             groups.append(group)
             group_metrics.append({"travel_hours": day_travel_hours, "visit_hours": day_visit_hours, "route_distance_km": day_distance})
 
@@ -162,7 +172,11 @@ def _build_costed_plan(selected: pd.DataFrame, days: int, places_per_day: int, o
         return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": 0}
     group_metrics[-1]["travel_hours"] += return_hours
     group_metrics[-1]["route_distance_km"] += return_km
-    if group_metrics[-1]["travel_hours"] + group_metrics[-1]["visit_hours"] > DAILY_TRAVEL_LIMIT_HOURS:
+    if (
+        group_metrics[-1]["travel_hours"] + group_metrics[-1]["visit_hours"] > DAILY_TRAVEL_LIMIT_HOURS
+        or group_metrics[-1]["travel_hours"] > MAX_DAILY_TRAVEL_HOURS
+        or group_metrics[-1]["route_distance_km"] > MAX_DAILY_ROUTE_DISTANCE_KM
+    ):
         return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": 0}
 
     day_plan: Dict[str, List[Dict[str, Any]]] = {}
@@ -234,7 +248,7 @@ def _empty_result(region: str, category: str, budget: str, origin: str, budget_l
         "remaining_budget_mmk": None, "budget_limit_mmk": budget_limit, "origin": origin,
         "filters": {"region": region, "category": category, "budget": budget},
         "cost_breakdown": {},
-        "estimate_note": "Travel time and transport cost are illustrative estimates from straight-line coordinates (road multiplier and average speed). They are not live road routes, traffic, ferry, flight, or timetable data. Daily plan limit: 10 hours including visits.",
+        "estimate_note": "Travel time and transport cost are illustrative estimates from straight-line coordinates (road multiplier and average speed). They are not live road routes, traffic, ferry, flight, or timetable data. Daily limit: 10 hours including visits, with an additional 6-hour / 250-km estimated travel cap per day.",
     }
 
 
@@ -343,6 +357,8 @@ def generate_itinerary(
         "planned_days": best_plan["actual_days"],
         "requested_days": days,
         "daily_time_limit_hours": DAILY_TRAVEL_LIMIT_HOURS,
+        "daily_travel_limit_hours": MAX_DAILY_TRAVEL_HOURS,
+        "daily_route_distance_limit_km": MAX_DAILY_ROUTE_DISTANCE_KM,
     }
 
 def generate_itinerary_options(
