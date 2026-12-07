@@ -418,6 +418,48 @@ def _metadata_match_bonus(
     return bonus
 
 
+def _destination_diversity_key(name: str) -> str:
+    """
+    Group obvious location-prefixed copies of the same named attraction.
+    The current dataset contains many township-labelled Shwezigon Pagoda
+    records; they should not occupy all five recommendation slots.
+    """
+    normalized = " ".join(
+        str(name or "").strip().lower().replace("-", " ").split()
+    )
+
+    if normalized.endswith("shwezigon pagoda"):
+        return "shwezigon pagoda"
+
+    return normalized
+
+
+def _select_diverse_recommendations(
+    ranked: pd.DataFrame,
+    top_n: Optional[int],
+) -> pd.DataFrame:
+    """Keep the highest-ranked item from each repeated attraction family."""
+    if ranked is None or ranked.empty or not top_n or top_n <= 0:
+        return ranked
+
+    selected_indices = []
+    seen_families = set()
+
+    for index, row in ranked.iterrows():
+        family = _destination_diversity_key(row.get("name", ""))
+
+        if family in seen_families:
+            continue
+
+        seen_families.add(family)
+        selected_indices.append(index)
+
+        if len(selected_indices) >= top_n:
+            break
+
+    return ranked.loc[selected_indices].copy()
+
+
 # ---------------------------------------------------------
 # MAIN RECOMMENDATION FUNCTION
 # ---------------------------------------------------------
@@ -710,6 +752,6 @@ def rank_destinations(
     )
 
     if top_n is not None and top_n > 0:
-        ranked = ranked.head(top_n)
+        ranked = _select_diverse_recommendations(ranked, top_n)
 
     return ranked.reset_index(drop=True)
