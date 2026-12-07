@@ -223,7 +223,7 @@ def main() -> None:
                 if successful_ids:
                     save_checkpoint()
 
-    print("\\nOPENVERSE CANDIDATE COLLECTION COMPLETE")
+    print("\nOPENVERSE CANDIDATE COLLECTION COMPLETE")
     print(f"Destinations searched: {len(batch)}")
     print(f"New Openverse candidates in this run: {sum(1 for row in current_rows if str(row.get('source_provider', '')).startswith('Openverse'))}")
     print(f"Total combined candidates: {len(current_rows)}")
