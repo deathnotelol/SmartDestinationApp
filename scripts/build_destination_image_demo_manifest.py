@@ -16,6 +16,14 @@ REVIEW = ROOT / "data" / "supporting" / "destination_image_review.csv"
 MANIFEST = ROOT / "data" / "supporting" / "destination_images.csv"
 SELECTION = ROOT / "data" / "supporting" / "destination_image_demo_selection.csv"
 
+# These candidates are textually matched but clearly unsuitable as destination hero images.
+# Keep them excluded until a better, manually checked photograph is available.
+EXCLUDED_DESTINATIONS = {
+    "MM007": "candidate shows a museum exhibit object, not the National Museum destination",
+    "MM010": "candidate depicts Mawlamyine Prison, not Kyaik Than Lan Pagoda",
+    "MM029": "candidate title identifies a stray cat rather than a Mandalay Hill view",
+}
+
 MANIFEST_FIELDS = [
     "destination_id", "destination_name", "state_region", "town_or_area",
     "image_path", "source_url", "photographer", "license", "attribution",
@@ -88,7 +96,7 @@ def main() -> None:
     grouped: dict[str, list[dict[str, str]]] = {}
     for candidate in candidates:
         did = clean(candidate, "destination_id")
-        if did in target_ids and eligible(candidate):
+        if did in target_ids and did not in EXCLUDED_DESTINATIONS and eligible(candidate):
             grouped.setdefault(did, []).append(candidate)
 
     updated = [dict(row) for row in manifest]
@@ -98,14 +106,24 @@ def main() -> None:
 
     for destination in target_rows:
         did = clean(destination, "destination_id")
+        target = updated_by_id[did]
+        # Clear any previous selection first so a newly excluded or missing candidate
+        # cannot leave a stale, unsuitable image in the manifest.
+        target.update({
+            "image_path": "", "source_url": "", "photographer": "",
+            "license": "", "attribution": "", "is_primary": "0",
+            "image_status": "missing_needs_real_image",
+            "verification_status": "not_collected",
+            "notes": "No suitable candidate selected. Add a destination-specific image only after checking the actual image and source license.",
+        })
         options = grouped.get(did, [])
         if not options:
-            missing.append(f"{did} — {clean(destination, 'destination_name')}")
+            reason = EXCLUDED_DESTINATIONS.get(did, "no eligible candidate passed the text and metadata checks")
+            missing.append(f"{did} — {clean(destination, 'destination_name')} ({reason})")
             continue
 
         # Stable deterministic tie-break: score first, then original CSV order.
         best = max(options, key=score)
-        target = updated_by_id[did]
         author = clean(best, "photographer_or_author")
         credit = clean(best, "credit")
         target.update({
