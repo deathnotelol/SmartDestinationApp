@@ -2,6 +2,12 @@
 
 Destination image collection is a candidate-generation workflow, not automatic image approval. Candidate titles, descriptions, location and license metadata must be checked before public use.
 
+## Faster broad-match demo image collection
+
+The Openverse collector now tries the destination name first, then the township/area, then the region. It no longer requires the destination name, township and "Myanmar" to all appear in the same search query, and it does not restrict results to medium-sized items tagged as photographs. This is intended to reduce avoidable zero-result searches.
+
+The manifest builder can select any candidate that has an image URL, source landing page and an allowed license metadata record, even when text relevance is weak or the image is from a broader area search. Such selections are explicitly marked `unverified_demo_image_not_exact_match`; they are illustrative demo images, not verified photos of the exact attraction. Do not describe them as exact landmark photographs. Existing known-bad exclusions remain in place.
+
 ## Why the Openverse search returned many zero-result rows
 
 The 1,000-row catalogue contains 544 records labeled `expanded_regional_catalog`. Some are locality-prefixed variants such as `Hmawbi Shwezigon Pagoda`, `Insein Shwezigon Pagoda`, and `Mingaladon Shwezigon Pagoda`. These names can imply that the same landmark exists in several different townships. Searching the full name plus township is correctly restrictive, so Openverse returns zero for most of these variants. Relaxing the search to the landmark name alone would risk attaching a Bagan photograph of Shwezigon Pagoda to an unrelated township record.
