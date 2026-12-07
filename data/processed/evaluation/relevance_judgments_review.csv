@@ -68,3 +68,17 @@ MM001,MM076,2,Shwedagon Pagoda,Naypyidaw Uppatasanti Pagoda,Naypyidaw Union Terr
 MM001,MM021,3,Shwedagon Pagoda,Shwezigon Pagoda,Mandalay Region,Pagoda,same attraction type; same category; prominent gilded pagoda
 MM019,MM099,0,Bagan Archaeological Zone,Putao,Kachin State,Mountain town,not an archaeological or cultural heritage site
 MM019,MM062,0,Bagan Archaeological Zone,Ngapali Beach,Rakhine State,Beach,not an archaeological or cultural heritage site
+MM026,MM334,3,Mount Popa,Mount Popa Viewpoint Resort Area,Mandalay Region,Viewpoint,"same mountain destination area; directly overlooks Mount Popa"
+MM046,MM100,3,Inle Lake,Indawgyi Lake,Kachin State,Lake and protected area,"same attraction type; major freshwater lake and nature destination"
+MM046,MM297,2,Inle Lake,Mong Nai Lake,Shan State,Lake,"same attraction type; lake landscape"
+MM046,MM206,2,Inle Lake,Pang Oung Lake,Shan State,Lake,"same attraction type; scenic lake destination"
+MM046,MM098,1,Inle Lake,Kalaw,Shan State,Hill town and trekking base,"nearby Shan nature and trekking destination; not a lake"
+MM046,MM072,1,Inle Lake,Myeik Archipelago,Tanintharyi Region,Island group,"nature and water landscape; different marine island experience"
+MM051,MM889,1,Pindaya Caves,Pindaya Hilltop Viewpoint,Shan State,Viewpoint,"same Pindaya locality; viewpoint rather than cave attraction"
+MM051,MM885,0,Pindaya Caves,Taunggyi Hilltop Viewpoint,Shan State,Viewpoint,"different attraction type and locality; no strong cave or heritage match"
+MM057,MM084,2,Mrauk-U Archaeological Area,Pho Win Taung Caves,Sagaing Region,Cave complex,"historic religious art and heritage site; different archaeological form"
+MM062,MM013,2,Ngapali Beach,Setse Beach,Mon State,Beach,"same attraction type; coastal beach destination"
+MM100,MM072,1,Indawgyi Lake,Myeik Archipelago,Tanintharyi Region,Island group,"nature and water landscape; marine island group rather than inland lake"
+MM100,MM099,1,Indawgyi Lake,Putao,Kachin State,Mountain town,"same state and nature tourism; different mountain and trekking experience"
+MM100,MM075,1,Indawgyi Lake,Macleod Island,Tanintharyi Region,Island,"nature and water landscape; marine island rather than freshwater lake"
+MM100,MM098,1,Indawgyi Lake,Kalaw,Shan State,Hill town and trekking base,"nature destination with landscape and outdoor activities; not a lake"
