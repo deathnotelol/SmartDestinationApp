@@ -829,10 +829,13 @@ with result_col:
                 score_index = index - 1
                 score_value = (
                     f"{float(similarity_scores[score_index]):.3f}"
-                    if score_index < len(similarity_scores)
-                    else "N/A"
+                    if st.session_state.last_question and score_index < len(similarity_scores)
+                    else safe_value(rec.get("popularity_level"), "Featured")
                 )
-                metric_col3.metric("Similarity Score", score_value)
+                metric_col3.metric(
+                    "Similarity Score" if st.session_state.last_question else "Popularity",
+                    score_value,
+                )
 
                 description = safe_value(rec.get("description"))
                 if description:
