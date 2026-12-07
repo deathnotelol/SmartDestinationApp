@@ -27,7 +27,7 @@ Use the header in `relevance_judgments_template.csv`:
 |---|---|
 | `query_destination_id` | ID of the destination used as the query |
 | `relevant_destination_id` | ID of a candidate destination judged against that query |
-| `relevance_grade` | Human judgment from 0 to 3 |
+| `relevance_grade` | Relevance label from 0 to 3 |
 
 Relevance scale:
 
