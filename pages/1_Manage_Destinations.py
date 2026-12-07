@@ -284,11 +284,7 @@ if st.session_state.editing_id is not None:
             with st.expander("🧭 Enriched destination details (important fields)", expanded=True):
                 ex1, ex2, ex3 = st.columns(3)
                 e_town = ex1.text_input("Town / Area", value=str(edit_rec.get("town_or_area") or ""))
-                e_popularity = ex2.selectbox(
-                    "Popularity Level",
-                    ["", "Very High", "High", "Medium", "Low"],
-                    index=(["", "Very High", "High", "Medium", "Low"].index(str(edit_rec.get("popularity_level") or "")) if str(edit_rec.get("popularity_level") or "") in ["", "Very High", "High", "Medium", "Low"] else 0),
-                )
+                e_popularity = ex2.text_input("Popularity Level", value=str(edit_rec.get("popularity_level") or ""))
                 e_landscape = ex3.text_input("Landscape Type", value=str(edit_rec.get("landscape_type") or ""))
 
                 ex4, ex5, ex6 = st.columns(3)
