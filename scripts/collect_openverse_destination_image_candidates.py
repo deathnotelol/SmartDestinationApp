@@ -128,6 +128,11 @@ def main() -> None:
     parser.add_argument("--timeout", type=int, default=25, help="HTTP timeout in seconds (default: 25)")
     parser.add_argument("--checkpoint-every", type=int, default=10, help="Save successful results every N completed destinations")
     parser.add_argument("--include-existing-images", action="store_true", help="Also search destinations that already have a manifest image")
+    parser.add_argument(
+        "--include-regional-catalog",
+        action="store_true",
+        help="Also search expanded_regional_catalog rows; many are generated locality variants and may not represent independently verified attractions",
+    )
     args = parser.parse_args()
 
     if args.start_index < 1 or args.limit < 0:
@@ -141,6 +146,12 @@ def main() -> None:
     if not batch:
         raise ValueError("Requested destination range is empty.")
 
+    regional_skipped = 0
+    if not args.include_regional_catalog:
+        before = len(batch)
+        batch = [row for row in batch if row.get("source_group", "") != "expanded_regional_catalog"]
+        regional_skipped = before - len(batch)
+
     existing_manifest = {row.get("destination_id", ""): row for row in read_csv(MANIFEST)}
     if not args.include_existing_images:
         batch = [
@@ -148,7 +159,11 @@ def main() -> None:
             if not (existing_manifest.get(row.get("destination_id", ""), {}).get("image_path") or "").strip()
         ]
 
+    print(f"Expanded regional catalogue rows skipped (likely generated locality variants): {regional_skipped}", flush=True)
     print(f"Destinations queued for Openverse: {len(batch)}", flush=True)
+    if not batch:
+        print("No eligible destinations in this row range after source-group and existing-image filters.")
+        return
     previous = read_csv(OUTPUT) if OUTPUT.exists() else []
     current_rows = previous
     errors: list[tuple[str, str]] = []
