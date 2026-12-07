@@ -6,11 +6,11 @@ on:
       start_index:
         description: "1-based destination row to start from"
         required: true
-        default: "31"
+        default: "131"
       limit:
         description: "Number of destination rows to process (0 means all remaining)"
         required: true
-        default: "970"
+        default: "326"
       batch_size:
         description: "Destinations per checkpointed GitHub commit"
         required: true
