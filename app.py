@@ -1,5 +1,6 @@
 
 import base64
+import html
 import mimetypes
 import os
 import re
