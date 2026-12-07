@@ -168,7 +168,13 @@ def main() -> None:
 
     previous = read_csv(OUTPUT) if OUTPUT.exists() else []
     refreshed_ids = {row.get("destination_id", "") for row in batch} - {did for did, _ in errors}
-    merged = [row for row in previous if row.get("destination_id", "") not in refreshed_ids]
+    merged = [
+        row for row in previous
+        if not (
+            row.get("destination_id", "") in refreshed_ids
+            and str(row.get("source_provider", "")).startswith("Openverse")
+        )
+    ]
     merged.extend(all_rows)
     fieldnames = list(dict.fromkeys(FIELDS + [key for row in previous for key in row.keys()]))
     seen = set()
