@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""Build a conservative demo image manifest from audited Wikimedia candidates.
+
+Only strong text-triage matches with no detected location conflict and complete
+source/license metadata are eligible. This does not inspect image pixels or
+legally approve a license. The default mode is a preview; pass --apply to write.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+REVIEW = ROOT / "data" / "supporting" / "destination_image_review.csv"
+MANIFEST = ROOT / "data" / "supporting" / "destination_images.csv"
+SELECTION = ROOT / "data" / "supporting" / "destination_image_demo_selection.csv"
+
+MANIFEST_FIELDS = [
+    "destination_id", "destination_name", "state_region", "town_or_area",
+    "image_path", "source_url", "photographer", "license", "attribution",
+    "is_primary", "image_status", "verification_status", "notes",
+]
+
+
+def read_csv(path: Path) -> list[dict[str, str]]:
+    if not path.exists():
+        raise FileNotFoundError(f"Required file not found: {path}")
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def write_csv(path: Path, fields: list[str], rows: list[dict[str, str]]) -> None:
+    with path.open("w", encoding="utf-8-sig", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def clean(row: dict[str, str], key: str) -> str:
+    return (row.get(key) or "").strip()
+
+
+def score(row: dict[str, str]) -> float:
+    try:
+        return float(clean(row, "destination_name_match_score") or 0)
+    except ValueError:
+        return 0.0
+
+
+def eligible(row: dict[str, str]) -> bool:
+    return (
+        clean(row, "relevance_triage_status")
+        == "likely_relevant_visual_check_still_required"
+        and not clean(row, "conflicting_catalogue_areas")
+        and bool(clean(row, "image_url"))
+        and bool(clean(row, "file_page_url"))
+        and bool(clean(row, "license"))
+        and bool(clean(row, "license_url"))
+        and clean(row, "license_status") == "candidate_license_check_passed"
+    )
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Select one conservative Wikimedia image candidate per destination."
+    )
+    parser.add_argument(
+        "--limit", type=int, default=30,
+        help="Only process the first N destinations in the existing manifest (default: 30).",
+    )
+    parser.add_argument(
+        "--apply", action="store_true",
+        help="Write selected candidates into destination_images.csv and save a selection audit CSV.",
+    )
+    args = parser.parse_args()
+    if args.limit < 1:
+        parser.error("--limit must be at least 1")
+
+    manifest = read_csv(MANIFEST)
+    candidates = read_csv(REVIEW)
+    if not manifest:
+        raise ValueError("Destination image manifest is empty.")
+
+    # Keep the manifest's original order and process only its first N destinations.
+    target_rows = manifest[: args.limit]
+    target_ids = {clean(row, "destination_id") for row in target_rows}
+    grouped: dict[str, list[dict[str, str]]] = {}
+    for candidate in candidates:
+        did = clean(candidate, "destination_id")
+        if did in target_ids and eligible(candidate):
+            grouped.setdefault(did, []).append(candidate)
+
+    updated = [dict(row) for row in manifest]
+    updated_by_id = {clean(row, "destination_id"): row for row in updated}
+    selections: list[dict[str, str]] = []
+    missing: list[str] = []
+
+    for destination in target_rows:
+        did = clean(destination, "destination_id")
+        options = grouped.get(did, [])
+        if not options:
+            missing.append(f"{did} — {clean(destination, 'destination_name')}")
+            continue
+
+        # Stable deterministic tie-break: score first, then original CSV order.
+        best = max(options, key=score)
+        target = updated_by_id[did]
+        author = clean(best, "photographer_or_author")
+        credit = clean(best, "credit")
+        target.update({
+            # The app image helper accepts HTTP(S) URLs in image_path.
+            "image_path": clean(best, "image_url"),
+            "source_url": clean(best, "file_page_url"),
+            "photographer": author,
+            "license": clean(best, "license"),
+            "attribution": credit or author,
+            "is_primary": "1",
+            "image_status": "candidate_selected",
+            "verification_status": "automated_text_triage_only_not_visual_verified",
+            "notes": (
+                "Wikimedia Commons candidate selected by strong text match; "
+                "image pixels and exact landmark were not visually verified. "
+                "Check the Commons file page and follow the stated license terms "
+                "before public redistribution."
+            ),
+        })
+        selections.append({
+            "destination_id": did,
+            "destination_name": clean(destination, "destination_name"),
+            "commons_file_title": clean(best, "commons_file_title"),
+            "image_url": clean(best, "image_url"),
+            "file_page_url": clean(best, "file_page_url"),
+            "license": clean(best, "license"),
+            "license_url": clean(best, "license_url"),
+            "photographer_or_author": author,
+            "credit": credit,
+            "destination_name_match_score": clean(best, "destination_name_match_score"),
+            "relevance_triage_status": clean(best, "relevance_triage_status"),
+            "verification_note": "Text triage only; visual verification not performed.",
+        })
+
+    print("DESTINATION IMAGE DEMO MANIFEST")
+    print(f"Destinations in requested range: {len(target_rows)}")
+    print(f"Eligible candidates selected: {len(selections)}")
+    print(f"Still missing eligible candidates: {len(missing)}")
+    for item in selections:
+        print(
+            f"- {item['destination_id']} {item['destination_name']}: "
+            f"{item['commons_file_title']} "
+            f"(match={item['destination_name_match_score']})"
+        )
+    if missing:
+        print("NO ELIGIBLE CANDIDATE:")
+        for item in missing:
+            print(f"- {item}")
+
+    if args.apply:
+        write_csv(MANIFEST, MANIFEST_FIELDS, updated)
+        write_csv(SELECTION, list(selections[0].keys()) if selections else [
+            "destination_id", "destination_name", "commons_file_title", "image_url",
+            "file_page_url", "license", "license_url", "photographer_or_author",
+            "credit", "destination_name_match_score", "relevance_triage_status",
+            "verification_note",
+        ], selections)
+        print(f"Updated manifest: {MANIFEST.relative_to(ROOT)}")
+        print(f"Selection audit: {SELECTION.relative_to(ROOT)}")
+    else:
+        print("Preview only. Re-run with --apply to write the manifest.")
+
+
+if __name__ == "__main__":
+    main()
