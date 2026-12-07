@@ -54,8 +54,11 @@ def search_one(destination: dict, page_size: int, retries: int, timeout: int) ->
     # Try the destination's distinctive name first, then progressively broader
     # locality searches. Do not append every locality to the landmark name:
     # generated catalogue variants otherwise suppress valid landmark matches.
+    landmark_name = destination_name
+    if area and landmark_name.casefold().startswith(area.casefold()):
+        landmark_name = landmark_name[len(area):].strip(" -,:")
     queries = []
-    for query in (destination_name, f"{area} Myanmar", f"{region} Myanmar"):
+    for query in (destination_name, landmark_name, f"{area} Myanmar", f"{region} Myanmar"):
         query = " ".join(query.split())[:200]
         if query and query.casefold() not in {q.casefold() for q in queries}:
             queries.append(query)
