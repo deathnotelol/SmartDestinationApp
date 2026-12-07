@@ -74,24 +74,33 @@ def main() -> None:
         description="Select one conservative Wikimedia image candidate per destination."
     )
     parser.add_argument(
+        "--start-index", type=int, default=1,
+        help="1-based destination row to start from (default: 1).",
+    )
+    parser.add_argument(
         "--limit", type=int, default=30,
-        help="Only process the first N destinations in the existing manifest (default: 30).",
+        help="Number of destinations in this batch; 0 means all remaining destinations (default: 30).",
     )
     parser.add_argument(
         "--apply", action="store_true",
         help="Write selected candidates into destination_images.csv and save a selection audit CSV.",
     )
     args = parser.parse_args()
-    if args.limit < 1:
-        parser.error("--limit must be at least 1")
+    if args.start_index < 1:
+        parser.error("--start-index must be at least 1")
+    if args.limit < 0:
+        parser.error("--limit must be 0 or greater")
 
     manifest = read_csv(MANIFEST)
     candidates = read_csv(REVIEW)
     if not manifest:
         raise ValueError("Destination image manifest is empty.")
 
-    # Keep the manifest's original order and process only its first N destinations.
-    target_rows = manifest[: args.limit]
+    # Keep manifest order and process only the requested 1-based batch.
+    start = args.start_index - 1
+    target_rows = manifest[start:] if args.limit == 0 else manifest[start : start + args.limit]
+    if not target_rows:
+        raise ValueError("The requested destination range is empty.")
     target_ids = {clean(row, "destination_id") for row in target_rows}
     grouped: dict[str, list[dict[str, str]]] = {}
     for candidate in candidates:
@@ -175,13 +184,23 @@ def main() -> None:
 
     if args.apply:
         write_csv(MANIFEST, MANIFEST_FIELDS, updated)
-        write_csv(SELECTION, list(selections[0].keys()) if selections else [
+        selection_fields = [
             "destination_id", "destination_name", "commons_file_title", "image_url",
             "file_page_url", "license", "license_url", "photographer_or_author",
             "credit", "destination_name_match_score", "relevance_triage_status",
             "verification_note",
-        ], selections)
+        ]
+        # Keep audit selections from earlier batches and refresh only this batch.
+        previous = read_csv(SELECTION) if SELECTION.exists() else []
+        target_ids_for_refresh = {clean(row, "destination_id") for row in target_rows}
+        combined = [
+            row for row in previous
+            if clean(row, "destination_id") not in target_ids_for_refresh
+        ]
+        combined.extend(selections)
+        write_csv(SELECTION, selection_fields, combined)
         print(f"Updated manifest: {MANIFEST.relative_to(ROOT)}")
+        print(f"Selection audit rows (all batches): {len(combined)}")
         print(f"Selection audit: {SELECTION.relative_to(ROOT)}")
     else:
         print("Preview only. Re-run with --apply to write the manifest.")
