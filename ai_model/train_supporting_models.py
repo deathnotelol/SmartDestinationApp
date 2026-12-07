@@ -43,7 +43,7 @@ def train_one(kind: str) -> dict:
     path = DATA / cfg["file"]
     if not path.exists():
         raise FileNotFoundError(f"Supporting dataset not found: {path}")
-    frame = pd.read_csv(path, encoding="utf-8-sig").fillna("")
+    frame = pd.read_csv(path, encoding="utf-8-sig").astype("string").fillna("").astype(str)
     frame = frame[frame[cfg["name"]].astype(str).str.strip().ne("")].copy()
     if frame.empty:
         raise ValueError(f"No usable {kind} records in {path}")
