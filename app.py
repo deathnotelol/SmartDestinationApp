@@ -535,7 +535,39 @@ if st.session_state.result_names and not df_all.empty:
     )
 
 else:
-    result_df = pd.DataFrame()
+    if not st.session_state.last_question and not df_all.empty:
+        featured_df = df_all.copy()
+        popularity_order = {
+            "very high": 0, "high": 1, "popular": 1,
+            "medium": 2, "moderate": 2, "low": 3,
+        }
+        if "popularity_level" in featured_df.columns:
+            featured_df["_popularity_rank"] = (
+                featured_df["popularity_level"].fillna("").astype(str).str.strip().str.lower()
+                .map(popularity_order).fillna(4)
+            )
+        else:
+            featured_df["_popularity_rank"] = 4
+        rating_col = "rating" if "rating" in featured_df.columns else "user_rating"
+        featured_df["_rating_sort"] = pd.to_numeric(
+            featured_df.get(rating_col, pd.Series(0, index=featured_df.index)),
+            errors="coerce",
+        ).fillna(0)
+        featured_df["_review_sort"] = pd.to_numeric(
+            featured_df.get("review_count", pd.Series(0, index=featured_df.index)),
+            errors="coerce",
+        ).fillna(0)
+        result_df = (
+            featured_df.sort_values(
+                ["_popularity_rank", "_rating_sort", "_review_sort"],
+                ascending=[True, False, False],
+            )
+            .head(5)
+            .drop(columns=["_popularity_rank", "_rating_sort", "_review_sort"])
+            .reset_index(drop=True)
+        )
+    else:
+        result_df = pd.DataFrame()
 
 # =========================================================
 # MAIN THREE-COLUMN LAYOUT
@@ -722,11 +754,7 @@ with result_col:
         )
 
     else:
-
-        st.info(
-            "ဘယ်ဘက် Chat မှာ မေးခွန်းတစ်ခု ရွေးပါ "
-            "သို့မဟုတ် ကိုယ်တိုင် ရိုက်ထည့်ပါ။"
-        )
+        st.caption("Popular destinations to start exploring Myanmar.")
 
     # Recommendation responses are represented by destination cards only.
     is_recommendation_result = (
@@ -751,7 +779,7 @@ with result_col:
 
     # Destination cards
     if not result_df.empty:
-        st.markdown("### 🏞️ Recommended Destinations")
+        st.markdown("### 🏞️ " + ("Recommended Destinations" if st.session_state.last_question else "Popular Destinations"))
         if is_recommendation_result:
             st.caption(f"{len(result_df)} destinations recommended for your question.")
 
@@ -816,6 +844,76 @@ with result_col:
                 activities = safe_value(rec.get("activity_tags"))
                 if activities:
                     st.caption(f"🎯 Activities: {activities}")
+
+    # Lightweight catalogue browser: only the current page is rendered.
+    st.divider()
+    st.markdown("### 🧭 Explore All Destinations")
+    st.caption("Search and browse the remaining catalogue without rendering all 1,000 cards at once.")
+
+    if not df_all.empty:
+        browse_df = df_all.copy()
+        if not st.session_state.last_question and not result_df.empty and "id" in browse_df.columns:
+            browse_df = browse_df[~browse_df["id"].isin(result_df["id"].tolist())]
+
+        browse_filters = st.columns([2, 1, 1])
+        browse_query = browse_filters[0].text_input(
+            "Search destinations",
+            placeholder="Name, town or keyword...",
+            key="home_destination_search",
+        )
+        region_values = ["All"] + sorted(
+            browse_df["region"].dropna().astype(str).str.strip().replace("", pd.NA).dropna().unique().tolist()
+        ) if "region" in browse_df.columns else ["All"]
+        category_values = ["All"] + sorted(
+            browse_df["category"].dropna().astype(str).str.strip().replace("", pd.NA).dropna().unique().tolist()
+        ) if "category" in browse_df.columns else ["All"]
+        browse_region = browse_filters[1].selectbox("Region", region_values, key="home_browse_region")
+        browse_category = browse_filters[2].selectbox("Category", category_values, key="home_browse_category")
+
+        if browse_query.strip():
+            search_cols = [col for col in ["name", "town_or_area", "region", "category", "tags"] if col in browse_df.columns]
+            search_mask = pd.Series(False, index=browse_df.index)
+            for col in search_cols:
+                search_mask |= browse_df[col].fillna("").astype(str).str.contains(
+                    re.escape(browse_query.strip()), case=False, na=False
+                )
+            browse_df = browse_df[search_mask]
+        if browse_region != "All":
+            browse_df = browse_df[browse_df["region"].astype(str) == browse_region]
+        if browse_category != "All":
+            browse_df = browse_df[browse_df["category"].astype(str) == browse_category]
+
+        browse_page_size = 6
+        browse_total_pages = max(1, (len(browse_df) + browse_page_size - 1) // browse_page_size)
+        browse_page = st.selectbox(
+            "Page",
+            options=list(range(1, browse_total_pages + 1)),
+            format_func=lambda value: f"{value} / {browse_total_pages}",
+            key="home_browse_page",
+        )
+        browse_start = (browse_page - 1) * browse_page_size
+        browse_page_df = browse_df.iloc[browse_start:browse_start + browse_page_size]
+        st.caption(
+            f"Showing {browse_start + 1 if len(browse_df) else 0}–"
+            f"{min(browse_start + browse_page_size, len(browse_df))} of {len(browse_df)} destinations."
+        )
+
+        if browse_page_df.empty:
+            st.info("No destinations match these filters.")
+        else:
+            for card_start in range(0, len(browse_page_df), 2):
+                card_cols = st.columns(2)
+                for offset, (_, browse_rec) in enumerate(browse_page_df.iloc[card_start:card_start + 2].iterrows()):
+                    with card_cols[offset]:
+                        with st.container(border=True):
+                            browse_image = get_destination_image(browse_rec.get("image_path", ""))
+                            if browse_image:
+                                st.image(browse_image, use_container_width=True)
+                            st.markdown(f"**{safe_value(browse_rec.get('name'), 'Destination')}**")
+                            st.caption(f"📍 {get_region(browse_rec)} · {get_category(browse_rec)}")
+                            browse_description = safe_value(browse_rec.get("description"))
+                            if browse_description:
+                                st.caption(browse_description[:180] + ("…" if len(browse_description) > 180 else ""))
 
     elif st.session_state.last_question:
         if st.session_state.last_answer:
