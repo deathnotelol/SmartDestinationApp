@@ -121,7 +121,7 @@ def dcg(relevance_grades, k):
     return float(np.sum(gains / discounts))
 
 
-def evaluate_query(destinations, query_id, query_judgments, k):
+def evaluate_query(destinations, query_id, query_judgments, k, missing_by_query=None):
     id_to_name = destinations.set_index("destination_id")["destination_name"]
     query_name = str(id_to_name.loc[query_id])
 
@@ -157,11 +157,14 @@ def evaluate_query(destinations, query_id, query_judgments, k):
         if destination_id not in grade_map
     ]
     if unjudged_results:
-        raise ValueError(
-            f"Query {query_id}: review every returned top-{k} destination "
-            "and add grade 0-3 for these IDs: "
-            + ", ".join(unjudged_results)
-        )
+        if missing_by_query is None:
+            raise ValueError(
+                f"Query {query_id}: review every returned top-{k} destination "
+                "and add grade 0-3 for these IDs: "
+                + ", ".join(unjudged_results)
+            )
+        missing_by_query[query_id] = unjudged_results
+        return None
 
     retrieved_grades = [grade_map[destination_id] for destination_id in ranked_ids]
     relevant_total = int((query_judgments["relevance_grade"] > 0).sum())
@@ -213,16 +216,39 @@ def main():
     query_ids = sorted(judgments["query_destination_id"].unique())
 
     rows = []
+    missing_by_query = {}
+    queries_without_relevant_labels = []
+
     for query_id in query_ids:
         query_judgments = judgments[
             judgments["query_destination_id"] == query_id
         ]
         if not (query_judgments["relevance_grade"] > 0).any():
-            raise ValueError(
-                f"Query {query_id} has no relevant destinations (grade > 0)."
-            )
-        rows.append(
-            evaluate_query(destinations, query_id, query_judgments, args.k)
+            queries_without_relevant_labels.append(query_id)
+            continue
+        result = evaluate_query(
+            destinations,
+            query_id,
+            query_judgments,
+            args.k,
+            missing_by_query=missing_by_query,
+        )
+        if result is not None:
+            rows.append(result)
+
+    if queries_without_relevant_labels:
+        raise ValueError(
+            "These query destinations have no relevant judgments (grade > 0): "
+            + ", ".join(queries_without_relevant_labels)
+        )
+
+    if missing_by_query:
+        print("Missing top-K relevance judgments:")
+        for query_id, missing_ids in sorted(missing_by_query.items()):
+            print(f"  {query_id}: {', '.join(missing_ids)}")
+        raise ValueError(
+            f"Add reviewed grade 0-3 judgments for all listed candidates "
+            f"across {len(missing_by_query)} queries, then rerun evaluation."
         )
 
     per_query = pd.DataFrame(rows)
