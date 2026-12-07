@@ -427,11 +427,17 @@ def process_question(question):
 
         is_recommendation = "recommendation" in str(source).lower()
 
-        result_df = find_destinations_in_answer(
-            answer,
-            df_all,
-            recommendation_only=is_recommendation,
-        )
+        # A generic clarification response may contain example destination
+        # names (e.g. "Inle Lake") that are not actual search results.
+        # Do not turn those examples into destination cards.
+        if str(source).strip().lower() == "knowledge base assistant":
+            result_df = pd.DataFrame()
+        else:
+            result_df = find_destinations_in_answer(
+                answer,
+                df_all,
+                recommendation_only=is_recommendation,
+            )
 
         st.session_state.result_names = (
             result_df["name"].astype(str).tolist()
