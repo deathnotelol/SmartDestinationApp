@@ -538,52 +538,51 @@ def update_destination(
     data: Dict[str, Any],
     db_path: str = DB_PATH,
 ) -> bool:
-    """Admin မှ legacy destination fields များကို ပြင်ဆင်ရန်။"""
+    """Update supplied legacy and enriched destination fields using a whitelist."""
     init_db(db_path)
 
+    allowed_columns = set(LEGACY_COLUMN_TYPES) | set(CSV_COLUMN_TYPES) | set(COST_COLUMN_TYPES)
+    allowed_columns.discard("id")
+    updates = {}
+
+    for column, value in data.items():
+        if column == "images":
+            updates["image_path"] = serialize_image_list(value if isinstance(value, list) else [])
+        elif column in allowed_columns:
+            updates[column] = value
+
+    if "image_path" in data:
+        updates["image_path"] = _normalize_images_field(data)
+
+    if not updates:
+        return False
+
+    # Convert numeric fields safely; blank optional values become NULL.
+    numeric_types = {
+        column: sql_type.upper()
+        for mapping in (CSV_COLUMN_TYPES, COST_COLUMN_TYPES, LEGACY_COLUMN_TYPES)
+        for column, sql_type in mapping.items()
+        if "REAL" in sql_type.upper() or "INTEGER" in sql_type.upper()
+    }
+    for column, value in list(updates.items()):
+        if column in numeric_types:
+            if value is None or str(value).strip() == "":
+                updates[column] = None
+            elif "REAL" in numeric_types[column]:
+                updates[column] = float(value)
+            else:
+                updates[column] = int(float(value))
+
     conn = get_connection(db_path)
-
     try:
-        image_data = _normalize_images_field(data)
-
+        assignments = ", ".join(f'"{column}" = ?' for column in updates)
+        values = list(updates.values()) + [int(dest_id)]
         cursor = conn.execute(
-            """
-            UPDATE destinations
-            SET
-                name = ?,
-                region = ?,
-                category = ?,
-                tags = ?,
-                budget = ?,
-                est_cost_mmk = ?,
-                season = ?,
-                recommended_days = ?,
-                hotel_name = ?,
-                rating = ?,
-                description = ?,
-                image_path = ?
-            WHERE id = ?
-            """,
-            (
-                str(data["name"]).strip(),
-                str(data.get("region", "Myanmar")).strip() or "Myanmar",
-                str(data.get("category", "Nature")).strip() or "Nature",
-                str(data.get("tags", "")).strip(),
-                str(data.get("budget", "Medium")).strip() or "Medium",
-                int(data.get("est_cost_mmk", 75000)),
-                str(data.get("season", "All")).strip() or "All",
-                int(data.get("recommended_days", 2)),
-                str(data.get("hotel_name", "")).strip(),
-                float(data.get("rating", 4.5)),
-                str(data.get("description", "")).strip(),
-                image_data,
-                int(dest_id),
-            ),
+            f"UPDATE destinations SET {assignments} WHERE id = ?",
+            values,
         )
-
         conn.commit()
         return cursor.rowcount > 0
-
     finally:
         conn.close()
 
