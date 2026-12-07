@@ -281,6 +281,44 @@ if st.session_state.editing_id is not None:
 
             e_desc = st.text_area("Description", value=edit_rec.get("description", ""), height=80)
 
+            with st.expander("🧭 Enriched destination details (important fields)", expanded=True):
+                ex1, ex2, ex3 = st.columns(3)
+                e_town = ex1.text_input("Town / Area", value=str(edit_rec.get("town_or_area") or ""))
+                e_popularity = ex2.selectbox(
+                    "Popularity Level",
+                    ["", "Very High", "High", "Medium", "Low"],
+                    index=(["", "Very High", "High", "Medium", "Low"].index(str(edit_rec.get("popularity_level") or "")) if str(edit_rec.get("popularity_level") or "") in ["", "Very High", "High", "Medium", "Low"] else 0),
+                )
+                e_landscape = ex3.text_input("Landscape Type", value=str(edit_rec.get("landscape_type") or ""))
+
+                ex4, ex5, ex6 = st.columns(3)
+                e_duration_hours = ex4.text_input("Recommended Visit Duration (hours)", value=str(edit_rec.get("recommended_duration_hours") if edit_rec.get("recommended_duration_hours") is not None else ""))
+                e_latitude = ex5.text_input("Latitude", value=str(edit_rec.get("latitude") if edit_rec.get("latitude") is not None else ""))
+                e_longitude = ex6.text_input("Longitude", value=str(edit_rec.get("longitude") if edit_rec.get("longitude") is not None else ""))
+
+                ex7, ex8 = st.columns(2)
+                e_best_season = ex7.text_input("Best Season (detailed)", value=str(edit_rec.get("best_season") or ""))
+                e_ideal_months = ex8.text_input("Ideal Months", value=str(edit_rec.get("ideal_months") or ""))
+
+                e_activities = st.text_area("Activity Tags", value=str(edit_rec.get("activity_tags") or ""), height=65)
+                e_transport = st.text_area("Transport Options", value=str(edit_rec.get("transport_options") or ""), height=65)
+                e_accessibility = st.text_input("Mobility / Accessibility", value=str(edit_rec.get("mobility_accessibility") or ""))
+
+                ex9, ex10 = st.columns(2)
+                e_opening_hours = ex9.text_input("Opening Hours", value=str(edit_rec.get("opening_hours") or ""))
+                e_access_status = ex10.text_input("Current Access Status", value=str(edit_rec.get("current_access_status") or ""))
+
+                e_safety_status = st.text_input("Safety Status", value=str(edit_rec.get("safety_status") or ""))
+
+                st.markdown("**Illustrative cost estimates (MMK)**")
+                cost1, cost2, cost3 = st.columns(3)
+                e_accommodation = cost1.text_input("Accommodation / night", value=str(edit_rec.get("estimated_accommodation_per_night_mmk") if edit_rec.get("estimated_accommodation_per_night_mmk") is not None else ""))
+                e_food = cost2.text_input("Food / day", value=str(edit_rec.get("estimated_food_per_day_mmk") if edit_rec.get("estimated_food_per_day_mmk") is not None else ""))
+                e_entrance = cost3.text_input("Entrance Fee", value=str(edit_rec.get("estimated_entrance_fee_mmk") if edit_rec.get("estimated_entrance_fee_mmk") is not None else ""))
+                cost4, cost5 = st.columns(2)
+                e_local_transport = cost4.text_input("Local Transport / day", value=str(edit_rec.get("estimated_local_transport_per_day_mmk") if edit_rec.get("estimated_local_transport_per_day_mmk") is not None else ""))
+                e_other = cost5.text_input("Other Expenses / day", value=str(edit_rec.get("estimated_other_per_day_mmk") if edit_rec.get("estimated_other_per_day_mmk") is not None else ""))
+
             b_save, b_cancel = st.columns([1, 1])
             save_edit = b_save.form_submit_button("Update Destination", type="primary")
             cancel_edit = b_cancel.form_submit_button("Cancel")
@@ -306,6 +344,25 @@ if st.session_state.editing_id is not None:
                             "hotel_name": e_hotel,
                             "rating": e_rating,
                             "description": e_desc,
+                            "town_or_area": e_town,
+                            "popularity_level": e_popularity,
+                            "landscape_type": e_landscape,
+                            "recommended_duration_hours": e_duration_hours,
+                            "latitude": e_latitude,
+                            "longitude": e_longitude,
+                            "best_season": e_best_season,
+                            "ideal_months": e_ideal_months,
+                            "activity_tags": e_activities,
+                            "transport_options": e_transport,
+                            "mobility_accessibility": e_accessibility,
+                            "opening_hours": e_opening_hours,
+                            "current_access_status": e_access_status,
+                            "safety_status": e_safety_status,
+                            "estimated_accommodation_per_night_mmk": e_accommodation,
+                            "estimated_food_per_day_mmk": e_food,
+                            "estimated_entrance_fee_mmk": e_entrance,
+                            "estimated_local_transport_per_day_mmk": e_local_transport,
+                            "estimated_other_per_day_mmk": e_other,
                             "images": final_imgs,
                         },
                     )
@@ -367,15 +424,28 @@ else:
     view_df = df.copy()
     if q_text.strip():
         ql = q_text.strip().lower()
-        view_df = view_df[
-            view_df["name"].str.lower().str.contains(ql, na=False)
-            | view_df["region"].str.lower().str.contains(ql, na=False)
-            | view_df["tags"].str.lower().str.contains(ql, na=False)
-        ]
+        searchable = view_df[["name", "region", "tags", "town_or_area"]].fillna("").astype(str)
+        mask = searchable.apply(lambda col: col.str.contains(re.escape(ql), case=False, na=False)).any(axis=1)
+        view_df = view_df[mask]
     if f_reg != "All":
         view_df = view_df[view_df["region"] == f_reg]
     if f_cat != "All":
         view_df = view_df[view_df["category"] == f_cat]
+
+    page_size = st.selectbox("Records per page", [10, 20, 30], index=1, key="admin_page_size")
+    total_pages = max(1, (len(view_df) + page_size - 1) // page_size)
+    page_col, count_col = st.columns([1, 3])
+    with page_col:
+        current_page = st.selectbox(
+            "Page",
+            options=list(range(1, total_pages + 1)),
+            format_func=lambda value: f"{value} / {total_pages}",
+            key="admin_destination_page",
+        )
+    start_idx = (current_page - 1) * page_size
+    page_df = view_df.iloc[start_idx:start_idx + page_size]
+    with count_col:
+        st.caption(f"Showing {start_idx + 1 if len(view_df) else 0}–{min(start_idx + page_size, len(view_df))} of {len(view_df)} matching destinations.")
 
     h_cols = st.columns([0.55, 1.25, 1.85, 1.15, 1.1, 0.95, 1.05, 3.1])
     headers = ["ID", "Thumb", "Name", "Region", "Category", "Budget", "Cost/Day", "Actions"]
@@ -383,7 +453,7 @@ else:
         hc.markdown(f"**{h_title}**")
     st.markdown("<hr style='margin: 4px 0 10px 0;'>", unsafe_allow_html=True)
 
-    for _, r in view_df.iterrows():
+    for _, r in page_df.iterrows():
         rid = int(r["id"])
         rc1, rc2, rc3, rc4, rc5, rc6, rc7, rc8 = st.columns([0.55, 1.25, 1.85, 1.15, 1.1, 0.95, 1.05, 3.1])
 
