@@ -201,7 +201,13 @@ def _build_costed_plan(selected: pd.DataFrame, days: int, places_per_day: int, o
             values = [_number(row.get(column)) for row in group]
             return int(round(sum(values) / max(1, len(values))))
 
-        accommodation = average_cost("estimated_accommodation_per_night_mmk") if day_index < len(groups) - 1 else 0
+        # Overnight accommodation is charged once per night, using the final
+        # destination of the day as the estimated overnight stop.
+        accommodation = (
+            int(_number(group[-1].get("estimated_accommodation_per_night_mmk")))
+            if day_index < len(groups) - 1
+            else 0
+        )
         food = average_cost("estimated_food_per_day_mmk")
         entrance = int(sum(_number(row.get("estimated_entrance_fee_mmk")) for row in group))
         local_transport = average_cost("estimated_local_transport_per_day_mmk")
