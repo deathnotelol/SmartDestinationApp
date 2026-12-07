@@ -1364,16 +1364,53 @@ if itinerary_options:
         ]
     )
     if not comparison_df.empty:
-        # A centered, compact horizontal chart keeps region names readable
-        # and avoids the oversized full-width vertical chart.
+        # Use an explicit Vega-Lite encoding so Region is always the
+        # vertical category axis and cost is always the horizontal value axis.
         chart_left, chart_center, chart_right = st.columns([1, 2, 1])
         with chart_center:
-            st.bar_chart(
+            st.vega_lite_chart(
                 comparison_df,
-                x="Estimated Cost (MMK)",
-                y="Region",
-                horizontal=True,
-                height=250,
+                {
+                    "mark": {
+                        "type": "bar",
+                        "cornerRadiusEnd": 5,
+                        "height": 22,
+                    },
+                    "encoding": {
+                        "y": {
+                            "field": "Region",
+                            "type": "nominal",
+                            "sort": "-x",
+                            "axis": {
+                                "title": None,
+                                "labelAngle": 0,
+                                "labelLimit": 150,
+                            },
+                        },
+                        "x": {
+                            "field": "Estimated Cost (MMK)",
+                            "type": "quantitative",
+                            "axis": {
+                                "title": "Estimated cost (MMK)",
+                                "format": ",.0f",
+                                "grid": True,
+                            },
+                        },
+                        "tooltip": [
+                            {"field": "Region", "type": "nominal"},
+                            {
+                                "field": "Estimated Cost (MMK)",
+                                "type": "quantitative",
+                                "format": ",.0f",
+                            },
+                        ],
+                    },
+                    "height": 175,
+                    "config": {
+                        "view": {"stroke": None},
+                        "axis": {"labelFontSize": 11, "titleFontSize": 11},
+                    },
+                },
                 use_container_width=True,
             )
         st.caption("Chart သည် ခန့်မှန်းကုန်ကျစရိတ်ကိုသာ နှိုင်းယှဉ်ပြထားပြီး အမှန်တကယ် သယ်ယူပို့ဆောင်ရေးဈေးနှုန်း မဟုတ်ပါ။")
