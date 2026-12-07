@@ -1,0 +1,21 @@
+{
+    "evaluation_type": "preliminary_destination_relevance",
+    "label_source": "AI-assisted preliminary relevance_judgments.csv; not independently human-verified",
+    "total_destinations_in_dataset": 1000,
+    "evaluated_query_count": 9,
+    "top_k": 5,
+    "mean_precision_at_k": 0.911111111111111,
+    "mean_recall_at_k": 0.5401635401635402,
+    "mean_ndcg_at_k": 0.751375166487056,
+    "label_scale": {
+        "0": "not relevant",
+        "1": "partially relevant",
+        "2": "relevant",
+        "3": "highly relevant"
+    },
+    "limitations": [
+        "Results depend on the quality and coverage of the supplied relevance labels; current labels are AI-assisted preliminary judgments and require human verification.",
+        "This is a content-based destination similarity evaluation, not user-personalization accuracy.",
+        "Every returned top-K destination must have an explicit judgment; recall is measured against relevant destinations included in the supplied judgment pool."
+    ]
+}
