@@ -59,8 +59,18 @@ python scripts/collect_destination_image_candidates.py --limit 0
 Optional controls:
 
 ```bash
-python scripts/collect_destination_image_candidates.py --limit 30 --candidates-per-destination 5
+python scripts/collect_destination_image_candidates.py --limit 30 --candidates-per-destination 5 --delay 2
 ```
+
+The collector waits 1.5 seconds between requests by default and retries temporary
+HTTP 429/5xx responses with exponential backoff (up to four retries), respecting
+a numeric `Retry-After` header when supplied. This reduces request bursts but
+cannot guarantee that Wikimedia will not apply a temporary rate limit. If a
+batch still receives 429 responses, stop and retry later with a longer delay
+(for example, `--delay 3`).
+
+Each run replaces `destination_image_candidates.csv`; copy or back up any
+previous candidate file before running a new batch if you need to preserve it.
 
 The script creates `data/supporting/destination_image_candidates.csv` containing Commons file page, image URL, license metadata, author/credit and description where available. It does **not** download, approve, or attach the images.
 
