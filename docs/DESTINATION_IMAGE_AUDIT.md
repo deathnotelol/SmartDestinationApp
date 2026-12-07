@@ -60,6 +60,22 @@ Destinations without eligible candidates remain `missing_needs_real_image`. Do n
 Do not rerun the supporting dataset builder after curating the manifest unless you have backed up your changes; the builder resets the image manifest.
 
 
+## Faster multi-provider collection with GitHub Actions
+
+The repository also includes `.github/workflows/collect-destination-images.yml`. It runs the Openverse collector on GitHub's hosted runner, audits the combined results, adds eligible image URLs to the manifest, and commits the generated CSV files back to `main`. Openverse aggregates openly licensed photographs from multiple providers, rather than relying only on the Wikimedia Commons search endpoint.
+
+To run it, open the repository's **Actions** tab, choose **Collect destination images from Openverse**, select **Run workflow**, and keep the default inputs for the remaining catalogue:
+
+- Start index: `31`
+- Limit: `970`
+- Workers: `3`
+
+The collector skips destinations that already have an image path, searches for up to eight results per destination, and keeps creator, provider, source page, image URL, license and attribution metadata. It uses the Openverse commercial/modification license filter and a conservative allow-list. The workflow then runs the existing relevance audit and adds only strong text matches without detected area conflicts. Existing selected images are preserved.
+
+GitHub Actions must be enabled for the repository, and the workflow's `GITHUB_TOKEN` must be allowed to write repository contents. The workflow may take several minutes and retries transient API errors. It commits the candidate, review, manifest and selection CSVs if any data changed.
+
+Openverse's own documentation states that its catalogue aggregates openly licensed media but that users must still verify the accuracy of each item's license metadata. A search match does not establish that the image depicts the exact attraction. All newly selected rows therefore remain marked `automated_text_triage_only_not_visual_verified`; inspect the image and provider landing page before public use.
+
 ## Destination-specific exclusions
 
 The demo manifest builder deliberately excludes three weak hero-image candidates from the first 30 destinations: MM007 National Museum of Myanmar (the candidate is a museum exhibit object rather than a destination view), MM010 Kyaik Than Lan Pagoda (the candidate is Mawlamyine Prison), and MM029 Mandalay Hill (the candidate title identifies a stray cat). These destinations remain marked `missing_needs_real_image` until a suitable image is selected. The builder clears stale image fields for every destination in the requested range before rebuilding, so rerunning it cannot silently retain an earlier unsuitable selection.
