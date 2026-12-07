@@ -145,8 +145,19 @@ def evaluate_query(destinations, query_id, query_judgments, k):
             query_judgments["relevance_grade"],
         )
     )
+    unjudged_results = [
+        destination_id
+        for destination_id in ranked_ids
+        if destination_id not in grade_map
+    ]
+    if unjudged_results:
+        raise ValueError(
+            f"Query {query_id}: review every returned top-{k} destination "
+            "and add grade 0-3 for these IDs: "
+            + ", ".join(unjudged_results)
+        )
 
-    retrieved_grades = [grade_map.get(destination_id, 0) for destination_id in ranked_ids]
+    retrieved_grades = [grade_map[destination_id] for destination_id in ranked_ids]
     relevant_total = int((query_judgments["relevance_grade"] > 0).sum())
     relevant_retrieved = int(sum(grade > 0 for grade in retrieved_grades))
 
@@ -232,7 +243,7 @@ def main():
         "limitations": [
             "Results depend on the quality and coverage of manually reviewed labels.",
             "This is a content-based destination similarity evaluation, not user-personalization accuracy.",
-            "Unjudged destinations are treated as non-relevant for the reported ranking metrics.",
+            "Every returned top-K destination must have a reviewed judgment; recall is measured against the relevant destinations included in the reviewed judgment pool.",
         ],
     }
 
