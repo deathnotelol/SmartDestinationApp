@@ -22,15 +22,24 @@ DESTINATIONS = ROOT / "data" / "myanmar_1000_tourist_destinations_enriched.csv"
 OUTPUT = ROOT / "data" / "supporting" / "destination_image_candidates.csv"
 API_URL = "https://commons.wikimedia.org/w/api.php"
 USER_AGENT = "SmartDestinationAppAcademicImageResearch/1.0 (educational project)"
-ALLOWED_LICENSE_TERMS = (
-    "cc0", "cc by", "cc-by", "public domain", "pd-",
-)
 
 
 def clean_html(value: str) -> str:
     value = re.sub(r"<br\s*/?>", " ", value or "", flags=re.IGNORECASE)
     value = re.sub(r"<[^>]+>", " ", value)
     return re.sub(r"\s+", " ", html.unescape(value)).strip()
+
+
+def preliminary_license_status(license_name: str) -> str:
+    """Conservatively flag common reusable licenses; always require file-page review."""
+    normalized = re.sub(r"[^a-z0-9]+", " ", str(license_name).casefold()).strip()
+    if any(term in normalized for term in ("non commercial", "noncommercial", " nc ")):
+        return "license_needs_manual_review"
+    if normalized.startswith("cc0") or "public domain" in normalized or normalized.startswith("pd "):
+        return "candidate_license_check_passed"
+    if re.match(r"^cc by(?: sa)?(?: |$)", normalized):
+        return "candidate_license_check_passed"
+    return "license_needs_manual_review"
 
 
 def read_destinations(limit: int):
@@ -70,12 +79,6 @@ def commons_search(destination: dict, candidates_per_destination: int):
         artist = clean_html((metadata.get("Artist") or {}).get("value", ""))
         credit = clean_html((metadata.get("Credit") or {}).get("value", ""))
         description = clean_html((metadata.get("ImageDescription") or {}).get("value", ""))
-        license_lower = license_name.casefold()
-        license_status = (
-            "candidate_license_check_passed"
-            if any(term in license_lower for term in ALLOWED_LICENSE_TERMS)
-            else "license_needs_manual_review"
-        )
         results.append({
             "destination_id": destination.get("destination_id", ""),
             "destination_name": destination.get("destination_name", ""),
@@ -90,7 +93,7 @@ def commons_search(destination: dict, candidates_per_destination: int):
             "credit": credit,
             "image_description": description,
             "candidate_status": "needs_manual_relevance_review",
-            "license_status": license_status,
+            "license_status": preliminary_license_status(license_name),
             "approved_for_app": "0",
         })
     return results
