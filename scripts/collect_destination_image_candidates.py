@@ -15,6 +15,7 @@ import re
 import time
 from pathlib import Path
 from urllib.parse import urlencode
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,6 +51,9 @@ def read_destinations(limit: int):
     return rows
 
 
+MAX_RETRIES = 4
+
+
 def commons_search(destination: dict, candidates_per_destination: int):
     params = {
         "action": "query",
@@ -64,10 +68,31 @@ def commons_search(destination: dict, candidates_per_destination: int):
     }
     request = Request(
         f"{API_URL}?{urlencode(params)}",
-        headers={"User-Agent": USER_AGENT},
+        headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
     )
-    with urlopen(request, timeout=30) as response:
-        payload = json.loads(response.read().decode("utf-8"))
+    # Wikimedia Commons may temporarily throttle bursts of requests. Retry
+    # rate-limit and transient server responses with exponential backoff.
+    for attempt in range(MAX_RETRIES + 1):
+        try:
+            with urlopen(request, timeout=30) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+            break
+        except HTTPError as exc:
+            if exc.code not in (429, 500, 502, 503, 504) or attempt >= MAX_RETRIES:
+                raise
+            retry_after = exc.headers.get("Retry-After")
+            try:
+                wait_seconds = float(retry_after) if retry_after else 0
+            except (TypeError, ValueError):
+                wait_seconds = 0
+            if wait_seconds <= 0:
+                wait_seconds = min(5 * (2 ** attempt), 60)
+            print(
+                f"  Wikimedia API returned HTTP {exc.code}; "
+                f"retrying in {wait_seconds:.1f}s "
+                f"({attempt + 1}/{MAX_RETRIES})"
+            )
+            time.sleep(wait_seconds)
 
     pages = payload.get("query", {}).get("pages", {})
     results = []
@@ -103,7 +128,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--limit", type=int, default=30, help="Number of destinations to search; 0 means all")
     parser.add_argument("--candidates-per-destination", type=int, default=5)
-    parser.add_argument("--delay", type=float, default=0.2, help="Pause between Commons API requests")
+    parser.add_argument(
+        "--delay", type=float, default=1.5,
+        help="Pause between Commons API requests (default: 1.5 seconds)",
+    )
     args = parser.parse_args()
 
     destinations = read_destinations(args.limit)
