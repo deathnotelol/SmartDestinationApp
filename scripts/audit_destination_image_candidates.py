@@ -59,11 +59,16 @@ def main() -> None:
         area_terms = tokens(target_area)
         area_match = bool(area_terms and area_terms & tokens(searchable))
 
+        def has_whole_word(term: str) -> bool:
+            # Match complete words only: "Chauk" must not match
+            # the middle of "Chaukhtatgyi".
+            return bool(re.search(r"(?<![a-z0-9])" + re.escape(term) + r"(?![a-z0-9])", searchable))
+
         conflicting_areas = sorted(
             area for area in known_areas
             if area.casefold() != target_area.casefold()
             and len(tokens(area)) > 0
-            and all(term in searchable for term in tokens(area))
+            and all(has_whole_word(term) for term in tokens(area))
         )
 
         if name_score >= 0.6 and not conflicting_areas:
