@@ -11,10 +11,14 @@ on:
         description: "Number of destination rows to process (0 means all remaining)"
         required: true
         default: "970"
-      workers:
-        description: "Concurrent Openverse requests (keep at 3 to reduce rate limits)"
+      batch_size:
+        description: "Destinations per checkpointed GitHub commit"
         required: true
-        default: "3"
+        default: "50"
+      workers:
+        description: "Concurrent Openverse requests (keep at 2 to reduce rate limits)"
+        required: true
+        default: "2"
 
 permissions:
   contents: write
@@ -38,35 +42,67 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Collect openly licensed image candidates from multiple providers
+      - name: Collect, audit, build and commit in resumable batches
+        env:
+          START_INDEX: ${{ inputs.start_index }}
+          TOTAL_LIMIT: ${{ inputs.limit }}
+          BATCH_SIZE: ${{ inputs.batch_size }}
+          WORKERS: ${{ inputs.workers }}
         run: |
-          python scripts/collect_openverse_destination_image_candidates.py \
-            --start-index "${{ inputs.start_index }}" \
-            --limit "${{ inputs.limit }}" \
-            --page-size 8 \
-            --workers "${{ inputs.workers }}"
+          set -euo pipefail
 
-      - name: Audit candidate relevance and location
-        run: python scripts/audit_destination_image_candidates.py
-
-      - name: Add eligible candidates to the destination image manifest
-        run: |
-          python scripts/build_destination_image_demo_manifest.py \
-            --start-index "${{ inputs.start_index }}" \
-            --limit "${{ inputs.limit }}" \
-            --apply
-
-      - name: Commit updated candidate and image data
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/supporting/destination_image_candidates.csv \
-                  data/supporting/destination_image_review.csv \
-                  data/supporting/destination_images.csv \
-                  data/supporting/destination_image_demo_selection.csv
-          if git diff --cached --quiet; then
-            echo "No image data changes to commit."
+          TOTAL_ROWS=$(python -c "import csv; p='data/myanmar_1000_tourist_destinations_enriched.csv'; print(sum(1 for _ in csv.DictReader(open(p, encoding='utf-8-sig'))))")
+          CURRENT_START="$START_INDEX"
+          if [ "$TOTAL_LIMIT" -eq 0 ]; then
+            REMAINING=$((TOTAL_ROWS - CURRENT_START + 1))
           else
-            git commit -m "Add Openverse destination image candidates and manifest selections"
-            git push origin main
+            REMAINING="$TOTAL_LIMIT"
           fi
+
+          if [ "$REMAINING" -le 0 ]; then
+            echo "No destination rows remain in the requested range."
+            exit 0
+          fi
+
+          while [ "$REMAINING" -gt 0 ]; do
+            CHUNK="$BATCH_SIZE"
+            if [ "$CHUNK" -gt "$REMAINING" ]; then
+              CHUNK="$REMAINING"
+            fi
+            CHUNK_END=$((CURRENT_START + CHUNK - 1))
+            echo "=== Processing destination rows $CURRENT_START-$CHUNK_END ==="
+
+            python scripts/collect_openverse_destination_image_candidates.py \
+              --start-index "$CURRENT_START" \
+              --limit "$CHUNK" \
+              --page-size 8 \
+              --workers "$WORKERS" \
+              --retries 2 \
+              --timeout 25 \
+              --checkpoint-every 10
+
+            python scripts/audit_destination_image_candidates.py
+            python scripts/build_destination_image_demo_manifest.py \
+              --start-index "$CURRENT_START" \
+              --limit "$CHUNK" \
+              --apply
+
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/supporting/destination_image_candidates.csv \
+                    data/supporting/destination_image_review.csv \
+                    data/supporting/destination_images.csv \
+                    data/supporting/destination_image_demo_selection.csv
+
+            if git diff --cached --quiet; then
+              echo "No CSV changes to commit for rows $CURRENT_START-$CHUNK_END."
+            else
+              git commit -m "Collect destination images rows $CURRENT_START-$CHUNK_END"
+              git push origin HEAD:main
+            fi
+
+            CURRENT_START=$((CURRENT_START + CHUNK))
+            REMAINING=$((REMAINING - CHUNK))
+          done
+
+          echo "All requested destination batches completed."
