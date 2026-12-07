@@ -10,8 +10,8 @@ The supporting datasets are designed for the current 1,000-destination catalogue
 
 1. Prefer identifiable real businesses with a source URL where a directory listing is available.
 2. A directory listing does not prove that a business is currently open or accepting guests. Real-business rows use \`listed_not_live_verified\`.
-5. Where a real hotel or restaurant could not be identified for a destination, a clearly marked illustrative placeholder is generated. It is not a real business and must not be shown to users as one.
-6. Do not invent ratings, review counts, exact addresses, prices, coordinates, opening hours, routes, journey durations, or fares.
+5. Where a real hotel or restaurant could not be identified for a destination, a named synthetic demo profile is generated so the academic recommender has enough varied records for training and demonstration. These names are fictional and must not be presented as real businesses.
+6. Synthetic demo profiles may contain generated price bands, facilities/cuisine labels and ratings. They are explicitly marked as synthetic and must only be used to demonstrate feature engineering, model training and ranking—not as factual travel advice. Review counts, exact addresses, coordinates, opening hours, routes, journey durations and fares remain blank unless sourced.
 7. No fake visitor reviews are generated. A review template is provided for future consented or sourced reviews.
 8. Destination image manifest rows are created for all 1,000 destinations, but image files are not fabricated. Add genuine images with source URL, photographer, license, and attribution.
 9. FAQ entries are generated from existing destination CSV fields. They are dataset-derived information, not independent verification or visitor reviews.
@@ -64,4 +64,4 @@ These sources support the existence/listing of the named leads only. They do not
 
 ## Important limitations
 
-The first build intentionally does not create 1,000 fake real-world hotels or restaurants. It creates a destination-linked placeholder for coverage where no sourced business lead is available. Real directory leads are attached at town/area level and must not be interpreted as verified attraction-level proximity. Replace placeholders progressively with verified businesses, and keep the record type and provenance fields. Hotel and restaurant recommendation models should filter real leads from illustrative placeholders and clearly label the latter. Do not calculate proximity-based ranking until usable business coordinates or verified distance data are available.
+The supporting catalogue intentionally combines a small number of directory-listed leads with one synthetic demo profile per destination. Synthetic names and profile features provide enough variety to demonstrate preprocessing, feature encoding, model training, scoring and recommendation ranking for the academic project. They are not real-world listings. Keep real and synthetic records distinguishable through `record_type`, `verification_status` and `notes`; show a clear Demo/Synthetic label in the app and presentation. Real directory leads are associated at town/area level and are not verified attraction-level proximity. Do not claim real distance or live availability because business coordinates and verified route data are not supplied.
