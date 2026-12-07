@@ -104,6 +104,7 @@ def commons_search(destination: dict, candidates_per_destination: int):
         credit = clean_html((metadata.get("Credit") or {}).get("value", ""))
         description = clean_html((metadata.get("ImageDescription") or {}).get("value", ""))
         results.append({
+            "source_provider": "Wikimedia Commons",
             "destination_id": destination.get("destination_id", ""),
             "destination_name": destination.get("destination_name", ""),
             "state_region": destination.get("state_region", ""),
@@ -141,7 +142,7 @@ def main():
 
     destinations = read_destinations(args.start_index, args.limit)
     fields = [
-        "destination_id", "destination_name", "state_region", "town_or_area",
+        "source_provider", "destination_id", "destination_name", "state_region", "town_or_area",
         "commons_file_title", "file_page_url", "image_url", "license",
         "license_url", "photographer_or_author", "credit", "image_description",
         "candidate_status", "license_status", "approved_for_app",
