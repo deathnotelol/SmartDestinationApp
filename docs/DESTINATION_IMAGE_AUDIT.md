@@ -12,11 +12,33 @@ The audit compares the destination name and town/area against the Commons file t
 
 Status meanings:
 
-- `likely_relevant_visual_check_still_required`: Strong text match and no detected location conflict. Quickly open the Commons file page and inspect the image before use.
+- `likely_relevant_visual_check_still_required`: Strong text match and no detected location conflict. This is a shortlist only, not visual verification.
 - `manual_relevance_review`: Partial name/area match. Inspect before use.
-- `location_conflict_manual_review`: A different catalogue town/area appears in the title/description. Do not auto-use.
-- `low_text_match_do_not_auto_use`: Weak text match. Exclude unless manually confirmed.
+- `location_conflict_manual_review`: A different catalogue town/area appears in the title/description. Exclude from automatic selection.
+- `low_text_match_do_not_auto_use`: Weak text match. Exclude from automatic selection.
 
-The script deliberately keeps `approved_for_app=0` for every row. A title/description match is not proof that the image depicts the exact attraction. Keep the Commons file page, author/credit, license and license URL with every image used in the demo. Follow the stated license conditions, including attribution and ShareAlike where applicable.
+The audit deliberately keeps `approved_for_app=0` for every row. A title/description match is not proof that the image depicts the exact attraction. Keep the Commons file page, author/credit, license and license URL with every image used in the demo. Follow the stated license conditions, including attribution and ShareAlike where applicable.
 
-After reviewing the shortlist, copy only selected rows into `data/supporting/destination_images.csv` and set `image_status=collected` and `verification_status=demo_reviewed`. Keep unselected candidates in the review CSV for traceability. Do not rerun the supporting dataset builder after curating the manifest unless you have backed up your changes; the builder resets the image manifest.
+## Build a conservative demo manifest
+
+The helper selects at most one candidate for each of the first 30 destinations in the existing manifest. It only selects rows with a strong text-triage status, no detected location conflict, an image URL, a Commons file page, and license metadata that passed the collector's preliminary metadata filter.
+
+Preview first:
+
+```bash
+python scripts/build_destination_image_demo_manifest.py --limit 30
+```
+
+Apply the selected rows:
+
+```bash
+python scripts/build_destination_image_demo_manifest.py --limit 30 --apply
+```
+
+The script updates `data/supporting/destination_images.csv` and writes the selected-candidate audit to `data/supporting/destination_image_demo_selection.csv`. It retains the image URL, Commons file page URL, author/credit, license and license URL. The image URL is stored in `image_path`, which the app's image helper can display.
+
+Selected rows use `image_status=candidate_selected` and `verification_status=automated_text_triage_only_not_visual_verified`. These labels are intentional: the script does not inspect image pixels. Open the Commons file page and inspect the actual image before treating it as visually verified or redistributing it. The collector's `candidate_license_check_passed` is a preliminary metadata filter, not legal approval.
+
+The script leaves destinations without an eligible candidate unchanged. It does not auto-select the 16 location-conflict candidates, the partial matches, or low-text-match candidates. Keep the review and selection CSVs for traceability.
+
+Do not rerun the supporting dataset builder after curating the manifest unless you have backed up your changes; the builder resets the image manifest.
