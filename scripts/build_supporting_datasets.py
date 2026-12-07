@@ -67,9 +67,12 @@ def write_csv(path: Path, fields: list[str], rows: list[dict]):
         writer.writeheader()
         writer.writerows(rows)
 
-def match_seed_destination(seed_area: str, destination: dict) -> bool:
-    area = (destination.get("town_or_area") or "").casefold()
-    name = (destination.get("destination_name") or "").casefold()
+def matching_area_destinations(seed_area: str, destinations: list[dict]) -> list[dict]:
+    """Return all catalogue destinations associated with a seed's broad town/area.
+
+    This is an area-level text association, not a verified proximity calculation.
+    It deliberately does not select one attraction as the business's exact location.
+    """
     aliases = {
         "yangon": ("yangon",),
         "bagan": ("bagan", "nyaung-u", "nyaung u", "old bagan", "new bagan"),
@@ -79,7 +82,13 @@ def match_seed_destination(seed_area: str, destination: dict) -> bool:
         "naypyidaw": ("naypyidaw", "nay pyi taw", "ottarathiri", "zabuthiri", "dekkhina", "dek khina"),
     }
     terms = aliases.get(seed_area.casefold(), (seed_area.casefold(),))
-    return any(term in area or term in name for term in terms)
+    matches = []
+    for destination in destinations:
+        area = (destination.get("town_or_area") or "").casefold()
+        name = (destination.get("destination_name") or "").casefold()
+        if any(term in area or term in name for term in terms):
+            matches.append(destination)
+    return matches
 
 def build():
     destinations = read_destinations()
@@ -87,14 +96,14 @@ def build():
 
     for seed in HOTEL_SEEDS:
         sid, name, area, region, address, url, source = seed
-        matches = [d for d in destinations if match_seed_destination(area, d)]
-        # Keep a single destination link per seed: the closest textual area match.
+        matches = matching_area_destinations(area, destinations)
         if matches:
-            d = next((x for x in matches if area.casefold() in (x.get("town_or_area") or "").casefold()), matches[0])
             hotels.append({
-                "hotel_id": sid, "hotel_name": name, "destination_id": d["destination_id"],
-                "destination_name": d["destination_name"], "state_region": d["state_region"],
-                "town_or_area": d["town_or_area"], "address_or_area": address,
+                "hotel_id": sid, "hotel_name": name, "destination_id": "",
+                "destination_name": "", "area_match_destination_ids": ";".join(d["destination_id"] for d in matches),
+                "area_match_destination_names": ";".join(d["destination_name"] for d in matches),
+                "area_match_destination_count": len(matches), "association_scope": "township_or_area_only_not_verified_proximity",
+                "state_region": region, "town_or_area": area, "address_or_area": address,
                 "price_range": "", "facilities": "", "rating": "", "review_count": "",
                 "latitude": "", "longitude": "", "source_url": url, "source_note": source,
                 "record_type": "directory_listed_real_business", "verification_status": "listed_not_live_verified",
@@ -103,13 +112,14 @@ def build():
 
     for seed in RESTAURANT_SEEDS:
         sid, name, area, region, food, url, source = seed
-        matches = [d for d in destinations if match_seed_destination(area, d)]
+        matches = matching_area_destinations(area, destinations)
         if matches:
-            d = next((x for x in matches if area.casefold() in (x.get("town_or_area") or "").casefold()), matches[0])
             restaurants.append({
-                "restaurant_id": sid, "restaurant_name": name, "destination_id": d["destination_id"],
-                "destination_name": d["destination_name"], "state_region": d["state_region"],
-                "town_or_area": d["town_or_area"], "cuisine_or_food_type": food,
+                "restaurant_id": sid, "restaurant_name": name, "destination_id": "",
+                "destination_name": "", "area_match_destination_ids": ";".join(d["destination_id"] for d in matches),
+                "area_match_destination_names": ";".join(d["destination_name"] for d in matches),
+                "area_match_destination_count": len(matches), "association_scope": "township_or_area_only_not_verified_proximity",
+                "state_region": region, "town_or_area": area, "cuisine_or_food_type": food,
                 "price_range": "", "rating": "", "review_count": "", "address_or_area": "",
                 "latitude": "", "longitude": "", "source_url": url, "source_note": source,
                 "record_type": "directory_listed_real_business", "verification_status": "listed_not_live_verified",
@@ -125,7 +135,9 @@ def build():
         if did not in linked_hotel_ids:
             hotels.append({
                 "hotel_id": f"H-DEMO-{did}", "hotel_name": f"Illustrative accommodation near {name}",
-                "destination_id": did, "destination_name": name, "state_region": region, "town_or_area": town,
+                "destination_id": did, "destination_name": name, "area_match_destination_ids": did,
+                "area_match_destination_names": name, "area_match_destination_count": 1,
+                "association_scope": "illustrative_destination_link", "state_region": region, "town_or_area": town,
                 "address_or_area": town, "price_range": "", "facilities": "Not verified", "rating": "",
                 "review_count": "", "latitude": "", "longitude": "", "source_url": "", "source_note": "",
                 "record_type": "illustrative_placeholder", "verification_status": "demo_only_not_a_real_business",
@@ -134,7 +146,9 @@ def build():
         if did not in linked_restaurant_ids:
             restaurants.append({
                 "restaurant_id": f"R-DEMO-{did}", "restaurant_name": f"Illustrative local dining option near {name}",
-                "destination_id": did, "destination_name": name, "state_region": region, "town_or_area": town,
+                "destination_id": did, "destination_name": name, "area_match_destination_ids": did,
+                "area_match_destination_names": name, "area_match_destination_count": 1,
+                "association_scope": "illustrative_destination_link", "state_region": region, "town_or_area": town,
                 "cuisine_or_food_type": "Local food category suggestion (illustrative)", "price_range": "",
                 "rating": "", "review_count": "", "address_or_area": town, "latitude": "", "longitude": "",
                 "source_url": "", "source_note": "", "record_type": "illustrative_placeholder",
@@ -180,13 +194,15 @@ def build():
         })
 
     write_csv(OUT / "hotels.csv", [
-        "hotel_id","hotel_name","destination_id","destination_name","state_region","town_or_area",
-        "address_or_area","price_range","facilities","rating","review_count","latitude","longitude",
+        "hotel_id","hotel_name","destination_id","destination_name","area_match_destination_ids",
+        "area_match_destination_names","area_match_destination_count","association_scope",
+        "state_region","town_or_area","address_or_area","price_range","facilities","rating","review_count","latitude","longitude",
         "source_url","source_note","record_type","verification_status","last_checked","notes"
     ], hotels)
     write_csv(OUT / "restaurants.csv", [
-        "restaurant_id","restaurant_name","destination_id","destination_name","state_region","town_or_area",
-        "cuisine_or_food_type","price_range","rating","review_count","address_or_area","latitude","longitude",
+        "restaurant_id","restaurant_name","destination_id","destination_name","area_match_destination_ids",
+        "area_match_destination_names","area_match_destination_count","association_scope",
+        "state_region","town_or_area","cuisine_or_food_type","price_range","rating","review_count","address_or_area","latitude","longitude",
         "source_url","source_note","record_type","verification_status","last_checked","notes"
     ], restaurants)
     write_csv(OUT / "transportation.csv", [
