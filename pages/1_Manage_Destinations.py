@@ -306,6 +306,15 @@ if st.session_state.editing_id is not None:
 
                 e_safety_status = st.text_input("Safety Status", value=str(edit_rec.get("safety_status") or ""))
 
+                ex11, ex12, ex13 = st.columns(3)
+                e_cost_tier = ex11.text_input("Estimated Cost Tier", value=str(edit_rec.get("estimated_cost_tier") or ""))
+                e_entrance_status = ex12.text_input("Entrance Fee Status", value=str(edit_rec.get("entrance_fee_status") or ""))
+                e_indoor_outdoor = ex13.text_input("Indoor / Outdoor", value=str(edit_rec.get("indoor_outdoor") or ""))
+
+                ex14, ex15 = st.columns(2)
+                e_family_friendly = ex14.text_input("Family Friendly Estimate", value=str(edit_rec.get("family_friendly_estimate") or ""))
+                e_photo_opportunities = ex15.text_input("Photo Opportunities", value=str(edit_rec.get("photo_opportunities") or ""))
+
                 st.markdown("**Illustrative cost estimates (MMK)**")
                 cost1, cost2, cost3 = st.columns(3)
                 e_accommodation = cost1.text_input("Accommodation / night", value=str(edit_rec.get("estimated_accommodation_per_night_mmk") if edit_rec.get("estimated_accommodation_per_night_mmk") is not None else ""))
@@ -354,6 +363,11 @@ if st.session_state.editing_id is not None:
                             "opening_hours": e_opening_hours,
                             "current_access_status": e_access_status,
                             "safety_status": e_safety_status,
+                            "estimated_cost_tier": e_cost_tier,
+                            "entrance_fee_status": e_entrance_status,
+                            "indoor_outdoor": e_indoor_outdoor,
+                            "family_friendly_estimate": e_family_friendly,
+                            "photo_opportunities": e_photo_opportunities,
                             "estimated_accommodation_per_night_mmk": e_accommodation,
                             "estimated_food_per_day_mmk": e_food,
                             "estimated_entrance_fee_mmk": e_entrance,
