@@ -235,14 +235,52 @@ def get_destination_image(raw_image_field):
 
     return None
 
-def find_destinations_in_answer(answer, dataframe):
-    """Find destination names mentioned in assistant response."""
+def find_destinations_in_answer(
+    answer,
+    dataframe,
+    recommendation_only=False,
+):
+    """Find destinations in an assistant response.
+
+    For recommendation responses, extract only numbered recommendation
+    entries so the reference destination in the introduction is not shown
+    as a recommended result.
+    """
 
     if dataframe.empty or not answer:
         return pd.DataFrame()
 
     if "name" not in dataframe.columns:
         return pd.DataFrame()
+
+    if recommendation_only:
+        numbered_names = re.findall(
+            r"(?m)^\s*\*\*\d+\.\s*(.+?)\*\*\s*$",
+            answer,
+        )
+
+        selected_rows = []
+        seen_names = set()
+        normalized_names = (
+            dataframe["name"].fillna("").astype(str).str.strip().str.lower()
+        )
+
+        for recommended_name in numbered_names:
+            target_name = recommended_name.strip().lower()
+
+            if not target_name or target_name in seen_names:
+                continue
+
+            matches = dataframe.loc[normalized_names == target_name]
+
+            if not matches.empty:
+                selected_rows.append(matches.iloc[0])
+                seen_names.add(target_name)
+
+        if not selected_rows:
+            return pd.DataFrame()
+
+        return pd.DataFrame(selected_rows).reset_index(drop=True)
 
     answer_lower = answer.lower()
     matches = []
@@ -387,9 +425,12 @@ def process_question(question):
         st.session_state.last_answer = answer
         st.session_state.last_source = source or ""
 
+        is_recommendation = "recommendation" in str(source).lower()
+
         result_df = find_destinations_in_answer(
             answer,
             df_all,
+            recommendation_only=is_recommendation,
         )
 
         st.session_state.result_names = (
