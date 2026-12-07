@@ -1,5 +1,5 @@
 """
-Evaluate recommendation relevance using manually reviewed destination judgments.
+Evaluate recommendation relevance using explicit destination relevance judgments.
 
 The source dataset has no observed user-preference or visit-history labels.
 This script therefore requires an explicit relevance-judgment CSV and never
@@ -41,7 +41,7 @@ def load_inputs():
         raise FileNotFoundError(
             f"Relevance judgments not found: {JUDGMENTS_PATH}\n"
             "Copy relevance_judgments_template.csv to relevance_judgments.csv "
-            "and add manually reviewed labels. Do not invent labels."
+            "and add and verify relevance labels. Do not invent labels."
         )
 
     destinations = pd.read_csv(DATA_PATH, dtype={"destination_id": str})
@@ -66,7 +66,7 @@ def load_inputs():
         )
     if judgments.empty:
         raise ValueError(
-            "The relevance-judgment file is empty. Add reviewed labels first."
+            "The relevance-judgment file is empty. Add relevance labels first."
         )
 
     judgments["query_destination_id"] = (
@@ -200,7 +200,7 @@ def evaluate_query(destinations, query_id, query_judgments, k, missing_by_query=
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Evaluate recommendation relevance with reviewed labels."
+        description="Evaluate recommendation relevance with explicit relevance labels."
     )
     parser.add_argument(
         "--k",
@@ -258,8 +258,8 @@ def main():
         f"ndcg_at_{args.k}",
     ]
     summary = {
-        "evaluation_type": "manually_judged_destination_relevance",
-        "label_source": "human-reviewed relevance_judgments.csv",
+        "evaluation_type": "preliminary_destination_relevance",
+        "label_source": "AI-assisted preliminary relevance_judgments.csv; not independently human-verified",
         "total_destinations_in_dataset": int(len(destinations)),
         "evaluated_query_count": int(len(per_query)),
         "top_k": int(args.k),
@@ -273,9 +273,9 @@ def main():
             "3": "highly relevant",
         },
         "limitations": [
-            "Results depend on the quality and coverage of manually reviewed labels.",
+            "Results depend on the quality and coverage of the supplied relevance labels; current labels are AI-assisted preliminary judgments and require human verification.",
             "This is a content-based destination similarity evaluation, not user-personalization accuracy.",
-            "Every returned top-K destination must have a reviewed judgment; recall is measured against the relevant destinations included in the reviewed judgment pool.",
+            "Every returned top-K destination must have an explicit judgment; recall is measured against relevant destinations included in the supplied judgment pool.",
         ],
     }
 
