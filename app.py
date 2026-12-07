@@ -538,7 +538,7 @@ else:
     if not st.session_state.last_question and not df_all.empty:
         featured_df = df_all.copy()
         popularity_order = {
-            "very high": 0, "high": 1, "popular": 1,
+            "very high": 0, "very popular": 0, "high": 1, "popular": 1,
             "medium": 2, "moderate": 2, "low": 3,
         }
         if "popularity_level" in featured_df.columns:
@@ -548,11 +548,15 @@ else:
             )
         else:
             featured_df["_popularity_rank"] = 4
-        rating_col = "rating" if "rating" in featured_df.columns else "user_rating"
-        featured_df["_rating_sort"] = pd.to_numeric(
-            featured_df.get(rating_col, pd.Series(0, index=featured_df.index)),
+        primary_rating = pd.to_numeric(
+            featured_df.get("user_rating", pd.Series(index=featured_df.index, dtype="float64")),
             errors="coerce",
-        ).fillna(0)
+        )
+        legacy_rating = pd.to_numeric(
+            featured_df.get("rating", pd.Series(0, index=featured_df.index)),
+            errors="coerce",
+        )
+        featured_df["_rating_sort"] = primary_rating.fillna(legacy_rating).fillna(0)
         featured_df["_review_sort"] = pd.to_numeric(
             featured_df.get("review_count", pd.Series(0, index=featured_df.index)),
             errors="coerce",
