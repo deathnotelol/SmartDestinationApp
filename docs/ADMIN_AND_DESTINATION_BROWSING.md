@@ -19,6 +19,8 @@ The Edit Destination form retains the existing core fields and adds the importan
 - Activity tags and transport options
 - Mobility/accessibility
 - Opening hours, current access status and safety status
+- Estimated cost tier and entrance-fee status
+- Indoor/outdoor setting, family-friendly estimate and photo opportunities
 - Illustrative accommodation, food, entrance, local transport and other cost estimates
 
 The database update function now accepts only known destination columns (a whitelist), converts numeric values safely, and updates only fields supplied by the edit form. Dataset source IDs are not editable through this form.
