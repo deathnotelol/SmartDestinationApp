@@ -1364,10 +1364,18 @@ if itinerary_options:
         ]
     )
     if not comparison_df.empty:
-        st.bar_chart(
-            comparison_df.set_index("Region"),
-            use_container_width=True,
-        )
+        # A centered, compact horizontal chart keeps region names readable
+        # and avoids the oversized full-width vertical chart.
+        chart_left, chart_center, chart_right = st.columns([1, 2, 1])
+        with chart_center:
+            st.bar_chart(
+                comparison_df,
+                x="Estimated Cost (MMK)",
+                y="Region",
+                horizontal=True,
+                height=250,
+                use_container_width=True,
+            )
         st.caption("Chart သည် ခန့်မှန်းကုန်ကျစရိတ်ကိုသာ နှိုင်းယှဉ်ပြထားပြီး အမှန်တကယ် သယ်ယူပို့ဆောင်ရေးဈေးနှုန်း မဟုတ်ပါ။")
 
 st.divider()
