@@ -123,7 +123,7 @@ def main() -> None:
     parser.add_argument("--start-index", type=int, default=131, help="1-based first destination row (default: 131)")
     parser.add_argument("--limit", type=int, default=870, help="Number of destination rows; 0 means all remaining")
     parser.add_argument("--page-size", type=int, default=8, help="Maximum Openverse results per destination (1-20)")
-    parser.add_argument("--workers", type=int, default=3, help="Concurrent API requests (default: 3)")
+    parser.add_argument("--workers", type=int, default=2, help="Concurrent API requests (default: 2)")
     parser.add_argument("--retries", type=int, default=2, help="Retries per destination (default: 2)")
     parser.add_argument("--timeout", type=int, default=25, help="HTTP timeout in seconds (default: 25)")
     parser.add_argument("--checkpoint-every", type=int, default=10, help="Save successful results every N completed destinations")
@@ -225,7 +225,7 @@ def main() -> None:
 
     print("\nOPENVERSE CANDIDATE COLLECTION COMPLETE")
     print(f"Destinations searched: {len(batch)}")
-    print(f"New Openverse candidates in this run: {sum(1 for row in current_rows if str(row.get('source_provider', '')).startswith('Openverse'))}")
+    print(f"Openverse candidates currently stored: {sum(1 for row in current_rows if str(row.get('source_provider', '')).startswith('Openverse'))}")
     print(f"Total combined candidates: {len(current_rows)}")
     print(f"API errors: {len(errors)}")
     print(f"Output: {OUTPUT.relative_to(ROOT)}")
