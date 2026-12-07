@@ -1,4 +1,6 @@
 
+import base64
+import mimetypes
 import os
 import re
 import sys
@@ -234,6 +236,22 @@ def get_destination_image(raw_image_field):
             return full_path
 
     return None
+
+def image_to_data_uri(image_path):
+    """Convert a local image to an embeddable URI; preserve remote URLs."""
+    if not image_path:
+        return None
+    image_path = str(image_path)
+    if image_path.startswith(("http://", "https://", "data:image/")):
+        return image_path
+    try:
+        mime_type = mimetypes.guess_type(image_path)[0] or "image/jpeg"
+        with open(image_path, "rb") as image_file:
+            encoded = base64.b64encode(image_file.read()).decode("ascii")
+        return f"data:{mime_type};base64,{encoded}"
+    except (OSError, ValueError):
+        return None
+
 
 def find_destinations_in_answer(
     answer,
@@ -877,13 +895,12 @@ with result_col:
             with st.container(border=True):
                 image = get_destination_image(rec.get("image_path", ""))
 
-                if image and str(image).startswith(("http://", "https://")):
+                image_uri = image_to_data_uri(image) if image else None
+                if image_uri:
                     st.markdown(
-                        f'<div class="popular-destination-image"><img src="{html.escape(str(image), quote=True)}" alt="Destination photo"></div>',
+                        f'<div class="popular-destination-image"><img src="{html.escape(image_uri, quote=True)}" alt="Destination photo"></div>',
                         unsafe_allow_html=True,
                     )
-                elif image:
-                    st.image(image, width=520)
                 else:
                     st.markdown(
                         '<div class="popular-destination-image popular-image-placeholder">🖼️ No photo available</div>',
@@ -991,9 +1008,10 @@ with result_col:
                 for offset, (_, browse_rec) in enumerate(browse_page_df.iloc[card_start:card_start + 2].iterrows()):
                     with card_cols[offset]:
                         browse_image = get_destination_image(browse_rec.get("image_path", ""))
+                        browse_image_uri = image_to_data_uri(browse_image) if browse_image else None
                         image_markup = (
-                            f'<img class="browse-card-image" src="{html.escape(str(browse_image), quote=True)}" alt="Destination photo">'
-                            if browse_image and str(browse_image).startswith(("http://", "https://"))
+                            f'<img class="browse-card-image" src="{html.escape(browse_image_uri, quote=True)}" alt="Destination photo">'
+                            if browse_image_uri
                             else '<div class="browse-card-image browse-image-placeholder">🖼️ No photo available</div>'
                         )
                         browse_name = html.escape(safe_value(browse_rec.get("name"), "Destination"))
@@ -1012,8 +1030,6 @@ with result_col:
                             ''',
                             unsafe_allow_html=True,
                         )
-                        if browse_image and not str(browse_image).startswith(("http://", "https://")):
-                            st.caption("Local image available")
 
     elif st.session_state.last_question:
         if st.session_state.last_answer:
