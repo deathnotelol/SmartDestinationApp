@@ -85,6 +85,10 @@ def main() -> None:
         "--apply", action="store_true",
         help="Write selected candidates into destination_images.csv and save a selection audit CSV.",
     )
+    parser.add_argument(
+        "--replace-existing", action="store_true",
+        help="Also rebuild destinations that already have an image_path (default: preserve existing images).",
+    )
     args = parser.parse_args()
     if args.start_index < 1:
         parser.error("--start-index must be at least 1")
@@ -99,8 +103,11 @@ def main() -> None:
     # Keep manifest order and process only the requested 1-based batch.
     start = args.start_index - 1
     target_rows = manifest[start:] if args.limit == 0 else manifest[start : start + args.limit]
+    if not args.replace_existing:
+        target_rows = [row for row in target_rows if not clean(row, "image_path")]
     if not target_rows:
-        raise ValueError("The requested destination range is empty.")
+        print("No destinations need an image in the requested range; existing images were preserved.")
+        return
     target_ids = {clean(row, "destination_id") for row in target_rows}
     grouped: dict[str, list[dict[str, str]]] = {}
     for candidate in candidates:
