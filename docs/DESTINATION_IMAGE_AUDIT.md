@@ -42,3 +42,8 @@ Selected rows use `image_status=candidate_selected` and `verification_status=aut
 The script leaves destinations without an eligible candidate unchanged. It does not auto-select the 16 location-conflict candidates, the partial matches, or low-text-match candidates. Keep the review and selection CSVs for traceability.
 
 Do not rerun the supporting dataset builder after curating the manifest unless you have backed up your changes; the builder resets the image manifest.
+
+
+## Destination-specific exclusions
+
+The demo manifest builder deliberately excludes three weak hero-image candidates from the first 30 destinations: MM007 National Museum of Myanmar (the candidate is a museum exhibit object rather than a destination view), MM010 Kyaik Than Lan Pagoda (the candidate is Mawlamyine Prison), and MM029 Mandalay Hill (the candidate title identifies a stray cat). These destinations remain marked `missing_needs_real_image` until a suitable image is selected. The builder clears stale image fields for every destination in the requested range before rebuilding, so rerunning it cannot silently retain an earlier unsuitable selection.
