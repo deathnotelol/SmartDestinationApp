@@ -3,7 +3,7 @@
 This evaluation measures whether the recommender ranks destinations that are
 actually relevant to a selected source destination. It is separate from the
 Autoencoder reconstruction/embedding integrity checks in
-\`ai_model/evaluate.py\`.
+`ai_model/evaluate.py`.
 
 ## Why a relevance-judgment file is required
 
@@ -19,15 +19,15 @@ and candidate destinations before metrics are reported.
 
 Create:
 
-\`data/processed/evaluation/relevance_judgments.csv\`
+`data/processed/evaluation/relevance_judgments.csv`
 
-Use the header in \`relevance_judgments_template.csv\`:
+Use the header in `relevance_judgments_template.csv`:
 
 | Column | Meaning |
 |---|---|
-| \`query_destination_id\` | ID of the destination used as the query |
-| \`relevant_destination_id\` | ID of a candidate destination judged against that query |
-| \`relevance_grade\` | Human judgment from 0 to 3 |
+| `query_destination_id` | ID of the destination used as the query |
+| `relevant_destination_id` | ID of a candidate destination judged against that query |
+| `relevance_grade` | Human judgment from 0 to 3 |
 
 Relevance scale:
 
@@ -36,24 +36,25 @@ Relevance scale:
 - **2** — Relevant
 - **3** — Highly relevant
 
-Use one row per query/candidate pair. Include both relevant and reviewed
-non-relevant candidates where possible. Do not treat an unreviewed candidate as
-a confirmed negative judgment. For the current script, unjudged candidates
-outside the judgment file are treated as non-relevant; this limitation is
-included in the generated report.
+Use one row per query/candidate pair. Include relevant candidates and reviewed
+non-relevant candidates. The script checks that every destination returned in
+the top K has a judgment row; if one is missing, it stops and lists the IDs
+that need review. Recall is calculated against the relevant destinations in
+the reviewed judgment pool, so the pool should include all plausible relevant
+candidates you have reviewed for that query.
 
 ## Run
 
 From the repository root:
 
-\`\`\`bash
+```bash
 python ai_model/evaluate_recommendation_quality.py --k 5
-\`\`\`
+```
 
 The script uses the existing hybrid recommender and writes:
 
-- \`data/processed/evaluation/recommendation_quality_by_query.csv\`
-- \`data/processed/evaluation/recommendation_quality_summary.json\`
+- `data/processed/evaluation/recommendation_quality_by_query.csv`
+- `data/processed/evaluation/recommendation_quality_summary.json`
 
 Metrics are macro-averaged across query destinations:
 
