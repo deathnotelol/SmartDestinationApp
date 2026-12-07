@@ -348,6 +348,7 @@ if st.session_state.editing_id is not None:
                             "recommended_days": e_days,
                             "hotel_name": e_hotel,
                             "rating": e_rating,
+                            "user_rating": e_rating,
                             "description": e_desc,
                             "town_or_area": e_town,
                             "popularity_level": e_popularity,
