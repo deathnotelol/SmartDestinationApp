@@ -43,12 +43,11 @@ def preliminary_license_status(license_name: str) -> str:
     return "license_needs_manual_review"
 
 
-def read_destinations(limit: int):
+def read_destinations(start_index: int, limit: int):
     with DESTINATIONS.open("r", encoding="utf-8-sig", newline="") as handle:
         rows = list(csv.DictReader(handle))
-    if limit > 0:
-        rows = rows[:limit]
-    return rows
+    start = start_index - 1
+    return rows[start:] if limit == 0 else rows[start : start + limit]
 
 
 MAX_RETRIES = 4
@@ -126,15 +125,21 @@ def commons_search(destination: dict, candidates_per_destination: int):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--limit", type=int, default=30, help="Number of destinations to search; 0 means all")
+    parser.add_argument("--start-index", type=int, default=1, help="1-based destination row to start from (default: 1)")
+    parser.add_argument("--limit", type=int, default=30, help="Number of destinations in this batch; 0 means all remaining destinations")
     parser.add_argument("--candidates-per-destination", type=int, default=5)
     parser.add_argument(
-        "--delay", type=float, default=1.5,
-        help="Pause between Commons API requests (default: 1.5 seconds)",
+        "--delay", type=float, default=2.0,
+        help="Pause between Commons API requests (default: 2 seconds)",
     )
     args = parser.parse_args()
 
-    destinations = read_destinations(args.limit)
+    if args.start_index < 1:
+        parser.error("--start-index must be at least 1")
+    if args.limit < 0:
+        parser.error("--limit must be 0 or greater")
+
+    destinations = read_destinations(args.start_index, args.limit)
     fields = [
         "destination_id", "destination_name", "state_region", "town_or_area",
         "commons_file_title", "file_page_url", "image_url", "license",
@@ -143,26 +148,51 @@ def main():
     ]
     rows = []
     errors = []
-    for index, destination in enumerate(destinations, 1):
+    successful_ids = set()
+    for index, destination in enumerate(destinations, args.start_index):
         try:
             found = commons_search(destination, args.candidates_per_destination)
             rows.extend(found)
-            print(f"[{index}/{len(destinations)}] {destination.get('destination_name')}: {len(found)} candidate(s)")
+            successful_ids.add(destination.get("destination_id", ""))
+            print(f"[{index}] {destination.get('destination_name')}: {len(found)} candidate(s)")
         except Exception as exc:  # keep the batch moving if one API query fails
             errors.append((destination.get("destination_id", ""), str(exc)))
-            print(f"[{index}/{len(destinations)}] {destination.get('destination_name')}: ERROR {exc}")
+            print(f"[{index}] {destination.get('destination_name')}: ERROR {exc}")
         if args.delay > 0:
             time.sleep(args.delay)
+
+    # Merge this batch into the existing candidate file. Successfully searched
+    # destinations are refreshed; destinations that hit API errors retain their
+    # previous candidates so a temporary outage cannot erase collected work.
+    existing_rows = []
+    if OUTPUT.exists():
+        with OUTPUT.open("r", encoding="utf-8-sig", newline="") as handle:
+            existing_rows = list(csv.DictReader(handle))
+    merged = [
+        row for row in existing_rows
+        if row.get("destination_id", "") not in successful_ids
+    ]
+    merged.extend(rows)
+    seen = set()
+    deduplicated = []
+    for row in merged:
+        key = (row.get("destination_id", ""), row.get("commons_file_title", ""))
+        if key not in seen:
+            seen.add(key)
+            deduplicated.append(row)
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     with OUTPUT.open("w", encoding="utf-8-sig", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows(deduplicated)
 
+    last_index = args.start_index + len(destinations) - 1
     print("\nIMAGE CANDIDATE SEARCH COMPLETE")
-    print(f"Destinations searched: {len(destinations)}")
-    print(f"Image candidates: {len(rows)}")
+    print(f"Destination rows requested: {args.start_index}-{last_index}")
+    print(f"Destinations searched in this batch: {len(destinations)}")
+    print(f"New batch candidates: {len(rows)}")
+    print(f"Total merged candidate rows: {len(deduplicated)}")
     print(f"Destinations with API errors: {len(errors)}")
     print(f"Output: {OUTPUT.relative_to(ROOT)}")
     print("IMPORTANT: Candidates are not approved images. Manually inspect relevance, license terms, attribution and reuse conditions before app use.")
