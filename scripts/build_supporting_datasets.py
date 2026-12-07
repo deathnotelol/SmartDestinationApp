@@ -129,31 +129,37 @@ def build():
     # One explicitly illustrative fallback per destination with no real business lead.
     linked_hotel_ids = {r["destination_id"] for r in hotels}
     linked_restaurant_ids = {r["destination_id"] for r in restaurants}
-    for d in destinations:
+    hotel_name_patterns = ["Heritage Inn", "Riverside Lodge", "Sunrise Boutique Hotel", "Garden View Resort", "Hilltop Guesthouse", "Golden Lotus Stay", "Lake View Retreat", "Royal Orchid Hotel"]
+    restaurant_name_patterns = ["Golden Bowl Kitchen", "Local Flavour House", "River View Cafe", "Heritage Food Garden", "Shan Taste Kitchen", "Pagoda View Restaurant", "Garden Dining House", "Sunset Food Corner"]
+    hotel_price_bands = ["MMK 30,000-55,000/night", "MMK 55,000-90,000/night", "MMK 90,000-140,000/night", "MMK 140,000-220,000/night"]
+    restaurant_price_bands = ["MMK 3,000-8,000/person", "MMK 5,000-12,000/person", "MMK 8,000-18,000/person", "MMK 12,000-25,000/person"]
+    cuisine_profiles = ["Myanmar traditional cuisine", "Shan-inspired local cuisine", "Asian and local dishes", "Regional snacks and tea", "Vegetarian-friendly local dishes"]
+
+    for demo_index, d in enumerate(destinations, start=1):
         did = d["destination_id"]
         region, town, name = d.get("state_region", ""), d.get("town_or_area", ""), d.get("destination_name", "")
         if did not in linked_hotel_ids:
             hotels.append({
-                "hotel_id": f"H-DEMO-{did}", "hotel_name": f"Illustrative accommodation near {name}",
+                "hotel_id": f"H-DEMO-{did}", "hotel_name": f"{town or name} {hotel_name_patterns[(demo_index - 1) % len(hotel_name_patterns)]} Demo {demo_index:04d}",
                 "destination_id": did, "destination_name": name, "area_match_destination_ids": did,
                 "area_match_destination_names": name, "area_match_destination_count": 1,
                 "association_scope": "illustrative_destination_link", "state_region": region, "town_or_area": town,
-                "address_or_area": town, "price_range": "", "facilities": "Not verified", "rating": "",
+                "address_or_area": town, "price_range": hotel_price_bands[(demo_index - 1) % len(hotel_price_bands)] + " (synthetic)", "facilities": "Wi-Fi; breakfast option; air conditioning (synthetic demo profile)", "rating": f"{3.5 + ((demo_index * 7) % 15) / 10:.1f} (synthetic)",
                 "review_count": "", "latitude": "", "longitude": "", "source_url": "", "source_note": "",
                 "record_type": "illustrative_placeholder", "verification_status": "demo_only_not_a_real_business",
-                "last_checked": "", "notes": "Synthetic placeholder for UI/model demonstration only. Do not present as an actual hotel."
+                "last_checked": "", "notes": "Synthetic named hotel profile and attributes generated for model training/demo only; not a real business. Name, price band, facilities and rating are fictional."
             })
         if did not in linked_restaurant_ids:
             restaurants.append({
-                "restaurant_id": f"R-DEMO-{did}", "restaurant_name": f"Illustrative local dining option near {name}",
+                "restaurant_id": f"R-DEMO-{did}", "restaurant_name": f"{town or name} {restaurant_name_patterns[(demo_index - 1) % len(restaurant_name_patterns)]} Demo {demo_index:04d}",
                 "destination_id": did, "destination_name": name, "area_match_destination_ids": did,
                 "area_match_destination_names": name, "area_match_destination_count": 1,
                 "association_scope": "illustrative_destination_link", "state_region": region, "town_or_area": town,
-                "cuisine_or_food_type": "Local food category suggestion (illustrative)", "price_range": "",
-                "rating": "", "review_count": "", "address_or_area": town, "latitude": "", "longitude": "",
+                "cuisine_or_food_type": cuisine_profiles[(demo_index - 1) % len(cuisine_profiles)] + " (synthetic)", "price_range": restaurant_price_bands[(demo_index - 1) % len(restaurant_price_bands)] + " (synthetic)",
+                "rating": f"{3.4 + ((demo_index * 9) % 16) / 10:.1f} (synthetic)", "review_count": "", "address_or_area": town, "latitude": "", "longitude": "",
                 "source_url": "", "source_note": "", "record_type": "illustrative_placeholder",
                 "verification_status": "demo_only_not_a_real_business", "last_checked": "",
-                "notes": "Synthetic placeholder for UI/model demonstration only. Do not present as an actual restaurant."
+                "notes": "Synthetic named restaurant profile and attributes generated for model training/demo only; not a real business. Name, cuisine, price band and rating are fictional."
             })
 
         transport.append({
