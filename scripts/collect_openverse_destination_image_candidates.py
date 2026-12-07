@@ -47,7 +47,7 @@ def license_label(result: dict) -> str:
     return labels.get(code, code.upper())
 
 
-def search_one(destination: dict, page_size: int, retries: int) -> tuple[str, list[dict], str]:
+def search_one(destination: dict, page_size: int, retries: int, timeout: int) -> tuple[str, list[dict], str]:
     query_parts = [
         destination.get("destination_name", ""),
         destination.get("town_or_area", ""),
@@ -70,7 +70,7 @@ def search_one(destination: dict, page_size: int, retries: int) -> tuple[str, li
     payload = None
     for attempt in range(retries + 1):
         try:
-            with urlopen(request, timeout=45) as response:
+            with urlopen(request, timeout=timeout) as response:
                 payload = json.loads(response.read().decode("utf-8"))
             break
         except HTTPError as exc:
@@ -81,7 +81,7 @@ def search_one(destination: dict, page_size: int, retries: int) -> tuple[str, li
                 wait = float(retry_after) if retry_after else 0
             except (TypeError, ValueError):
                 wait = 0
-            time.sleep(wait if wait > 0 else min(3 * (2 ** attempt), 30))
+            time.sleep(min(wait, 30) if wait > 0 else min(3 * (2 ** attempt), 15))
         except (URLError, TimeoutError, json.JSONDecodeError) as exc:
             if attempt >= retries:
                 return destination.get("destination_id", ""), [], str(exc)
@@ -124,14 +124,16 @@ def main() -> None:
     parser.add_argument("--limit", type=int, default=870, help="Number of destination rows; 0 means all remaining")
     parser.add_argument("--page-size", type=int, default=8, help="Maximum Openverse results per destination (1-20)")
     parser.add_argument("--workers", type=int, default=3, help="Concurrent API requests (default: 3)")
-    parser.add_argument("--retries", type=int, default=3)
+    parser.add_argument("--retries", type=int, default=2, help="Retries per destination (default: 2)")
+    parser.add_argument("--timeout", type=int, default=25, help="HTTP timeout in seconds (default: 25)")
+    parser.add_argument("--checkpoint-every", type=int, default=10, help="Save successful results every N completed destinations")
     parser.add_argument("--include-existing-images", action="store_true", help="Also search destinations that already have a manifest image")
     args = parser.parse_args()
 
     if args.start_index < 1 or args.limit < 0:
         parser.error("--start-index must be >= 1 and --limit must be >= 0")
-    if not 1 <= args.page_size <= 20 or args.workers < 1 or args.retries < 0:
-        parser.error("--page-size must be 1-20, --workers >= 1 and --retries >= 0")
+    if not 1 <= args.page_size <= 20 or args.workers < 1 or args.retries < 0 or args.timeout < 1 or args.checkpoint_every < 1:
+        parser.error("--page-size must be 1-20, --workers >= 1, --retries >= 0, --timeout >= 1 and --checkpoint-every >= 1")
 
     destinations = read_csv(DESTINATIONS)
     start = args.start_index - 1
@@ -146,62 +148,88 @@ def main() -> None:
             if not (existing_manifest.get(row.get("destination_id", ""), {}).get("image_path") or "").strip()
         ]
 
-    print(f"Destinations queued for Openverse: {len(batch)}")
-    all_rows: list[dict] = []
+    print(f"Destinations queued for Openverse: {len(batch)}", flush=True)
+    previous = read_csv(OUTPUT) if OUTPUT.exists() else []
+    current_rows = previous
     errors: list[tuple[str, str]] = []
     completed = 0
+    pending_rows: list[dict] = []
+    successful_ids: set[str] = set()
+
+    def save_checkpoint() -> None:
+        nonlocal current_rows, pending_rows, successful_ids
+        refreshed_ids = successful_ids
+        merged = [
+            row for row in current_rows
+            if not (
+                row.get("destination_id", "") in refreshed_ids
+                and str(row.get("source_provider", "")).startswith("Openverse")
+            )
+        ]
+        merged.extend(pending_rows)
+        fieldnames = list(dict.fromkeys(FIELDS + [key for row in merged for key in row.keys()]))
+        seen = set()
+        unique = []
+        for row in merged:
+            key = (
+                row.get("destination_id", ""),
+                row.get("source_provider", ""),
+                row.get("commons_file_title", ""),
+                row.get("image_url", ""),
+            )
+            if key not in seen:
+                seen.add(key)
+                unique.append(row)
+
+        OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+        temp_output = OUTPUT.with_suffix(OUTPUT.suffix + ".tmp")
+        with temp_output.open("w", encoding="utf-8-sig", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=fieldnames, extrasaction="ignore")
+            writer.writeheader()
+            writer.writerows(unique)
+        temp_output.replace(OUTPUT)
+        current_rows = unique
+        pending_rows = []
+        successful_ids = set()
+        print(
+            f"  CHECKPOINT SAVED: {len(current_rows)} total candidates in "
+            f"{OUTPUT.relative_to(ROOT)}",
+            flush=True,
+        )
+
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         futures = {
-            pool.submit(search_one, row, args.page_size, args.retries): row
+            pool.submit(search_one, row, args.page_size, args.retries, args.timeout): row
             for row in batch
         }
         for future in as_completed(futures):
             destination = futures[future]
-            did, found, error = future.result()
+            did = destination.get("destination_id", "")
+            try:
+                did, found, error = future.result()
+            except Exception as exc:
+                found, error = [], f"Unexpected worker error: {type(exc).__name__}: {exc}"
+
             completed += 1
             if error:
                 errors.append((did, error))
-                print(f"[{completed}/{len(batch)}] {did} {destination.get('destination_name')}: ERROR {error}")
+                print(f"[{completed}/{len(batch)}] {did} {destination.get('destination_name')}: ERROR {error}", flush=True)
             else:
-                all_rows.extend(found)
-                print(f"[{completed}/{len(batch)}] {did} {destination.get('destination_name')}: {len(found)} result(s)")
+                pending_rows.extend(found)
+                successful_ids.add(did)
+                print(f"[{completed}/{len(batch)}] {did} {destination.get('destination_name')}: {len(found)} result(s)", flush=True)
 
-    previous = read_csv(OUTPUT) if OUTPUT.exists() else []
-    refreshed_ids = {row.get("destination_id", "") for row in batch} - {did for did, _ in errors}
-    merged = [
-        row for row in previous
-        if not (
-            row.get("destination_id", "") in refreshed_ids
-            and str(row.get("source_provider", "")).startswith("Openverse")
-        )
-    ]
-    merged.extend(all_rows)
-    fieldnames = list(dict.fromkeys(FIELDS + [key for row in previous for key in row.keys()]))
-    seen = set()
-    unique = []
-    for row in merged:
-        key = (
-            row.get("destination_id", ""),
-            row.get("source_provider", ""),
-            row.get("commons_file_title", ""),
-            row.get("image_url", ""),
-        )
-        if key not in seen:
-            seen.add(key)
-            unique.append(row)
+            if completed % args.checkpoint_every == 0 or completed == len(batch):
+                if successful_ids:
+                    save_checkpoint()
 
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    with OUTPUT.open("w", encoding="utf-8-sig", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fieldnames, extrasaction="ignore")
-        writer.writeheader()
-        writer.writerows(unique)
-
-    print("\nOPENVERSE CANDIDATE COLLECTION COMPLETE")
+    print("\\nOPENVERSE CANDIDATE COLLECTION COMPLETE")
     print(f"Destinations searched: {len(batch)}")
-    print(f"New Openverse candidates: {len(all_rows)}")
-    print(f"Total combined candidates: {len(unique)}")
+    print(f"New Openverse candidates in this run: {sum(1 for row in current_rows if str(row.get('source_provider', '')).startswith('Openverse'))}")
+    print(f"Total combined candidates: {len(current_rows)}")
     print(f"API errors: {len(errors)}")
     print(f"Output: {OUTPUT.relative_to(ROOT)}")
+    print("Successful searches are checkpointed during collection; failed destinations retain their previous candidate rows.")
     print("Openverse aggregates multiple openly licensed image providers. Results still require destination relevance and source-license verification.")
     if errors:
         print("Failed destination IDs: " + ", ".join(did for did, _ in errors))
