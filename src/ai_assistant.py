@@ -52,9 +52,28 @@ def _find_destination(
     if df.empty:
         return None
 
-    # Exact name first, then partial name.
-    names = df["name"].fillna("").astype(str)
+    # Resolve well-known short names to their canonical dataset records.
+    # "Bagan" refers to the main archaeological zone, not a township-level
+    # pagoda record such as "Bagan Shwezigon Pagoda".
+    destination_aliases = {
+        "bagan": "Bagan Archaeological Zone",
+        "ပုဂံ": "Bagan Archaeological Zone",
+    }
 
+    names = df["name"].fillna("").astype(str)
+    for alias, canonical_name in destination_aliases.items():
+        if re.search(
+            rf"(?<![a-z0-9]){re.escape(alias)}(?![a-z0-9])",
+            q,
+            flags=re.IGNORECASE,
+        ):
+            canonical = names[
+                names.str.strip().str.casefold() == canonical_name.casefold()
+            ]
+            if not canonical.empty:
+                return df.loc[canonical.index[0]].to_dict()
+
+    # Exact name first, then partial name.
     exact = names[names.str.lower() == q]
 
     if not exact.empty:
