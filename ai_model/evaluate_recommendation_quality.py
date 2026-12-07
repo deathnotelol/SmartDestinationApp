@@ -1,0 +1,258 @@
+"""
+Evaluate recommendation relevance using manually reviewed destination judgments.
+
+The source dataset has no observed user-preference or visit-history labels.
+This script therefore requires an explicit relevance-judgment CSV and never
+creates ground-truth labels from category/region matches automatically.
+"""
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from src.recommender import rank_destinations
+
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+DATA_PATH = ROOT_DIR / "data" / "myanmar_1000_tourist_destinations_enriched.csv"
+JUDGMENTS_PATH = (
+    ROOT_DIR / "data" / "processed" / "evaluation" / "relevance_judgments.csv"
+)
+REPORT_DIR = ROOT_DIR / "data" / "processed" / "evaluation"
+
+
+def _clean_id(value):
+    return str(value).strip()
+
+
+def load_inputs():
+    if not DATA_PATH.exists():
+        raise FileNotFoundError(f"Destination dataset not found: {DATA_PATH}")
+    if not JUDGMENTS_PATH.exists():
+        raise FileNotFoundError(
+            f"Relevance judgments not found: {JUDGMENTS_PATH}\n"
+            "Copy relevance_judgments_template.csv to relevance_judgments.csv "
+            "and add manually reviewed labels. Do not invent labels."
+        )
+
+    destinations = pd.read_csv(DATA_PATH, dtype={"destination_id": str})
+    judgments = pd.read_csv(
+        JUDGMENTS_PATH,
+        dtype={
+            "query_destination_id": str,
+            "relevant_destination_id": str,
+        },
+    )
+
+    required = {
+        "query_destination_id",
+        "relevant_destination_id",
+        "relevance_grade",
+    }
+    missing = required - set(judgments.columns)
+    if missing:
+        raise ValueError(
+            "Judgment file is missing required columns: "
+            + ", ".join(sorted(missing))
+        )
+    if judgments.empty:
+        raise ValueError(
+            "The relevance-judgment file is empty. Add reviewed labels first."
+        )
+
+    judgments["query_destination_id"] = (
+        judgments["query_destination_id"].map(_clean_id)
+    )
+    judgments["relevant_destination_id"] = (
+        judgments["relevant_destination_id"].map(_clean_id)
+    )
+    judgments["relevance_grade"] = pd.to_numeric(
+        judgments["relevance_grade"], errors="raise"
+    ).astype(int)
+
+    if not judgments["relevance_grade"].between(0, 3).all():
+        raise ValueError("relevance_grade must be an integer from 0 to 3.")
+
+    if judgments.duplicated(
+        ["query_destination_id", "relevant_destination_id"]
+    ).any():
+        raise ValueError("Duplicate query/destination judgment rows found.")
+
+    id_column = "destination_id"
+    if id_column not in destinations.columns:
+        raise ValueError("Dataset is missing destination_id.")
+
+    known_ids = set(destinations[id_column].map(_clean_id))
+    referenced_ids = set(judgments["query_destination_id"]) | set(
+        judgments["relevant_destination_id"]
+    )
+    unknown_ids = sorted(referenced_ids - known_ids)
+    if unknown_ids:
+        raise ValueError(
+            "Unknown destination IDs in judgments: " + ", ".join(unknown_ids[:10])
+        )
+
+    if (
+        judgments["query_destination_id"]
+        == judgments["relevant_destination_id"]
+    ).any():
+        raise ValueError(
+            "A query destination cannot be listed as its own relevant result."
+        )
+
+    return destinations, judgments
+
+
+def dcg(relevance_grades, k):
+    grades = np.asarray(relevance_grades[:k], dtype=float)
+    if grades.size == 0:
+        return 0.0
+    gains = np.power(2.0, grades) - 1.0
+    discounts = np.log2(np.arange(2, grades.size + 2))
+    return float(np.sum(gains / discounts))
+
+
+def evaluate_query(destinations, query_id, query_judgments, k):
+    id_to_name = destinations.set_index("destination_id")["destination_name"]
+    query_name = str(id_to_name.loc[query_id])
+
+    ranked = rank_destinations(
+        df=destinations,
+        keyword=query_name,
+        top_n=k,
+    )
+
+    result_id_column = next(
+        (
+            column
+            for column in ("source_destination_id", "destination_id")
+            if column in ranked.columns
+        ),
+        None,
+    )
+    if result_id_column is None:
+        raise ValueError(
+            "Recommendation results do not contain a destination ID column."
+        )
+
+    ranked_ids = ranked[result_id_column].map(_clean_id).tolist()
+    grade_map = dict(
+        zip(
+            query_judgments["relevant_destination_id"],
+            query_judgments["relevance_grade"],
+        )
+    )
+
+    retrieved_grades = [grade_map.get(destination_id, 0) for destination_id in ranked_ids]
+    relevant_total = int((query_judgments["relevance_grade"] > 0).sum())
+    relevant_retrieved = int(sum(grade > 0 for grade in retrieved_grades))
+
+    precision = relevant_retrieved / k
+    recall = relevant_retrieved / relevant_total if relevant_total else 0.0
+
+    ideal_grades = sorted(
+        query_judgments["relevance_grade"].tolist(),
+        reverse=True,
+    )
+    ideal_dcg = dcg(ideal_grades, k)
+    ndcg = dcg(retrieved_grades, k) / ideal_dcg if ideal_dcg > 0 else 0.0
+
+    return {
+        "query_destination_id": query_id,
+        "query_destination": query_name,
+        "top_k": k,
+        "relevant_destinations_in_judgments": relevant_total,
+        "relevant_destinations_retrieved": relevant_retrieved,
+        f"precision_at_{k}": precision,
+        f"recall_at_{k}": recall,
+        f"ndcg_at_{k}": ndcg,
+        "ranked_destination_ids": "|".join(ranked_ids),
+        "ranked_destination_names": " | ".join(
+            ranked.get("name", ranked.get("destination_name", pd.Series(dtype=str)))
+            .astype(str)
+            .tolist()
+        ),
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Evaluate recommendation relevance with reviewed labels."
+    )
+    parser.add_argument(
+        "--k",
+        type=int,
+        default=5,
+        help="Ranking cutoff K (default: 5).",
+    )
+    args = parser.parse_args()
+    if args.k < 1:
+        parser.error("--k must be at least 1")
+
+    destinations, judgments = load_inputs()
+    query_ids = sorted(judgments["query_destination_id"].unique())
+
+    rows = []
+    for query_id in query_ids:
+        query_judgments = judgments[
+            judgments["query_destination_id"] == query_id
+        ]
+        if not (query_judgments["relevance_grade"] > 0).any():
+            raise ValueError(
+                f"Query {query_id} has no relevant destinations (grade > 0)."
+            )
+        rows.append(
+            evaluate_query(destinations, query_id, query_judgments, args.k)
+        )
+
+    per_query = pd.DataFrame(rows)
+    metric_columns = [
+        f"precision_at_{args.k}",
+        f"recall_at_{args.k}",
+        f"ndcg_at_{args.k}",
+    ]
+    summary = {
+        "evaluation_type": "manually_judged_destination_relevance",
+        "label_source": "human-reviewed relevance_judgments.csv",
+        "total_destinations_in_dataset": int(len(destinations)),
+        "evaluated_query_count": int(len(per_query)),
+        "top_k": int(args.k),
+        "mean_precision_at_k": float(per_query[metric_columns[0]].mean()),
+        "mean_recall_at_k": float(per_query[metric_columns[1]].mean()),
+        "mean_ndcg_at_k": float(per_query[metric_columns[2]].mean()),
+        "label_scale": {
+            "0": "not relevant",
+            "1": "partially relevant",
+            "2": "relevant",
+            "3": "highly relevant",
+        },
+        "limitations": [
+            "Results depend on the quality and coverage of manually reviewed labels.",
+            "This is a content-based destination similarity evaluation, not user-personalization accuracy.",
+            "Unjudged destinations are treated as non-relevant for the reported ranking metrics.",
+        ],
+    }
+
+    REPORT_DIR.mkdir(parents=True, exist_ok=True)
+    per_query_path = REPORT_DIR / "recommendation_quality_by_query.csv"
+    summary_path = REPORT_DIR / "recommendation_quality_summary.json"
+    per_query.to_csv(per_query_path, index=False)
+    summary_path.write_text(
+        json.dumps(summary, indent=4, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+    print("=" * 60)
+    print("RECOMMENDATION RELEVANCE EVALUATION")
+    print("=" * 60)
+    for key, value in summary.items():
+        print(f"{key}: {value}")
+    print(f"\nPer-query report: {per_query_path}")
+    print(f"Summary report: {summary_path}")
+
+
+if __name__ == "__main__":
+    main()
