@@ -48,44 +48,59 @@ def license_label(result: dict) -> str:
 
 
 def search_one(destination: dict, page_size: int, retries: int, timeout: int) -> tuple[str, list[dict], str]:
-    query_parts = [
-        destination.get("destination_name", ""),
-        destination.get("town_or_area", ""),
-        "Myanmar",
-    ]
-    query = " ".join(part.strip() for part in query_parts if part.strip())[:200]
-    params = urlencode({
-        "q": query,
-        "page_size": page_size,
-        "license_type": "commercial,modification",
-        "category": "photograph",
-        "size": "medium",
-        "filter_dead": "true",
-        "mature": "false",
-    })
-    request = Request(
-        f"{API_URL}?{params}",
-        headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
-    )
+    destination_name = (destination.get("destination_name") or "").strip()
+    area = (destination.get("town_or_area") or "").strip()
+    region = (destination.get("state_region") or "").strip()
+    # Try the destination's distinctive name first, then progressively broader
+    # locality searches. Do not append every locality to the landmark name:
+    # generated catalogue variants otherwise suppress valid landmark matches.
+    queries = []
+    for query in (destination_name, f"{area} Myanmar", f"{region} Myanmar"):
+        query = " ".join(query.split())[:200]
+        if query and query.casefold() not in {q.casefold() for q in queries}:
+            queries.append(query)
+
     payload = None
-    for attempt in range(retries + 1):
-        try:
-            with urlopen(request, timeout=timeout) as response:
-                payload = json.loads(response.read().decode("utf-8"))
-            break
-        except HTTPError as exc:
-            if exc.code not in (429, 500, 502, 503, 504) or attempt >= retries:
-                return destination.get("destination_id", ""), [], f"HTTP {exc.code}: {exc.reason}"
-            retry_after = exc.headers.get("Retry-After")
+    selected_query = ""
+    last_error = ""
+    for query in queries:
+        params = urlencode({
+            "q": query,
+            "page_size": page_size,
+            "license_type": "commercial,modification",
+            "filter_dead": "true",
+            "mature": "false",
+        })
+        request = Request(
+            f"{API_URL}?{params}",
+            headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
+        )
+        for attempt in range(retries + 1):
             try:
-                wait = float(retry_after) if retry_after else 0
-            except (TypeError, ValueError):
-                wait = 0
-            time.sleep(min(wait, 30) if wait > 0 else min(3 * (2 ** attempt), 15))
-        except (URLError, TimeoutError, json.JSONDecodeError) as exc:
-            if attempt >= retries:
-                return destination.get("destination_id", ""), [], str(exc)
-            time.sleep(min(2 * (2 ** attempt), 20))
+                with urlopen(request, timeout=timeout) as response:
+                    candidate_payload = json.loads(response.read().decode("utf-8"))
+                payload = candidate_payload
+                selected_query = query
+                break
+            except HTTPError as exc:
+                if exc.code not in (429, 500, 502, 503, 504) or attempt >= retries:
+                    last_error = f"HTTP {exc.code}: {exc.reason}"
+                    break
+                retry_after = exc.headers.get("Retry-After")
+                try:
+                    wait = float(retry_after) if retry_after else 0
+                except (TypeError, ValueError):
+                    wait = 0
+                time.sleep(min(wait, 30) if wait > 0 else min(3 * (2 ** attempt), 15))
+            except (URLError, TimeoutError, json.JSONDecodeError) as exc:
+                if attempt >= retries:
+                    last_error = str(exc)
+                    break
+                time.sleep(min(2 * (2 ** attempt), 20))
+        if payload and payload.get("results"):
+            break
+        if last_error:
+            return destination.get("destination_id", ""), [], last_error
 
     output = []
     for item in (payload or {}).get("results", []):
@@ -110,7 +125,7 @@ def search_one(destination: dict, page_size: int, retries: int, timeout: int) ->
             "license_url": item.get("license_url") or "",
             "photographer_or_author": item.get("creator") or "",
             "credit": item.get("attribution") or item.get("creator") or "",
-            "image_description": " ".join(part for part in (title, tag_text) if part),
+            "image_description": " ".join(part for part in (title, tag_text, f"Search query: {selected_query}") if part),
             "candidate_status": "needs_manual_relevance_review",
             "license_status": "candidate_license_check_passed" if license_ok and item.get("license_url") else "license_needs_manual_review",
             "approved_for_app": "0",
@@ -122,7 +137,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--start-index", type=int, default=131, help="1-based first destination row (default: 131)")
     parser.add_argument("--limit", type=int, default=870, help="Number of destination rows; 0 means all remaining")
-    parser.add_argument("--page-size", type=int, default=8, help="Maximum Openverse results per destination (1-20)")
+    parser.add_argument("--page-size", type=int, default=8, help="Maximum Openverse results per successful fallback query (1-20)")
     parser.add_argument("--workers", type=int, default=2, help="Concurrent API requests (default: 2)")
     parser.add_argument("--retries", type=int, default=2, help="Retries per destination (default: 2)")
     parser.add_argument("--timeout", type=int, default=25, help="HTTP timeout in seconds (default: 25)")
