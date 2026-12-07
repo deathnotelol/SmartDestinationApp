@@ -35,12 +35,12 @@ def recommend(kind: str, query: str, area: str = "", region: str = "", top_k: in
             scope_note = f"town/area match: {area}"
     if area and not candidate_idx and region:
         pass
-    if area and scope_note == "full catalogue" and region:
+    if region and (not area or scope_note == "full catalogue"):
         region_mask = frame.get("state_region", pd.Series([""] * len(frame))).astype(str).str.casefold().str.contains(region.casefold(), regex=False)
         region_idx = frame.index[region_mask].tolist()
         if region_idx:
             candidate_idx = region_idx
-            scope_note = f"region fallback: {region}"
+            scope_note = f"region match/fallback: {region}"
 
     query_text = " ".join(part for part in [query, area, region] if part).strip()
     query_vector = model["vectorizer"].transform([query_text])
