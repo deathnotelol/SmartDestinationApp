@@ -760,6 +760,92 @@ with result_col:
     else:
         st.caption("Popular destinations to start exploring Myanmar.")
 
+    st.markdown(
+        """
+        <style>
+        .popular-destination-image {
+            width: 100%;
+            height: 175px;
+            overflow: hidden;
+            border-radius: 10px;
+            background: rgba(128,128,128,0.10);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: gray;
+        }
+        .popular-destination-image img {
+            width: 100%;
+            height: 175px;
+            object-fit: cover;
+            display: block;
+        }
+        .browse-destination-card {
+            height: 310px;
+            overflow: hidden;
+            border: 1px solid rgba(128,128,128,0.25);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            background: var(--secondary-background-color);
+        }
+        .browse-card-image {
+            display: block;
+            width: 100%;
+            height: 142px;
+            object-fit: cover;
+            background: rgba(128,128,128,0.10);
+        }
+        .browse-image-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: gray;
+        }
+        .browse-card-content {
+            padding: 10px 12px;
+        }
+        .browse-card-title {
+            font-weight: 650;
+            font-size: 0.98rem;
+            line-height: 1.3;
+            height: 2.55em;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+        .browse-card-location {
+            font-size: 0.78rem;
+            opacity: 0.78;
+            line-height: 1.3;
+            height: 1.35em;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            margin-top: 5px;
+        }
+        .browse-card-description {
+            font-size: 0.82rem;
+            line-height: 1.35;
+            opacity: 0.88;
+            height: 3.95em;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            margin-top: 7px;
+        }
+        @media (max-width: 700px) {
+            .popular-destination-image,
+            .popular-destination-image img { height: 145px; }
+            .browse-destination-card { height: 290px; }
+            .browse-card-image { height: 125px; }
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
     # Recommendation responses are represented by destination cards only.
     is_recommendation_result = (
         not result_df.empty
@@ -791,24 +877,16 @@ with result_col:
             with st.container(border=True):
                 image = get_destination_image(rec.get("image_path", ""))
 
-                if image:
-                    st.image(image, use_container_width=True)
+                if image and str(image).startswith(("http://", "https://")):
+                    st.markdown(
+                        f'<div class="popular-destination-image"><img src="{html.escape(str(image), quote=True)}" alt="Destination photo"></div>',
+                        unsafe_allow_html=True,
+                    )
+                elif image:
+                    st.image(image, width=520)
                 else:
                     st.markdown(
-                        """
-                        <div style="
-                            height:150px;
-                            background:rgba(128,128,128,0.10);
-                            border-radius:12px;
-                            display:flex;
-                            align-items:center;
-                            justify-content:center;
-                            font-size:16px;
-                            color:gray;
-                        ">
-                            🖼️ No photo available
-                        </div>
-                        """,
+                        '<div class="popular-destination-image popular-image-placeholder">🖼️ No photo available</div>',
                         unsafe_allow_html=True,
                     )
 
@@ -912,15 +990,30 @@ with result_col:
                 card_cols = st.columns(2)
                 for offset, (_, browse_rec) in enumerate(browse_page_df.iloc[card_start:card_start + 2].iterrows()):
                     with card_cols[offset]:
-                        with st.container(border=True):
-                            browse_image = get_destination_image(browse_rec.get("image_path", ""))
-                            if browse_image:
-                                st.image(browse_image, use_container_width=True)
-                            st.markdown(f"**{safe_value(browse_rec.get('name'), 'Destination')}**")
-                            st.caption(f"📍 {get_region(browse_rec)} · {get_category(browse_rec)}")
-                            browse_description = safe_value(browse_rec.get("description"))
-                            if browse_description:
-                                st.caption(browse_description[:180] + ("…" if len(browse_description) > 180 else ""))
+                        browse_image = get_destination_image(browse_rec.get("image_path", ""))
+                        image_markup = (
+                            f'<img class="browse-card-image" src="{html.escape(str(browse_image), quote=True)}" alt="Destination photo">'
+                            if browse_image and str(browse_image).startswith(("http://", "https://"))
+                            else '<div class="browse-card-image browse-image-placeholder">🖼️ No photo available</div>'
+                        )
+                        browse_name = html.escape(safe_value(browse_rec.get("name"), "Destination"))
+                        browse_location = html.escape(f"{get_region(browse_rec)} · {get_category(browse_rec)}")
+                        browse_description = html.escape(safe_value(browse_rec.get("description"))[:125])
+                        st.markdown(
+                            f'''
+                            <div class="browse-destination-card">
+                                {image_markup}
+                                <div class="browse-card-content">
+                                    <div class="browse-card-title">{browse_name}</div>
+                                    <div class="browse-card-location">📍 {browse_location}</div>
+                                    <div class="browse-card-description">{browse_description}</div>
+                                </div>
+                            </div>
+                            ''',
+                            unsafe_allow_html=True,
+                        )
+                        if browse_image and not str(browse_image).startswith(("http://", "https://")):
+                            st.caption("Local image available")
 
     elif st.session_state.last_question:
         if st.session_state.last_answer:
