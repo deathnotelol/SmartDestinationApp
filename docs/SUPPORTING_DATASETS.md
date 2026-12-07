@@ -1,20 +1,20 @@
 # Supporting Datasets — Hotels, Restaurants, Transport, Images & Knowledge Base
 
 **Status:** Initial destination-linked dataset build  
-**Base dataset:** \`data/myanmar_1000_tourist_destinations_enriched.csv\`  
-**Builder:** \`scripts/build_supporting_datasets.py\`
+**Base dataset:** `data/myanmar_1000_tourist_destinations_enriched.csv`  
+**Builder:** `scripts/build_supporting_datasets.py`
 
 ## Design principles
 
 The supporting datasets are designed for the current 1,000-destination catalogue, not as unrelated national directories. However, a real hotel or restaurant is associated with a town/area, not asserted to be beside one specific attraction.
 
 1. Prefer identifiable real businesses with a source URL where a directory listing is available.
-2. A directory listing does not prove that a business is currently open or accepting guests. Real-business rows use \`listed_not_live_verified\`.
-5. Where a real hotel or restaurant could not be identified for a destination, a named synthetic demo profile is generated so the academic recommender has enough varied records for training and demonstration. These names are fictional and must not be presented as real businesses.
-6. Synthetic demo profiles may contain generated price bands, facilities/cuisine labels and ratings. They are explicitly marked as synthetic and must only be used to demonstrate feature engineering, model training and ranking—not as factual travel advice. Review counts, exact addresses, coordinates, opening hours, routes, journey durations and fares remain blank unless sourced.
-7. No fake visitor reviews are generated. A review template is provided for future consented or sourced reviews.
-8. Destination image manifest rows are created for all 1,000 destinations, but image files are not fabricated. Add genuine images with source URL, photographer, license, and attribution.
-9. FAQ entries are generated from existing destination CSV fields. They are dataset-derived information, not independent verification or visitor reviews.
+2. A directory listing does not prove that a business is currently open or accepting guests. Real-business rows use `listed_not_live_verified`.
+3. Where a real hotel or restaurant could not be identified for a destination, a named synthetic demo profile is generated so the academic recommender has enough varied records for training and demonstration. These names are fictional and must not be presented as real businesses.
+4. Synthetic demo profiles may contain generated price bands, facilities/cuisine labels and ratings. They are explicitly marked as synthetic and must only be used to demonstrate feature engineering, model training and ranking—not as factual travel advice. Review counts, exact addresses, coordinates, opening hours, routes, journey durations and fares remain blank unless sourced.
+5. No fake visitor reviews are generated. A review template is provided for future consented or sourced reviews.
+6. Destination image manifest rows are created for all 1,000 destinations, but image files are not fabricated. Add genuine images with source URL, photographer, license, and attribution.
+7. FAQ entries are generated from existing destination CSV fields. They are dataset-derived information, not independent verification or visitor reviews.
 
 ## Generated files
 
@@ -22,22 +22,56 @@ Run the builder to create:
 
 | File | Purpose |
 |---|---|
-| \`data/supporting/hotels.csv\` | Real directory-listed hotel leads plus clearly marked illustrative placeholders |
-| \`data/supporting/restaurants.csv\` | Real directory-listed restaurant leads plus clearly marked illustrative placeholders |
-| \`data/supporting/transportation.csv\` | Existing transport context linked to each destination; route facts intentionally blank |
-| \`data/supporting/destination_images.csv\` | One image-manifest row for each destination |
-| \`data/supporting/reviews_faq_knowledge_base.csv\` | Five destination FAQ entries per destination |
-| \`data/supporting/visitor_reviews_template.csv\` | Empty schema for genuine reviews; no fabricated review content |
+| `data/supporting/hotels.csv` | Real directory-listed hotel leads plus clearly marked illustrative placeholders |
+| `data/supporting/restaurants.csv` | Real directory-listed restaurant leads plus clearly marked illustrative placeholders |
+| `data/supporting/transportation.csv` | Existing transport context linked to each destination; route facts intentionally blank |
+| `data/supporting/destination_images.csv` | One image-manifest row for each destination |
+| `data/supporting/reviews_faq_knowledge_base.csv` | Five destination FAQ entries per destination |
+| `data/supporting/visitor_reviews_template.csv` | Empty schema for genuine reviews; no fabricated review content |
+| `data/supporting/destination_image_candidates.csv` | Wikimedia Commons search candidates awaiting manual relevance and license review |
 
-## Build
+## Build supporting datasets
 
 From the repository root:
 
-\`\`\`bash
+```bash
 python scripts/build_supporting_datasets.py
-\`\`\`
+```
 
-The script is idempotent: rerunning it rebuilds the CSV files from the current destination catalogue and the curated seed list.
+The script is idempotent: rerunning it rebuilds the CSV files from the current destination catalogue and the curated seed list. It also resets the image manifest to its initial missing-image state, so do not rerun it after manually curating image-manifest rows unless you have backed up those edits.
+
+## Destination image research workflow
+
+The image manifest deliberately starts with blank image paths and source metadata. The project does not generate fake destination photographs or automatically use unreviewed search results.
+
+Search Wikimedia Commons for the first 30 destinations:
+
+```bash
+python scripts/collect_destination_image_candidates.py
+```
+
+Search all 1,000 destinations (this makes many API requests):
+
+```bash
+python scripts/collect_destination_image_candidates.py --limit 0
+```
+
+Optional controls:
+
+```bash
+python scripts/collect_destination_image_candidates.py --limit 30 --candidates-per-destination 5
+```
+
+The script creates `data/supporting/destination_image_candidates.csv` containing Commons file page, image URL, license metadata, author/credit and description where available. It does **not** download, approve, or attach the images.
+
+Before using a candidate:
+1. Open its Commons file page and confirm the image actually depicts the named destination (not merely a similarly named place).
+2. Check the exact license and its reuse requirements on the file page. The script's license status is only a preliminary metadata filter, not legal approval.
+3. Record the required author/photographer credit and attribution.
+4. Only after manual review, copy the approved image URL, source URL, author, license and attribution into the matching row in `destination_images.csv`; set `image_status` to `collected` and `verification_status` to `manually_reviewed`.
+5. Download/store an image locally only when the license permits it, and record the relative `image_path`. Keep the original source page for attribution.
+
+Do not use an image with unclear rights, missing source metadata, or uncertain destination relevance. A Commons search result is a candidate, not a verified destination photo. Start with a small reviewed set for the app demo rather than attempting to collect 1,000 images at once.
 
 ## Initial real-business sources
 
@@ -56,11 +90,12 @@ These sources support the existence/listing of the named leads only. They do not
 
 ## Record status meanings
 
-- \`directory_listed_real_business\`: A named business found in a directory/source; current operation not confirmed.
-- \`illustrative_placeholder\`: Synthetic demonstration row; not a real-world business.
-- \`dataset_derived_not_independently_verified\`: FAQ generated from existing destination CSV fields.
-- \`missing_needs_real_image\`: Image has not yet been collected.
-- \`unverified_no_route_or_fare_claim\`: Existing free-text transport context only; no route or fare claim.
+- `directory_listed_real_business`: A named business found in a directory/source; current operation not confirmed.
+- `illustrative_placeholder`: Synthetic demonstration row; not a real-world business.
+- `dataset_derived_not_independently_verified`: FAQ generated from existing destination CSV fields.
+- `missing_needs_real_image`: Image has not yet been collected.
+- `needs_manual_relevance_review`: Image search candidate not yet approved for the destination.
+- `unverified_no_route_or_fare_claim`: Existing free-text transport context only; no route or fare claim.
 
 ## Important limitations
 
