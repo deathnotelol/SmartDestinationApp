@@ -6,15 +6,15 @@
 
 ## Design principles
 
-All supporting records are linked to the existing destination IDs. The supporting datasets are designed for the current 1,000-destination catalogue, not as unrelated national directories.
+The supporting datasets are designed for the current 1,000-destination catalogue, not as unrelated national directories. However, a real hotel or restaurant is associated with a town/area, not asserted to be beside one specific attraction.
 
 1. Prefer identifiable real businesses with a source URL where a directory listing is available.
 2. A directory listing does not prove that a business is currently open or accepting guests. Real-business rows use \`listed_not_live_verified\`.
-3. Where a real hotel or restaurant could not be identified for a destination, a clearly marked illustrative placeholder is generated. It is not a real business and must not be shown to users as one.
-4. Do not invent ratings, review counts, exact addresses, prices, coordinates, opening hours, routes, journey durations, or fares.
-5. No fake visitor reviews are generated. A review template is provided for future consented or sourced reviews.
-6. Destination image manifest rows are created for all 1,000 destinations, but image files are not fabricated. Add genuine images with source URL, photographer, license, and attribution.
-7. FAQ entries are generated from existing destination CSV fields. They are dataset-derived information, not independent verification or visitor reviews.
+5. Where a real hotel or restaurant could not be identified for a destination, a clearly marked illustrative placeholder is generated. It is not a real business and must not be shown to users as one.
+6. Do not invent ratings, review counts, exact addresses, prices, coordinates, opening hours, routes, journey durations, or fares.
+7. No fake visitor reviews are generated. A review template is provided for future consented or sourced reviews.
+8. Destination image manifest rows are created for all 1,000 destinations, but image files are not fabricated. Add genuine images with source URL, photographer, license, and attribution.
+9. FAQ entries are generated from existing destination CSV fields. They are dataset-derived information, not independent verification or visitor reviews.
 
 ## Generated files
 
@@ -64,4 +64,4 @@ These sources support the existence/listing of the named leads only. They do not
 
 ## Important limitations
 
-The first build intentionally does not create 1,000 fake real-world hotels or restaurants. It creates a destination-linked placeholder for coverage where no sourced business lead is available. Replace placeholders progressively with verified businesses, and keep the record type and provenance fields. Hotel and restaurant recommendation models should be trained or ranked only after enough real or explicitly illustrative records and trustworthy attributes have been collected.
+The first build intentionally does not create 1,000 fake real-world hotels or restaurants. It creates a destination-linked placeholder for coverage where no sourced business lead is available. Real directory leads are attached at town/area level and must not be interpreted as verified attraction-level proximity. Replace placeholders progressively with verified businesses, and keep the record type and provenance fields. Hotel and restaurant recommendation models should filter real leads from illustrative placeholders and clearly label the latter. Do not calculate proximity-based ranking until usable business coordinates or verified distance data are available.
