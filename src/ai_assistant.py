@@ -174,6 +174,10 @@ def _detect_category(df: pd.DataFrame, question: str) -> str:
         "Cultural": [
             "cultural", "culture", "ယဉ်ကျေးမှု",
         ],
+        "Entertainment": [
+            "family", "family-friendly", "children", "kids",
+            "မိသားစု", "ကလေး", "အပန်းဖြေ",
+        ],
     }
 
     for category, aliases in category_aliases.items():
@@ -430,14 +434,14 @@ def ask_about_destination(
     # Similar-destination intent must be checked before general information
     # intent because Myanmar questions may contain both "အကြောင်း" and
     # "တူညီတဲ့နေရာ" in the same sentence.
+    # Similarity mode is only for explicit comparison requests.
+    # Generic "recommend/find good places" requests must rank by intent,
+    # region, category, season and budget instead of using a stale anchor.
     similar_intent = _contains_any(q, [
         "similar", "similarity", "similar to", "like this",
-        "related places", "recommend", "recommendation", "suggest",
-        "best places", "travel ideas", "good places",
-        "alternative destinations", "places like",
+        "related places", "alternative destinations", "places like",
         "ဆင်တူ", "ဆင်တူတဲ့", "တူတဲ့နေရာ", "တူညီ",
-        "အလားတူ", "နဲ့တူ", "လိုမျိုး", "အကြံပြု",
-        "နောက်ထပ်နေရာ", "အကြံပေး", "ခရီးသွားချင်", "သွားလို့ကောင်း",
+        "အလားတူ", "နဲ့တူ", "လိုမျိုး",
     ])
 
     list_intent = _contains_any(q, [
@@ -483,10 +487,10 @@ def ask_about_destination(
     is_general_recommendation = _contains_any(
         q, general_recommendation_terms
     )
-    if (
+    if has_explicit_request_filters or is_general_recommendation:
+        selected_place = None
+    elif (
         selected_place is None
-        and not has_explicit_request_filters
-        and not is_general_recommendation
         and isinstance(place, dict)
         and place
     ):
