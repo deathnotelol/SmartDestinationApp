@@ -333,9 +333,11 @@ if st.session_state.editing_id is not None:
                     st.error("Destination Name နဲ့ Region / State လိုအပ်ပါသည်။")
                 else:
                     newly_saved = save_uploaded_images(e_add_imgs, e_name)
-                    final_imgs = list(imgs_to_keep) + newly_saved
+                    # Put newly uploaded photos first so the new image becomes
+                    # the primary thumbnail in both the admin table and app.
+                    final_imgs = newly_saved + list(imgs_to_keep)
 
-                    update_destination(
+                    updated = update_destination(
                         int(edit_rec["id"]),
                         {
                             "name": e_name,
@@ -377,9 +379,15 @@ if st.session_state.editing_id is not None:
                             "images": final_imgs,
                         },
                     )
-                    st.session_state.editing_id = None
-                    st.success(f"Updated #{edit_rec['id']} — {e_name.strip()} ({len(final_imgs)} photo(s))!")
-                    st.rerun()
+                    if updated:
+                        st.session_state.editing_id = None
+                        st.success(
+                            f"Updated #{edit_rec['id']} — {e_name.strip()} "
+                            f"({len(newly_saved)} new photo(s), {len(final_imgs)} total)!"
+                        )
+                        st.rerun()
+                    else:
+                        st.error("Destination update မအောင်မြင်ပါ။ Database record ကို ပြန်စစ်ပေးပါ။")
 
             if cancel_edit:
                 st.session_state.editing_id = None
