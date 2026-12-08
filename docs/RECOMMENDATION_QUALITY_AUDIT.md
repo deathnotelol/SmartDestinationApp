@@ -27,6 +27,11 @@ fall back to TF-IDF.
   pass the dataset's family-suitability flag.
 - Budget, region, and category: every returned row must match the requested
   value exactly.
+- Burmese lowest-cost + winter request: every returned row must satisfy both
+  the Low budget and winter suitability constraints.
+- Similar destinations to Inle Lake: the source must be excluded, results
+  must be non-empty and unique, and the returned destinations must remain in
+  the Nature category.
 - Winter: every returned row must pass the season/month suitability check.
 - Open-ended result diversity: no more than two results from one category and
   no repeated attraction-name family.
