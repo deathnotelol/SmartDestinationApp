@@ -60,16 +60,21 @@ def main():
     for row in candidates:
         target = {"attraction_type": row.get("attraction_type", ""), "category": row.get("category", "")}
         expected = type_terms(target)
-        searchable = words(row.get("commons_file_title", "") + " " + row.get("image_description", ""))
-        # A candidate counts as a type match when its title/description names
-        # the same kind of place. It need not name the exact attraction.
-        type_match = bool(expected & searchable)
+        # Use the Commons file title as the primary evidence. Descriptions can
+        # mention unrelated nearby attractions and caused false positives
+        # (for example, a prison photo whose description mentions a pagoda).
+        title_text = row.get("commons_file_title", "")
+        title_words = words(title_text)
+        description_words = words(row.get("image_description", ""))
+        type_match = bool(expected & title_words)
+        description_type_match = bool(expected & description_words)
         name_tokens = words(row.get("destination_name", ""))
-        name_score = len(name_tokens & searchable) / max(len(name_tokens), 1)
+        name_score = len(name_tokens & title_words) / max(len(name_tokens), 1)
         area_tokens = words(row.get("town_or_area", ""))
-        area_match = bool(area_tokens and area_tokens & searchable)
+        area_match = bool(area_tokens and area_tokens & title_words)
         row["destination_name_match_score"] = f"{name_score:.2f}"
         row["attraction_type_match"] = "1" if type_match else "0"
+        row["description_type_match"] = "1" if description_type_match else "0"
         row["town_or_area_text_match"] = "1" if area_match else "0"
         row["relevance_triage_status"] = (
             "type_and_area_match" if type_match and area_match else
@@ -78,11 +83,11 @@ def main():
             "no_match"
         )
         row["relevance_triage_reason"] = (
-            "Attraction type matches; exact landmark name is not required."
+            "Commons file title names the same attraction type; exact landmark name is not required."
             if type_match else
-            "Destination-name text match only; attraction type is not confirmed."
+            "Destination-name text appears in the file title; attraction type is not confirmed."
             if name_score >= 0.35 else
-            "No clear attraction-type or destination-name match."
+            "No clear attraction-type or destination-name match in the file title."
         )
         row["approved_for_app"] = "0"
         audited.append(row)
