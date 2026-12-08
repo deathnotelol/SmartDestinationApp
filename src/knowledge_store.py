@@ -60,6 +60,7 @@ def save_web_evidence(
     New evidence always starts as unverified. Returns its row ID, or None if
     required fields are missing or the destination ID is not in the catalogue.
     """
+    init_knowledge_store(db_path)
     destination_id = str(destination_id or "").strip()
     value = str(result.get("content", "") or "").strip()
     source_url = str(result.get("url", "") or "").strip()
