@@ -1,0 +1,288 @@
+"""
+Repeatable smoke audit for destination recommendation quality.
+
+This is a structural/relevance sanity check, not a substitute for human
+relevance judgments. It verifies hard filters, ranking order, duplicate
+suppression, and category diversity using the current destination catalogue.
+"""
+
+import argparse
+import json
+import sys
+from collections import Counter
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+import pandas as pd
+
+from src.recommender import (
+    _destination_diversity_key,
+    _family_friendly_mask,
+    _season_suitability_mask,
+    rank_destinations,
+)
+
+DATA_PATH = ROOT_DIR / "data" / "myanmar_1000_tourist_destinations_enriched.csv"
+REPORT_DIR = ROOT_DIR / "reports"
+
+
+def first_column(frame, names):
+    for name in names:
+        if name in frame.columns:
+            return name
+    return None
+
+
+def clean(value):
+    if pd.isna(value):
+        return ""
+    return str(value).strip()
+
+
+def most_common_value(frame, columns, excluded=()):
+    column = first_column(frame, columns)
+    if not column:
+        return None
+    values = frame[column].map(clean)
+    values = values[values.ne("")]
+    values = values[~values.str.casefold().isin(
+        {str(item).casefold() for item in excluded}
+    )]
+    if values.empty:
+        return None
+    return values.value_counts().index[0]
+
+
+def result_ids(results):
+    column = first_column(
+        results,
+        ["source_destination_id", "destination_id"],
+    )
+    return results[column].map(clean).tolist() if column else []
+
+
+def summarize_case(name, results, checks, notes=""):
+    passed = all(checks.values()) if checks else False
+    print(f"\n[{ 'PASS' if passed else 'FAIL' }] {name}")
+    for check, value in checks.items():
+        print(f"  {'OK' if value else 'FAIL'} - {check}")
+    if notes:
+        print(f"  {notes}")
+
+    rows = []
+    for rank, (_, row) in enumerate(results.iterrows(), start=1):
+        rows.append({
+            "test_case": name,
+            "rank": rank,
+            "destination_id": clean(
+                row.get("source_destination_id", row.get("destination_id", ""))
+            ),
+            "destination_name": clean(row.get("name", row.get("destination_name", ""))),
+            "category": clean(row.get("category", "")),
+            "region": clean(row.get("region", row.get("state_region", ""))),
+            "budget": clean(row.get("budget", row.get("budget_level", ""))),
+            "match_score": row.get("match_score", None),
+            "recommendation_method": clean(row.get("recommendation_method", "")),
+        })
+    return passed, rows
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Run recommendation filter and diversity smoke checks."
+    )
+    parser.add_argument("--k", type=int, default=5)
+    args = parser.parse_args()
+    if args.k < 1:
+        parser.error("--k must be at least 1")
+    if not DATA_PATH.exists():
+        raise FileNotFoundError(f"Dataset not found: {DATA_PATH}")
+
+    data = pd.read_csv(DATA_PATH)
+    if data.empty:
+        raise ValueError("Destination dataset is empty.")
+
+    print("=" * 68)
+    print("SMART DESTINATION — RECOMMENDATION QUALITY AUDIT")
+    print("=" * 68)
+    print(f"Dataset rows: {len(data)}")
+    print(f"Top K: {args.k}")
+
+    all_rows = []
+    outcomes = []
+
+    def run_case(name, **kwargs):
+        results = rank_destinations(df=data, top_n=args.k, **kwargs)
+        checks = {
+            "returns at least one result": not results.empty,
+            "does not exceed requested K": len(results) <= args.k,
+        }
+        if not results.empty and "match_score" in results:
+            scores = pd.to_numeric(results["match_score"], errors="coerce").fillna(0)
+            checks["scores are in descending order"] = scores.is_monotonic_decreasing
+            names = results.get("name", pd.Series("", index=results.index)).map(clean)
+            families = names.map(_destination_diversity_key)
+            checks["no repeated attraction-name family"] = not families.duplicated().any()
+            categories = results.get("category", pd.Series("", index=results.index)).map(clean)
+            counts = Counter(value.casefold() or "unknown" for value in categories)
+            checks["no category exceeds two results"] = max(counts.values(), default=0) <= 2
+        passed, rows = summarize_case(name, results, checks)
+        outcomes.append((name, passed))
+        all_rows.extend(rows)
+        return results
+
+    # Generic open-ended requests should remain diverse across categories.
+    family_en = run_case(
+        "English family-friendly query",
+        keyword="family friendly places for children and parents",
+        family_friendly=True,
+    )
+    if not family_en.empty:
+        family_ok = _family_friendly_mask(family_en).all()
+        # Update the displayed outcome with the strict family suitability check.
+        print(f"  {'OK' if family_ok else 'FAIL'} - every result is family-friendly")
+        outcomes[-1] = (outcomes[-1][0], outcomes[-1][1] and bool(family_ok))
+
+    family_my = run_case(
+        "Myanmar family-friendly query",
+        keyword="ကလေးများနဲ့ မိသားစုအပန်းဖြေဖို့ သင့်တော်တဲ့နေရာများ",
+        family_friendly=True,
+    )
+    if not family_my.empty:
+        family_ok = _family_friendly_mask(family_my).all()
+        print(f"  {'OK' if family_ok else 'FAIL'} - every result is family-friendly")
+        outcomes[-1] = (outcomes[-1][0], outcomes[-1][1] and bool(family_ok))
+
+    budget_value = most_common_value(data, ["budget", "budget_level"], excluded=("All",))
+    if budget_value:
+        budget_results = run_case(
+            f"Budget filter: {budget_value}",
+            keyword=f"{budget_value} budget destinations",
+            budget=budget_value,
+        )
+        if not budget_results.empty:
+            ok = budget_results["budget"].map(clean).str.casefold().eq(
+                budget_value.casefold()
+            ).all()
+            print(f"  {'OK' if ok else 'FAIL'} - every result matches the budget")
+            outcomes[-1] = (outcomes[-1][0], outcomes[-1][1] and bool(ok))
+
+    region_value = most_common_value(data, ["region", "state_region"], excluded=("All",))
+    if region_value:
+        region_results = run_case(
+            f"Region filter: {region_value}",
+            keyword=f"places to visit in {region_value}",
+            region=region_value,
+        )
+        if not region_results.empty:
+            region_col = first_column(region_results, ["region", "state_region"])
+            ok = region_results[region_col].map(clean).str.casefold().eq(
+                region_value.casefold()
+            ).all()
+            print(f"  {'OK' if ok else 'FAIL'} - every result matches the region")
+            outcomes[-1] = (outcomes[-1][0], outcomes[-1][1] and bool(ok))
+
+    category_value = most_common_value(data, ["category"], excluded=("All",))
+    if category_value:
+        category_results = run_case(
+            f"Category filter: {category_value}",
+            keyword=f"{category_value} attractions",
+            category=category_value,
+        )
+        if not category_results.empty:
+            ok = category_results["category"].map(clean).str.casefold().eq(
+                category_value.casefold()
+            ).all()
+            print(f"  {'OK' if ok else 'FAIL'} - every result matches the category")
+            outcomes[-1] = (outcomes[-1][0], outcomes[-1][1] and bool(ok))
+
+    winter_results = run_case(
+        "Winter suitability filter",
+        keyword="winter travel destinations",
+        season="Winter",
+    )
+    if not winter_results.empty:
+        ok = _season_suitability_mask(winter_results, "Winter").all()
+        print(f"  {'OK' if ok else 'FAIL'} - every result is winter-suitable")
+        outcomes[-1] = (outcomes[-1][0], outcomes[-1][1] and bool(ok))
+
+    # Similar-destination mode should exclude its source and keep unique results.
+    name_column = first_column(data, ["destination_name", "name"])
+    id_column = first_column(data, ["destination_id", "source_destination_id"])
+    if name_column and id_column:
+        valid = data[
+            data[name_column].notna()
+            & data[id_column].notna()
+            & data[name_column].astype(str).str.strip().ne("")
+        ]
+        if not valid.empty:
+            anchor = valid.iloc[0]
+            anchor_name = clean(anchor[name_column])
+            anchor_id = clean(anchor[id_column])
+            similar = rank_destinations(
+                df=data,
+                keyword=anchor_name,
+                top_n=args.k,
+            )
+            ids = result_ids(similar)
+            names = similar.get("name", pd.Series("", index=similar.index)).map(clean)
+            families = names.map(_destination_diversity_key)
+            checks = {
+                "returns at least one result": not similar.empty,
+                "source destination is excluded": anchor_id not in ids,
+                "no repeated attraction-name family": not families.duplicated().any(),
+                "does not exceed requested K": len(similar) <= args.k,
+            }
+            passed, rows = summarize_case(
+                f"Similar destinations: {anchor_name}",
+                similar,
+                checks,
+                "Category diversity cap is intentionally disabled for similarity mode.",
+            )
+            outcomes.append((f"Similar destinations: {anchor_name}", passed))
+            all_rows.extend(rows)
+
+    REPORT_DIR.mkdir(parents=True, exist_ok=True)
+    report_path = REPORT_DIR / "recommendation_quality_audit.csv"
+    pd.DataFrame(all_rows).to_csv(report_path, index=False)
+
+    passed_count = sum(1 for _, passed in outcomes if passed)
+    failed_count = len(outcomes) - passed_count
+    summary = {
+        "dataset_rows": int(len(data)),
+        "top_k": int(args.k),
+        "passed_cases": passed_count,
+        "failed_cases": failed_count,
+        "cases": [
+            {"name": name, "status": "PASS" if passed else "FAIL"}
+            for name, passed in outcomes
+        ],
+        "report_csv": str(report_path.relative_to(ROOT_DIR)),
+        "limitations": [
+            "This audit checks hard-filter correctness and ranking structure, not human-judged semantic relevance.",
+            "Burmese and English results should be reviewed by a person before claiming equivalent relevance.",
+            "The dataset does not contain observed user clicks or travel-preference ground truth.",
+        ],
+    }
+    summary_path = REPORT_DIR / "recommendation_quality_audit.json"
+    summary_path.write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+    print("\n" + "=" * 68)
+    print(f"Passed: {passed_count}")
+    print(f"Failed: {failed_count}")
+    print(f"CSV report: {report_path}")
+    print(f"JSON summary: {summary_path}")
+    print("=" * 68)
+
+    if failed_count:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()
