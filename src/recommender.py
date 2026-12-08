@@ -149,6 +149,7 @@ def _normalize_destination_columns(df: pd.DataFrame) -> pd.DataFrame:
         "travel_style_tags": ["travel_style_tags"],
         "hotel_name": ["hotel_name"],
         "estimated_cost_tier": ["estimated_cost_tier"],
+        "family_friendly_estimate": ["family_friendly_estimate"],
     }
 
     for target, source_columns in aliases.items():
@@ -184,6 +185,7 @@ def build_combined_text(df: pd.DataFrame) -> pd.Series:
     season = _clean_text_series(working["season"])
     activities = _clean_text_series(working["activity_tags"])
     travel_style = _clean_text_series(working["travel_style_tags"])
+    family_friendly = _clean_text_series(working["family_friendly_estimate"])
     tags = _clean_text_series(working["tags"])
     name = _clean_text_series(working["name"])
     description = _clean_text_series(working["description"])
@@ -198,6 +200,7 @@ def build_combined_text(df: pd.DataFrame) -> pd.Series:
         + (attraction + " ") * 3
         + (landscape + " ") * 3
         + (combined_activities + " ") * 2
+        + (family_friendly + " ") * 2
         + (region + " ") * 2
         + budget + " "
         + season + " "
@@ -461,6 +464,67 @@ def _select_diverse_recommendations(
 
 
 # ---------------------------------------------------------
+# SEASON / FAMILY SUITABILITY FILTERS
+# ---------------------------------------------------------
+
+def _season_suitability_mask(df: pd.DataFrame, requested_season: str) -> pd.Series:
+    """Match season labels and month ranges in the enriched destination data."""
+    season = str(requested_season or "").strip().casefold()
+    if not season or season == "all":
+        return pd.Series(True, index=df.index)
+
+    month_groups = {
+        "winter": ["november", "december", "january", "february"],
+        "summer": ["march", "april", "may"],
+        "rainy": ["june", "july", "august", "september", "october"],
+    }
+    month_names = month_groups.get(season, [])
+    text_columns = [
+        column for column in ("season", "best_season", "ideal_months")
+        if column in df.columns
+    ]
+    if not text_columns:
+        return pd.Series(False, index=df.index)
+
+    combined = pd.Series("", index=df.index, dtype="object")
+    for column in text_columns:
+        combined = combined + " " + _clean_text_series(df[column]).str.casefold()
+
+    label_match = combined.str.contains(
+        rf"\b{re.escape(season)}\b|year.round|all.season",
+        regex=True,
+        na=False,
+    )
+    month_match = pd.Series(False, index=df.index)
+    for month in month_names:
+        month_match = month_match | combined.str.contains(
+            rf"\b{month}\b", regex=True, na=False
+        )
+    return label_match | month_match
+
+
+def _family_friendly_mask(df: pd.DataFrame) -> pd.Series:
+    """Keep destinations explicitly described as suitable for families/children."""
+    if "family_friendly_estimate" not in df.columns:
+        return pd.Series(False, index=df.index)
+
+    values = _clean_text_series(
+        df["family_friendly_estimate"]
+    ).str.casefold()
+    positive = values.str.contains(
+        r"family|families|child|all ages|kid",
+        regex=True,
+        na=False,
+    )
+    negative = values.str.contains(
+        r"not family|unsuitable|not suitable|adults only",
+        regex=True,
+        na=False,
+    )
+    return positive & ~negative
+
+
+# ---------------------------------------------------------
 # MAIN RECOMMENDATION FUNCTION
 # ---------------------------------------------------------
 
@@ -472,6 +536,7 @@ def rank_destinations(
     season: str = "All",
     keyword: str = "",
     top_n: Optional[int] = None,
+    family_friendly: bool = False,
     db_path: str = DB_PATH,
 ) -> pd.DataFrame:
     """
@@ -513,12 +578,13 @@ def rank_destinations(
             ].copy()
 
     if season and str(season).casefold() != "all":
-        if "season" not in working.columns:
-            return working.iloc[0:0].copy()
-        season_values = _clean_text_series(working["season"]).str.casefold()
-        requested_season = str(season).strip().casefold()
         working = working[
-            (season_values == requested_season) | (season_values == "all")
+            _season_suitability_mask(working, season)
+        ].copy()
+
+    if family_friendly:
+        working = working[
+            _family_friendly_mask(working)
         ].copy()
 
     if working.empty:
@@ -538,6 +604,7 @@ def rank_destinations(
         "landscape_type": "",
         "activity_tags": "",
         "travel_style_tags": "",
+        "family_friendly_estimate": "",
         "rating": np.nan,
         "est_cost_mmk": np.nan,
         "recommended_days": np.nan,
