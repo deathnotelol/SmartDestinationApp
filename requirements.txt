@@ -4,3 +4,5 @@ numpy
 scikit-learn
 scipy
 joblib
+folium
+streamlit-folium
