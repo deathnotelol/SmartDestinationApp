@@ -746,9 +746,21 @@ def rank_destinations(
     if base_df is None or base_df.empty:
         return pd.DataFrame() if base_df is None else base_df
 
-    working = _normalize_destination_columns(
+    # Build the semantic catalogue before applying user filters. This keeps
+    # the sentence-transformer corpus stable across different queries, so
+    # changing family/budget/season filters does not trigger a new 1,000-row
+    # embedding pass for every filtered subset.
+    catalogue = _normalize_destination_columns(
         base_df
     ).reset_index(drop=True)
+    catalogue["_corpus"] = build_combined_text(catalogue)
+    catalogue_id_col = (
+        "source_destination_id"
+        if "source_destination_id" in catalogue.columns
+        else "destination_id"
+    )
+
+    working = catalogue.copy()
 
     # Explicit user filters are constraints, not merely ranking bonuses.
     # "All" values remain eligible for season because the dataset may mark a
@@ -908,11 +920,24 @@ def rank_destinations(
     # optional Sentence Transformers package/model is available.
     # Keep TF-IDF as a lexical signal and a safe fallback.
     if not query_destination_id:
-        semantic_scores = calculate_semantic_scores(
-            working,
+        # Encode the full catalogue once, then select scores for the
+        # filtered candidates by stable destination ID. The cached corpus
+        # therefore remains identical across different user filters.
+        semantic_scores_all = calculate_semantic_scores(
+            catalogue,
             keyword.strip() if keyword and keyword.strip() else query_str,
         )
-        if semantic_scores is not None:
+        if semantic_scores_all is not None and catalogue_id_col in working.columns:
+            semantic_lookup = dict(zip(
+                _clean_text_series(catalogue[catalogue_id_col]),
+                semantic_scores_all,
+            ))
+            semantic_scores = (
+                _clean_text_series(working[catalogue_id_col])
+                .map(semantic_lookup)
+                .fillna(0.0)
+                .to_numpy(dtype=np.float32)
+            )
             similarity_scores = (
                 0.70 * semantic_scores
                 + 0.30 * tfidf_scores
