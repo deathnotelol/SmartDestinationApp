@@ -314,23 +314,30 @@ def find_query_destination(
 # SIMILARITY CALCULATIONS
 # ---------------------------------------------------------
 
+@lru_cache(maxsize=8)
+def _build_tfidf_index(corpus: tuple):
+    """Cache the fitted TF-IDF vectorizer and sparse catalogue matrix."""
+    vectorizer = TfidfVectorizer(
+        stop_words="english",
+        max_features=15000,
+        ngram_range=(1, 2),
+        sublinear_tf=True,
+    )
+    matrix = vectorizer.fit_transform(list(corpus))
+    return vectorizer, matrix
+
+
 def calculate_tfidf_scores(
     working: pd.DataFrame,
     query_str: str,
 ) -> np.ndarray:
-    """TF-IDF cosine similarity ကိုတွက်ချက်သည်."""
+    """TF-IDF cosine similarity with a cached catalogue index."""
     if not query_str or not query_str.strip():
         return np.zeros(len(working), dtype=np.float32)
 
     try:
-        vectorizer = TfidfVectorizer(
-            stop_words="english",
-            max_features=15000,
-            ngram_range=(1, 2),
-            sublinear_tf=True,
-        )
-
-        matrix = vectorizer.fit_transform(working["_corpus"])
+        corpus = tuple(_clean_text_series(working["_corpus"]).tolist())
+        vectorizer, matrix = _build_tfidf_index(corpus)
         query_vector = vectorizer.transform([query_str])
 
         if query_vector.nnz == 0:
@@ -369,7 +376,7 @@ def _load_semantic_model():
         return None
 
 
-@lru_cache(maxsize=1)
+@lru_cache(maxsize=8)
 def _encode_semantic_corpus(corpus: tuple):
     """Cache multilingual destination vectors for the current catalogue."""
     model = _load_semantic_model()
