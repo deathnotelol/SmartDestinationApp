@@ -460,7 +460,7 @@ def calculate_semantic_scores(
         _profile_log("semantic cosine scoring", score_started)
         return scores
     except Exception as exc:
-        _profile_log("semantic scoring failed", time.perf_counter())
+        print("[Recommendation timing] semantic scoring failed; see the error below.", flush=True)
         print(f"Semantic query encoding failed; using TF-IDF: {exc}")
         return None
 
@@ -1013,8 +1013,6 @@ def rank_destinations(
 
             recommendation_method = "Autoencoder + TF-IDF (80/20)"
 
-    if profile_enabled:
-        _profile_log("ranking preparation total", total_started)
     working["similarity_score"] = similarity_scores
     working["recommendation_method"] = recommendation_method
 
@@ -1141,4 +1139,7 @@ def rank_destinations(
             max_per_category=None if query_destination_id else 2,
         )
 
-    return ranked.reset_index(drop=True)
+    result = ranked.reset_index(drop=True)
+    if profile_enabled:
+        _profile_log("recommendation total", total_started)
+    return result
