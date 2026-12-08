@@ -1,3 +1,4 @@
+import hashlib
 import os
 import re
 import time
@@ -22,6 +23,22 @@ EMBEDDINGS_PATH = os.path.join(
 DESTINATION_IDS_PATH = os.path.join(
     BASE_DIR, "data", "processed", "destination_ids.csv"
 )
+
+SEMANTIC_CACHE_PATH = os.path.join(
+    BASE_DIR, "data", "processed", "semantic_destination_embeddings.npz"
+)
+
+
+def _semantic_corpus_fingerprint(corpus: tuple) -> str:
+    payload = "\\0".join(corpus).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def _semantic_model_name() -> str:
+    return os.getenv(
+        "SMARTDESTINATION_SEMANTIC_MODEL",
+        "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    )
 
 
 def _profile_log(stage: str, started_at: float) -> None:
@@ -377,11 +394,7 @@ def _load_semantic_model():
     try:
         from sentence_transformers import SentenceTransformer
 
-        model_name = os.getenv(
-            "SMARTDESTINATION_SEMANTIC_MODEL",
-            "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
-        )
-        model = SentenceTransformer(model_name, device="cpu")
+        model = SentenceTransformer(_semantic_model_name(), device="cpu")
         _profile_log("semantic model load (cache miss)", started_at)
         return model
     except Exception as exc:
@@ -398,6 +411,38 @@ def _encode_semantic_corpus(corpus: tuple):
         return None
 
     started_at = time.perf_counter()
+    fingerprint = _semantic_corpus_fingerprint(corpus)
+    model_name = _semantic_model_name()
+
+    # Reuse a precomputed catalogue embedding artifact when its source text
+    # and model match exactly. This avoids the 1,000-row cold-start encode.
+    if os.path.exists(SEMANTIC_CACHE_PATH):
+        try:
+            with np.load(SEMANTIC_CACHE_PATH, allow_pickle=False) as cached:
+                cached_fingerprint = str(cached["corpus_fingerprint"].item())
+                cached_model_name = str(cached["model_name"].item())
+                cached_vectors = np.asarray(
+                    cached["embeddings"], dtype=np.float32
+                )
+            if (
+                cached_fingerprint == fingerprint
+                and cached_model_name == model_name
+                and cached_vectors.ndim == 2
+                and cached_vectors.shape[0] == len(corpus)
+                and np.isfinite(cached_vectors).all()
+            ):
+                _profile_log(
+                    f"semantic catalogue disk cache load ({len(corpus)} destinations)",
+                    started_at,
+                )
+                return cached_vectors
+            print(
+                "Semantic embedding cache is stale or incompatible; "
+                "rebuilding it.", flush=True
+            )
+        except Exception as exc:
+            print(f"Could not read semantic embedding cache: {exc}", flush=True)
+
     try:
         vectors = model.encode(
             list(corpus),
@@ -407,8 +452,18 @@ def _encode_semantic_corpus(corpus: tuple):
             normalize_embeddings=True,
         )
         result = np.asarray(vectors, dtype=np.float32)
+        os.makedirs(os.path.dirname(SEMANTIC_CACHE_PATH), exist_ok=True)
+        temporary_path = SEMANTIC_CACHE_PATH + ".tmp"
+        with open(temporary_path, "wb") as cache_file:
+            np.savez_compressed(
+                cache_file,
+                corpus_fingerprint=np.asarray(fingerprint),
+                model_name=np.asarray(model_name),
+                embeddings=result,
+            )
+        os.replace(temporary_path, SEMANTIC_CACHE_PATH)
         _profile_log(
-            f"semantic catalogue encode ({len(corpus)} destinations; cache miss)",
+            f"semantic catalogue encode + disk cache save ({len(corpus)} destinations)",
             started_at,
         )
         return result
