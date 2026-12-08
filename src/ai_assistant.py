@@ -474,9 +474,22 @@ def ask_about_destination(
 
     mentioned_place = _find_destination(df, normalized_q)
 
-    selected_place = mentioned_place if mentioned_place else (
-        place if isinstance(place, dict) and place else None
+    # Do not let a previously selected destination override a new
+    # free-form request that clearly describes region/category/budget/season.
+    # Use the chat's selected place only for an actual destination lookup or
+    # an otherwise context-dependent follow-up such as "show similar places".
+    has_explicit_request_filters = (
+        region != "All" or category != "All"
+        or budget != "All" or season != "All"
     )
+    selected_place = mentioned_place
+    if (
+        selected_place is None
+        and not has_explicit_request_filters
+        and isinstance(place, dict)
+        and place
+    ):
+        selected_place = place
 
     region = _detect_region(df, normalized_q)
     category = _detect_category(df, normalized_q)
