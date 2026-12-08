@@ -496,6 +496,34 @@ def rank_destinations(
         base_df
     ).reset_index(drop=True)
 
+    # Explicit user filters are constraints, not merely ranking bonuses.
+    # "All" values remain eligible for season because the dataset may mark a
+    # destination as suitable year-round.
+    for column, selected_value in (
+        ("region", region),
+        ("category", category),
+        ("budget", budget),
+    ):
+        if selected_value and str(selected_value).casefold() != "all":
+            if column not in working.columns:
+                return working.iloc[0:0].copy()
+            working = working[
+                _clean_text_series(working[column]).str.casefold()
+                == str(selected_value).strip().casefold()
+            ].copy()
+
+    if season and str(season).casefold() != "all":
+        if "season" not in working.columns:
+            return working.iloc[0:0].copy()
+        season_values = _clean_text_series(working["season"]).str.casefold()
+        requested_season = str(season).strip().casefold()
+        working = working[
+            (season_values == requested_season) | (season_values == "all")
+        ].copy()
+
+    if working.empty:
+        return working
+
     # လိုအပ်သော legacy columns များကိုသာ default ထားသည်။
     required_defaults = {
         "name": "",
