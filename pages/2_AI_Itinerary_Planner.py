@@ -504,9 +504,11 @@ if itinerary_result and itinerary_result.get("total_places", 0) > 0:
                         st.write(description)
 
     st.caption(
-        "Daily feasibility uses an illustrative maximum of 10 total hours, 6 travel hours "
-        "and 250 estimated road-km per day. Return travel to the starting city is included "
-        "in the final day. Actual routes, fares and schedules may differ."
+        "Daily local sightseeing feasibility uses an illustrative maximum of 10 total hours, "
+        "6 local travel hours and 250 estimated local road-km per day. Long intercity transfer "
+        "legs are included in estimated transport cost but excluded from local sightseeing "
+        "time/distance limits. Return transfer cost to the starting city is included on the "
+        "final day. Actual routes, fares and schedules may differ."
     )
 
 # Keep the requested regional cost comparison at the bottom of the itinerary output.
