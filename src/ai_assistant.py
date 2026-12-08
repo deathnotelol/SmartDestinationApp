@@ -344,12 +344,17 @@ def _format_recommendations(
 
     results = results.copy()
 
-    if "similarity_score" in results.columns:
-        results["similarity_score"] = pd.to_numeric(
-            results["similarity_score"], errors="coerce"
+    ranking_column = (
+        "match_score" if "match_score" in results.columns
+        else "similarity_score" if "similarity_score" in results.columns
+        else None
+    )
+    if ranking_column:
+        results[ranking_column] = pd.to_numeric(
+            results[ranking_column], errors="coerce"
         ).fillna(0)
         results = results.sort_values(
-            "similarity_score", ascending=False, kind="stable"
+            ranking_column, ascending=False, kind="stable"
         )
 
     lines = [intro, ""]
@@ -442,11 +447,12 @@ def ask_about_destination(
     # "တူညီတဲ့နေရာ" in the same sentence.
     similar_intent = _contains_any(q, [
         "similar", "similarity", "similar to", "like this",
-        "related places", "recommend", "recommendation",
+        "related places", "recommend", "recommendation", "suggest",
+        "best places", "travel ideas", "good places",
         "alternative destinations", "places like",
         "ဆင်တူ", "ဆင်တူတဲ့", "တူတဲ့နေရာ", "တူညီ",
         "အလားတူ", "နဲ့တူ", "လိုမျိုး", "အကြံပြု",
-        "နောက်ထပ်နေရာ",
+        "နောက်ထပ်နေရာ", "အကြံပေး", "ခရီးသွားချင်", "သွားလို့ကောင်း",
     ])
 
     list_intent = _contains_any(q, [
@@ -488,7 +494,7 @@ def ask_about_destination(
             results = rank_destinations(
                 df=df,
                 keyword=destination_name,
-                region=region,
+                region=region if region.casefold() in q else "All",
                 category=category,
                 budget=budget,
                 season=season,
