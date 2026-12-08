@@ -144,7 +144,7 @@ with st.sidebar:
     st.divider()
     st.markdown("### 🗄️ Storage Info")
     st.caption(f"DB: `{os.path.basename(DB_PATH)}`")
-    st.caption("Images: `data/images/`")
+    st.caption("Images: local `data/images/` + persistent GitHub repository storage")
     if st.button("🔄 Refresh Data", use_container_width=True):
         st.rerun()
 
@@ -174,6 +174,7 @@ with st.expander("➕ Add New Destination", expanded=st.session_state.editing_id
         uploaded_imgs = c11.file_uploader(
             "Upload Photos (1 or more)",
             type=["jpg", "jpeg", "png", "webp"],
+            help="Each photo is committed to GitHub data/images/ and remains available after app refresh. Maximum 8 MB per photo.",
             accept_multiple_files=True,
         )
 
@@ -270,6 +271,7 @@ if st.session_state.editing_id is not None:
             e_add_imgs = ec11.file_uploader(
                 "Add New Photos (shown first)",
                 type=["jpg", "jpeg", "png", "webp"],
+                help="New photos are committed to GitHub data/images/ and remain available after app refresh. Maximum 8 MB per photo.",
                 accept_multiple_files=True,
                 key="edit_img_up",
             )
