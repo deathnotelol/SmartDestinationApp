@@ -833,6 +833,7 @@ def rank_destinations(
     top_n: Optional[int] = None,
     family_friendly: bool = False,
     db_path: str = DB_PATH,
+    knowledge_context: str = "",
 ) -> pd.DataFrame:
     """
     Autoencoder + TF-IDF Hybrid Recommendation.
@@ -1022,10 +1023,14 @@ def rank_destinations(
 
     # For destination-to-destination recommendation, use the full
     # destination profile as the TF-IDF query instead of only its name.
-    tfidf_query = (
-        query_profile_text
-        if query_profile_text
-        else query_str
+    # Reuse previously saved, reviewed web evidence as an additional
+    # descriptive signal for destination-to-destination matching. Only the
+    # caller supplies verified/probable evidence; raw unverified text is not
+    # used to alter ranking.
+    query_base = query_profile_text if query_profile_text else query_str
+    evidence_context = str(knowledge_context or "").strip()
+    tfidf_query = " ".join(
+        part for part in (query_base, evidence_context) if part
     )
 
     stage_started = time.perf_counter()
