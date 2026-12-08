@@ -364,10 +364,16 @@ if itinerary_options:
                     f"{option.get('total_places', 0)} places · "
                     f"{option.get('planned_days', itinerary_days)} days"
                 )
-                if option.get("budget_sufficient", True):
+                option_total = int(option.get("estimated_total_mmk") or 0)
+                option_fits_budget = (
+                    int(max_budget) <= 0 or option_total <= int(max_budget)
+                )
+                if option_fits_budget:
                     st.caption("Within budget" if int(max_budget) > 0 else "Budget not limited")
                 else:
-                    st.caption(f"Over budget by {option.get('budget_shortfall_mmk', 0):,.0f} MMK")
+                    st.caption(
+                        f"Over budget by {option_total - int(max_budget):,.0f} MMK"
+                    )
 
     option_labels = [
         f"Option {i + 1} · {item.get('destination_region', 'Region')} · "
@@ -420,16 +426,30 @@ if itinerary_result and itinerary_result.get("total_places", 0) > 0:
     metric3.metric("Estimated total", f"{estimated_total:,.0f} MMK")
 
     remaining = itinerary_result.get("remaining_budget_mmk")
-    if not itinerary_result.get("budget_sufficient", True) and itinerary_result.get("budget_shortfall_mmk", 0) > 0:
-        metric4.metric("Additional budget", f"{itinerary_result['budget_shortfall_mmk']:,.0f} MMK")
+    actual_budget_shortfall = max(0, int(estimated_total) - int(max_budget)) if int(max_budget) > 0 else 0
+    actual_budget_fits = int(max_budget) <= 0 or int(estimated_total) <= int(max_budget)
+    if not actual_budget_fits:
+        metric4.metric("Additional budget", f"{actual_budget_shortfall:,.0f} MMK")
     else:
-        metric4.metric("Budget remaining", f"{remaining:,.0f} MMK" if remaining is not None else "No limit")
+        actual_remaining = int(max_budget) - int(estimated_total) if int(max_budget) > 0 else None
+        metric4.metric(
+            "Budget remaining",
+            f"{actual_remaining:,.0f} MMK" if actual_remaining is not None else "No limit"
+        )
 
-    if not itinerary_result.get("budget_sufficient", True):
+    if not actual_budget_fits:
         st.warning(
-            f"Your budget is below the estimated minimum for the full plan. "
-            f"Estimated minimum: {itinerary_result.get('minimum_budget_mmk', 0):,.0f} MMK; "
-            f"shortfall: {itinerary_result.get('budget_shortfall_mmk', 0):,.0f} MMK."
+            f"The selected itinerary exceeds your budget by {actual_budget_shortfall:,.0f} MMK. "
+            f"Estimated total: {int(estimated_total):,.0f} MMK; "
+            f"maximum budget: {int(max_budget):,.0f} MMK."
+        )
+    elif (
+        int(max_budget) > 0
+        and int(itinerary_result.get("minimum_budget_mmk") or 0) > int(max_budget)
+        and itinerary_result.get("total_places", 0) < itinerary_result.get("minimum_plan_places", 0)
+    ):
+        st.info(
+            "To stay within budget, the planner selected fewer destinations than the full preferred plan."
         )
 
     st.markdown("#### 💰 Cost Breakdown")
