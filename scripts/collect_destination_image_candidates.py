@@ -26,9 +26,9 @@ USER_AGENT = "SmartDestinationAppAcademicImageResearch/1.0 (educational project)
 MAX_RETRIES = 4
 
 def clean_html(value: str) -> str:
-    value = re.sub(r"<br\\s*/?>", " ", value or "", flags=re.IGNORECASE)
+    value = re.sub(r"<br\s*/?>", " ", value or "", flags=re.IGNORECASE)
     value = re.sub(r"<[^>]+>", " ", value)
-    return re.sub(r"\\s+", " ", html.unescape(value)).strip()
+    return re.sub(r"\s+", " ", html.unescape(value)).strip()
 
 def preliminary_license_status(license_name: str) -> str:
     normalized = re.sub(r"[^a-z0-9]+", " ", str(license_name).casefold()).strip()
@@ -187,7 +187,7 @@ def main():
         writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(unique)
-    print("\\nIMAGE SEARCH COMPLETE")
+    print("\nIMAGE SEARCH COMPLETE")
     print(f"Destinations searched: {len(destinations)}")
     print(f"New candidates: {len(rows)}")
     print(f"Total candidate rows: {len(unique)}")
