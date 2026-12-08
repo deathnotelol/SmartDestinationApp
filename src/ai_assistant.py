@@ -92,23 +92,8 @@ def _find_destination(
         _, best_index = max(candidates)
         return df.loc[best_index].to_dict()
 
-    # Allow a short destination reference such as "Bagan" to match
-    # a longer canonical dataset name such as "Bagan Archaeological Zone".
-    # Only match the first name token to avoid matching every place whose
-    # description or location happens to contain the same word.
-    query_tokens = set(re.findall(r"[a-z0-9]+", q))
-    token_candidates = []
-
-    for index, name in names.items():
-        name = name.strip()
-        name_tokens = re.findall(r"[a-z0-9]+", name.lower())
-
-        if name_tokens and name_tokens[0] in query_tokens:
-            token_candidates.append((len(name), index))
-
-    if token_candidates:
-        _, best_index = min(token_candidates)
-        return df.loc[best_index].to_dict()
+    # Do not infer a destination from a single shared token such as
+    # "Shan" in "Shan State"; that is a region constraint, not a place name.
 
     return None
 
