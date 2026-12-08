@@ -341,23 +341,18 @@ if st.session_state.editing_id is not None:
                     st.error("Destination Name နဲ့ Region / State လိုအပ်ပါသည်။")
                 else:
                     try:
-                        if e_add_imgs:
-                            destination_key = str(
-                                edit_rec.get("source_destination_id") or f"CUSTOM-{edit_rec['id']}"
-                            )
-                            final_imgs, storage_note = save_uploaded_images(
-                                e_add_imgs,
-                                e_name,
-                                destination_key,
-                                e_region,
-                                e_town,
-                                existing_images=list(imgs_to_keep),
-                            )
-                            newly_saved_count = len(e_add_imgs)
-                        else:
-                            final_imgs = list(imgs_to_keep)
-                            newly_saved_count = 0
-                            storage_note = "No new photos uploaded."
+                        destination_key = str(
+                            edit_rec.get("source_destination_id") or f"CUSTOM-{edit_rec['id']}"
+                        )
+                        final_imgs, storage_note = save_uploaded_images(
+                            e_add_imgs,
+                            e_name,
+                            destination_key,
+                            e_region,
+                            e_town,
+                            existing_images=list(imgs_to_keep),
+                        )
+                        newly_saved_count = len(e_add_imgs or [])
 
                     except Exception as error:
                         st.error(f"Could not persist uploaded photos: {error}")
