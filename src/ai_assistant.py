@@ -7,7 +7,6 @@ import pandas as pd
 from src.database import get_all_destinations
 from src.recommender import rank_destinations
 from src.language_mapping import normalize_query_to_english
-from src.knowledge_store import get_destination_knowledge
 
 # ---------------------------------------------------------
 # LANGUAGE / INTENT HELPERS
@@ -363,7 +362,14 @@ def _format_recommendations(
         region = row.get("region", "N/A")
         category = row.get("category", "N/A")
         budget = row.get("budget", "N/A")
-        score = float(row.get("match_score", row.get("similarity_score", 0)) or 0)
+        landscape = _get_value(row.to_dict(), "landscape_type", default="")
+        activities = _get_value(row.to_dict(), "activity_tags", "travel_style_tags", default="")
+        season = _get_value(row.to_dict(), "best_season", "season", default="")
+        reasons = [
+            str(value) for value in (landscape, activities)
+            if value and str(value) != "N/A"
+        ]
+        reason_text = "; ".join(reasons[:2])
 
         if language == "my":
             lines.append(
@@ -371,7 +377,8 @@ def _format_recommendations(
                 f"- **တိုင်းဒေသကြီး / ပြည်နယ်:** {region}\n"
                 f"- **အမျိုးအစား:** {category}\n"
                 f"- **ခရီးစရိတ်အဆင့်:** {budget}\n"
-                f"- **AI အဆင့်သတ်မှတ်ရမှတ်:** {score:.3f}\n"
+                f"- **ခရီးသွားပုံစံ / လှုပ်ရှားမှု:** {reason_text or 'အချက်အလက်မရှိသေးပါ'}\n"
+                f"- **သင့်တော်သောရာသီ:** {season}\n"
             )
         else:
             lines.append(
@@ -379,7 +386,8 @@ def _format_recommendations(
                 f"- **Region:** {region}\n"
                 f"- **Category:** {category}\n"
                 f"- **Budget:** {budget}\n"
-                f"- **AI ranking score:** {score:.3f}\n"
+                f"- **Travel features:** {reason_text or 'Not available'}\n"
+                f"- **Best season:** {season}\n"
             )
 
     if language == "my":
@@ -416,101 +424,6 @@ def _get_recommendation_method(
         if not methods.empty:
             return methods.iloc[0]
     return default
-
-
-def _saved_destination_evidence(place: Dict) -> Tuple[str, List[Dict]]:
-    """Load saved evidence and retrieve it on demand when this destination has none."""
-    destination_id = str(place.get("source_destination_id", "") or "").strip()
-    destination_name = str(
-        place.get("name") or place.get("destination_name") or ""
-    ).strip()
-    if not destination_id:
-        return "", []
-
-    try:
-        rows = get_destination_knowledge(
-            destination_id, include_unverified=True, limit=5
-        )
-
-        # Streamlit Cloud has its own database copy. If no evidence exists
-        # there yet, retrieve a small set on the first destination question,
-        # save it, and reuse it on later questions without searching again.
-        if not rows and destination_name:
-            from src.web_retrieval import search_web
-            from src.knowledge_store import (
-                save_web_evidence,
-                refresh_evidence_confidence,
-            )
-
-            query = (
-                f"{destination_name} Myanmar travel attractions activities "
-                "visitor information"
-            )
-            search_result = search_web(query, max_results=3)
-            if search_result.get("ok"):
-                for item in search_result.get("results", []):
-                    save_web_evidence(
-                        destination_id=destination_id,
-                        result=item,
-                        search_query=query,
-                    )
-                refresh_evidence_confidence(destination_id)
-                rows = get_destination_knowledge(
-                    destination_id, include_unverified=True, limit=5
-                )
-    except Exception as exc:
-        # Web retrieval is optional: the local catalogue assistant must keep
-        # responding even if the hosted app cannot reach the search provider.
-        print(f"Destination web knowledge unavailable: {exc}")
-        rows = []
-
-    visible_rows = [
-        row for row in rows
-        if str(row.get("verification_status", "")).lower() in {
-            "verified", "probable", "unverified"
-        }
-    ]
-    ranking_rows = [
-        row for row in visible_rows
-        if str(row.get("verification_status", "")).lower() in {
-            "verified", "probable"
-        }
-    ]
-    context = " ".join(
-        str(row.get("value", "") or "")[:1200]
-        for row in ranking_rows[:3]
-    )
-    return context[:3500], visible_rows
-
-
-def _append_evidence_sources(
-    answer: str,
-    evidence_rows: List[Dict],
-    language: str = "en",
-) -> str:
-    """Append transparent source links without presenting evidence as verified fact."""
-    if not evidence_rows:
-        return answer
-    heading = (
-        "\n\n**သိမ်းဆည်းထားသော Web Sources (ပြန်လည်စစ်ဆေးရန်)**\n"
-        if language == "my"
-        else "\n\n**Previously saved web sources (review status shown)**\n"
-    )
-    lines = []
-    for row in evidence_rows[:5]:
-        title = str(row.get("source_title", "") or "Web source").replace("[", "(").replace("]", ")")
-        url = str(row.get("source_url", "") or "").strip()
-        status = str(row.get("verification_status", "unverified") or "unverified")
-        if url.startswith(("https://", "http://")):
-            lines.append(f"- [{title}]({url}) — {status}")
-    if not lines:
-        return answer
-    note = (
-        "\n*မှတ်ချက် — Web source များသည် အလိုအလျောက် အတည်ပြုပြီးသား မဟုတ်ပါ။*"
-        if language == "my"
-        else "\n*Note: Stored web sources are references, not automatically verified facts.*"
-    )
-    return answer + heading + "\n".join(lines) + note
 
 
 # ---------------------------------------------------------
@@ -638,7 +551,6 @@ def ask_about_destination(
             if not destination_name:
                 destination_name = "the selected destination"
 
-            knowledge_context, evidence_rows = _saved_destination_evidence(selected_place)
             results = rank_destinations(
                 df=df,
                 keyword=destination_name,
@@ -648,7 +560,6 @@ def ask_about_destination(
                 season=season,
                 family_friendly=family_intent,
                 top_n=5,
-                knowledge_context=knowledge_context,
             )
 
             if language == "my":
@@ -663,7 +574,6 @@ def ask_about_destination(
                 )
 
             answer = _format_recommendations(results, intro, language)
-            answer = _append_evidence_sources(answer, evidence_rows, language)
             return (
                 answer,
                 f"AI Recommendation Model ({_get_recommendation_method(results, 'Autoencoder + TF-IDF / TF-IDF fallback')})",
@@ -777,9 +687,7 @@ def ask_about_destination(
     # 4. Default selected destination information.
     if selected_place:
         answer = _format_destination(selected_place, language)
-        _, evidence_rows = _saved_destination_evidence(selected_place)
-        answer = _append_evidence_sources(answer, evidence_rows, language)
-        return answer, "SQLite + Saved Web Knowledge"
+        return answer, "SQLite Destination Dataset"
 
     # 5. General travel-query fallback: use the complete query as a TF-IDF
     # signal so open-ended travel requests still receive model-ranked results.
