@@ -18,6 +18,7 @@ if str(ROOT_DIR) not in sys.path:
 
 import pandas as pd
 
+from src.database import get_all_destinations
 from src.recommender import (
     _destination_diversity_key,
     _family_friendly_mask,
@@ -25,7 +26,6 @@ from src.recommender import (
     rank_destinations,
 )
 
-DATA_PATH = ROOT_DIR / "data" / "myanmar_1000_tourist_destinations_enriched.csv"
 REPORT_DIR = ROOT_DIR / "reports"
 
 
@@ -98,12 +98,14 @@ def main():
     args = parser.parse_args()
     if args.k < 1:
         parser.error("--k must be at least 1")
-    if not DATA_PATH.exists():
-        raise FileNotFoundError(f"Dataset not found: {DATA_PATH}")
-
-    data = pd.read_csv(DATA_PATH)
-    if data.empty:
-        raise ValueError("Destination dataset is empty.")
+    # Use the same SQLite-backed catalogue as the Streamlit app and the
+    # semantic-cache builder. Reading the CSV here would produce a different
+    # corpus fingerprint and overwrite the app's precomputed embedding cache.
+    data = get_all_destinations()
+    if data is None or data.empty:
+        raise ValueError(
+            "Destination database is empty. Import the current CSV dataset first."
+        )
 
     print("=" * 68)
     print("SMART DESTINATION — RECOMMENDATION QUALITY AUDIT")
