@@ -13,7 +13,7 @@ import streamlit as st
 from streamlit_folium import st_folium
 import streamlit.components.v1 as components
 from src.ai_assistant import ask_about_destination
-from src.recommender import rank_destinations
+from src.recommender import rank_destinations, _load_semantic_model
 from src.itinerary import generate_itinerary_options
 
 # =========================================================
@@ -38,6 +38,15 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded",
 )
+
+# Load the optional semantic model during app startup instead of on the
+# user's first recommendation request. The precomputed catalogue vectors
+# are loaded separately from data/processed/semantic_destination_embeddings.npz.
+if os.getenv("SMARTDESTINATION_PRELOAD_SEMANTIC_MODEL", "1").strip().lower() not in {
+    "0", "false", "no", "off"
+}:
+    with st.spinner("AI Recommendation Model ကို ပြင်ဆင်နေပါတယ်..."):
+        _load_semantic_model()
 
 # =========================================================
 # CUSTOM CSS
