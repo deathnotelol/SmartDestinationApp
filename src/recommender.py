@@ -212,6 +212,8 @@ def build_combined_text(df: pd.DataFrame) -> pd.Series:
     Destination feature များကို weighting ထည့်ပြီး TF-IDF corpus တည်ဆောက်သည်။
 
     Category, attraction type နှင့် landscape type ကို ပိုအလေးပေးသည်။
+    Experience, activity, visitor-fit နှင့် planning profiles ကိုလည်း
+    enriched CSV မှ ယူ၍ semantic / lexical matching တွင် အသုံးပြုသည်။
     Autoencoder embedding ကို ဤ function က မပြောင်းလဲပါ။
     """
     working = _normalize_destination_columns(df)
