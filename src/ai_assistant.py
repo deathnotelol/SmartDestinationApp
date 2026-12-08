@@ -472,6 +472,11 @@ def ask_about_destination(
         "ခရီးစဉ်", "ခရီးစီစဉ်", "ရက်တာ",
     ])
 
+    region = _detect_region(df, normalized_q)
+    category = _detect_category(df, normalized_q)
+    budget = _detect_budget(normalized_q)
+    season = _detect_season(normalized_q)
+
     mentioned_place = _find_destination(df, normalized_q)
 
     # Do not let a previously selected destination override a new
@@ -501,11 +506,6 @@ def ask_about_destination(
         and place
     ):
         selected_place = place
-
-    region = _detect_region(df, normalized_q)
-    category = _detect_category(df, normalized_q)
-    budget = _detect_budget(normalized_q)
-    season = _detect_season(normalized_q)
 
     # 1. Similar destination recommendation.
     # This branch intentionally takes priority over destination information.
