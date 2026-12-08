@@ -7,3 +7,4 @@ joblib
 folium
 streamlit-folium
 requests
+sentence-transformers>=3.0,<6
