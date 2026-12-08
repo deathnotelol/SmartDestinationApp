@@ -589,10 +589,16 @@ def _metadata_match_bonus(
     """
     bonus = np.zeros(len(working), dtype=np.float32)
 
+    # Similarity should reflect the actual travel experience, not just
+    # broad category labels. Landscape, attraction type and activities are
+    # therefore weighted more strongly than category alone.
     feature_weights = {
-        "category": 0.08,
-        "attraction_type": 0.08,
-        "landscape_type": 0.10,
+        "category": 0.05,
+        "attraction_type": 0.10,
+        "landscape_type": 0.14,
+        "activity_tags": 0.08,
+        "travel_style_tags": 0.05,
+        "indoor_outdoor": 0.04,
     }
 
     for column, weight in feature_weights.items():
@@ -1077,12 +1083,16 @@ def rank_destinations(
         )
 
         if autoencoder_scores is not None:
+            # For destination-to-destination comparisons, balance the
+            # learned representation with explicit profile-text overlap.
+            # This reduces unrelated destinations that share only a broad
+            # category while preserving the Autoencoder signal.
             similarity_scores = (
-                0.80 * autoencoder_scores
-                + 0.20 * tfidf_scores
+                0.65 * autoencoder_scores
+                + 0.35 * tfidf_scores
             )
 
-            recommendation_method = "Autoencoder + TF-IDF (80/20)"
+            recommendation_method = "Autoencoder + TF-IDF (65/35)"
 
     working["similarity_score"] = similarity_scores
     working["recommendation_method"] = recommendation_method
