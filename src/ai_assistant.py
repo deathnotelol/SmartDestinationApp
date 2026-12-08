@@ -364,7 +364,7 @@ def _format_recommendations(
         region = row.get("region", "N/A")
         category = row.get("category", "N/A")
         budget = row.get("budget", "N/A")
-        score = float(row.get("similarity_score", 0) or 0)
+        score = float(row.get("match_score", row.get("similarity_score", 0)) or 0)
 
         if language == "my":
             lines.append(
@@ -372,7 +372,7 @@ def _format_recommendations(
                 f"- **တိုင်းဒေသကြီး / ပြည်နယ်:** {region}\n"
                 f"- **အမျိုးအစား:** {category}\n"
                 f"- **ခရီးစရိတ်အဆင့်:** {budget}\n"
-                f"- **တူညီမှုရမှတ်:** {score:.3f}\n"
+                f"- **AI အဆင့်သတ်မှတ်ရမှတ်:** {score:.3f}\n"
             )
         else:
             lines.append(
@@ -380,7 +380,7 @@ def _format_recommendations(
                 f"- **Region:** {region}\n"
                 f"- **Category:** {category}\n"
                 f"- **Budget:** {budget}\n"
-                f"- **Similarity score:** {score:.3f}\n"
+                f"- **AI ranking score:** {score:.3f}\n"
             )
 
     if language == "my":
@@ -514,7 +514,7 @@ def ask_about_destination(
 
             return (
                 _format_recommendations(results, intro, language),
-                "Autoencoder + TF-IDF Recommendation",
+                "AI Recommendation Model (Autoencoder + TF-IDF hybrid or TF-IDF fallback)",
             )
 
         # A reference destination is optional. When users describe a travel
@@ -535,7 +535,7 @@ def ask_about_destination(
             intro = "Here are destinations ranked by how well they match your travel request."
         return (
             _format_recommendations(results, intro, language),
-            "AI Recommendation Model (Autoencoder + TF-IDF / TF-IDF fallback)",
+            "TF-IDF Content Recommendation Model",
         )
 
     # 2. Destination information.
@@ -604,7 +604,7 @@ def ask_about_destination(
 
         return (
             _format_recommendations(results, intro, language),
-            "SQLite + Recommendation Model",
+            "TF-IDF + Metadata Recommendation Model",
         )
 
     # 4. Default selected destination information.
