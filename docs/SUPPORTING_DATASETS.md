@@ -110,3 +110,22 @@ These sources support the existence/listing of the named leads only. They do not
 ## Important limitations
 
 The supporting catalogue intentionally combines a small number of directory-listed leads with one synthetic demo profile per destination. Synthetic names and profile features provide enough variety to demonstrate preprocessing, feature encoding, model training, scoring and recommendation ranking for the academic project. They are not real-world listings. Keep real and synthetic records distinguishable through `record_type`, `verification_status` and `notes`; show a clear Demo/Synthetic label in the app and presentation. Real directory leads are associated at town/area level and are not verified attraction-level proximity. Do not claim real distance or live availability because business coordinates and verified route data are not supplied.
+
+## Streamlit integration — hotel and restaurant recommendations
+
+The AI Itinerary Planner now includes **Stay & Dine Near Your Trip** after the itinerary section. It uses the selected destination's `town_or_area` and `state_region` to retrieve supporting records and ranks them with the existing TF-IDF/cosine-similarity models.
+
+- Hotel preferences can include price tier and facilities such as breakfast, Wi-Fi or a garden.
+- Restaurant preferences can include cuisine, local food, vegetarian options or café style.
+- Directory-listed records are shown separately from synthetic demonstration profiles.
+- Synthetic profiles are hidden in a collapsed section and explicitly labelled **not a real business**.
+- Directory-listed records include their source directory link where one is available. A listing is not proof of current operation, availability, or current prices.
+- Area matching is at town/locality level. It does not prove a business is beside a particular attraction.
+- Recommendation similarity is a ranking score, not a probability, business rating, or quality guarantee.
+
+The supporting model artifacts are loaded from `models/supporting_hotel_recommender.joblib` and `models/supporting_restaurant_recommender.joblib`. If these files are missing or the CSV catalogues have been rebuilt, retrain them from the repository root:
+
+```bash
+python ai_model/train_supporting_models.py
+```
+
