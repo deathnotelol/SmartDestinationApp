@@ -118,17 +118,16 @@ def _build_costed_plan(selected: pd.DataFrame, days: int, places_per_day: int, o
                 visit_hours = _visit_duration(row)
                 if not math.isfinite(leg_hours):
                     continue
-                if day_hours + leg_hours + visit_hours > DAILY_TRAVEL_LIMIT_HOURS:
+                # Long intercity legs are costed as transfers but are not
+                # treated as local sightseeing time within the day plan.
+                local_leg_hours = 0.0 if leg_km > MAX_DAILY_ROUTE_DISTANCE_KM else leg_hours
+                if day_hours + local_leg_hours + visit_hours > DAILY_TRAVEL_LIMIT_HOURS:
                     continue
                 score = _number(row.get("match_score"), 0)
                 # Balance AI relevance with proximity from the actual current city/location.
                 remaining_scores = [_number(item.get("match_score"), 0) for item in remaining]
                 max_score = max(remaining_scores, default=1.0) or 1.0
                 normalized_score = score / max_score
-                # Long intercity legs are transfer estimates, not local sightseeing
-                # movements. Keep them in the cost estimate but outside the daily
-                # local-route time/distance feasibility cap.
-                local_leg_hours = 0.0 if leg_km > MAX_DAILY_ROUTE_DISTANCE_KM else leg_hours
                 proximity_score = 1.0 / (1.0 + local_leg_hours / 2.0)
                 utility = (0.55 * normalized_score) + (0.45 * proximity_score)
                 feasible.append((utility, -local_leg_hours, row, point, leg_km, leg_hours, visit_hours))
