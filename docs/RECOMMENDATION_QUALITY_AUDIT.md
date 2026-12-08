@@ -13,8 +13,11 @@ python -m py_compile scripts/audit_recommendation_quality.py src/recommender.py
 python scripts/audit_recommendation_quality.py --k 5
 ```
 
-The script uses the current 1,000-destination CSV and the configured
-recommendation backend. If the optional multilingual Sentence Transformer is
+The script reads the SQLite destination catalogue through the same
+`get_all_destinations()` function used by the Streamlit app. This keeps the
+semantic corpus fingerprint aligned with the app and the semantic-cache
+builder; do not switch this audit to a direct CSV read unless the cache is
+isolated from the app's cache file. If the optional multilingual Sentence Transformer is
 installed and enabled, free-form cases use Semantic + TF-IDF; otherwise they
 fall back to TF-IDF.
 
