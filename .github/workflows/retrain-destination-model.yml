@@ -1,0 +1,91 @@
+name: Rebuild destination recommendation model
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "data/myanmar_1000_tourist_destinations_enriched.csv"
+      - "src/preprocessing.py"
+      - "src/recommender.py"
+      - "ai_model/train.py"
+      - "ai_model/predict.py"
+      - "ai_model/evaluate.py"
+      - "requirements.txt"
+      - ".github/workflows/retrain-destination-model.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: destination-model-rebuild
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install CPU PyTorch
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Install project requirements
+        run: python -m pip install -r requirements.txt
+
+      - name: Validate enriched dataset
+        run: |
+          python - <<'PY'
+          import pandas as pd
+          path = "data/myanmar_1000_tourist_destinations_enriched.csv"
+          df = pd.read_csv(path)
+          required = [
+              "destination_id", "destination_name", "experience_profile",
+              "activity_details", "visitor_fit", "planning_guidance",
+              "recommendation_text",
+          ]
+          missing = [name for name in required if name not in df.columns]
+          if missing:
+              raise SystemExit(f"Missing required columns: {missing}")
+          if len(df) != 1000:
+              raise SystemExit(f"Expected 1000 destinations, found {len(df)}")
+          if df["destination_id"].duplicated().any():
+              raise SystemExit("Duplicate destination IDs detected")
+          for name in required[2:]:
+              if df[name].fillna("").astype(str).str.strip().eq("").any():
+                  raise SystemExit(f"Blank enriched values found in {name}")
+          print(f"Dataset validated: {len(df)} destinations, {len(df.columns)} columns")
+          PY
+
+      - name: Build model features
+        run: python src/preprocessing.py
+
+      - name: Train autoencoder
+        run: python ai_model/train.py
+
+      - name: Generate destination embeddings
+        run: python ai_model/predict.py
+
+      - name: Evaluate recommendation embeddings
+        run: python ai_model/evaluate.py --destination "Inle Lake" --top_k 5
+
+      - name: Commit rebuilt model artifacts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/processed/destination_features.npz data/processed/destination_ids.csv data/processed/preprocessing_metadata.json data/processed/destination_embeddings.npy models/destination_preprocessor.joblib models/feature_names.json models/destination_autoencoder.pth models/autoencoder_info.json
+          if git diff --cached --quiet; then
+            echo "No model artifact changes to commit."
+          else
+            git commit -m "Rebuild destination recommendation model from enriched catalogue"
+            git push
+          fi
