@@ -15,7 +15,7 @@ A candidate is eligible for automatic shortlisting only when all of these checks
 - image URL, source landing page, license name, and license URL are present; and
 - preliminary license metadata status is `candidate_license_check_passed`.
 
-This filter deliberately leaves broad township/region matches, weak text matches, video files, SVGs, and location-conflict candidates out of the app manifest. It is better to show no image than an image of the wrong place. The three known-bad destination exclusions remain in place.
+This filter deliberately leaves broad township/region matches, weak text matches, video files, SVGs, and location-conflict candidates out of the app manifest. It is better to show no image than an image of the wrong place. The known-bad exclusions include MM007, MM010, MM029, MM187, MM272, MM326 and MM794. These are excluded because their candidate titles/descriptions identify a different subject or landmark.
 
 Passing these checks is still **not visual verification or legal approval**. Selected rows are marked `strong_text_match_visual_check_still_required`. Open each source page and inspect the actual image and license conditions before public redistribution.
 
