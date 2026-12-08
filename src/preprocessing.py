@@ -74,6 +74,11 @@ TEXT_COLUMNS = [
     "food_options_nearby",
     "photo_opportunities",
     "nearby_destination_group",
+    "experience_profile",
+    "activity_details",
+    "visitor_fit",
+    "planning_guidance",
+    "recommendation_text",
 ]
 
 # These fields must never be used as model inputs.
