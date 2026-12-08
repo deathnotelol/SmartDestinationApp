@@ -2,6 +2,7 @@
 from pathlib import Path
 import math
 import re
+import csv
 import sqlite3
 
 import pandas as pd
@@ -15,6 +16,7 @@ CSV_PATH = (
 )
 
 DB_PATH = BASE_DIR / "database" / "travel_project.db"
+IMAGE_MANIFEST_PATH = BASE_DIR / "data" / "supporting" / "destination_images.csv"
 
 # CSV column များအတွက် SQLite data types
 COLUMN_TYPES = {
@@ -125,6 +127,22 @@ def migrate_database(conn):
 
     conn.commit()
 
+def load_image_manifest():
+    """Read selected image URLs by source destination ID."""
+    if not IMAGE_MANIFEST_PATH.exists():
+        return {}
+
+    with IMAGE_MANIFEST_PATH.open("r", encoding="utf-8-sig", newline="") as file:
+        rows = csv.DictReader(file)
+        return {
+            str(row.get("destination_id", "")).strip():
+                str(row.get("image_path", "")).strip()
+            for row in rows
+            if str(row.get("destination_id", "")).strip()
+            and str(row.get("image_path", "")).strip().startswith(("http://", "https://"))
+        }
+
+
 def import_dataset():
     print("=" * 60)
     print("SMART DESTINATION - CSV DATABASE IMPORT")
@@ -137,6 +155,8 @@ def import_dataset():
         raise FileNotFoundError(f"Database not found: {DB_PATH}")
 
     df = pd.read_csv(CSV_PATH)
+    image_manifest = load_image_manifest()
+    print("Selected destination image URLs loaded:", len(image_manifest))
 
     if "destination_id" not in df.columns:
         raise ValueError("CSV is missing destination_id column.")
@@ -213,7 +233,7 @@ def import_dataset():
                         else 4.5
                     ),
                     "description": str(row["description"]).strip(),
-                    "image_path": "",
+                    "image_path": image_manifest.get(source_id, ""),
                 })
 
                 columns = list(record.keys())
@@ -233,7 +253,13 @@ def import_dataset():
                 ]
 
                 update_clause = ", ".join(
-                    f'"{column}" = excluded."{column}"'
+                    (
+                        '"image_path" = CASE '
+                        "WHEN COALESCE(destinations.image_path, '') = '' "
+                        'THEN excluded.image_path ELSE destinations.image_path END'
+                    )
+                    if column == "image_path"
+                    else f'"{column}" = excluded."{column}"'
                     for column in update_columns
                 )
 
