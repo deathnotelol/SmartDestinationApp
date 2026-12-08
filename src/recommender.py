@@ -589,25 +589,58 @@ def _destination_diversity_key(name: str) -> str:
 def _select_diverse_recommendations(
     ranked: pd.DataFrame,
     top_n: Optional[int],
+    max_per_category: Optional[int] = None,
 ) -> pd.DataFrame:
-    """Keep the highest-ranked item from each repeated attraction family."""
+    """
+    Avoid repeated attraction names and, for open-ended requests, prevent
+    one category from occupying most of the short recommendation list.
+    Similar-destination searches can leave max_per_category unset because
+    category consistency is part of what makes those results similar.
+    """
     if ranked is None or ranked.empty or not top_n or top_n <= 0:
         return ranked
 
     selected_indices = []
     seen_families = set()
+    category_counts = {}
 
+    # First pass: preserve ranking order while applying diversity limits.
     for index, row in ranked.iterrows():
         family = _destination_diversity_key(row.get("name", ""))
+        category = str(row.get("category", "") or "").strip().casefold()
+        category = category or "unknown"
 
         if family in seen_families:
             continue
 
+        if (
+            max_per_category is not None
+            and category_counts.get(category, 0) >= max_per_category
+        ):
+            continue
+
         seen_families.add(family)
+        category_counts[category] = category_counts.get(category, 0) + 1
         selected_indices.append(index)
 
         if len(selected_indices) >= top_n:
             break
+
+    # If strict diversity limits leave too few results, fill remaining slots
+    # with the next-highest-ranked unique attractions rather than returning
+    # an unnecessarily short list.
+    if len(selected_indices) < top_n:
+        selected_set = set(selected_indices)
+        for index, row in ranked.iterrows():
+            if index in selected_set:
+                continue
+            family = _destination_diversity_key(row.get("name", ""))
+            if family in seen_families:
+                continue
+            seen_families.add(family)
+            selected_indices.append(index)
+            if len(selected_indices) >= top_n:
+                break
 
     return ranked.loc[selected_indices].copy()
 
@@ -1017,6 +1050,12 @@ def rank_destinations(
     )
 
     if top_n is not None and top_n > 0:
-        ranked = _select_diverse_recommendations(ranked, top_n)
+        # Keep open-ended recommendations varied across categories.
+        # For a named destination comparison, retain category consistency.
+        ranked = _select_diverse_recommendations(
+            ranked,
+            top_n,
+            max_per_category=None if query_destination_id else 2,
+        )
 
     return ranked.reset_index(drop=True)
