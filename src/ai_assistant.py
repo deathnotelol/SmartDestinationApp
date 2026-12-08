@@ -386,6 +386,28 @@ def _format_recommendations(
     return "\n".join(lines)
 
 
+def _get_recommendation_method(
+    results: pd.DataFrame,
+    default: str = "TF-IDF",
+) -> str:
+    """Return the method actually used by the ranking function."""
+    if (
+        results is not None
+        and not results.empty
+        and "recommendation_method" in results.columns
+    ):
+        methods = (
+            results["recommendation_method"]
+            .dropna()
+            .astype(str)
+            .str.strip()
+        )
+        methods = methods[methods != ""]
+        if not methods.empty:
+            return methods.iloc[0]
+    return default
+
+
 # ---------------------------------------------------------
 # MAIN ASSISTANT
 # ---------------------------------------------------------
@@ -535,7 +557,7 @@ def ask_about_destination(
 
             return (
                 _format_recommendations(results, intro, language),
-                "AI Recommendation Model (Autoencoder + TF-IDF hybrid or TF-IDF fallback)",
+                f"AI Recommendation Model ({_get_recommendation_method(results, 'Autoencoder + TF-IDF / TF-IDF fallback')})",
             )
 
         # A reference destination is optional. When users describe a travel
@@ -557,7 +579,7 @@ def ask_about_destination(
             intro = "Here are destinations ranked by how well they match your travel request."
         return (
             _format_recommendations(results, intro, language),
-            "Multilingual Semantic + TF-IDF (optional) / TF-IDF fallback",
+            f"AI Recommendation Model ({_get_recommendation_method(results)})",
         )
 
     # 2. Destination information.
@@ -638,7 +660,7 @@ def ask_about_destination(
 
         return (
             _format_recommendations(results, intro, language),
-            "Semantic + TF-IDF + Metadata (optional semantic model; TF-IDF fallback)",
+            f"{_get_recommendation_method(results)} + Metadata Recommendation Model",
         )
 
     # 4. Default selected destination information.
@@ -666,5 +688,5 @@ def ask_about_destination(
         intro = "The AI recommendation model ranked these destinations against your travel question."
     return (
         _format_recommendations(results, intro, language),
-        "AI Recommendation Model (Autoencoder + TF-IDF for similar-place search; semantic + TF-IDF for free-form search when enabled)",
+        f"AI Recommendation Model ({_get_recommendation_method(results)})",
     )
