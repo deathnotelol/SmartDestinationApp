@@ -27,14 +27,14 @@ def rank(row):
     except ValueError: name=0
     type_match=val(row,"attraction_type_match")=="1"
     area_match=val(row,"town_or_area_text_match")=="1"
-    # Strong preference for matching category, then locality, then exact name.
-    return (int(type_match), int(area_match), name)
+    # Exact destination-name match first; otherwise same attraction type and area.
+    return (name, int(type_match), int(area_match))
 
 def eligible(row):
     title=val(row,"commons_file_title")
     ext=Path(title.split(":",1)[-1]).suffix.casefold()
     return (
-        val(row,"attraction_type_match")=="1"
+        (val(row,"attraction_type_match")=="1" or float(val(row,"destination_name_match_score") or 0) >= 0.35)
         and ext in {".jpg",".jpeg",".png",".webp"}
         and bool(val(row,"image_url")) and bool(val(row,"file_page_url"))
         and bool(val(row,"license")) and bool(val(row,"license_url"))
