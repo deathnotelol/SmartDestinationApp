@@ -310,7 +310,7 @@ def main():
             outcomes.append(("Similar destinations: Inle Lake", inle_passed))
             all_rows.extend(inle_report_rows)
         else:
-            print("\\n[SKIP] Similar destinations: Inle Lake (not found in database)")
+            print("\n[SKIP] Similar destinations: Inle Lake (not found in database)")
 
         valid = data[
             data[name_column].notna()
