@@ -69,6 +69,29 @@ def search_queries(destination: dict[str, str]) -> list[tuple[str, str]]:
 
 def commons_search(destination: dict[str, str], candidates_per_destination: int):
     last_error = None
+    fallback_results = []
+    attraction_type = (destination.get("attraction_type") or "").casefold()
+    type_groups = {
+        "pagoda": {"pagoda", "paya", "zedi", "stupa"},
+        "temple": {"temple", "buddha", "shrine"},
+        "beach": {"beach", "coast", "coastal", "seaside", "shore"},
+        "lake": {"lake", "lakeside", "reservoir"},
+        "waterfall": {"waterfall", "waterfalls", "falls", "cascade"},
+        "mountain": {"mountain", "mount", "peak", "hill"},
+        "island": {"island", "islands"},
+        "market": {"market", "bazaar"},
+        "museum": {"museum", "gallery"},
+        "palace": {"palace", "fort", "castle"},
+        "monastery": {"monastery", "monastic", "abbey"},
+        "park": {"park", "garden", "gardens"},
+        "cave": {"cave", "cavern"},
+        "river": {"river", "riverside"},
+        "bridge": {"bridge", "bridges"},
+    }
+    expected = set(re.findall(r"[a-z]+", attraction_type))
+    for key, synonyms in type_groups.items():
+        if key in expected or synonyms & expected:
+            expected.update(synonyms)
     for query, mode in search_queries(destination):
         params = {
             "action": "query", "format": "json", "generator": "search",
@@ -136,8 +159,14 @@ def commons_search(destination: dict[str, str], candidates_per_destination: int)
                 "approved_for_app": "0",
             })
         if results:
-            return results
-    return []
+            if not fallback_results:
+                fallback_results = results
+            if not expected or any(
+                expected & set(re.findall(r"[a-z]+", (r["commons_file_title"] + " " + r["image_description"]).casefold()))
+                for r in results
+            ):
+                return results
+    return fallback_results
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
