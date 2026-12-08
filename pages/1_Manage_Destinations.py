@@ -198,21 +198,25 @@ with st.expander("➕ Add New Destination", expanded=st.session_state.editing_id
                     "description": description,
                     "images": [],
                 })
-                try:
-                    img_paths, storage_note = save_uploaded_images(
-                        uploaded_imgs, name, f"CUSTOM-{new_id}", region
-                    )
-                    update_destination(int(new_id), {"images": img_paths})
-                    st.success(
-                        f"Added '{name.strip()}' (ID: {new_id}) with "
-                        f"{len(img_paths)} photo(s). {storage_note}"
-                    )
+                if uploaded_imgs:
+                    try:
+                        img_paths, storage_note = save_uploaded_images(
+                            uploaded_imgs, name, f"CUSTOM-{new_id}", region
+                        )
+                        update_destination(int(new_id), {"images": img_paths})
+                        st.success(
+                            f"Added '{name.strip()}' (ID: {new_id}) with "
+                            f"{len(img_paths)} photo(s). {storage_note}"
+                        )
+                        st.rerun()
+                    except Exception as error:
+                        st.error(
+                            f"Destination was created, but image persistence failed: {error}. "
+                            "Configure GitHub storage and upload the photos again from Edit."
+                        )
+                else:
+                    st.success(f"Added '{name.strip()}' (ID: {new_id}) without photos.")
                     st.rerun()
-                except Exception as error:
-                    st.error(
-                        f"Destination was created, but image persistence failed: {error}. "
-                        "Configure GitHub storage and upload the photos again from Edit."
-                    )
 
 st.divider()
 
@@ -344,14 +348,18 @@ if st.session_state.editing_id is not None:
                         destination_key = str(
                             edit_rec.get("source_destination_id") or f"CUSTOM-{edit_rec['id']}"
                         )
-                        final_imgs, storage_note = save_uploaded_images(
-                            e_add_imgs,
-                            e_name,
-                            destination_key,
-                            e_region,
-                            e_town,
-                            existing_images=list(imgs_to_keep),
-                        )
+                        if e_add_imgs or list(imgs_to_keep) != existing_imgs:
+                            final_imgs, storage_note = save_uploaded_images(
+                                e_add_imgs,
+                                e_name,
+                                destination_key,
+                                e_region,
+                                e_town,
+                                existing_images=list(imgs_to_keep),
+                            )
+                        else:
+                            final_imgs = list(imgs_to_keep)
+                            storage_note = "Existing photos unchanged."
                         newly_saved_count = len(e_add_imgs or [])
 
                     except Exception as error:
