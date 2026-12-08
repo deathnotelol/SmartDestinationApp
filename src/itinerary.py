@@ -110,7 +110,15 @@ def _build_costed_plan(selected: pd.DataFrame, days: int, places_per_day: int, o
         day_visit_hours = 0.0
         day_distance = 0.0
 
-        while remaining and len(group) < places_per_day:
+        # Spread a smaller selected set across the requested days instead
+        # of filling the first days and leaving later days empty.
+        days_left = max(1, days - day_index)
+        daily_place_limit = min(
+            places_per_day,
+            max(1, math.ceil(len(remaining) / days_left)),
+        )
+
+        while remaining and len(group) < daily_place_limit:
             feasible = []
             for row in remaining:
                 point = _coordinates(row)
