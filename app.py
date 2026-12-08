@@ -1147,7 +1147,8 @@ with map_col:
 
         map_df = pd.DataFrame()
 
-    # Folium + OpenStreetMap basemap (no Google API key or billing required).
+    # Esri World Street Map basemap; OpenStreetMap is available as a fallback layer.
+    # Neither basemap requires a Google Maps API key or billing account.
     if not map_df.empty:
         center_lat = float(map_df["latitude"].mean())
         center_lon = float(map_df["longitude"].mean())
@@ -1157,10 +1158,30 @@ with map_col:
     destination_map = folium.Map(
         location=[center_lat, center_lon],
         zoom_start=6 if not map_df.empty else 5,
-        tiles="OpenStreetMap",
+        tiles=None,
         control_scale=True,
         prefer_canvas=True,
     )
+
+    folium.TileLayer(
+        tiles=(
+            "https://server.arcgisonline.com/ArcGIS/rest/services/"
+            "World_Street_Map/MapServer/tile/{z}/{y}/{x}"
+        ),
+        attr="Tiles © Esri — Sources: Esri, HERE, Garmin, USGS, EPA, NPS",
+        name="Esri World Street Map",
+        overlay=False,
+        control=True,
+        show=True,
+    ).add_to(destination_map)
+
+    folium.TileLayer(
+        tiles="OpenStreetMap",
+        name="OpenStreetMap (fallback)",
+        overlay=False,
+        control=True,
+        show=False,
+    ).add_to(destination_map)
 
     map_points = []
     if not map_df.empty:
@@ -1169,18 +1190,29 @@ with map_col:
             longitude = float(row["longitude"])
             name = safe_value(row.get("name"), "Destination")
             region = get_region(row)
+            google_maps_url = (
+                "https://www.google.com/maps/search/?api=1"
+                f"&query={latitude:.6f}%2C{longitude:.6f}"
+            )
+            popup_html = (
+                f"<b>{html.escape(name)}</b><br>"
+                f"{html.escape(region)}<br><br>"
+                f'<a href="{google_maps_url}" target="_blank" '
+                'rel="noopener noreferrer">Open in Google Maps</a>'
+            )
 
             folium.Marker(
                 location=[latitude, longitude],
                 tooltip=name,
-                popup=folium.Popup(
-                    f"<b>{html.escape(name)}</b><br>{html.escape(region)}",
-                    max_width=260,
-                ),
+                popup=folium.Popup(popup_html, max_width=280),
                 icon=folium.Icon(color="green", icon="map-marker", prefix="fa"),
             ).add_to(destination_map)
 
-            map_points.append({"name": name, "region": region})
+            map_points.append({
+                "name": name,
+                "region": region,
+                "google_maps_url": google_maps_url,
+            })
 
         if len(map_df) > 1:
             bounds = [
@@ -1195,21 +1227,30 @@ with map_col:
             ]
             destination_map.zoom_start = 8
 
+    folium.LayerControl(collapsed=True).add_to(destination_map)
+
     st_folium(
         destination_map,
         height=480,
         use_container_width=True,
         returned_objects=[],
-        key="destination_points_map",
+        key="destination_points_map_esri",
     )
 
     if map_points:
         st.markdown("**📌 Destination Points**")
         for index, point in enumerate(map_points):
-            st.caption(f"{index + 1}. 📍 {point['name']} — {point['region']}")
+            safe_name = html.escape(point["name"])
+            safe_region = html.escape(point["region"])
+            google_url = html.escape(point["google_maps_url"], quote=True)
+            st.markdown(
+                f'{index + 1}. 📍 **{safe_name}** — {safe_region} '
+                f'· [Open in Google Maps]({google_url})'
+            )
         st.caption(
             "မှတ်ချက် - Marker များသည် Dataset ထဲမှ ခန့်မှန်းတည်နေရာများဖြစ်ပြီး "
-            "Route မျဉ်း မပါဝင်ပါ။"
+            "Google Maps Link မှတစ်ဆင့် နေရာတစ်ခုချင်းစီကို ဖွင့်နိုင်ပါတယ်။ "
+            "App ထဲတွင် Real Route မဆွဲထားပါ။"
         )
     else:
         st.info("Destination ရွေးချယ်သည့်အခါ Map ပေါ်တွင် Marker များ ပြသပါမည်။")
