@@ -22,6 +22,10 @@ EXCLUDED_DESTINATIONS = {
     "MM007": "candidate shows a museum exhibit object, not the National Museum destination",
     "MM010": "candidate depicts Mawlamyine Prison, not Kyaik Than Lan Pagoda",
     "MM029": "candidate title identifies a stray cat rather than a Mandalay Hill view",
+    "MM187": "candidate depicts Shittaung Temple rather than Dukkanthein Temple",
+    "MM272": "candidate is an azurite mineral specimen, not Mindat Central Market",
+    "MM326": "candidate depicts a food donation plate rather than Manuha Temple",
+    "MM794": "candidate depicts the Monastery of Saint Thaddeus, not Ye Heritage Monastery",
 }
 
 MANIFEST_FIELDS = [
