@@ -36,6 +36,16 @@ def first_column(frame, names):
     return None
 
 
+def first_populated_column(frame, names):
+    """Choose the first available column that actually contains nonblank values."""
+    for name in names:
+        if name in frame.columns:
+            values = frame[name].fillna("").astype(str).str.strip()
+            if values.ne("").any():
+                return name
+    return None
+
+
 def clean(value):
     if pd.isna(value):
         return ""
@@ -57,9 +67,9 @@ def most_common_value(frame, columns, excluded=()):
 
 
 def result_ids(results):
-    column = first_column(
+    column = first_populated_column(
         results,
-        ["source_destination_id", "destination_id"],
+        ["source_destination_id", "destination_id", "id"],
     )
     return results[column].map(clean).tolist() if column else []
 
@@ -214,8 +224,13 @@ def main():
         outcomes[-1] = (outcomes[-1][0], outcomes[-1][1] and bool(ok))
 
     # Similar-destination mode should exclude its source and keep unique results.
-    name_column = first_column(data, ["destination_name", "name"])
-    id_column = first_column(data, ["destination_id", "source_destination_id"])
+    # Imported SQLite rows may contain an empty enriched destination_name
+    # alongside the populated legacy name column. Select populated fields,
+    # not merely the first column that exists.
+    name_column = first_populated_column(data, ["destination_name", "name"])
+    id_column = first_populated_column(
+        data, ["source_destination_id", "destination_id", "id"]
+    )
     if name_column and id_column:
         valid = data[
             data[name_column].notna()
