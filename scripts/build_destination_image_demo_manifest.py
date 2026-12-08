@@ -57,11 +57,10 @@ def score(row: dict[str, str]) -> float:
 
 
 def eligible(row: dict[str, str]) -> bool:
+    # Allow broader locality/region photos for an illustrative demo when an
+    # exact landmark image is unavailable. Preserve source/license metadata.
     return (
-        clean(row, "relevance_triage_status")
-        == "likely_relevant_visual_check_still_required"
-        and not clean(row, "conflicting_catalogue_areas")
-        and bool(clean(row, "image_url"))
+        bool(clean(row, "image_url"))
         and bool(clean(row, "file_page_url"))
         and bool(clean(row, "license"))
         and bool(clean(row, "license_url"))
@@ -71,7 +70,7 @@ def eligible(row: dict[str, str]) -> bool:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Select one conservative Wikimedia image candidate per destination."
+        description="Select one openly licensed image candidate per destination for an illustrative demo."
     )
     parser.add_argument(
         "--start-index", type=int, default=1,
@@ -84,6 +83,10 @@ def main() -> None:
     parser.add_argument(
         "--apply", action="store_true",
         help="Write selected candidates into destination_images.csv and save a selection audit CSV.",
+    )
+    parser.add_argument(
+        "--replace-existing", action="store_true",
+        help="Also rebuild destinations that already have an image_path (default: preserve existing images).",
     )
     args = parser.parse_args()
     if args.start_index < 1:
@@ -99,8 +102,11 @@ def main() -> None:
     # Keep manifest order and process only the requested 1-based batch.
     start = args.start_index - 1
     target_rows = manifest[start:] if args.limit == 0 else manifest[start : start + args.limit]
+    if not args.replace_existing:
+        target_rows = [row for row in target_rows if not clean(row, "image_path")]
     if not target_rows:
-        raise ValueError("The requested destination range is empty.")
+        print("No destinations need an image in the requested range; existing images were preserved.")
+        return
     target_ids = {clean(row, "destination_id") for row in target_rows}
     grouped: dict[str, list[dict[str, str]]] = {}
     for candidate in candidates:
@@ -144,12 +150,12 @@ def main() -> None:
             "attribution": credit or author,
             "is_primary": "1",
             "image_status": "candidate_selected",
-            "verification_status": "automated_text_triage_only_not_visual_verified",
+            "verification_status": "unverified_demo_image_not_exact_match",
             "notes": (
-                "Wikimedia Commons candidate selected by strong text match; "
-                "image pixels and exact landmark were not visually verified. "
-                "Check the Commons file page and follow the stated license terms "
-                "before public redistribution."
+                "Openverse/Wikimedia image selected from destination or broader "
+                "township/region search. Exact landmark match was not visually "
+                "verified. Treat as an illustrative demo image; check the source "
+                "page and license terms before public redistribution."
             ),
         })
         selections.append({
@@ -164,7 +170,7 @@ def main() -> None:
             "credit": credit,
             "destination_name_match_score": clean(best, "destination_name_match_score"),
             "relevance_triage_status": clean(best, "relevance_triage_status"),
-            "verification_note": "Text triage only; visual verification not performed.",
+            "verification_note": "Broad search candidate; exact landmark match and image pixels not verified.",
         })
 
     print("DESTINATION IMAGE DEMO MANIFEST")
