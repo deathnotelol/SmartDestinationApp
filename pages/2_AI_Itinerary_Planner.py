@@ -48,14 +48,6 @@ st.caption(
 # ITINERARY PLANNER
 # =========================================================
 
-st.divider()
-
-st.markdown("## 🧳 AI Itinerary Planner")
-st.caption(
-    "Create a day-by-day travel plan using AI-ranked destinations "
-    "from the Myanmar tourism dataset."
-)
-
 def get_filter_options(dataframe, column):
     if column not in dataframe.columns:
         return ["All"]
