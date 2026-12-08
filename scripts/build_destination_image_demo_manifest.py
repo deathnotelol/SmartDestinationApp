@@ -57,10 +57,16 @@ def score(row: dict[str, str]) -> float:
 
 
 def eligible(row: dict[str, str]) -> bool:
-    # Allow broader locality/region photos for an illustrative demo when an
-    # exact landmark image is unavailable. Preserve source/license metadata.
+    # Keep only strong destination-name matches. A broad township/region result
+    # can easily depict a different attraction, so it must not be auto-attached.
+    title = clean(row, "commons_file_title")
+    extension = Path(title.split(":", 1)[-1]).suffix.casefold()
     return (
-        bool(clean(row, "image_url"))
+        clean(row, "relevance_triage_status") == "likely_relevant_visual_check_still_required"
+        and score(row) >= 0.80
+        and not clean(row, "conflicting_catalogue_areas")
+        and extension in {".jpg", ".jpeg", ".png", ".webp"}
+        and bool(clean(row, "image_url"))
         and bool(clean(row, "file_page_url"))
         and bool(clean(row, "license"))
         and bool(clean(row, "license_url"))
@@ -150,12 +156,12 @@ def main() -> None:
             "attribution": credit or author,
             "is_primary": "1",
             "image_status": "candidate_selected",
-            "verification_status": "unverified_demo_image_not_exact_match",
+            "verification_status": "strong_text_match_visual_check_still_required",
             "notes": (
-                "Openverse/Wikimedia image selected from destination or broader "
-                "township/region search. Exact landmark match was not visually "
-                "verified. Treat as an illustrative demo image; check the source "
-                "page and license terms before public redistribution."
+                "Selected only after a strong destination-name text match, "
+                "without a detected catalogue-area conflict. Image pixels and "
+                "exact landmark are still not visually verified. Check the "
+                "source page and license terms before public redistribution."
             ),
         })
         selections.append({
@@ -170,7 +176,7 @@ def main() -> None:
             "credit": credit,
             "destination_name_match_score": clean(best, "destination_name_match_score"),
             "relevance_triage_status": clean(best, "relevance_triage_status"),
-            "verification_note": "Broad search candidate; exact landmark match and image pixels not verified.",
+            "verification_note": "Strong destination-name text match; image pixels and exact landmark still require visual verification.",
         })
 
     print("DESTINATION IMAGE DEMO MANIFEST")
