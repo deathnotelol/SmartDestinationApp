@@ -1,44 +1,40 @@
-# Destination Image Candidate Audit
+# Destination Images — Simple 1,000-Place Workflow
 
-Destination image collection is a candidate-generation workflow, not automatic image approval. Candidate titles, descriptions, location and license metadata must be checked before public use.
+The goal for this academic demo is to show a suitable photo for as many of the
+1,000 destinations as possible. Prefer an exact attraction photo when Commons
+has one. If it does not, a representative photo of the same attraction type is
+acceptable: pagoda/temple destinations use pagoda or temple photos, beaches use
+beach photos, lakes use lake photos, waterfalls use waterfall photos, and so
+on. The photo does not have to show the exact named landmark when a suitable
+same-type image is available.
 
-## Conservative demo image selection
+## 1. Collect candidates for all destinations
 
-The candidate collector may return broad or ambiguous matches. The manifest builder therefore does **not** select every candidate with a usable URL and license metadata.
+The Wikimedia Commons collector searches in this order:
 
-A candidate is eligible for automatic shortlisting only when all of these checks pass:
+1. Exact destination name.
+2. Town/area + attraction type + Myanmar.
+3. Attraction type + category + Myanmar.
+4. Category-level Myanmar search.
 
-- relevance audit status is `likely_relevant_visual_check_still_required`;
-- destination-name text match score is at least `0.80`;
-- no conflicting catalogue area is detected;
-- the file title has a static raster image extension (`.jpg`, `.jpeg`, `.png`, or `.webp`);
-- image URL, source landing page, license name, and license URL are present; and
-- preliminary license metadata status is `candidate_license_check_passed`.
+Run from the repository root:
 
-This filter deliberately leaves broad township/region matches, weak text matches, video files, SVGs, and location-conflict candidates out of the app manifest. It is better to show no image than an image of the wrong place. The known-bad exclusions include MM007, MM010, MM029, MM187, MM272, MM326 and MM794. These are excluded because their candidate titles/descriptions identify a different subject or landmark.
+```bash
+python scripts/collect_destination_image_candidates.py --start-index 1 --limit 0 --candidates-per-destination 5 --delay 2
+```
 
-Passing these checks is still **not visual verification or legal approval**. Selected rows are marked `strong_text_match_visual_check_still_required`. Open each source page and inspect the actual image and license conditions before public redistribution.
+The collector saves source page, image URL, creator, license and attribution
+metadata. It merges results by destination ID, so completed work is retained
+when later batches are run. If a batch has API errors, rerun the affected row
+range after the temporary rate limit clears.
 
-## Why the Openverse search returned many zero-result rows
+For a smaller batch, use for example:
 
-The 1,000-row catalogue contains 544 records labeled `expanded_regional_catalog`. Some are locality-prefixed variants such as `Hmawbi Shwezigon Pagoda`, `Insein Shwezigon Pagoda`, and `Mingaladon Shwezigon Pagoda`. These names can imply that the same landmark exists in several different townships. Searching the full name plus township is correctly restrictive, so Openverse returns zero for most of these variants. Relaxing the search to the landmark name alone would risk attaching a Bagan photograph of Shwezigon Pagoda to an unrelated township record.
+```bash
+python scripts/collect_destination_image_candidates.py --start-index 1 --limit 100 --candidates-per-destination 5 --delay 2
+```
 
-For that reason, the Openverse collector now skips `expanded_regional_catalog` rows by default. It continues to search the curated destination records and preserves existing Commons/Openverse candidates. Use `--include-regional-catalog` only if you have independently verified that those rows represent real, distinct attractions.
-
-## Openverse collection
-
-The GitHub Actions workflow is configured for the remaining curated rows after the first 130 destinations already collected through Wikimedia Commons:
-
-- Start index: `131`
-- Limit: `326` (rows 131–456)
-- Batch size: `50`
-- Workers: `2`
-
-Run **Actions → Collect destination images from Openverse → Run workflow**. The workflow processes each batch, audits candidates, updates the image manifest conservatively, and commits completed batches to `main`. If a run is interrupted, completed batches remain committed. Resume from the first uncompleted batch.
-
-The collector searches up to eight results per destination and retains provider, source page, image URL, creator, license and attribution metadata. It checkpoints every ten successful requests locally and retries transient errors. A zero-result search is a successful search with no matching candidate; it is not itself an API error.
-
-## Candidate relevance audit
+## 2. Match photos by attraction type
 
 Run:
 
@@ -46,31 +42,38 @@ Run:
 python scripts/audit_destination_image_candidates.py
 ```
 
-Output: `data/supporting/destination_image_review.csv`.
+This labels candidates using destination-name, attraction-type and town/area
+text. It is a practical text-based match, not a guarantee that the exact
+landmark is pictured.
 
-The audit compares destination names and town/area values against candidate titles and descriptions. It does not inspect image pixels, prove the exact landmark, or certify a license.
+## 3. Fill the image manifest
 
-Status meanings:
-
-- `likely_relevant_visual_check_still_required`: strong text match and no detected location conflict; inspect manually.
-- `manual_relevance_review`: partial name/area match; inspect before use.
-- `location_conflict_manual_review`: a conflicting catalogue area appears in the title/description.
-- `low_text_match_do_not_auto_use`: weak text match; do not select automatically.
-
-The audit keeps `approved_for_app=0`. The manifest builder selects at most one candidate per destination and applies the strong-match, no-location-conflict, static-image, and source/license metadata checks described above. Selection remains a shortlist only; selected entries are not visually verified.
-
-Open the provider landing page, inspect the actual image, confirm the exact attraction and check the license conditions (including attribution and ShareAlike where applicable) before public redistribution. Openverse warns that license metadata may be inaccurate; its metadata filter is preliminary, not legal approval.
-
-## Local commands
-
-To collect one curated batch locally:
+Preview the number of selected and missing destinations:
 
 ```bash
-python scripts/collect_openverse_destination_image_candidates.py --start-index 131 --limit 50 --workers 2
-python scripts/audit_destination_image_candidates.py
-python scripts/build_destination_image_demo_manifest.py --start-index 131 --limit 50 --apply
+python scripts/build_destination_image_demo_manifest.py --start-index 1 --limit 0
 ```
 
-The collector skips destinations that already have an image path and skips `expanded_regional_catalog` by default. To explicitly include that group, add `--include-regional-catalog`; do so only after verifying the destination records.
+If the preview looks reasonable, write the selected images:
 
-Do not force unrelated candidates into the manifest to reach 100% image coverage. Destinations without suitable images should remain `missing_needs_real_image`. Do not rerun the supporting dataset builder after curating the manifest unless the image manifest has been backed up.
+```bash
+python scripts/build_destination_image_demo_manifest.py --start-index 1 --limit 0 --apply
+```
+
+The builder preserves existing images by default and fills destinations that
+still have no image. To rebuild all rows, including existing images, add
+`--replace-existing`.
+
+Only static JPG, JPEG, PNG and WebP files with image URLs and source/license
+metadata are selected. Each manifest row retains the Commons source page,
+creator, license and attribution. The app reads
+`data/supporting/destination_images.csv` and displays the image on destination
+cards; no SQLite re-import is needed. Refresh the Streamlit app after updating
+the manifest (the destination data cache may take up to 60 seconds to refresh).
+
+## Important note
+
+These are representative demo images selected by text metadata. Exact landmark
+identity and the current validity of every license have not been independently
+verified. Keep the source and attribution fields with every image, and do not
+describe a generic same-type photo as a verified photograph of the exact site.
