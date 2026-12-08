@@ -475,8 +475,16 @@ def get_all_destinations(
                 )
                 if "image_path" not in destinations.columns:
                     destinations["image_path"] = ""
-                destinations.loc[has_manifest_image, "image_path"] = (
-                    manifest_images[has_manifest_image]
+
+                # A manually uploaded/local DB image takes priority over the
+                # catalogue manifest. Only use the manifest when the DB has
+                # no image at all; otherwise an edit/upload would appear to
+                # save successfully but be hidden on the main app.
+                database_images = destinations["image_path"].fillna("").astype(str).str.strip()
+                needs_manifest_image = database_images.eq("")
+                apply_manifest = has_manifest_image & needs_manifest_image
+                destinations.loc[apply_manifest, "image_path"] = (
+                    manifest_images[apply_manifest]
                 )
         except Exception:
             # Keep the destination catalogue available if the optional image
