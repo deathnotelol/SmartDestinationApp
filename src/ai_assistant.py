@@ -548,7 +548,7 @@ def ask_about_destination(
             budget=budget,
             season=season,
             family_friendly=family_intent,
-            keyword=normalized_q,
+            keyword=filter_query,
             top_n=5,
         )
         if language == "my":
@@ -557,7 +557,7 @@ def ask_about_destination(
             intro = "Here are destinations ranked by how well they match your travel request."
         return (
             _format_recommendations(results, intro, language),
-            "TF-IDF Content Recommendation Model",
+            "Multilingual Semantic + TF-IDF (optional) / TF-IDF fallback",
         )
 
     # 2. Destination information.
@@ -608,7 +608,7 @@ def ask_about_destination(
             budget=budget,
             season=season,
             family_friendly=family_intent,
-            keyword=normalized_q,
+            keyword=filter_query,
             top_n=5,
         )
 
@@ -638,7 +638,7 @@ def ask_about_destination(
 
         return (
             _format_recommendations(results, intro, language),
-            "TF-IDF + Metadata Recommendation Model",
+            "Semantic + TF-IDF + Metadata (optional semantic model; TF-IDF fallback)",
         )
 
     # 4. Default selected destination information.
@@ -657,7 +657,7 @@ def ask_about_destination(
         budget=budget,
         season=season,
         family_friendly=family_intent,
-        keyword=normalized_q,
+        keyword=filter_query,
         top_n=5,
     )
     if language == "my":
@@ -666,5 +666,5 @@ def ask_about_destination(
         intro = "The AI recommendation model ranked these destinations against your travel question."
     return (
         _format_recommendations(results, intro, language),
-        "AI Recommendation Model (Autoencoder + TF-IDF / TF-IDF fallback)",
+        "AI Recommendation Model (Autoencoder + TF-IDF for similar-place search; semantic + TF-IDF for free-form search when enabled)",
     )
