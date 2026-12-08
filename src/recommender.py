@@ -524,6 +524,52 @@ def _metadata_match_bonus(
     return bonus
 
 
+def _intent_preference_bonus(
+    working: pd.DataFrame,
+    keyword: str,
+    family_friendly: bool = False,
+) -> np.ndarray:
+    """
+    Add small, explainable preference boosts without turning soft interests
+    into hard category filters. This helps fallback ranking when semantic
+    embeddings are not installed.
+    """
+    bonus = np.zeros(len(working), dtype=np.float32)
+    query = str(keyword or "").casefold()
+
+    if family_friendly:
+        family_values = _clean_text_series(
+            working.get(
+                "family_friendly_estimate",
+                pd.Series("", index=working.index),
+            )
+        ).str.casefold()
+        family_match = family_values.str.contains(
+            r"family|families|child|all ages|kid",
+            regex=True,
+            na=False,
+        )
+        bonus += family_match.to_numpy(dtype=np.float32) * 0.04
+
+    relaxation_request = bool(re.search(
+        r"relax|relaxing|leisure|unwind|recreation|picnic|အပန်းဖြေ|အနားယူ|အပန်းအဖြေ",
+        query,
+    ))
+    if relaxation_request:
+        candidate_text = _clean_text_series(
+            working.get("_corpus", pd.Series("", index=working.index))
+        ).str.casefold()
+        relaxation_match = candidate_text.str.contains(
+            r"relax|leisure|picnic|park|lake|beach|garden|waterfront|"
+            r"scenic|nature walk|resort|swimming|recreation|အပန်းဖြေ|အနားယူ",
+            regex=True,
+            na=False,
+        )
+        bonus += relaxation_match.to_numpy(dtype=np.float32) * 0.14
+
+    return bonus
+
+
 def _destination_diversity_key(name: str) -> str:
     """
     Group obvious location-prefixed copies of the same named attraction.
@@ -907,6 +953,11 @@ def rank_destinations(
     )
 
     rating_bonus = (rating_for_score / 5.0) * 0.15
+    intent_bonus = _intent_preference_bonus(
+        working,
+        keyword,
+        family_friendly=family_friendly,
+    )
 
     working["match_score"] = (
         working["similarity_score"]
@@ -916,6 +967,7 @@ def rank_destinations(
         + sea_bonus
         + profile_bonus
         + rating_bonus
+        + intent_bonus
     )
 
     # Query destination ကို recommendation result ထဲ မထည့်ပါ။
