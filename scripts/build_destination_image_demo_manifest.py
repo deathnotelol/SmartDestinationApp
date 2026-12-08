@@ -15,6 +15,13 @@ MANIFEST = ROOT / "data" / "supporting" / "destination_images.csv"
 SELECTION = ROOT / "data" / "supporting" / "destination_image_demo_selection.csv"
 FIELDS = ["destination_id","destination_name","state_region","town_or_area","image_path","source_url","photographer","license","attribution","is_primary","image_status","verification_status","notes"]
 
+# Exclude obvious non-Myanmar destinations/wildlife that can pass broad type
+# matching (for example, an Antarctic island photo for a Myanmar island).
+FOREIGN_CONTEXT = {
+    "antarctica", "antarctic", "penguin", "deception island",
+    "havelock island", "andaman islands", "andaman",
+}
+
 def read(path):
     if not path.exists(): raise FileNotFoundError(path)
     with path.open("r", encoding="utf-8-sig", newline="") as f: return list(csv.DictReader(f))
@@ -39,10 +46,15 @@ def eligible(row):
     ext=Path(title.split(":",1)[-1]).suffix.casefold()
     try: name_score=float(val(row,"destination_name_match_score") or 0)
     except ValueError: name_score=0
-    # Only file-title evidence is accepted. Description-only matches are
-    # excluded because descriptions may mention unrelated nearby places.
+    # Reject obvious foreign-location/wildlife matches even when a generic
+    # word such as "island" overlaps with the Myanmar destination type.
+    evidence = (title + " " + val(row,"image_description")).casefold()
+    foreign_context = any(term in evidence for term in FOREIGN_CONTEXT)
+    # Only file-title evidence is accepted for the type/name match. Descriptions
+    # are used here only as a safety filter against clearly foreign imagery.
     return (
-        (val(row,"attraction_type_match")=="1" or name_score >= 0.65)
+        not foreign_context
+        and (val(row,"attraction_type_match")=="1" or name_score >= 0.65)
         and ext in {".jpg",".jpeg",".png",".webp"}
         and bool(val(row,"image_url")) and bool(val(row,"file_page_url"))
         and bool(val(row,"license")) and bool(val(row,"license_url"))
@@ -85,7 +97,7 @@ def main():
             "attribution":credit or author,"is_primary":"1",
             "image_status":"candidate_selected",
             "verification_status":"attraction_type_match_not_exact_landmark",
-            "notes":"Selected because the photo title/description matches the destination attraction type. Exact landmark identity is not guaranteed; source and license metadata are retained.",
+            "notes":"Selected because the file title matches the destination name or attraction type. Obvious foreign-context candidates are excluded; exact landmark identity is not guaranteed. Source and license metadata are retained.",
         })
         selected.append({
             "destination_id":did,"destination_name":val(dest,"destination_name"),
@@ -96,7 +108,7 @@ def main():
             "attraction_type_match":val(best,"attraction_type_match"),
             "town_or_area_text_match":val(best,"town_or_area_text_match"),
             "destination_name_match_score":val(best,"destination_name_match_score"),
-            "verification_note":"Attraction-type match; may be representative of the same kind of place rather than the exact landmark.",
+            "verification_note":"File-title name/type match; exact landmark identity is not guaranteed, and obvious foreign-context matches are excluded.",
         })
     print("DESTINATION IMAGE MANIFEST")
     print(f"Destinations processed: {len(targets)}")
