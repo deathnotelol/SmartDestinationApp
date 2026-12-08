@@ -27,14 +27,22 @@ def rank(row):
     except ValueError: name=0
     type_match=val(row,"attraction_type_match")=="1"
     area_match=val(row,"town_or_area_text_match")=="1"
-    # Exact destination-name match first; otherwise same attraction type and area.
-    return (name, int(type_match), int(area_match))
+    title=val(row,"commons_file_title").casefold()
+    destination=val(row,"destination_name").casefold()
+    # Prefer a title that explicitly names the destination, then a clear
+    # attraction-type match and locality match.
+    exact_name=int(destination and destination in title)
+    return (exact_name, name, int(type_match), int(area_match))
 
 def eligible(row):
     title=val(row,"commons_file_title")
     ext=Path(title.split(":",1)[-1]).suffix.casefold()
+    try: name_score=float(val(row,"destination_name_match_score") or 0)
+    except ValueError: name_score=0
+    # Only file-title evidence is accepted. Description-only matches are
+    # excluded because descriptions may mention unrelated nearby places.
     return (
-        (val(row,"attraction_type_match")=="1" or float(val(row,"destination_name_match_score") or 0) >= 0.35)
+        (val(row,"attraction_type_match")=="1" or name_score >= 0.65)
         and ext in {".jpg",".jpeg",".png",".webp"}
         and bool(val(row,"image_url")) and bool(val(row,"file_page_url"))
         and bool(val(row,"license")) and bool(val(row,"license_url"))
