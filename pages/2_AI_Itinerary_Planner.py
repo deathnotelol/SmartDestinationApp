@@ -38,8 +38,55 @@ def safe_value(value, default=""):
         return default
     return value
 
+selected_destination_context = st.session_state.get("selected_destination_for_itinerary") or {}
+selected_destination = None
+if selected_destination_context and not df_all.empty:
+    for id_column, context_key in (
+        ("id", "id"),
+        ("source_destination_id", "source_destination_id"),
+        ("destination_id", "source_destination_id"),
+    ):
+        requested_id = str(selected_destination_context.get(context_key) or "").strip()
+        if requested_id and id_column in df_all.columns:
+            matches = df_all[df_all[id_column].astype(str).str.strip() == requested_id]
+            if not matches.empty:
+                selected_destination = matches.iloc[0].to_dict()
+                break
+    if selected_destination is None:
+        requested_name = str(selected_destination_context.get("name") or "").strip().casefold()
+        if requested_name and "name" in df_all.columns:
+            matches = df_all[df_all["name"].astype(str).str.strip().str.casefold() == requested_name]
+            if not matches.empty:
+                selected_destination = matches.iloc[0].to_dict()
+
+selected_destination_name = safe_value(
+    (selected_destination or {}).get("name") or selected_destination_context.get("name")
+)
+selected_destination_region = safe_value(
+    (selected_destination or {}).get("region") or selected_destination_context.get("region")
+)
+selected_context_key = str(
+    (selected_destination or {}).get("id")
+    or (selected_destination or {}).get("source_destination_id")
+    or selected_destination_name
+)
+if selected_destination and st.session_state.get("_itinerary_prefill_key") != selected_context_key:
+    st.session_state["itinerary_region"] = selected_destination_region
+    st.session_state["itinerary_category"] = "All"
+    st.session_state["itinerary_budget"] = "All"
+    st.session_state["_itinerary_prefill_key"] = selected_context_key
+    st.session_state.pop("generated_itinerary_options", None)
+
 st.page_link("app.py", label="← Back to Destination Recommender")
 st.title("🧳 AI Itinerary Planner")
+if selected_destination:
+    st.info(
+        f"Selected destination: **{selected_destination_name}** · {selected_destination_region}. "
+        "The generated itinerary will include this place and recommend similar destinations "
+        "from the same region."
+    )
+elif selected_destination_context:
+    st.warning("The selected destination could not be found in the database. Please choose it again from the destination page.")
 st.caption(
     "Create a day-by-day travel plan using AI-ranked destinations "
     "from the Myanmar tourism dataset."
@@ -91,6 +138,7 @@ with st.container(border=True):
             "📍 Region",
             region_options,
             key="itinerary_region",
+            disabled=bool(selected_destination),
         )
 
     with filter_col3:
@@ -98,6 +146,7 @@ with st.container(border=True):
             "🏷️ Category",
             category_options,
             key="itinerary_category",
+            disabled=bool(selected_destination),
         )
 
     with filter_col4:
@@ -105,6 +154,7 @@ with st.container(border=True):
             "💰 Budget Level",
             budget_options,
             key="itinerary_budget",
+            disabled=bool(selected_destination),
         )
 
     setting_col1, setting_col2 = st.columns(2)
@@ -139,10 +189,11 @@ with st.container(border=True):
 
     option_count = st.selectbox(
         "🧭 Number of trip alternatives",
-        [3, 5],
+        [1] if selected_destination else [3, 5],
         index=0,
         help="Generate 3 or 5 separate regional trip options to compare.",
         key="itinerary_option_count",
+        disabled=bool(selected_destination),
     )
 
     generate_button = st.button(
@@ -157,24 +208,87 @@ with st.container(border=True):
         with st.spinner("Generating your AI-ranked travel plan..."):
 
             try:
-                ranked_destinations = rank_destinations(
-                    df=df_all,
-                    region=selected_region,
-                    category=selected_category,
-                    budget=selected_budget,
-                    top_n=1000,
-                )
+                if selected_destination:
+                    # Use the selected destination as a mandatory first stop.
+                    ranked_destinations = rank_destinations(
+                        df=df_all,
+                        keyword=selected_destination_name,
+                        top_n=1000,
+                    )
+                    if "match_score" not in ranked_destinations.columns:
+                        ranked_destinations["match_score"] = 0.0
+                    max_score = pd.to_numeric(
+                        ranked_destinations["match_score"], errors="coerce"
+                    ).max()
+                    if pd.isna(max_score):
+                        max_score = 0.0
 
-                itinerary_options = generate_itinerary_options(
-                    ranked_df=ranked_destinations,
-                    days=int(itinerary_days),
-                    max_total_budget_mmk=int(max_budget),
-                    origin=origin_location,
-                    max_options=int(option_count),
-                    region=selected_region,
-                    category=selected_category,
-                    budget=selected_budget,
-                )
+                    anchor = dict(selected_destination)
+                    anchor["match_score"] = float(max_score) + 1.0
+                    itinerary_candidates = pd.concat(
+                        [pd.DataFrame([anchor]), ranked_destinations],
+                        ignore_index=True,
+                        sort=False,
+                    )
+                    if "region" in itinerary_candidates.columns and selected_destination_region:
+                        itinerary_candidates = itinerary_candidates[
+                            itinerary_candidates["region"].fillna("").astype(str).str.casefold()
+                            == selected_destination_region.casefold()
+                        ].copy()
+
+                    # Do not let a low budget remove the user's selected destination.
+                    # Generate the complete route, then compare its estimate to the budget.
+                    itinerary_options = generate_itinerary_options(
+                        ranked_df=itinerary_candidates,
+                        days=int(itinerary_days),
+                        max_total_budget_mmk=0,
+                        origin=origin_location,
+                        max_options=1,
+                        region=selected_destination_region or "All",
+                        category="All",
+                        budget="All",
+                    )
+                    for option in itinerary_options:
+                        estimated_total = int(option.get("estimated_total_mmk") or 0)
+                        option["budget_sufficient"] = (
+                            int(max_budget) <= 0 or estimated_total <= int(max_budget)
+                        )
+                        option["minimum_budget_mmk"] = estimated_total
+                        option["budget_shortfall_mmk"] = (
+                            max(0, estimated_total - int(max_budget))
+                            if int(max_budget) > 0 else 0
+                        )
+                        option["remaining_budget_mmk"] = (
+                            int(max_budget) - estimated_total
+                            if int(max_budget) > 0 and estimated_total <= int(max_budget)
+                            else None
+                        )
+                        option["option_title"] = (
+                            f"{selected_destination_name} and nearby destinations"
+                        )
+                        option["option_summary"] = (
+                            f"Starting from {selected_destination_name} · "
+                            f"{option.get('total_places', 0)} places · "
+                            f"{estimated_total:,.0f} MMK"
+                        )
+                else:
+                    ranked_destinations = rank_destinations(
+                        df=df_all,
+                        region=selected_region,
+                        category=selected_category,
+                        budget=selected_budget,
+                        top_n=1000,
+                    )
+                    itinerary_options = generate_itinerary_options(
+                        ranked_df=ranked_destinations,
+                        days=int(itinerary_days),
+                        max_total_budget_mmk=int(max_budget),
+                        origin=origin_location,
+                        max_options=int(option_count),
+                        region=selected_region,
+                        category=selected_category,
+                        budget=selected_budget,
+                    )
 
                 st.session_state["generated_itinerary_options"] = itinerary_options
 
