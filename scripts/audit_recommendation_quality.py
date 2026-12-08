@@ -191,6 +191,26 @@ def main():
         print("\n[FAIL] Lowest-cost request returned no destinations")
         outcomes[-1] = (outcomes[-1][0], False)
 
+    # Combined filters must remain constraints when a user requests both
+    # the lowest-cost tier and a specific travel season.
+    combined_phrase = "ကုန်ကျစရိတ်အနည်းဆုံးဖြင့် ဆောင်းရာသီခရီးသွားလို့ရမည့်နေရာများ"
+    combined_results = run_case(
+        "Burmese lowest-cost + winter request",
+        expect_category_diversity=False,
+        keyword=combined_phrase,
+        budget="Low",
+        season="Winter",
+    )
+    if not combined_results.empty:
+        low_only = combined_results["budget"].map(clean).str.casefold().eq("low").all()
+        winter_only = _season_suitability_mask(combined_results, "Winter").all()
+        print(f"  {'OK' if low_only else 'FAIL'} - every result is Low budget")
+        print(f"  {'OK' if winter_only else 'FAIL'} - every result is winter-suitable")
+        outcomes[-1] = (
+            outcomes[-1][0],
+            outcomes[-1][1] and bool(low_only) and bool(winter_only),
+        )
+
     budget_value = most_common_value(data, ["budget", "budget_level"], excluded=("All",))
     if budget_value:
         budget_results = run_case(
@@ -254,6 +274,43 @@ def main():
         data, ["source_destination_id", "destination_id", "id"]
     )
     if name_column and id_column:
+        # Add a named Inle Lake regression case because this is a key
+        # presentation example and its result quality needs explicit review.
+        inle_rows = data[
+            data[name_column].fillna("").astype(str).str.strip().str.casefold()
+            == "inle lake"
+        ]
+        if not inle_rows.empty:
+            inle_name = clean(inle_rows.iloc[0][name_column])
+            inle_results = rank_destinations(
+                df=data,
+                keyword=inle_name,
+                top_n=args.k,
+            )
+            inle_ids = result_ids(inle_results)
+            inle_names = inle_results.get(
+                "name", pd.Series("", index=inle_results.index)
+            ).map(clean)
+            inle_categories = inle_results.get(
+                "category", pd.Series("", index=inle_results.index)
+            ).map(clean).str.casefold()
+            inle_families = inle_names.map(_destination_diversity_key)
+            inle_checks = {
+                "source Inle Lake is excluded": not inle_names.str.casefold().eq("inle lake").any(),
+                "all returned destinations are Nature category": inle_categories.eq("nature").all(),
+                "no repeated attraction-name family": not inle_families.duplicated().any(),
+                "does not exceed requested K": len(inle_results) <= args.k,
+            }
+            inle_passed, inle_report_rows = summarize_case(
+                "Similar destinations: Inle Lake",
+                inle_results,
+                inle_checks,
+            )
+            outcomes.append(("Similar destinations: Inle Lake", inle_passed))
+            all_rows.extend(inle_report_rows)
+        else:
+            print("\\n[SKIP] Similar destinations: Inle Lake (not found in database)")
+
         valid = data[
             data[name_column].notna()
             & data[id_column].notna()
