@@ -513,6 +513,12 @@ def normalize_query_to_english(
             item["english_value"],
         ))
 
+    # Include built-in vocabulary even when the local SQLite translation
+    # table has not yet been re-seeded after a code update.
+    for _entity, english_value, translated_value in DEFAULT_TERM_TRANSLATIONS:
+        replacements.append((translated_value, english_value))
+    replacements.extend(DEFAULT_QUERY_SYNONYMS)
+
     # Longer terms first to avoid partial replacement.
     for source, target in sorted(
         replacements,
@@ -532,6 +538,34 @@ def normalize_query_to_english(
 # ---------------------------------------------------------
 # Default Myanmar translations
 # ---------------------------------------------------------
+
+DEFAULT_QUERY_SYNONYMS = [
+    # Travel intent and activity vocabulary used by the destination corpus.
+    ("မိသားစုနဲ့", "family-friendly"),
+    ("မိသားစု", "family-friendly"),
+    ("အပန်းဖြေ", "relaxing"),
+    ("အေးချမ်း", "peaceful relaxing"),
+    ("ပျားရည်ဆမ်း", "honeymoon romantic"),
+    ("ဟန်းနီးမွန်း", "honeymoon romantic"),
+    ("စုံတွဲ", "couples romantic"),
+    ("တောင်တက်ခရီး", "trekking hiking"),
+    ("တောင်တက်", "trekking hiking"),
+    ("စွန့်စားခန်း", "adventure"),
+    ("ရေတံခွန်", "waterfall"),
+    ("စခန်းချ", "camping"),
+    ("ဓာတ်ပုံရိုက်", "photography sightseeing"),
+    ("ဒေသခံအစားအစာ", "local food"),
+    ("အစားအသောက်", "food cuisine"),
+    ("ဘုရားဖူး", "religious pilgrimage"),
+    ("ရှေးဟောင်း", "historical heritage"),
+    ("သဘာဝအလှ", "nature scenic"),
+    ("ကမ်းခြေ", "beach seaside"),
+    ("ပင်လယ်", "sea beach"),
+    ("ကျွန်း", "island beach"),
+    ("စျေးသက်သာ", "budget affordable cheap"),
+    ("ဈေးသက်သာ", "budget affordable cheap"),
+    ("ငွေနည်း", "low budget affordable"),
+]
 
 DEFAULT_TERM_TRANSLATIONS = [
     ("category", "Nature", "သဘာဝ"),
