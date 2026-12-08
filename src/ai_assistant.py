@@ -385,12 +385,12 @@ def _format_recommendations(
 
     if language == "my":
         lines.append(
-            "\n*တူညီမှုရမှတ်သည် AI model ၏ ranking တန်ဖိုးသာဖြစ်ပြီး "
+            "\n*AI အဆင့်သတ်မှတ်ရမှတ်သည် ranking တန်ဖိုးသာဖြစ်ပြီး "
             "ခရီးသွားအတွေ့အကြုံ သို့မဟုတ် အောင်မြင်နိုင်ခြေ ရာခိုင်နှုန်း မဟုတ်ပါ။*"
         )
     else:
         lines.append(
-            "\n*The similarity score is a model ranking value, not a "
+            "\n*The AI ranking score is a model ranking value, not a "
             "probability or a guarantee of travel experience.*"
         )
 
