@@ -776,10 +776,10 @@ def ask_about_destination(
 
     # 4. Default selected destination information.
     if selected_place:
-        return (
-            _format_destination(selected_place, language),
-            "SQLite Destination Knowledge Base",
-        )
+        answer = _format_destination(selected_place, language)
+        _, evidence_rows = _saved_destination_evidence(selected_place)
+        answer = _append_evidence_sources(answer, evidence_rows, language)
+        return answer, "SQLite + Saved Web Knowledge"
 
     # 5. General travel-query fallback: use the complete query as a TF-IDF
     # signal so open-ended travel requests still receive model-ranked results.
