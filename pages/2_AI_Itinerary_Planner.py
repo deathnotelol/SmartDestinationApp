@@ -100,8 +100,8 @@ st.title("🧳 AI Itinerary Planner")
 if selected_destination:
     st.info(
         f"Selected destination: **{selected_destination_name}** · {selected_destination_region}. "
-        "The generated itinerary will include this place and recommend similar destinations "
-        "from the same region."
+        "This destination is used as the trip anchor while it matches your selected filters; "
+        "changing Region, Category or Budget Level lets the planner prioritize those filters instead."
     )
 elif selected_destination_context:
     st.warning("The selected destination could not be found in the database. Please choose it again from the destination page.")
@@ -344,7 +344,7 @@ itinerary_options = st.session_state.get("generated_itinerary_options", [])
 if itinerary_options:
     st.markdown(
         "### 🧭 Destination-Based Itinerary"
-        if selected_destination
+        if use_selected_destination_anchor
         else "### 🧭 Regional Trip Alternatives"
     )
     st.caption(
