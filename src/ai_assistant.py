@@ -7,6 +7,7 @@ import pandas as pd
 from src.database import get_all_destinations
 from src.recommender import rank_destinations
 from src.language_mapping import normalize_query_to_english
+from src.knowledge_store import get_destination_knowledge
 
 # ---------------------------------------------------------
 # LANGUAGE / INTENT HELPERS
@@ -417,6 +418,66 @@ def _get_recommendation_method(
     return default
 
 
+def _saved_destination_evidence(place: Dict) -> Tuple[str, List[Dict]]:
+    """Load reusable destination evidence; only reviewed-strength records affect ranking."""
+    destination_id = str(place.get("source_destination_id", "") or "").strip()
+    if not destination_id:
+        return "", []
+    try:
+        rows = get_destination_knowledge(destination_id, include_unverified=True, limit=5)
+    except Exception as exc:
+        print(f"Saved destination knowledge unavailable: {exc}")
+        return "", []
+
+    visible_rows = [
+        row for row in rows
+        if str(row.get("verification_status", "")).lower() in {
+            "verified", "probable", "unverified"
+        }
+    ]
+    ranking_rows = [
+        row for row in visible_rows
+        if str(row.get("verification_status", "")).lower() in {
+            "verified", "probable"
+        }
+    ]
+    context = " ".join(
+        str(row.get("value", "") or "")[:1200]
+        for row in ranking_rows[:3]
+    )
+    return context[:3500], visible_rows
+
+
+def _append_evidence_sources(
+    answer: str,
+    evidence_rows: List[Dict],
+    language: str = "en",
+) -> str:
+    """Append transparent source links without presenting evidence as verified fact."""
+    if not evidence_rows:
+        return answer
+    heading = (
+        "\n\n**သိမ်းဆည်းထားသော Web Sources (ပြန်လည်စစ်ဆေးရန်)**\n"
+        if language == "my"
+        else "\n\n**Previously saved web sources (review status shown)**\n"
+    )
+    lines = []
+    for row in evidence_rows[:5]:
+        title = str(row.get("source_title", "") or "Web source").replace("[", "(").replace("]", ")")
+        url = str(row.get("source_url", "") or "").strip()
+        status = str(row.get("verification_status", "unverified") or "unverified")
+        if url.startswith(("https://", "http://")):
+            lines.append(f"- [{title}]({url}) — {status}")
+    if not lines:
+        return answer
+    note = (
+        "\n*မှတ်ချက် — Web source များသည် အလိုအလျောက် အတည်ပြုပြီးသား မဟုတ်ပါ။*"
+        if language == "my"
+        else "\n*Note: Stored web sources are references, not automatically verified facts.*"
+    )
+    return answer + heading + "\n".join(lines) + note
+
+
 # ---------------------------------------------------------
 # MAIN ASSISTANT
 # ---------------------------------------------------------
@@ -542,6 +603,7 @@ def ask_about_destination(
             if not destination_name:
                 destination_name = "the selected destination"
 
+            knowledge_context, evidence_rows = _saved_destination_evidence(selected_place)
             results = rank_destinations(
                 df=df,
                 keyword=destination_name,
@@ -551,6 +613,7 @@ def ask_about_destination(
                 season=season,
                 family_friendly=family_intent,
                 top_n=5,
+                knowledge_context=knowledge_context,
             )
 
             if language == "my":
@@ -564,8 +627,10 @@ def ask_about_destination(
                     f"**{destination_name}**."
                 )
 
+            answer = _format_recommendations(results, intro, language)
+            answer = _append_evidence_sources(answer, evidence_rows, language)
             return (
-                _format_recommendations(results, intro, language),
+                answer,
                 f"AI Recommendation Model ({_get_recommendation_method(results, 'Autoencoder + TF-IDF / TF-IDF fallback')})",
             )
 
@@ -604,6 +669,8 @@ def ask_about_destination(
         )
     ):
         answer = _format_destination(selected_place, language)
+        _, evidence_rows = _saved_destination_evidence(selected_place)
+        answer = _append_evidence_sources(answer, evidence_rows, language)
 
         if itinerary_intent:
             if language == "my":
