@@ -11,6 +11,7 @@ import pandas as pd
 import folium
 import streamlit as st
 from streamlit_folium import st_folium
+import streamlit.components.v1 as components
 from src.ai_assistant import ask_about_destination
 from src.recommender import rank_destinations
 from src.itinerary import generate_itinerary_options
