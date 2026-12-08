@@ -540,7 +540,15 @@ def ask_about_destination(
 
     # 2. Destination information.
     if selected_place and (
-        mentioned_place or info_intent or itinerary_intent
+        info_intent
+        or itinerary_intent
+        or (
+            mentioned_place
+            and not list_intent
+            and category == "All"
+            and budget == "All"
+            and season == "All"
+        )
     ):
         answer = _format_destination(selected_place, language)
 
