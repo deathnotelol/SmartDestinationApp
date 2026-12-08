@@ -1096,7 +1096,7 @@ with result_col:
             )
 
 # =========================================================
-# RIGHT COLUMN - MAP & APPROXIMATE ROUTE
+# RIGHT COLUMN - DESTINATION MAP
 # =========================================================
 
 with map_col:
@@ -1108,7 +1108,7 @@ with map_col:
 
     st.markdown(
         '<div class="section-description">'
-        'Destination markers and approximate straight-line route.'
+        'Destination locations shown as map markers (no route API required).'
         '</div>',
         unsafe_allow_html=True,
     )
@@ -1181,31 +1181,8 @@ with map_col:
         center_lat = map_df["latitude"].mean()
         center_lon = map_df["longitude"].mean()
 
+        # Show destination points only. No straight-line route is drawn.
         layers = []
-
-        # Approximate straight-line route
-        if len(map_points) >= 2:
-
-            route_coordinates = [
-                point["position"]
-                for point in map_points
-            ]
-
-            route_layer = pdk.Layer(
-                "PathLayer",
-                data=[
-                    {
-                        "path": route_coordinates,
-                    }
-                ],
-                get_path="path",
-                get_width=4,
-                width_min_pixels=3,
-                get_color=[30, 144, 255],
-                pickable=True,
-            )
-
-            layers.append(route_layer)
 
         # Destination markers
         marker_layer = pdk.Layer(
@@ -1215,7 +1192,7 @@ with map_col:
             get_radius=6500,
             radius_min_pixels=7,
             radius_max_pixels=18,
-            get_fill_color=[220, 65, 65],
+            get_fill_color=[16, 132, 82],
             get_line_color=[255, 255, 255],
             line_width_min_pixels=2,
             stroked=True,
@@ -1252,7 +1229,7 @@ with map_col:
             height=480,
         )
 
-        st.markdown("**📌 Selected Locations**")
+        st.markdown("**📌 Destination Points**")
 
         for index, point in enumerate(map_points):
 
