@@ -1,226 +1,112 @@
 #!/usr/bin/env python3
-"""Build a conservative demo image manifest from audited Wikimedia candidates.
+"""Build the destination image manifest using broad attraction-type matching.
 
-Only strong text-triage matches with no detected location conflict and complete
-source/license metadata are eligible. This does not inspect image pixels or
-legally approve a license. The default mode is a preview; pass --apply to write.
+Exact landmark matches rank highest. Otherwise a photo of the same attraction
+type (pagoda, beach, lake, waterfall, etc.) is acceptable for the demo. Every
+selected row retains its Commons source and license attribution metadata.
 """
 from __future__ import annotations
-
-import argparse
-import csv
+import argparse, csv
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REVIEW = ROOT / "data" / "supporting" / "destination_image_review.csv"
 MANIFEST = ROOT / "data" / "supporting" / "destination_images.csv"
 SELECTION = ROOT / "data" / "supporting" / "destination_image_demo_selection.csv"
+FIELDS = ["destination_id","destination_name","state_region","town_or_area","image_path","source_url","photographer","license","attribution","is_primary","image_status","verification_status","notes"]
 
-# These candidates are textually matched but clearly unsuitable as destination hero images.
-# Keep them excluded until a better, manually checked photograph is available.
-EXCLUDED_DESTINATIONS = {
-    "MM007": "candidate shows a museum exhibit object, not the National Museum destination",
-    "MM010": "candidate depicts Mawlamyine Prison, not Kyaik Than Lan Pagoda",
-    "MM029": "candidate title identifies a stray cat rather than a Mandalay Hill view",
-    "MM187": "candidate depicts Shittaung Temple rather than Dukkanthein Temple",
-    "MM272": "candidate is an azurite mineral specimen, not Mindat Central Market",
-    "MM326": "candidate depicts a food donation plate rather than Manuha Temple",
-    "MM794": "candidate depicts the Monastery of Saint Thaddeus, not Ye Heritage Monastery",
-}
+def read(path):
+    if not path.exists(): raise FileNotFoundError(path)
+    with path.open("r", encoding="utf-8-sig", newline="") as f: return list(csv.DictReader(f))
+def write(path, fields, rows):
+    with path.open("w", encoding="utf-8-sig", newline="") as f:
+        w=csv.DictWriter(f, fieldnames=fields, extrasaction="ignore"); w.writeheader(); w.writerows(rows)
+def val(row,key): return (row.get(key) or "").strip()
+def rank(row):
+    try: name=float(val(row,"destination_name_match_score") or 0)
+    except ValueError: name=0
+    type_match=val(row,"attraction_type_match")=="1"
+    area_match=val(row,"town_or_area_text_match")=="1"
+    # Strong preference for matching category, then locality, then exact name.
+    return (int(type_match), int(area_match), name)
 
-MANIFEST_FIELDS = [
-    "destination_id", "destination_name", "state_region", "town_or_area",
-    "image_path", "source_url", "photographer", "license", "attribution",
-    "is_primary", "image_status", "verification_status", "notes",
-]
-
-
-def read_csv(path: Path) -> list[dict[str, str]]:
-    if not path.exists():
-        raise FileNotFoundError(f"Required file not found: {path}")
-    with path.open("r", encoding="utf-8-sig", newline="") as handle:
-        return list(csv.DictReader(handle))
-
-
-def write_csv(path: Path, fields: list[str], rows: list[dict[str, str]]) -> None:
-    with path.open("w", encoding="utf-8-sig", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
-        writer.writeheader()
-        writer.writerows(rows)
-
-
-def clean(row: dict[str, str], key: str) -> str:
-    return (row.get(key) or "").strip()
-
-
-def score(row: dict[str, str]) -> float:
-    try:
-        return float(clean(row, "destination_name_match_score") or 0)
-    except ValueError:
-        return 0.0
-
-
-def eligible(row: dict[str, str]) -> bool:
-    # Keep only strong destination-name matches. A broad township/region result
-    # can easily depict a different attraction, so it must not be auto-attached.
-    title = clean(row, "commons_file_title")
-    extension = Path(title.split(":", 1)[-1]).suffix.casefold()
+def eligible(row):
+    title=val(row,"commons_file_title")
+    ext=Path(title.split(":",1)[-1]).suffix.casefold()
     return (
-        clean(row, "relevance_triage_status") == "likely_relevant_visual_check_still_required"
-        and score(row) >= 0.80
-        and not clean(row, "conflicting_catalogue_areas")
-        and extension in {".jpg", ".jpeg", ".png", ".webp"}
-        and bool(clean(row, "image_url"))
-        and bool(clean(row, "file_page_url"))
-        and bool(clean(row, "license"))
-        and bool(clean(row, "license_url"))
-        and clean(row, "license_status") == "candidate_license_check_passed"
+        val(row,"attraction_type_match")=="1"
+        and ext in {".jpg",".jpeg",".png",".webp"}
+        and bool(val(row,"image_url")) and bool(val(row,"file_page_url"))
+        and bool(val(row,"license")) and bool(val(row,"license_url"))
+        and val(row,"license_status")=="candidate_license_check_passed"
     )
 
-
-def main() -> None:
-    parser = argparse.ArgumentParser(
-        description="Select one openly licensed image candidate per destination for an illustrative demo."
-    )
-    parser.add_argument(
-        "--start-index", type=int, default=1,
-        help="1-based destination row to start from (default: 1).",
-    )
-    parser.add_argument(
-        "--limit", type=int, default=30,
-        help="Number of destinations in this batch; 0 means all remaining destinations (default: 30).",
-    )
-    parser.add_argument(
-        "--apply", action="store_true",
-        help="Write selected candidates into destination_images.csv and save a selection audit CSV.",
-    )
-    parser.add_argument(
-        "--replace-existing", action="store_true",
-        help="Also rebuild destinations that already have an image_path (default: preserve existing images).",
-    )
-    args = parser.parse_args()
-    if args.start_index < 1:
-        parser.error("--start-index must be at least 1")
-    if args.limit < 0:
-        parser.error("--limit must be 0 or greater")
-
-    manifest = read_csv(MANIFEST)
-    candidates = read_csv(REVIEW)
-    if not manifest:
-        raise ValueError("Destination image manifest is empty.")
-
-    # Keep manifest order and process only the requested 1-based batch.
-    start = args.start_index - 1
-    target_rows = manifest[start:] if args.limit == 0 else manifest[start : start + args.limit]
-    if not args.replace_existing:
-        target_rows = [row for row in target_rows if not clean(row, "image_path")]
-    if not target_rows:
-        print("No destinations need an image in the requested range; existing images were preserved.")
-        return
-    target_ids = {clean(row, "destination_id") for row in target_rows}
-    grouped: dict[str, list[dict[str, str]]] = {}
-    for candidate in candidates:
-        did = clean(candidate, "destination_id")
-        if did in target_ids and did not in EXCLUDED_DESTINATIONS and eligible(candidate):
-            grouped.setdefault(did, []).append(candidate)
-
-    updated = [dict(row) for row in manifest]
-    updated_by_id = {clean(row, "destination_id"): row for row in updated}
-    selections: list[dict[str, str]] = []
-    missing: list[str] = []
-
-    for destination in target_rows:
-        did = clean(destination, "destination_id")
-        target = updated_by_id[did]
-        # Clear any previous selection first so a newly excluded or missing candidate
-        # cannot leave a stale, unsuitable image in the manifest.
-        target.update({
-            "image_path": "", "source_url": "", "photographer": "",
-            "license": "", "attribution": "", "is_primary": "0",
-            "image_status": "missing_needs_real_image",
-            "verification_status": "not_collected",
-            "notes": "No suitable candidate selected. Add a destination-specific image only after checking the actual image and source license.",
-        })
-        options = grouped.get(did, [])
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--start-index",type=int,default=1)
+    p.add_argument("--limit",type=int,default=0,help="0 means all remaining destinations")
+    p.add_argument("--apply",action="store_true")
+    p.add_argument("--replace-existing",action="store_true")
+    args=p.parse_args()
+    if args.start_index<1 or args.limit<0: p.error("Invalid start-index or limit")
+    manifest=read(MANIFEST); candidates=read(REVIEW)
+    start=args.start_index-1
+    targets=manifest[start:] if args.limit==0 else manifest[start:start+args.limit]
+    if not args.replace_existing: targets=[r for r in targets if not val(r,"image_path")]
+    if not targets:
+        print("No destinations need an image in this range."); return
+    ids={val(r,"destination_id") for r in targets}
+    grouped={}
+    for c in candidates:
+        did=val(c,"destination_id")
+        if did in ids and eligible(c): grouped.setdefault(did,[]).append(c)
+    updated=[dict(r) for r in manifest]
+    by_id={val(r,"destination_id"):r for r in updated}
+    selected=[]; missing=[]
+    for dest in targets:
+        did=val(dest,"destination_id"); target=by_id[did]
+        options=grouped.get(did,[])
         if not options:
-            reason = EXCLUDED_DESTINATIONS.get(did, "no eligible candidate passed the text and metadata checks")
-            missing.append(f"{did} — {clean(destination, 'destination_name')} ({reason})")
+            missing.append(did+" — "+val(dest,"destination_name"))
             continue
-
-        # Stable deterministic tie-break: score first, then original CSV order.
-        best = max(options, key=score)
-        author = clean(best, "photographer_or_author")
-        credit = clean(best, "credit")
+        best=max(options,key=rank)
+        author=val(best,"photographer_or_author"); credit=val(best,"credit")
         target.update({
-            # The app image helper accepts HTTP(S) URLs in image_path.
-            "image_path": clean(best, "image_url"),
-            "source_url": clean(best, "file_page_url"),
-            "photographer": author,
-            "license": clean(best, "license"),
-            "attribution": credit or author,
-            "is_primary": "1",
-            "image_status": "candidate_selected",
-            "verification_status": "strong_text_match_visual_check_still_required",
-            "notes": (
-                "Selected only after a strong destination-name text match, "
-                "without a detected catalogue-area conflict. Image pixels and "
-                "exact landmark are still not visually verified. Check the "
-                "source page and license terms before public redistribution."
-            ),
+            "image_path":val(best,"image_url"),"source_url":val(best,"file_page_url"),
+            "photographer":author,"license":val(best,"license"),
+            "attribution":credit or author,"is_primary":"1",
+            "image_status":"candidate_selected",
+            "verification_status":"attraction_type_match_not_exact_landmark",
+            "notes":"Selected because the photo title/description matches the destination attraction type. Exact landmark identity is not guaranteed; source and license metadata are retained.",
         })
-        selections.append({
-            "destination_id": did,
-            "destination_name": clean(destination, "destination_name"),
-            "commons_file_title": clean(best, "commons_file_title"),
-            "image_url": clean(best, "image_url"),
-            "file_page_url": clean(best, "file_page_url"),
-            "license": clean(best, "license"),
-            "license_url": clean(best, "license_url"),
-            "photographer_or_author": author,
-            "credit": credit,
-            "destination_name_match_score": clean(best, "destination_name_match_score"),
-            "relevance_triage_status": clean(best, "relevance_triage_status"),
-            "verification_note": "Strong destination-name text match; image pixels and exact landmark still require visual verification.",
+        selected.append({
+            "destination_id":did,"destination_name":val(dest,"destination_name"),
+            "commons_file_title":val(best,"commons_file_title"),
+            "image_url":val(best,"image_url"),"file_page_url":val(best,"file_page_url"),
+            "license":val(best,"license"),"license_url":val(best,"license_url"),
+            "photographer_or_author":author,"credit":credit,
+            "attraction_type_match":val(best,"attraction_type_match"),
+            "town_or_area_text_match":val(best,"town_or_area_text_match"),
+            "destination_name_match_score":val(best,"destination_name_match_score"),
+            "verification_note":"Attraction-type match; may be representative of the same kind of place rather than the exact landmark.",
         })
-
-    print("DESTINATION IMAGE DEMO MANIFEST")
-    print(f"Destinations in requested range: {len(target_rows)}")
-    print(f"Eligible candidates selected: {len(selections)}")
-    print(f"Still missing eligible candidates: {len(missing)}")
-    for item in selections:
-        print(
-            f"- {item['destination_id']} {item['destination_name']}: "
-            f"{item['commons_file_title']} "
-            f"(match={item['destination_name_match_score']})"
-        )
-    if missing:
-        print("NO ELIGIBLE CANDIDATE:")
-        for item in missing:
-            print(f"- {item}")
-
+    print("DESTINATION IMAGE MANIFEST")
+    print(f"Destinations processed: {len(targets)}")
+    print(f"Images selected: {len(selected)}")
+    print(f"Still missing: {len(missing)}")
+    for item in selected[:30]:
+        print(f"- {item['destination_id']} {item['destination_name']}: {item['commons_file_title']}")
+    if len(selected)>30: print(f"... plus {len(selected)-30} more")
     if args.apply:
-        write_csv(MANIFEST, MANIFEST_FIELDS, updated)
-        selection_fields = [
-            "destination_id", "destination_name", "commons_file_title", "image_url",
-            "file_page_url", "license", "license_url", "photographer_or_author",
-            "credit", "destination_name_match_score", "relevance_triage_status",
-            "verification_note",
-        ]
-        # Keep audit selections from earlier batches and refresh only this batch.
-        previous = read_csv(SELECTION) if SELECTION.exists() else []
-        target_ids_for_refresh = {clean(row, "destination_id") for row in target_rows}
-        combined = [
-            row for row in previous
-            if clean(row, "destination_id") not in target_ids_for_refresh
-        ]
-        combined.extend(selections)
-        write_csv(SELECTION, selection_fields, combined)
+        write(MANIFEST,FIELDS,updated)
+        selection_fields=list(selected[0].keys()) if selected else ["destination_id","destination_name","commons_file_title","image_url","file_page_url","license","license_url","photographer_or_author","credit","attraction_type_match","town_or_area_text_match","destination_name_match_score","verification_note"]
+        previous=read(SELECTION) if SELECTION.exists() else []
+        target_ids={val(r,"destination_id") for r in targets}
+        combined=[r for r in previous if val(r,"destination_id") not in target_ids]+selected
+        write(SELECTION,selection_fields,combined)
         print(f"Updated manifest: {MANIFEST.relative_to(ROOT)}")
-        print(f"Selection audit rows (all batches): {len(combined)}")
         print(f"Selection audit: {SELECTION.relative_to(ROOT)}")
     else:
-        print("Preview only. Re-run with --apply to write the manifest.")
+        print("Preview only. Add --apply to write the manifest.")
 
-
-if __name__ == "__main__":
-    main()
+if __name__=="__main__": main()
