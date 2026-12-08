@@ -10,7 +10,7 @@ if BASE_DIR not in sys.path:
 
 from src.database import get_all_destinations
 from src.recommender import rank_destinations
-from src.itinerary import generate_itinerary_options
+from src.itinerary import generate_itinerary_options, ORIGIN_HUBS
 
 st.set_page_config(
     page_title="AI Itinerary Planner",
@@ -74,6 +74,23 @@ if selected_destination and st.session_state.get("_itinerary_prefill_key") != se
     st.session_state["itinerary_region"] = selected_destination_region
     st.session_state["itinerary_category"] = "All"
     st.session_state["itinerary_budget"] = "All"
+
+    # Default to the nearest supported starting hub so the selected destination
+    # is not rejected immediately by the planner's daily travel-time limits.
+    try:
+        destination_lat = float(selected_destination.get("latitude"))
+        destination_lon = float(selected_destination.get("longitude"))
+        nearest_origin = min(
+            ORIGIN_HUBS,
+            key=lambda city: (
+                (ORIGIN_HUBS[city][0] - destination_lat) ** 2
+                + (ORIGIN_HUBS[city][1] - destination_lon) ** 2
+            ),
+        )
+        st.session_state["itinerary_origin"] = nearest_origin
+    except (TypeError, ValueError):
+        pass
+
     st.session_state["_itinerary_prefill_key"] = selected_context_key
     st.session_state.pop("generated_itinerary_options", None)
 
