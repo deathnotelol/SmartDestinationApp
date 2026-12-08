@@ -433,11 +433,12 @@ def generate_itinerary_options(
 
         minimum_budget = int(minimum_plan["estimated_total_mmk"])
         selected_plan = minimum_plan
-        budget_sufficient = max_total_budget_mmk <= 0 or minimum_budget <= max_total_budget_mmk
 
-        # If the full plan exceeds the budget, try to find a smaller plan that fits.
-        # Keep the minimum-budget full plan as a fallback so the user sees the amount needed.
-        if max_total_budget_mmk > 0 and not budget_sufficient:
+        # If the complete target plan exceeds the budget, try a smaller
+        # combination that actually fits. The selected plan's displayed
+        # budget status must be based on its own total, not the full-plan
+        # minimum estimate.
+        if max_total_budget_mmk > 0 and minimum_budget > max_total_budget_mmk:
             affordable_plan = generate_itinerary(
                 ranked_df=region_df,
                 days=days,
@@ -448,12 +449,24 @@ def generate_itinerary_options(
             if affordable_plan.get("total_places", 0) > 0:
                 selected_plan = affordable_plan
 
+        selected_total = int(selected_plan.get("estimated_total_mmk") or 0)
+        budget_sufficient = (
+            max_total_budget_mmk <= 0 or selected_total <= max_total_budget_mmk
+        )
+
         selected_plan["option_id"] = len(options) + 1
         selected_plan["option_title"] = f"{origin} → {region_name} → {origin}"
         selected_plan["destination_region"] = region_name
         selected_plan["minimum_budget_mmk"] = minimum_budget
         selected_plan["budget_sufficient"] = budget_sufficient
-        selected_plan["budget_shortfall_mmk"] = max(0, minimum_budget - max_total_budget_mmk) if max_total_budget_mmk > 0 else 0
+        selected_plan["budget_shortfall_mmk"] = (
+            max(0, selected_total - max_total_budget_mmk)
+            if max_total_budget_mmk > 0 else 0
+        )
+        selected_plan["full_plan_budget_shortfall_mmk"] = (
+            max(0, minimum_budget - max_total_budget_mmk)
+            if max_total_budget_mmk > 0 else 0
+        )
         selected_plan["minimum_plan_places"] = minimum_plan["total_places"]
         selected_plan["minimum_plan_days"] = minimum_plan.get("planned_days", days)
         selected_plan["remaining_budget_mmk"] = (
