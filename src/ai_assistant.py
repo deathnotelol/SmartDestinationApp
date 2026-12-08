@@ -175,8 +175,8 @@ def _detect_category(df: pd.DataFrame, question: str) -> str:
             "cultural", "culture", "ယဉ်ကျေးမှု",
         ],
         "Entertainment": [
-            "family", "family-friendly", "children", "kids",
-            "မိသားစု", "ကလေး", "အပန်းဖြေ",
+            "entertainment", "water park", "amusement park",
+            "theme park", "ကစားကွင်း", "ရေပန်းဥယျာဉ်",
         ],
     }
 
@@ -465,6 +465,10 @@ def ask_about_destination(
     category = _detect_category(df, normalized_q)
     budget = _detect_budget(normalized_q)
     season = _detect_season(normalized_q)
+    family_intent = _contains_any(q, [
+        "family", "family-friendly", "family friendly", "children", "kids",
+        "with children", "မိသားစု", "ကလေး", "ကလေးများ",
+    ])
 
     mentioned_place = _find_destination(df, normalized_q)
 
@@ -474,15 +478,15 @@ def ask_about_destination(
     # an otherwise context-dependent follow-up such as "show similar places".
     has_explicit_request_filters = (
         region != "All" or category != "All"
-        or budget != "All" or season != "All"
+        or budget != "All" or season != "All" or family_intent
     )
     selected_place = mentioned_place
     general_recommendation_terms = [
-        "nature", "scenic", "family-friendly", "relaxing", "adventure",
+        "nature", "scenic", "family-friendly", "family friendly", "family", "children", "kids", "relaxing", "adventure",
         "beach", "island", "budget", "cheap", "affordable", "winter",
         "summer", "rainy", "places in", "destinations in", "recommend",
         "suggest", "သဘာဝ", "မိသားစု", "အပန်းဖြေ", "ကမ်းခြေ",
-        "ပင်လယ်", "စျေးသက်သာ", "ဈေးသက်သာ", "ဆောင်းရာသီ",
+        "ပင်လယ်", "စျေးသက်သာ", "ဈေးသက်သာ", "ဆောင်းရာသီ", "ကလေးများ",
     ]
     is_general_recommendation = _contains_any(
         q, general_recommendation_terms
@@ -511,6 +515,7 @@ def ask_about_destination(
                 category=category,
                 budget=budget,
                 season=season,
+                family_friendly=family_intent,
                 top_n=5,
             )
 
@@ -539,6 +544,7 @@ def ask_about_destination(
             region=region,
             budget=budget,
             season=season,
+            family_friendly=family_intent,
             keyword=normalized_q,
             top_n=5,
         )
@@ -589,6 +595,7 @@ def ask_about_destination(
         or category != "All"
         or budget != "All"
         or season != "All"
+        or family_intent
         or list_intent
     ):
         results = rank_destinations(
@@ -597,6 +604,7 @@ def ask_about_destination(
             region=region,
             budget=budget,
             season=season,
+            family_friendly=family_intent,
             keyword=normalized_q,
             top_n=5,
         )
@@ -610,6 +618,8 @@ def ask_about_destination(
             filters.append(f"{budget} budget")
         if season != "All":
             filters.append(f"{season} season")
+        if family_intent:
+            filters.append("family-friendly")
 
         description = ", ".join(filters) if filters else (
             "သင့်တော်သော" if language == "my" else "matching"
@@ -643,6 +653,7 @@ def ask_about_destination(
         region=region,
         budget=budget,
         season=season,
+        family_friendly=family_intent,
         keyword=normalized_q,
         top_n=5,
     )
