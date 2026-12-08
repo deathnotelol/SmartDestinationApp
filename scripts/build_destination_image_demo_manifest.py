@@ -20,6 +20,7 @@ FIELDS = ["destination_id","destination_name","state_region","town_or_area","ima
 FOREIGN_CONTEXT = {
     "antarctica", "antarctic", "penguin", "deception island",
     "havelock island", "andaman islands", "andaman",
+    "ellis island", "hospital", "mural", "stray cat", "penguin",
 }
 
 def read(path):
@@ -50,6 +51,9 @@ def eligible(row):
     # word such as "island" overlaps with the Myanmar destination type.
     evidence = (title + " " + val(row,"image_description")).casefold()
     foreign_context = any(term in evidence for term in FOREIGN_CONTEXT)
+    # Avoid incidental place-name matches where the file is clearly about an
+    # unrelated object/service rather than the destination attraction.
+    incidental_context = any(term in title.casefold() for term in ("prison", "hospital", "mural", "stray cat", "penguin", "resort"))
     # Only file-title evidence is accepted for the type/name match. Descriptions
     # are used here only as a safety filter against clearly foreign imagery.
     return (
@@ -97,7 +101,7 @@ def main():
             "attribution":credit or author,"is_primary":"1",
             "image_status":"candidate_selected",
             "verification_status":"attraction_type_match_not_exact_landmark",
-            "notes":"Selected because the file title matches the destination name or attraction type. Obvious foreign-context candidates are excluded; exact landmark identity is not guaranteed. Source and license metadata are retained.",
+            "notes":"Selected because the file title matches the destination name or attraction type. Obvious foreign-context and incidental-object candidates are excluded; exact landmark identity is not guaranteed. Source and license metadata are retained.",
         })
         selected.append({
             "destination_id":did,"destination_name":val(dest,"destination_name"),
