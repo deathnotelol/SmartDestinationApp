@@ -468,20 +468,40 @@ def get_all_destinations(
                 ].to_dict()
                 source_ids = destinations.get(
                     "source_destination_id", pd.Series("", index=destinations.index)
-                ).astype("string").str.strip()
-                manifest_images = source_ids.map(image_lookup).fillna("")
+                ).fillna("").astype(str).str.strip()
+                # Custom destinations do not have a source CSV ID, so their
+                # durable manifest key is CUSTOM-<internal database id>.
+                manifest_keys = source_ids.copy()
+                custom_mask = manifest_keys.eq("")
+                if "id" in destinations.columns:
+                    manifest_keys.loc[custom_mask] = (
+                        "CUSTOM-" + destinations.loc[custom_mask, "id"].astype(str)
+                    )
+                manifest_images = manifest_keys.map(image_lookup).fillna("")
                 has_manifest_image = manifest_images.str.startswith(
                     ("http://", "https://")
                 )
                 if "image_path" not in destinations.columns:
                     destinations["image_path"] = ""
 
-                # A manually uploaded/local DB image takes priority over the
-                # catalogue manifest. Only use the manifest when the DB has
-                # no image at all; otherwise an edit/upload would appear to
-                # save successfully but be hidden on the main app.
+                # Prefer an existing DB image only when it is actually usable.
+                # Local uploads on ephemeral Streamlit storage may disappear
+                # after a restart; in that case restore the committed manifest.
                 database_images = destinations["image_path"].fillna("").astype(str).str.strip()
-                needs_manifest_image = database_images.eq("")
+                usable_database_image = database_images.str.startswith(
+                    ("http://", "https://", "data:image/")
+                )
+                local_mask = ~usable_database_image & database_images.ne("")
+                if local_mask.any():
+                    local_exists = pd.Series(False, index=destinations.index)
+                    local_paths = database_images[local_mask]
+                    local_exists.loc[local_mask] = local_paths.map(
+                        lambda value: os.path.exists(
+                            value if os.path.isabs(value) else os.path.join(BASE_DIR, value)
+                        )
+                    )
+                    usable_database_image = usable_database_image | local_exists
+                needs_manifest_image = ~usable_database_image
                 apply_manifest = has_manifest_image & needs_manifest_image
                 destinations.loc[apply_manifest, "image_path"] = (
                     manifest_images[apply_manifest]
