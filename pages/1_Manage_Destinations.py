@@ -20,6 +20,7 @@ from src.database import (
     parse_image_list,
     update_destination,
 )
+from src.image_storage import persist_destination_images
 
 st.set_page_config(
     page_title="Admin - Manage Destinations",
@@ -81,28 +82,23 @@ if "viewing_id" not in st.session_state:
     st.session_state.viewing_id = None
 
 
-def save_uploaded_images(uploaded_files, place_name: str) -> List[str]:
-    if not uploaded_files:
-        return []
-    if not isinstance(uploaded_files, list):
-        uploaded_files = [uploaded_files]
-
-    os.makedirs(IMAGES_DIR, exist_ok=True)
-    safe_slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", place_name.strip().lower()).strip("_") or "place"
-    saved_paths: List[str] = []
-
-    for idx, up_file in enumerate(uploaded_files, start=1):
-        ext = os.path.splitext(up_file.name)[1].lower()
-        if ext not in {".jpg", ".jpeg", ".png", ".webp"}:
-            ext = ".jpg"
-        filename = f"{safe_slug}_{idx}_{uuid.uuid4().hex[:6]}{ext}"
-        full_path = os.path.join(IMAGES_DIR, filename)
-        with open(full_path, "wb") as f:
-            f.write(up_file.getbuffer())
-        saved_paths.append(os.path.join("data", "images", filename).replace("\\", "/"))
-
-    return saved_paths
-
+def save_uploaded_images(
+    uploaded_files,
+    place_name: str,
+    destination_id: str,
+    region: str = "",
+    area: str = "",
+    existing_images: List[str] = None,
+):
+    """Commit uploaded images to GitHub and return durable raw URLs."""
+    return persist_destination_images(
+        uploaded_files=uploaded_files,
+        destination_id=destination_id,
+        destination_name=place_name,
+        state_region=region,
+        town_or_area=area,
+        existing_images=existing_images or [],
+    )
 
 def resolve_image_source(img_val: str) -> str | None:
     if not img_val:
@@ -188,7 +184,6 @@ with st.expander("➕ Add New Destination", expanded=st.session_state.editing_id
             if not name.strip() or not region.strip():
                 st.error("Destination Name နဲ့ Region / State ဖြည့်ပေးရန် လိုအပ်ပါသည်။")
             else:
-                img_paths = save_uploaded_images(uploaded_imgs, name)
                 new_id = create_destination({
                     "name": name,
                     "region": region,
@@ -201,10 +196,23 @@ with st.expander("➕ Add New Destination", expanded=st.session_state.editing_id
                     "hotel_name": hotel_name,
                     "rating": rating,
                     "description": description,
-                    "images": img_paths,
+                    "images": [],
                 })
-                st.success(f"Added '{name.strip()}' (ID: {new_id}) with {len(img_paths)} photo(s)!")
-                st.rerun()
+                try:
+                    img_paths, storage_note = save_uploaded_images(
+                        uploaded_imgs, name, f"CUSTOM-{new_id}", region
+                    )
+                    update_destination(int(new_id), {"images": img_paths})
+                    st.success(
+                        f"Added '{name.strip()}' (ID: {new_id}) with "
+                        f"{len(img_paths)} photo(s). {storage_note}"
+                    )
+                    st.rerun()
+                except Exception as error:
+                    st.error(
+                        f"Destination was created, but image persistence failed: {error}. "
+                        "Configure GitHub storage and upload the photos again from Edit."
+                    )
 
 st.divider()
 
@@ -332,10 +340,28 @@ if st.session_state.editing_id is not None:
                 if not e_name.strip() or not e_region.strip():
                     st.error("Destination Name နဲ့ Region / State လိုအပ်ပါသည်။")
                 else:
-                    newly_saved = save_uploaded_images(e_add_imgs, e_name)
-                    # Put newly uploaded photos first so the new image becomes
-                    # the primary thumbnail in both the admin table and app.
-                    final_imgs = newly_saved + list(imgs_to_keep)
+                    try:
+                        if e_add_imgs:
+                            destination_key = str(
+                                edit_rec.get("source_destination_id") or f"CUSTOM-{edit_rec['id']}"
+                            )
+                            final_imgs, storage_note = save_uploaded_images(
+                                e_add_imgs,
+                                e_name,
+                                destination_key,
+                                e_region,
+                                e_town,
+                                existing_images=list(imgs_to_keep),
+                            )
+                            newly_saved_count = len(e_add_imgs)
+                        else:
+                            final_imgs = list(imgs_to_keep)
+                            newly_saved_count = 0
+                            storage_note = "No new photos uploaded."
+
+                    except Exception as error:
+                        st.error(f"Could not persist uploaded photos: {error}")
+                        st.stop()
 
                     updated = update_destination(
                         int(edit_rec["id"]),
@@ -383,7 +409,8 @@ if st.session_state.editing_id is not None:
                         st.session_state.editing_id = None
                         st.success(
                             f"Updated #{edit_rec['id']} — {e_name.strip()} "
-                            f"({len(newly_saved)} new photo(s), {len(final_imgs)} total)!"
+                            f"({newly_saved_count} new photo(s), {len(final_imgs)} total). "
+                            f"{storage_note}"
                         )
                         st.rerun()
                     else:
