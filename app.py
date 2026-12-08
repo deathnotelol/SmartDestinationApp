@@ -1012,6 +1012,20 @@ with result_col:
                 if activities:
                     st.caption(f"🎯 Activities: {activities}")
 
+                if st.button(
+                    "🧳 Plan a trip from this destination",
+                    key=f"plan_from_recommendation_{safe_value(rec.get('id'), str(index))}",
+                    use_container_width=True,
+                ):
+                    st.session_state["selected_destination_for_itinerary"] = {
+                        "id": safe_value(rec.get("id")),
+                        "source_destination_id": safe_value(rec.get("source_destination_id")),
+                        "name": safe_value(rec.get("name")),
+                        "region": get_region(rec),
+                        "category": get_category(rec),
+                    }
+                    st.switch_page("pages/2_AI_Itinerary_Planner.py")
+
     # Lightweight catalogue browser: only the current page is rendered.
     st.divider()
     st.markdown("### 🧭 Explore All Destinations")
@@ -1087,6 +1101,19 @@ with result_col:
                                     ''',
                                 unsafe_allow_html=True,
                             )
+                            if st.button(
+                                "🧳 Plan from this destination",
+                                key=f"plan_from_browse_{safe_value(browse_rec.get('id'), str(browse_start + card_start + offset))}",
+                                use_container_width=True,
+                            ):
+                                st.session_state["selected_destination_for_itinerary"] = {
+                                    "id": safe_value(browse_rec.get("id")),
+                                    "source_destination_id": safe_value(browse_rec.get("source_destination_id")),
+                                    "name": safe_value(browse_rec.get("name")),
+                                    "region": get_region(browse_rec),
+                                    "category": get_category(browse_rec),
+                                }
+                                st.switch_page("pages/2_AI_Itinerary_Planner.py")
 
     elif st.session_state.last_question:
         if st.session_state.last_answer:
