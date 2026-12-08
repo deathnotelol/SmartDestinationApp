@@ -64,9 +64,8 @@ def persist_destination_images(
     Requires a GitHub token with Contents read/write access in Streamlit secrets.
     """
     if not uploaded_files:
-        return list(existing_images or []), "No new images uploaded."
-
-    if not isinstance(uploaded_files, (list, tuple)):
+        uploaded_files = []
+    elif not isinstance(uploaded_files, (list, tuple)):
         uploaded_files = [uploaded_files]
 
     token, repository, branch = _github_settings()
@@ -142,7 +141,7 @@ def persist_destination_images(
         "destination_name": destination_name,
         "state_region": state_region,
         "town_or_area": town_or_area,
-        "image_path": json.dumps(saved_urls, ensure_ascii=False),
+        "image_path": ", ".join(saved_urls),
         "is_primary": "1",
         "image_status": "manual_upload",
         "verification_status": "manually_uploaded_by_project_team",
