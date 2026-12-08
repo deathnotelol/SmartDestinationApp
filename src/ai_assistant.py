@@ -483,9 +483,20 @@ def ask_about_destination(
         or budget != "All" or season != "All"
     )
     selected_place = mentioned_place
+    general_recommendation_terms = [
+        "nature", "scenic", "family-friendly", "relaxing", "adventure",
+        "beach", "island", "budget", "cheap", "affordable", "winter",
+        "summer", "rainy", "places in", "destinations in", "recommend",
+        "suggest", "သဘာဝ", "မိသားစု", "အပန်းဖြေ", "ကမ်းခြေ",
+        "ပင်လယ်", "စျေးသက်သာ", "ဈေးသက်သာ", "ဆောင်းရာသီ",
+    ]
+    is_general_recommendation = _contains_any(
+        q, general_recommendation_terms
+    )
     if (
         selected_place is None
         and not has_explicit_request_filters
+        and not is_general_recommendation
         and isinstance(place, dict)
         and place
     ):
