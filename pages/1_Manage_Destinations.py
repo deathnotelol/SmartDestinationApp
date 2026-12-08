@@ -256,7 +256,7 @@ if st.session_state.editing_id is not None:
             e_hotel = ec9.text_input("Nearby Hotel / Stay", value=edit_rec.get("hotel_name", ""))
             e_tags = ec10.text_input("Tags", value=edit_rec.get("tags", ""))
             e_add_imgs = ec11.file_uploader(
-                "Add More Photos",
+                "Add New Photos (shown first)",
                 type=["jpg", "jpeg", "png", "webp"],
                 accept_multiple_files=True,
                 key="edit_img_up",
