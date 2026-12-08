@@ -653,6 +653,10 @@ def render_supporting_recommendations(kind, query, top_k=100):
                         if item.get("address_or_area"):
                             st.caption(f"📍 {item['address_or_area']}")
                         st.caption("DIRECTORY-LISTED · current operation not verified")
+                        st.caption(
+                            f"AI ranking score: {float(item.get('ranking_score') or 0):.3f} "
+                            "(ranking score, not a probability or quality rating)"
+                        )
                         if item.get("source_url"):
                             st.markdown(f"[View source directory]({item['source_url']})")
                         if item.get("notes"):
@@ -680,7 +684,10 @@ def render_supporting_recommendations(kind, query, top_k=100):
                 )
                 if item.get("features"):
                     st.write(item["features"])
-                st.caption("SYNTHETIC DEMO — NOT A REAL BUSINESS")
+                st.caption(
+                    f"SYNTHETIC DEMO — NOT A REAL BUSINESS · "
+                    f"AI ranking score: {float(item.get('ranking_score') or 0):.3f}"
+                )
 
 
 with hotel_tab:
