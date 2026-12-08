@@ -640,7 +640,23 @@ def _intent_preference_bonus(
             regex=True,
             na=False,
         )
+        # Keep all explicitly family-suitable destinations eligible, but
+        # prioritize records that say they suit all ages over those aimed
+        # mainly at older children. This is a ranking preference, not a
+        # hard exclusion: families with older children may still want them.
+        all_ages_match = family_values.str.contains(
+            r"very family.?friendly|all ages|suitable for all ages",
+            regex=True,
+            na=False,
+        )
+        older_children_match = family_values.str.contains(
+            r"older children|older kids|best for families with older",
+            regex=True,
+            na=False,
+        )
         bonus += family_match.to_numpy(dtype=np.float32) * 0.04
+        bonus += all_ages_match.to_numpy(dtype=np.float32) * 0.08
+        bonus -= older_children_match.to_numpy(dtype=np.float32) * 0.025
 
     relaxation_request = bool(re.search(
         r"relax|relaxing|leisure|unwind|recreation|picnic|အပန်းဖြေ|အနားယူ|အပန်းအဖြေ",
