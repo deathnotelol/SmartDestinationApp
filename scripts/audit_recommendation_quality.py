@@ -114,7 +114,7 @@ def main():
     all_rows = []
     outcomes = []
 
-    def run_case(name, **kwargs):
+    def run_case(name, expect_category_diversity=True, **kwargs):
         results = rank_destinations(df=data, top_n=args.k, **kwargs)
         checks = {
             "returns at least one result": not results.empty,
@@ -128,7 +128,8 @@ def main():
             checks["no repeated attraction-name family"] = not families.duplicated().any()
             categories = results.get("category", pd.Series("", index=results.index)).map(clean)
             counts = Counter(value.casefold() or "unknown" for value in categories)
-            checks["no category exceeds two results"] = max(counts.values(), default=0) <= 2
+            if expect_category_diversity:
+                checks["no category exceeds two results"] = max(counts.values(), default=0) <= 2
         passed, rows = summarize_case(name, results, checks)
         outcomes.append((name, passed))
         all_rows.extend(rows)
@@ -189,6 +190,7 @@ def main():
     if category_value:
         category_results = run_case(
             f"Category filter: {category_value}",
+            expect_category_diversity=False,
             keyword=f"{category_value} attractions",
             category=category_value,
         )
