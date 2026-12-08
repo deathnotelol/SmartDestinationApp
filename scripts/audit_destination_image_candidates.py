@@ -35,7 +35,7 @@ def words(value: str) -> set[str]:
     return {x for x in re.findall(r"[a-z0-9]+", (value or "").casefold()) if len(x) > 2 and x not in STOP}
 
 def type_terms(row: dict[str, str]) -> set[str]:
-    raw = (row.get("attraction_type") or "") + " " + (row.get("category") or "")
+    raw = (row.get("attraction_type") or "").strip() or (row.get("category") or "")
     tokens = words(raw)
     terms = set(tokens)
     for key, group in TYPE_GROUPS.items():
