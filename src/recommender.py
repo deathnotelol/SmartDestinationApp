@@ -1,5 +1,6 @@
 import os
 import re
+import time
 from functools import lru_cache
 from typing import Optional
 
@@ -21,6 +22,15 @@ EMBEDDINGS_PATH = os.path.join(
 DESTINATION_IDS_PATH = os.path.join(
     BASE_DIR, "data", "processed", "destination_ids.csv"
 )
+
+
+def _profile_log(stage: str, started_at: float) -> None:
+    """Print optional performance timings when profiling is enabled."""
+    if os.getenv("SMARTDESTINATION_PROFILE", "0").strip().lower() in {
+        "1", "true", "yes", "on"
+    }:
+        elapsed = time.perf_counter() - started_at
+        print(f"[Recommendation timing] {stage}: {elapsed:.3f}s", flush=True)
 
 
 # ---------------------------------------------------------
@@ -363,6 +373,7 @@ def _load_semantic_model():
     }:
         return None
 
+    started_at = time.perf_counter()
     try:
         from sentence_transformers import SentenceTransformer
 
@@ -370,8 +381,11 @@ def _load_semantic_model():
             "SMARTDESTINATION_SEMANTIC_MODEL",
             "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
         )
-        return SentenceTransformer(model_name, device="cpu")
+        model = SentenceTransformer(model_name, device="cpu")
+        _profile_log("semantic model load (cache miss)", started_at)
+        return model
     except Exception as exc:
+        _profile_log("semantic model load failed", started_at)
         print(f"Optional semantic model unavailable; using TF-IDF: {exc}")
         return None
 
@@ -383,6 +397,7 @@ def _encode_semantic_corpus(corpus: tuple):
     if model is None:
         return None
 
+    started_at = time.perf_counter()
     try:
         vectors = model.encode(
             list(corpus),
@@ -391,8 +406,14 @@ def _encode_semantic_corpus(corpus: tuple):
             convert_to_numpy=True,
             normalize_embeddings=True,
         )
-        return np.asarray(vectors, dtype=np.float32)
+        result = np.asarray(vectors, dtype=np.float32)
+        _profile_log(
+            f"semantic catalogue encode ({len(corpus)} destinations; cache miss)",
+            started_at,
+        )
+        return result
     except Exception as exc:
+        _profile_log("semantic catalogue encode failed", started_at)
         print(f"Semantic corpus encoding failed; using TF-IDF: {exc}")
         return None
 
@@ -413,25 +434,33 @@ def calculate_semantic_scores(
         return None
 
     try:
+        semantic_started = time.perf_counter()
         corpus = tuple(
             _clean_text_series(working["_corpus"]).tolist()
         )
         corpus_vectors = _encode_semantic_corpus(corpus)
+        _profile_log("semantic catalogue cache lookup", semantic_started)
         if corpus_vectors is None or len(corpus_vectors) != len(working):
             return None
 
+        query_started = time.perf_counter()
         query_vector = model.encode(
             [query_str],
             show_progress_bar=False,
             convert_to_numpy=True,
             normalize_embeddings=True,
         )[0]
-        return np.clip(
+        _profile_log("semantic query encode", query_started)
+        score_started = time.perf_counter()
+        scores = np.clip(
             np.dot(corpus_vectors, np.asarray(query_vector, dtype=np.float32)),
             0.0,
             1.0,
         ).astype(np.float32)
+        _profile_log("semantic cosine scoring", score_started)
+        return scores
     except Exception as exc:
+        _profile_log("semantic scoring failed", time.perf_counter())
         print(f"Semantic query encoding failed; using TF-IDF: {exc}")
         return None
 
@@ -737,15 +766,24 @@ def rank_destinations(
     - Category, attraction type, landscape type တူညီမှုကို ထပ်မံစဉ်းစားသည်။
     - မရှိသော estimated cost ကို အတုအယောင် default မထည့်ပါ။
     """
+    profile_enabled = os.getenv("SMARTDESTINATION_PROFILE", "0").strip().lower() in {
+        "1", "true", "yes", "on"
+    }
+    total_started = time.perf_counter()
+    stage_started = time.perf_counter()
+
     base_df = (
         get_all_destinations(db_path)
         if df is None
         else df.copy()
     )
 
+    if profile_enabled:
+        _profile_log("database/dataframe load", stage_started)
     if base_df is None or base_df.empty:
         return pd.DataFrame() if base_df is None else base_df
 
+    stage_started = time.perf_counter()
     # Build the semantic catalogue before applying user filters. This keeps
     # the sentence-transformer corpus stable across different queries, so
     # changing family/budget/season filters does not trigger a new 1,000-row
@@ -754,6 +792,9 @@ def rank_destinations(
         base_df
     ).reset_index(drop=True)
     catalogue["_corpus"] = build_combined_text(catalogue)
+    if profile_enabled:
+        _profile_log("catalogue normalization + text build", stage_started)
+    stage_started = time.perf_counter()
     catalogue_id_col = (
         "source_destination_id"
         if "source_destination_id" in catalogue.columns
@@ -788,6 +829,8 @@ def rank_destinations(
             _family_friendly_mask(working)
         ].copy()
 
+    if profile_enabled:
+        _profile_log("user filters", stage_started)
     if working.empty:
         return working
 
@@ -908,10 +951,13 @@ def rank_destinations(
         else query_str
     )
 
+    stage_started = time.perf_counter()
     tfidf_scores = calculate_tfidf_scores(
         working,
         tfidf_query,
     )
+    if profile_enabled:
+        _profile_log("TF-IDF scoring", stage_started)
 
     similarity_scores = tfidf_scores.copy()
     recommendation_method = "TF-IDF"
@@ -923,10 +969,13 @@ def rank_destinations(
         # Encode the full catalogue once, then select scores for the
         # filtered candidates by stable destination ID. The cached corpus
         # therefore remains identical across different user filters.
+        stage_started = time.perf_counter()
         semantic_scores_all = calculate_semantic_scores(
             catalogue,
             keyword.strip() if keyword and keyword.strip() else query_str,
         )
+        if profile_enabled:
+            _profile_log("semantic scoring total", stage_started)
         if semantic_scores_all is not None and catalogue_id_col in working.columns:
             semantic_lookup = dict(zip(
                 _clean_text_series(catalogue[catalogue_id_col]),
@@ -964,6 +1013,8 @@ def rank_destinations(
 
             recommendation_method = "Autoencoder + TF-IDF (80/20)"
 
+    if profile_enabled:
+        _profile_log("ranking preparation total", total_started)
     working["similarity_score"] = similarity_scores
     working["recommendation_method"] = recommendation_method
 
