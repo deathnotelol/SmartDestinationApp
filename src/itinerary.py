@@ -125,9 +125,13 @@ def _build_costed_plan(selected: pd.DataFrame, days: int, places_per_day: int, o
                 remaining_scores = [_number(item.get("match_score"), 0) for item in remaining]
                 max_score = max(remaining_scores, default=1.0) or 1.0
                 normalized_score = score / max_score
-                proximity_score = 1.0 / (1.0 + leg_hours / 2.0)
+                # Long intercity legs are transfer estimates, not local sightseeing
+                # movements. Keep them in the cost estimate but outside the daily
+                # local-route time/distance feasibility cap.
+                local_leg_hours = 0.0 if leg_km > MAX_DAILY_ROUTE_DISTANCE_KM else leg_hours
+                proximity_score = 1.0 / (1.0 + local_leg_hours / 2.0)
                 utility = (0.55 * normalized_score) + (0.45 * proximity_score)
-                feasible.append((utility, -leg_hours, row, point, leg_km, leg_hours, visit_hours))
+                feasible.append((utility, -local_leg_hours, row, point, leg_km, leg_hours, visit_hours))
 
             if not feasible:
                 break
@@ -141,10 +145,12 @@ def _build_costed_plan(selected: pd.DataFrame, days: int, places_per_day: int, o
             chosen["travel_feasibility_note"] = "Fits the illustrative daily travel-time limit"
             group.append(chosen)
             remaining.remove(chosen_row)
-            day_hours += leg_hours + visit_hours
-            day_travel_hours += leg_hours
+            local_leg_hours = 0.0 if leg_km > MAX_DAILY_ROUTE_DISTANCE_KM else leg_hours
+            day_hours += local_leg_hours + visit_hours
+            day_travel_hours += local_leg_hours
             day_visit_hours += visit_hours
-            day_distance += leg_km
+            if local_leg_hours > 0:
+                day_distance += leg_km
             current_point = point
 
         if group:
@@ -170,8 +176,11 @@ def _build_costed_plan(selected: pd.DataFrame, days: int, places_per_day: int, o
     return_km, return_hours = _leg_metrics(final_point, _origin_point(origin))
     if not math.isfinite(return_hours):
         return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": 0}
-    group_metrics[-1]["travel_hours"] += return_hours
-    group_metrics[-1]["route_distance_km"] += return_km
+    # A long return leg is an intercity transfer estimate. Its cost is
+    # included below, but it is not counted as local sightseeing travel time.
+    if return_km <= MAX_DAILY_ROUTE_DISTANCE_KM:
+        group_metrics[-1]["travel_hours"] += return_hours
+        group_metrics[-1]["route_distance_km"] += return_km
     if (
         group_metrics[-1]["travel_hours"] + group_metrics[-1]["visit_hours"] > DAILY_TRAVEL_LIMIT_HOURS
         or group_metrics[-1]["travel_hours"] > MAX_DAILY_TRAVEL_HOURS
@@ -254,7 +263,7 @@ def _empty_result(region: str, category: str, budget: str, origin: str, budget_l
         "remaining_budget_mmk": None, "budget_limit_mmk": budget_limit, "origin": origin,
         "filters": {"region": region, "category": category, "budget": budget},
         "cost_breakdown": {},
-        "estimate_note": "Travel time and transport cost are illustrative estimates from straight-line coordinates (road multiplier and average speed). They are not live road routes, traffic, ferry, flight, or timetable data. Daily limit: 10 hours including visits, with an additional 6-hour / 250-km estimated travel cap per day.",
+        "estimate_note": "Travel time and transport cost are illustrative estimates from straight-line coordinates (road multiplier and average speed). Long intercity transfer legs are costed separately from local sightseeing-day limits. They are not live road routes, traffic, ferry, flight, or timetable data. Daily local limit: 10 hours including visits, with an additional 6-hour / 250-km estimated local travel cap per day.",
     }
 
 
