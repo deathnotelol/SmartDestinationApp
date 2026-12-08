@@ -488,6 +488,10 @@ def ask_about_destination(
             results = rank_destinations(
                 df=df,
                 keyword=destination_name,
+                region=region,
+                category=category,
+                budget=budget,
+                season=season,
                 top_n=5,
             )
 
@@ -507,18 +511,25 @@ def ask_about_destination(
                 "Autoencoder + TF-IDF Recommendation",
             )
 
-        # Similarity request without a destination name: use active filters
-        # if supplied, otherwise ask for a reference destination.
+        # A reference destination is optional. When users describe a travel
+        # style, region, category, season or budget, rank the whole catalogue
+        # from that query instead of forcing a clarification question.
+        results = rank_destinations(
+            df=df,
+            category=category,
+            region=region,
+            budget=budget,
+            season=season,
+            keyword=normalized_q,
+            top_n=5,
+        )
         if language == "my":
-            return (
-                "ဘယ်ခရီးသွားနေရာနဲ့ ဆင်တူတာတွေကို ရှာပေးရမလဲ။ "
-                "ဥပမာ - Inle Lake နဲ့ ဆင်တူတဲ့နေရာ ၅ ခု ပြပေးပါ။",
-                "Knowledge Base Assistant",
-            )
+            intro = "**သင့်မေးခွန်းနဲ့ ကိုက်ညီတဲ့ ခရီးသွားနေရာများ** ကို AI model က ရွေးချယ်ပေးထားပါတယ်။"
+        else:
+            intro = "Here are destinations ranked by how well they match your travel request."
         return (
-            "Which destination should I use as the reference? "
-            "For example: “Recommend 5 destinations similar to Inle Lake.”",
-            "Knowledge Base Assistant",
+            _format_recommendations(results, intro, language),
+            "AI Recommendation Model (Autoencoder + TF-IDF / TF-IDF fallback)",
         )
 
     # 2. Destination information.
@@ -559,6 +570,7 @@ def ask_about_destination(
             region=region,
             budget=budget,
             season=season,
+            keyword=normalized_q,
             top_n=5,
         )
 
@@ -596,26 +608,22 @@ def ask_about_destination(
             "SQLite Destination Knowledge Base",
         )
 
-    # 5. No matching intent.
+    # 5. General travel-query fallback: use the complete query as a TF-IDF
+    # signal so open-ended travel requests still receive model-ranked results.
+    results = rank_destinations(
+        df=df,
+        category=category,
+        region=region,
+        budget=budget,
+        season=season,
+        keyword=normalized_q,
+        top_n=5,
+    )
     if language == "my":
-        return (
-            "သင့်မေးခွန်းကို ပိုမိုတိကျစွာ ဖြေပေးနိုင်ဖို့ "
-            "destination အမည်၊ Region၊ Category သို့မဟုတ် Budget "
-            "တစ်ခုခု ထည့်ရေးပေးပါ။\n\n"
-            "**ဥပမာများ**\n"
-            "- Inle Lake အကြောင်းပြောပြပါ။\n"
-            "- Inle Lake နဲ့ ဆင်တူတဲ့နေရာ ၅ ခု ပြပေးပါ။\n"
-            "- ရှမ်းပြည်နယ်က သဘာဝအလှနေရာတွေ ပြပေးပါ။\n"
-            "- ဘတ်ဂျက်နည်းတဲ့ ခရီးသွားနေရာတွေ ရှာပေးပါ။",
-            "Knowledge Base Assistant",
-        )
-
+        intro = "သင့်မေးခွန်းကို အခြေခံပြီး Dataset ထဲမှ သင့်တော်နိုင်တဲ့ ခရီးသွားနေရာများကို AI model က အဆင့်သတ်မှတ်ရွေးချယ်ပေးထားပါတယ်။"
+    else:
+        intro = "The AI recommendation model ranked these destinations against your travel question."
     return (
-        "To help you, include a destination name, region, category, or budget.\n\n"
-        "**Examples**\n"
-        "- Tell me about Inle Lake.\n"
-        "- Recommend 5 destinations similar to Inle Lake.\n"
-        "- Show nature destinations in Shan State.\n"
-        "- Find budget-friendly destinations in Myanmar.",
-        "Knowledge Base Assistant",
+        _format_recommendations(results, intro, language),
+        "AI Recommendation Model (Autoencoder + TF-IDF / TF-IDF fallback)",
     )
