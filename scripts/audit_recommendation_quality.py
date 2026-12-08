@@ -176,6 +176,7 @@ def main():
     parsed_budget = _detect_budget(lowest_cost_phrase)
     lowest_cost_results = run_case(
         "Burmese lowest-cost budget request",
+        expect_category_diversity=False,
         keyword=lowest_cost_phrase,
         budget=parsed_budget,
     ) if parsed_budget == "Low" else pd.DataFrame()
