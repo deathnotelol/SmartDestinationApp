@@ -128,9 +128,11 @@ def _build_costed_plan(selected: pd.DataFrame, days: int, places_per_day: int, o
                 remaining_scores = [_number(item.get("match_score"), 0) for item in remaining]
                 max_score = max(remaining_scores, default=1.0) or 1.0
                 normalized_score = score / max_score
-                proximity_score = 1.0 / (1.0 + local_leg_hours / 2.0)
+                # Use the full transfer distance for origin-aware ranking even
+                # when a long intercity leg is excluded from local-day limits.
+                proximity_score = 1.0 / (1.0 + leg_hours / 2.0)
                 utility = (0.55 * normalized_score) + (0.45 * proximity_score)
-                feasible.append((utility, -local_leg_hours, row, point, leg_km, leg_hours, visit_hours))
+                feasible.append((utility, -leg_hours, row, point, leg_km, leg_hours, visit_hours))
 
             if not feasible:
                 break
