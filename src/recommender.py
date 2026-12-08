@@ -184,6 +184,11 @@ def _normalize_destination_columns(df: pd.DataFrame) -> pd.DataFrame:
         "popularity_level": ["popularity_level"],
         "transport_options": ["transport_options"],
         "photo_opportunities": ["photo_opportunities"],
+        "experience_profile": ["experience_profile"],
+        "activity_details": ["activity_details"],
+        "visitor_fit": ["visitor_fit"],
+        "planning_guidance": ["planning_guidance"],
+        "recommendation_text": ["recommendation_text"],
     }
 
     for target, source_columns in aliases.items():
@@ -230,6 +235,11 @@ def build_combined_text(df: pd.DataFrame) -> pd.Series:
     popularity = _clean_text_series(working["popularity_level"])
     transport = _clean_text_series(working["transport_options"])
     photo_opportunities = _clean_text_series(working["photo_opportunities"])
+    experience_profile = _clean_text_series(working["experience_profile"])
+    activity_details = _clean_text_series(working["activity_details"])
+    visitor_fit = _clean_text_series(working["visitor_fit"])
+    planning_guidance = _clean_text_series(working["planning_guidance"])
+    recommendation_text = _clean_text_series(working["recommendation_text"])
 
     combined_activities = (
         activities + " " + travel_style + " " + tags
@@ -247,6 +257,11 @@ def build_combined_text(df: pd.DataFrame) -> pd.Series:
         + popularity + " "
         + transport + " "
         + photo_opportunities + " "
+        + (experience_profile + " ") * 2
+        + (activity_details + " ") * 2
+        + (visitor_fit + " ") * 2
+        + planning_guidance + " "
+        + recommendation_text + " "
         + budget + " "
         + season + " "
         + ideal_months + " "
