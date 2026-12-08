@@ -1,0 +1,14 @@
+# Local secrets — never commit tokens
+.streamlit/secrets.toml
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local runtime / generated files
+.streamlit/
+*.db
+*.sqlite
+*.sqlite3
