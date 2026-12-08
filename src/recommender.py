@@ -151,6 +151,12 @@ def _normalize_destination_columns(df: pd.DataFrame) -> pd.DataFrame:
         "hotel_name": ["hotel_name"],
         "estimated_cost_tier": ["estimated_cost_tier"],
         "family_friendly_estimate": ["family_friendly_estimate"],
+        "ideal_months": ["ideal_months"],
+        "indoor_outdoor": ["indoor_outdoor"],
+        "mobility_accessibility": ["mobility_accessibility"],
+        "popularity_level": ["popularity_level"],
+        "transport_options": ["transport_options"],
+        "photo_opportunities": ["photo_opportunities"],
     }
 
     for target, source_columns in aliases.items():
@@ -191,6 +197,12 @@ def build_combined_text(df: pd.DataFrame) -> pd.Series:
     name = _clean_text_series(working["name"])
     description = _clean_text_series(working["description"])
     hotel_name = _clean_text_series(working["hotel_name"])
+    ideal_months = _clean_text_series(working["ideal_months"])
+    indoor_outdoor = _clean_text_series(working["indoor_outdoor"])
+    accessibility = _clean_text_series(working["mobility_accessibility"])
+    popularity = _clean_text_series(working["popularity_level"])
+    transport = _clean_text_series(working["transport_options"])
+    photo_opportunities = _clean_text_series(working["photo_opportunities"])
 
     combined_activities = (
         activities + " " + travel_style + " " + tags
@@ -203,8 +215,14 @@ def build_combined_text(df: pd.DataFrame) -> pd.Series:
         + (combined_activities + " ") * 2
         + (family_friendly + " ") * 2
         + (region + " ") * 2
+        + (indoor_outdoor + " ") * 2
+        + accessibility + " "
+        + popularity + " "
+        + transport + " "
+        + photo_opportunities + " "
         + budget + " "
         + season + " "
+        + ideal_months + " "
         + name + " "
         + hotel_name + " "
         + description
@@ -325,6 +343,90 @@ def calculate_tfidf_scores(
 
     except ValueError:
         return np.zeros(len(working), dtype=np.float32)
+
+
+@lru_cache(maxsize=1)
+def _load_semantic_model():
+    """
+    Load a multilingual Sentence Transformer only when the optional package
+    is installed. The app remains fully usable with TF-IDF if unavailable.
+    """
+    if os.getenv("SMARTDESTINATION_SEMANTIC_SEARCH", "1").strip().lower() in {
+        "0", "false", "no", "off"
+    }:
+        return None
+
+    try:
+        from sentence_transformers import SentenceTransformer
+
+        model_name = os.getenv(
+            "SMARTDESTINATION_SEMANTIC_MODEL",
+            "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+        )
+        return SentenceTransformer(model_name, device="cpu")
+    except Exception as exc:
+        print(f"Optional semantic model unavailable; using TF-IDF: {exc}")
+        return None
+
+
+@lru_cache(maxsize=1)
+def _encode_semantic_corpus(corpus: tuple):
+    """Cache multilingual destination vectors for the current catalogue."""
+    model = _load_semantic_model()
+    if model is None:
+        return None
+
+    try:
+        vectors = model.encode(
+            list(corpus),
+            batch_size=32,
+            show_progress_bar=False,
+            convert_to_numpy=True,
+            normalize_embeddings=True,
+        )
+        return np.asarray(vectors, dtype=np.float32)
+    except Exception as exc:
+        print(f"Semantic corpus encoding failed; using TF-IDF: {exc}")
+        return None
+
+
+def calculate_semantic_scores(
+    working: pd.DataFrame,
+    query_str: str,
+) -> Optional[np.ndarray]:
+    """
+    Multilingual sentence-level cosine similarity for free-form queries.
+    This improves meaning-based matching while preserving a lexical fallback.
+    """
+    if not query_str or not query_str.strip() or "_corpus" not in working:
+        return None
+
+    model = _load_semantic_model()
+    if model is None:
+        return None
+
+    try:
+        corpus = tuple(
+            _clean_text_series(working["_corpus"]).tolist()
+        )
+        corpus_vectors = _encode_semantic_corpus(corpus)
+        if corpus_vectors is None or len(corpus_vectors) != len(working):
+            return None
+
+        query_vector = model.encode(
+            [query_str],
+            show_progress_bar=False,
+            convert_to_numpy=True,
+            normalize_embeddings=True,
+        )[0]
+        return np.clip(
+            np.dot(corpus_vectors, np.asarray(query_vector, dtype=np.float32)),
+            0.0,
+            1.0,
+        ).astype(np.float32)
+    except Exception as exc:
+        print(f"Semantic query encoding failed; using TF-IDF: {exc}")
+        return None
 
 
 def calculate_autoencoder_scores(
@@ -715,6 +817,21 @@ def rank_destinations(
 
     similarity_scores = tfidf_scores.copy()
     recommendation_method = "TF-IDF"
+
+    # Free-form questions use multilingual semantic similarity when the
+    # optional Sentence Transformers package/model is available.
+    # Keep TF-IDF as a lexical signal and a safe fallback.
+    if not query_destination_id:
+        semantic_scores = calculate_semantic_scores(
+            working,
+            keyword.strip() if keyword and keyword.strip() else query_str,
+        )
+        if semantic_scores is not None:
+            similarity_scores = (
+                0.70 * semantic_scores
+                + 0.30 * tfidf_scores
+            )
+            recommendation_method = "Multilingual Semantic + TF-IDF (70/30)"
 
     # -----------------------------------------------------
     # Hybrid Autoencoder + TF-IDF (80/20 preserved)
