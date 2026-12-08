@@ -34,7 +34,12 @@
     "accommodation_nearby",
     "food_options_nearby",
     "photo_opportunities",
-    "nearby_destination_group"
+    "nearby_destination_group",
+    "experience_profile",
+    "activity_details",
+    "visitor_fit",
+    "planning_guidance",
+    "recommendation_text"
   ],
   "excluded_columns": [
     "destination_id",
