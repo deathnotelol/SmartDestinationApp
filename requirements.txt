@@ -8,3 +8,4 @@ folium
 streamlit-folium
 requests
 sentence-transformers>=3.0,<6
+tavily-python>=0.5,<1
