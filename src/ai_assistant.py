@@ -419,15 +419,50 @@ def _get_recommendation_method(
 
 
 def _saved_destination_evidence(place: Dict) -> Tuple[str, List[Dict]]:
-    """Load reusable destination evidence; only reviewed-strength records affect ranking."""
+    """Load saved evidence and retrieve it on demand when this destination has none."""
     destination_id = str(place.get("source_destination_id", "") or "").strip()
+    destination_name = str(
+        place.get("name") or place.get("destination_name") or ""
+    ).strip()
     if not destination_id:
         return "", []
+
     try:
-        rows = get_destination_knowledge(destination_id, include_unverified=True, limit=5)
+        rows = get_destination_knowledge(
+            destination_id, include_unverified=True, limit=5
+        )
+
+        # Streamlit Cloud has its own database copy. If no evidence exists
+        # there yet, retrieve a small set on the first destination question,
+        # save it, and reuse it on later questions without searching again.
+        if not rows and destination_name:
+            from src.web_retrieval import search_web
+            from src.knowledge_store import (
+                save_web_evidence,
+                refresh_evidence_confidence,
+            )
+
+            query = (
+                f"{destination_name} Myanmar travel attractions activities "
+                "visitor information"
+            )
+            search_result = search_web(query, max_results=3)
+            if search_result.get("ok"):
+                for item in search_result.get("results", []):
+                    save_web_evidence(
+                        destination_id=destination_id,
+                        result=item,
+                        search_query=query,
+                    )
+                refresh_evidence_confidence(destination_id)
+                rows = get_destination_knowledge(
+                    destination_id, include_unverified=True, limit=5
+                )
     except Exception as exc:
-        print(f"Saved destination knowledge unavailable: {exc}")
-        return "", []
+        # Web retrieval is optional: the local catalogue assistant must keep
+        # responding even if the hosted app cannot reach the search provider.
+        print(f"Destination web knowledge unavailable: {exc}")
+        rows = []
 
     visible_rows = [
         row for row in rows
