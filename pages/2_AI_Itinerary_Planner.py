@@ -191,7 +191,11 @@ with st.container(border=True):
         "🧭 Number of trip alternatives",
         [1] if selected_destination else [3, 5],
         index=0,
-        help="Generate 3 or 5 separate regional trip options to compare.",
+        help=(
+            "Generate one itinerary centered on the selected destination."
+            if selected_destination
+            else "Generate 3 or 5 separate regional trip options to compare."
+        ),
         key="itinerary_option_count",
         disabled=bool(selected_destination),
     )
@@ -300,9 +304,15 @@ with st.container(border=True):
 itinerary_options = st.session_state.get("generated_itinerary_options", [])
 
 if itinerary_options:
-    st.markdown("### 🧭 Regional Trip Alternatives")
+    st.markdown(
+        "### 🧭 Destination-Based Itinerary"
+        if selected_destination
+        else "### 🧭 Regional Trip Alternatives"
+    )
     st.caption(
-        "ရွေးချယ်ထားသော ဒေသအလိုက် ခရီးစဉ်များကို ကုန်ကျစရိတ်၊ နေရာအရေအတွက်နှင့် ရက်အလိုက် အစီအစဉ်တို့ဖြင့် နှိုင်းယှဉ်နိုင်ပါတယ်။"
+        f"{selected_destination_name} ကို အဓိကထားပြီး အနီးအနားရှိ ဆင်တူ destination များနှင့် ခရီးစဉ်ဖန်တီးထားပါတယ်။"
+        if selected_destination
+        else "ရွေးချယ်ထားသော ဒေသအလိုက် ခရီးစဉ်များကို ကုန်ကျစရိတ်၊ နေရာအရေအတွက်နှင့် ရက်အလိုက် အစီအစဉ်တို့ဖြင့် နှိုင်းယှဉ်နိုင်ပါတယ်။"
     )
 
     # Compact comparison cards keep the available alternatives easy to scan.
