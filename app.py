@@ -1146,12 +1146,8 @@ with map_col:
 
         map_df = pd.DataFrame()
 
-    # CARTO basemap - no personal API key required
-    CARTO_MAP_STYLE = (
-        "https://basemaps.cartocdn.com/gl/"
-        "positron-gl-style/style.json"
-    )
-
+    # Let Streamlit select its built-in Carto basemap style.
+    # This avoids a separately hosted custom style URL that may fail to load.
     # Draw map
     if not map_df.empty:
 
@@ -1220,7 +1216,7 @@ with map_col:
                     "color": "white",
                 },
             },
-            map_style=CARTO_MAP_STYLE,
+            map_style=None,
         )
 
         st.pydeck_chart(
@@ -1238,21 +1234,10 @@ with map_col:
                 f"— {point['region']}"
             )
 
-        if len(map_points) >= 2:
-
-            st.info(
-                "အပြာရောင်မျဉ်းသည် Destination များကို "
-                "ချိတ်ဆက်ထားသော Approximate Route ဖြစ်ပါတယ်။ "
-                "တကယ့်ကားလမ်းကြောင်း မဟုတ်ပါ။"
-            )
-
-        else:
-
-            st.info(
-                "လက်ရှိ Destination တစ်ခုတည်း ရွေးထားပါတယ်။ "
-                "နောက်ထပ် Destination များပါဝင်လာမှ "
-                "Route မျဉ်းကို ပြသနိုင်ပါမယ်။"
-            )
+        st.caption(
+            "မှတ်ချက် - Map ပေါ်ရှိ Marker များသည် Dataset ထဲမှ "
+            "ခန့်မှန်းတည်နေရာများဖြစ်ပြီး Route မျဉ်း မပါဝင်ပါ။"
+        )
 
     else:
 
