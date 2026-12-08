@@ -8,9 +8,9 @@ import re
 import sys
 
 import pandas as pd
-import pydeck as pdk
+import folium
 import streamlit as st
-import streamlit.components.v1 as components
+from streamlit_folium import st_folium
 from src.ai_assistant import ask_about_destination
 from src.recommender import rank_destinations
 from src.itinerary import generate_itinerary_options
@@ -1146,125 +1146,72 @@ with map_col:
 
         map_df = pd.DataFrame()
 
-    # Let Streamlit select its built-in Carto basemap style.
-    # This avoids a separately hosted custom style URL that may fail to load.
-    # Draw map
+    # Folium + OpenStreetMap basemap (no Google API key or billing required).
     if not map_df.empty:
+        center_lat = float(map_df["latitude"].mean())
+        center_lon = float(map_df["longitude"].mean())
+    else:
+        center_lat, center_lon = 19.7633, 96.0785
 
-        map_points = []
+    destination_map = folium.Map(
+        location=[center_lat, center_lon],
+        zoom_start=6 if not map_df.empty else 5,
+        tiles="OpenStreetMap",
+        control_scale=True,
+        prefer_canvas=True,
+    )
 
+    map_points = []
+    if not map_df.empty:
         for _, row in map_df.iterrows():
-
             latitude = float(row["latitude"])
             longitude = float(row["longitude"])
+            name = safe_value(row.get("name"), "Destination")
+            region = get_region(row)
 
-            map_points.append(
-                {
-                    "name": safe_value(
-                        row.get("name"),
-                        "Destination",
-                    ),
-                    "region": get_region(row),
-                    "latitude": latitude,
-                    "longitude": longitude,
-                    "position": [
-                        longitude,
-                        latitude,
-                    ],
-                }
-            )
-
-        center_lat = map_df["latitude"].mean()
-        center_lon = map_df["longitude"].mean()
-
-        # Show destination points only. No straight-line route is drawn.
-        layers = []
-
-        # Destination markers
-        marker_layer = pdk.Layer(
-            "ScatterplotLayer",
-            data=map_points,
-            get_position="position",
-            get_radius=6500,
-            radius_min_pixels=7,
-            radius_max_pixels=18,
-            get_fill_color=[16, 132, 82],
-            get_line_color=[255, 255, 255],
-            line_width_min_pixels=2,
-            stroked=True,
-            pickable=True,
-        )
-
-        layers.append(marker_layer)
-
-        deck = pdk.Deck(
-            layers=layers,
-            initial_view_state=pdk.ViewState(
-                latitude=float(center_lat),
-                longitude=float(center_lon),
-                zoom=5,
-                pitch=0,
-                bearing=0,
-            ),
-            tooltip={
-                "html": (
-                    "<b>{name}</b><br/>"
-                    "Region: {region}"
+            folium.Marker(
+                location=[latitude, longitude],
+                tooltip=name,
+                popup=folium.Popup(
+                    f"<b>{html.escape(name)}</b><br>{html.escape(region)}",
+                    max_width=260,
                 ),
-                "style": {
-                    "backgroundColor": "#222",
-                    "color": "white",
-                },
-            },
-            map_style=None,
-        )
+                icon=folium.Icon(color="green", icon="map-marker", prefix="fa"),
+            ).add_to(destination_map)
 
-        st.pydeck_chart(
-            deck,
-            use_container_width=True,
-            height=480,
-        )
+            map_points.append({"name": name, "region": region})
 
+        if len(map_df) > 1:
+            bounds = [
+                [float(row["latitude"]), float(row["longitude"])]
+                for _, row in map_df.iterrows()
+            ]
+            destination_map.fit_bounds(bounds, padding=(24, 24))
+        else:
+            destination_map.location = [
+                float(map_df.iloc[0]["latitude"]),
+                float(map_df.iloc[0]["longitude"]),
+            ]
+            destination_map.zoom_start = 8
+
+    st_folium(
+        destination_map,
+        height=480,
+        use_container_width=True,
+        returned_objects=[],
+        key="destination_points_map",
+    )
+
+    if map_points:
         st.markdown("**📌 Destination Points**")
-
         for index, point in enumerate(map_points):
-
-            st.caption(
-                f"{index + 1}. 📍 {point['name']} "
-                f"— {point['region']}"
-            )
-
+            st.caption(f"{index + 1}. 📍 {point['name']} — {point['region']}")
         st.caption(
-            "မှတ်ချက် - Map ပေါ်ရှိ Marker များသည် Dataset ထဲမှ "
-            "ခန့်မှန်းတည်နေရာများဖြစ်ပြီး Route မျဉ်း မပါဝင်ပါ။"
+            "မှတ်ချက် - Marker များသည် Dataset ထဲမှ ခန့်မှန်းတည်နေရာများဖြစ်ပြီး "
+            "Route မျဉ်း မပါဝင်ပါ။"
         )
-
     else:
-
-        st.info(
-            "Map ပြသရန် Destination တစ်ခုကို မေးမြန်းပါ။ "
-            "ရွေးချယ်ထားသော Destination များမှာ "
-            "Latitude / Longitude ရှိရပါမယ်။"
-        )
-
-        # Default Myanmar map
-        default_deck = pdk.Deck(
-            layers=[],
-            initial_view_state=pdk.ViewState(
-                latitude=19.7633,
-                longitude=96.0785,
-                zoom=4.5,
-                pitch=0,
-                bearing=0,
-            ),
-            map_style=CARTO_MAP_STYLE,
-        )
-
-        st.pydeck_chart(
-            default_deck,
-            use_container_width=True,
-            height=480,
-        )
+        st.info("Destination ရွေးချယ်သည့်အခါ Map ပေါ်တွင် Marker များ ပြသပါမည်။")
 
 # =========================================================
 # FOOTER
