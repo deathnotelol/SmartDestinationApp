@@ -296,6 +296,7 @@ def main():
             ).map(clean).str.casefold()
             inle_families = inle_names.map(_destination_diversity_key)
             inle_checks = {
+                "returns at least one result": not inle_results.empty,
                 "source Inle Lake is excluded": not inle_names.str.casefold().eq("inle lake").any(),
                 "all returned destinations are Nature category": inle_categories.eq("nature").all(),
                 "no repeated attraction-name family": not inle_families.duplicated().any(),
