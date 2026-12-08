@@ -1071,22 +1071,21 @@ with result_col:
                 card_cols = st.columns(2)
                 for offset, (_, browse_rec) in enumerate(browse_page_df.iloc[card_start:card_start + 2].iterrows()):
                     with card_cols[offset]:
-                        st.markdown('<div class="browse-destination-card">', unsafe_allow_html=True)
-                        render_destination_image_slider(browse_rec.get("image_path", ""), height=145)
-                        browse_name = html.escape(safe_value(browse_rec.get("name"), "Destination"))
-                        browse_location = html.escape(f"{get_region(browse_rec)} · {get_category(browse_rec)}")
-                        browse_description = html.escape(safe_value(browse_rec.get("description"))[:125])
-                        st.markdown(
-                            f'''
-                                <div class="browse-card-content">
-                                    <div class="browse-card-title">{browse_name}</div>
-                                    <div class="browse-card-location">📍 {browse_location}</div>
-                                    <div class="browse-card-description">{browse_description}</div>
-                                </div>
-                            </div>
-                            ''',
-                            unsafe_allow_html=True,
-                        )
+                        with st.container(border=True):
+                            render_destination_image_slider(browse_rec.get("image_path", ""), height=145)
+                            browse_name = html.escape(safe_value(browse_rec.get("name"), "Destination"))
+                            browse_location = html.escape(f"{get_region(browse_rec)} · {get_category(browse_rec)}")
+                            browse_description = html.escape(safe_value(browse_rec.get("description"))[:125])
+                            st.markdown(
+                                f'''
+                                    <div class="browse-card-content">
+                                        <div class="browse-card-title">{browse_name}</div>
+                                        <div class="browse-card-location">📍 {browse_location}</div>
+                                        <div class="browse-card-description">{browse_description}</div>
+                                    </div>
+                                    ''',
+                                unsafe_allow_html=True,
+                            )
 
     elif st.session_state.last_question:
         if st.session_state.last_answer:
