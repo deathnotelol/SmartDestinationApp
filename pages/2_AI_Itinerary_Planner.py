@@ -11,6 +11,7 @@ if BASE_DIR not in sys.path:
 from src.database import get_all_destinations
 from src.recommender import rank_destinations
 from src.itinerary import generate_itinerary_options, ORIGIN_HUBS
+from ai_model.recommend_supporting import recommend as recommend_supporting
 
 st.set_page_config(
     page_title="AI Itinerary Planner",
@@ -553,4 +554,174 @@ if itinerary_options:
                 use_container_width=True,
             )
         st.caption("Chart သည် ခန့်မှန်းကုန်ကျစရိတ်ကိုသာ နှိုင်းယှဉ်ပြထားပြီး အမှန်တကယ် သယ်ယူပို့ဆောင်ရေးဈေးနှုန်း မဟုတ်ပါ။")
+
+# =========================================================
+# HOTEL & RESTAURANT RECOMMENDATIONS
+# =========================================================
+
+st.divider()
+st.markdown("## 🏨 Stay & 🍽️ Dine Near Your Trip")
+st.caption(
+    "AI က ခရီးစဉ်ဒေသအလိုက် ဟိုတယ်နှင့် စားသောက်ဆိုင်များကို "
+    "text similarity ဖြင့် အကြံပြုပေးပါမယ်။"
+)
+
+service_anchor = selected_destination or {}
+if not service_anchor and itinerary_result and itinerary_result.get("days"):
+    first_day_places = next(iter(itinerary_result["days"].values()), [])
+    if first_day_places:
+        service_anchor = first_day_places[0]
+
+service_area = safe_value(service_anchor.get("town_or_area"))
+service_region = safe_value(
+    service_anchor.get("region") or service_anchor.get("state_region")
+)
+service_destination_name = safe_value(
+    service_anchor.get("name") or selected_destination_name
+)
+
+if not service_area:
+    service_area = service_destination_name
+
+if service_area or service_region:
+    st.info(
+        f"Recommendation area: **{service_area or 'Not specified'}**"
+        + (f" · {service_region}" if service_region else "")
+        + ". Area association is town-level context, not verified attraction proximity."
+    )
+else:
+    st.info(
+        "Destination-based hotel and restaurant recommendations are available "
+        "after selecting a destination and generating an itinerary."
+    )
+
+hotel_tab, restaurant_tab = st.tabs(["🏨 Hotels", "🍽️ Restaurants"])
+
+
+def render_supporting_recommendations(kind, query, top_k=100):
+    try:
+        recommendations, scope_note = recommend_supporting(
+            kind=kind,
+            query=query,
+            area=service_area,
+            region=service_region,
+            top_k=top_k,
+        )
+    except FileNotFoundError as error:
+        st.error(str(error))
+        return
+    except Exception as error:
+        st.error(f"Could not load {kind} recommendations: {error}")
+        return
+
+    real_items = [
+        item for item in recommendations
+        if item.get("record_type") == "directory_listed_real_business"
+    ]
+    demo_items = [
+        item for item in recommendations
+        if item.get("record_type") == "illustrative_placeholder"
+    ]
+
+    st.caption(
+        f"Search scope: {scope_note} · "
+        f"{len(real_items)} directory-listed lead(s) · "
+        f"{len(demo_items)} synthetic demo profile(s) returned"
+    )
+
+    if real_items:
+        st.markdown("### Directory-listed business leads")
+        st.caption(
+            "Directory listing ရှိကြောင်းသာ အတည်ပြုထားပြီး "
+            "လက်ရှိဖွင့်လှစ်မှု၊ အခန်း/စားပွဲရရှိမှုနှင့် ဈေးနှုန်းကို မစစ်ဆေးရသေးပါ။"
+        )
+        for start in range(0, min(len(real_items), 6), 2):
+            columns = st.columns(2)
+            for column, item in zip(columns, real_items[start:start + 2]):
+                with column:
+                    with st.container(border=True):
+                        st.markdown(f"**{item.get('name') or 'Unnamed business'}**")
+                        st.caption(
+                            f"{item.get('town_or_area') or 'Area not supplied'}"
+                            + (f" · {item.get('state_region')}" if item.get("state_region") else "")
+                        )
+                        st.write(
+                            f"**Price:** {item.get('price_range') or 'Not supplied'}"
+                        )
+                        if item.get("features"):
+                            st.write(f"**Details:** {item['features']}")
+                        if item.get("address_or_area"):
+                            st.caption(f"📍 {item['address_or_area']}")
+                        st.caption("DIRECTORY-LISTED · current operation not verified")
+                        if item.get("source_url"):
+                            st.markdown(f"[View source directory]({item['source_url']})")
+                        if item.get("notes"):
+                            st.caption(item["notes"])
+    else:
+        st.warning(
+            "ဒီဒေသအတွက် directory-listed business lead မတွေ့ပါ။ "
+            "Synthetic demo profile များကို အောက်တွင် သီးခြားကြည့်နိုင်ပါတယ်။"
+        )
+
+    with st.expander(
+        f"🧪 Show synthetic demo profiles ({len(demo_items)})",
+        expanded=False,
+    ):
+        st.warning(
+            "အောက်ပါအမည်၊ ဈေးနှုန်း၊ facilities/cuisine နှင့် rating များသည် "
+            "AI model demonstration အတွက် ဖန်တီးထားခြင်းဖြစ်ပြီး တကယ့်လုပ်ငန်းများ မဟုတ်ပါ။"
+        )
+        for item in demo_items[:5]:
+            with st.container(border=True):
+                st.markdown(f"**{item.get('name') or 'Demo profile'}**")
+                st.caption(
+                    f"{item.get('town_or_area') or 'Area not supplied'} · "
+                    f"{item.get('price_range') or 'Price not supplied'}"
+                )
+                if item.get("features"):
+                    st.write(item["features"])
+                st.caption("SYNTHETIC DEMO — NOT A REAL BUSINESS")
+
+
+with hotel_tab:
+    with st.form("hotel_recommendation_form"):
+        hotel_query = st.text_input(
+            "Hotel preferences",
+            value="affordable clean hotel breakfast Wi-Fi",
+            placeholder="e.g. affordable hotel, garden, breakfast, pool",
+            key="hotel_preference_query",
+        )
+        hotel_submitted = st.form_submit_button(
+            "🔎 Recommend hotels",
+            use_container_width=True,
+        )
+    if hotel_submitted:
+        st.session_state["hotel_recommendation_query"] = hotel_query
+        st.session_state["hotel_recommendation_results_requested"] = True
+    if st.session_state.get("hotel_recommendation_results_requested"):
+        render_supporting_recommendations(
+            "hotel",
+            st.session_state.get("hotel_recommendation_query", ""),
+        )
+
+with restaurant_tab:
+    with st.form("restaurant_recommendation_form"):
+        restaurant_query = st.text_input(
+            "Food and restaurant preferences",
+            value="Myanmar local food affordable vegetarian-friendly",
+            placeholder="e.g. Myanmar food, Shan noodles, vegetarian, cafe",
+            key="restaurant_preference_query",
+        )
+        restaurant_submitted = st.form_submit_button(
+            "🔎 Recommend restaurants",
+            use_container_width=True,
+        )
+    if restaurant_submitted:
+        st.session_state["restaurant_recommendation_query"] = restaurant_query
+        st.session_state["restaurant_recommendation_results_requested"] = True
+    if st.session_state.get("restaurant_recommendation_results_requested"):
+        render_supporting_recommendations(
+            "restaurant",
+            st.session_state.get("restaurant_recommendation_query", ""),
+        )
 
