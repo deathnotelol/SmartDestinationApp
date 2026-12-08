@@ -19,6 +19,7 @@ if str(ROOT_DIR) not in sys.path:
 import pandas as pd
 
 from src.database import get_all_destinations
+from src.ai_assistant import _detect_budget
 from src.recommender import (
     _destination_diversity_key,
     _family_friendly_mask,
@@ -168,6 +169,26 @@ def main():
         family_ok = _family_friendly_mask(family_my).all()
         print(f"  {'OK' if family_ok else 'FAIL'} - every result is family-friendly")
         outcomes[-1] = (outcomes[-1][0], outcomes[-1][1] and bool(family_ok))
+
+    # Explicit Burmese lowest-cost wording must be parsed as a Low budget
+    # constraint, then the recommender must return only Low-tier destinations.
+    lowest_cost_phrase = "ကုန်ကျစရိတ်အနည်းဆုံးဖြင့် ခရီးသွားလို့ရမည့်နေရာများ"
+    parsed_budget = _detect_budget(lowest_cost_phrase)
+    lowest_cost_results = run_case(
+        "Burmese lowest-cost budget request",
+        keyword=lowest_cost_phrase,
+        budget=parsed_budget,
+    ) if parsed_budget == "Low" else pd.DataFrame()
+    if parsed_budget != "Low":
+        print("\n[FAIL] Burmese lowest-cost budget intent was not parsed as Low")
+        outcomes.append(("Burmese lowest-cost budget intent parsing", False))
+    elif not lowest_cost_results.empty:
+        low_only = lowest_cost_results["budget"].map(clean).str.casefold().eq("low").all()
+        print(f"  {'OK' if low_only else 'FAIL'} - every lowest-cost result is Low budget")
+        outcomes[-1] = (outcomes[-1][0], outcomes[-1][1] and bool(low_only))
+    else:
+        print("\n[FAIL] Lowest-cost request returned no destinations")
+        outcomes[-1] = (outcomes[-1][0], False)
 
     budget_value = most_common_value(data, ["budget", "budget_level"], excluded=("All",))
     if budget_value:
