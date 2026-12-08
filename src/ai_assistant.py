@@ -614,8 +614,6 @@ def ask_about_destination(
         )
     ):
         answer = _format_destination(selected_place, language)
-        _, evidence_rows = _saved_destination_evidence(selected_place)
-        answer = _append_evidence_sources(answer, evidence_rows, language)
 
         if itinerary_intent:
             if language == "my":
