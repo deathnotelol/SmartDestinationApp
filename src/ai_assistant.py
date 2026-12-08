@@ -461,11 +461,14 @@ def ask_about_destination(
         "ခရီးစဉ်", "ခရီးစီစဉ်", "ရက်တာ",
     ])
 
-    region = _detect_region(df, normalized_q)
-    category = _detect_category(df, normalized_q)
-    budget = _detect_budget(normalized_q)
-    season = _detect_season(normalized_q)
-    family_intent = _contains_any(q, [
+    # Keep both normalized English and the original Myanmar wording so
+    # filters still work when a phrase is not covered by the translation map.
+    filter_query = f"{normalized_q} {cleaned_q}"
+    region = _detect_region(df, filter_query)
+    category = _detect_category(df, filter_query)
+    budget = _detect_budget(filter_query)
+    season = _detect_season(filter_query)
+    family_intent = _contains_any(_clean_text(filter_query), [
         "family", "family-friendly", "family friendly", "children", "kids",
         "with children", "မိသားစု", "ကလေး", "ကလေးများ",
     ])
