@@ -156,7 +156,6 @@ with st.container(border=True):
             "📍 Region",
             region_options,
             key="itinerary_region",
-            disabled=bool(selected_destination),
         )
 
     with filter_col3:
@@ -164,7 +163,6 @@ with st.container(border=True):
             "🏷️ Category",
             category_options,
             key="itinerary_category",
-            disabled=bool(selected_destination),
         )
 
     with filter_col4:
@@ -172,7 +170,6 @@ with st.container(border=True):
             "💰 Budget Level",
             budget_options,
             key="itinerary_budget",
-            disabled=bool(selected_destination),
         )
 
     setting_col1, setting_col2 = st.columns(2)
@@ -205,17 +202,30 @@ with st.container(border=True):
         "do not treat them as confirmed transport bookings."
     )
 
+    selected_destination_matches_filters = bool(
+        selected_destination
+        and (selected_region == "All" or selected_region.casefold() == selected_destination_region.casefold())
+        and (selected_category == "All" or selected_category.casefold() == safe_value(selected_destination.get("category")).casefold())
+        and (selected_budget == "All" or selected_budget.casefold() == safe_value(selected_destination.get("budget")).casefold())
+    )
+    use_selected_destination_anchor = selected_destination_matches_filters
+    if selected_destination and not use_selected_destination_anchor:
+        st.info(
+            "The selected destination does not match the current Region / Category / Budget filters. "
+            "The planner will prioritize the filters you selected instead of forcing that destination."
+        )
+
     option_count = st.selectbox(
         "🧭 Number of trip alternatives",
-        [1] if selected_destination else [3, 5],
+        [1] if use_selected_destination_anchor else [3, 5],
         index=0,
         help=(
             "Generate one itinerary centered on the selected destination."
-            if selected_destination
+            if use_selected_destination_anchor
             else "Generate 3 or 5 separate regional trip options to compare."
         ),
         key="itinerary_option_count",
-        disabled=bool(selected_destination),
+        disabled=use_selected_destination_anchor,
     )
 
     generate_button = st.button(
@@ -230,11 +240,15 @@ with st.container(border=True):
         with st.spinner("Generating your AI-ranked travel plan..."):
 
             try:
-                if selected_destination:
-                    # Use the selected destination as a mandatory first stop.
+                if use_selected_destination_anchor:
+                    # Keep the selected destination as a mandatory anchor only
+                    # while it remains compatible with the user's active filters.
                     ranked_destinations = rank_destinations(
                         df=df_all,
                         keyword=selected_destination_name,
+                        region=selected_region,
+                        category=selected_category,
+                        budget=selected_budget,
                         top_n=1000,
                     )
                     if "match_score" not in ranked_destinations.columns:
@@ -258,17 +272,16 @@ with st.container(border=True):
                             == selected_destination_region.casefold()
                         ].copy()
 
-                    # Do not let a low budget remove the user's selected destination.
-                    # Generate the complete route, then compare its estimate to the budget.
+                    # Preserve the anchor region while applying category and budget-level filters.
                     itinerary_options = generate_itinerary_options(
                         ranked_df=itinerary_candidates,
                         days=int(itinerary_days),
                         max_total_budget_mmk=0,
                         origin=origin_location,
                         max_options=1,
-                        region=selected_destination_region or "All",
-                        category="All",
-                        budget="All",
+                        region=selected_destination_region or selected_region or "All",
+                        category=selected_category,
+                        budget=selected_budget,
                     )
                     for option in itinerary_options:
                         estimated_total = int(option.get("estimated_total_mmk") or 0)
@@ -299,6 +312,13 @@ with st.container(border=True):
                         region=selected_region,
                         category=selected_category,
                         budget=selected_budget,
+                        keyword=" ".join(
+                            value for value in (
+                                selected_region if selected_region != "All" else "",
+                                selected_category if selected_category != "All" else "",
+                                selected_budget if selected_budget != "All" else "",
+                            ) if value
+                        ),
                         top_n=1000,
                     )
                     itinerary_options = generate_itinerary_options(
@@ -329,8 +349,8 @@ if itinerary_options:
     )
     st.caption(
         f"{selected_destination_name} ကို အဓိကထားပြီး အနီးအနားရှိ ဆင်တူ destination များနှင့် ခရီးစဉ်ဖန်တီးထားပါတယ်။"
-        if selected_destination
-        else "ရွေးချယ်ထားသော ဒေသအလိုက် ခရီးစဉ်များကို ကုန်ကျစရိတ်၊ နေရာအရေအတွက်နှင့် ရက်အလိုက် အစီအစဉ်တို့ဖြင့် နှိုင်းယှဉ်နိုင်ပါတယ်။"
+        if use_selected_destination_anchor
+        else "ရွေးချယ်ထားသော Starting City, Region, Category နှင့် Budget Level တို့ကို ပေါင်းစပ်ပြီး သင့်တော်သော ခရီးစဉ်များကို AI model က အဆင့်သတ်မှတ်ရွေးချယ်ပေးထားပါတယ်။"
     )
 
     # Compact comparison cards keep the available alternatives easy to scan.
@@ -566,7 +586,7 @@ st.caption(
     "text similarity ဖြင့် အကြံပြုပေးပါမယ်။"
 )
 
-service_anchor = selected_destination or {}
+service_anchor = selected_destination if use_selected_destination_anchor else {}
 if not service_anchor and itinerary_result and itinerary_result.get("days"):
     first_day_places = next(iter(itinerary_result["days"].values()), [])
     if first_day_places:
