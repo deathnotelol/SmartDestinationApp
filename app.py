@@ -1,6 +1,7 @@
 
 import base64
 import html
+import json
 import mimetypes
 import os
 import re
@@ -9,6 +10,7 @@ import sys
 import pandas as pd
 import pydeck as pdk
 import streamlit as st
+import streamlit.components.v1 as components
 from src.ai_assistant import ask_about_destination
 from src.recommender import rank_destinations
 from src.itinerary import generate_itinerary_options
@@ -207,36 +209,109 @@ def safe_value(value, default=""):
 
     return value
 
-def get_destination_image(raw_image_field):
-    """Get first available destination image."""
+def get_destination_images(raw_image_field):
+    """Return every available local or remote image for a destination."""
 
     if not safe_value(raw_image_field):
-        return None
+        return []
 
     try:
         image_paths = parse_image_list(raw_image_field)
     except Exception:
         image_paths = []
 
+    valid_images = []
     for image_path in image_paths:
         path = str(image_path).strip()
-
         if not path:
             continue
 
         if path.startswith(("http://", "https://")):
-            return path
+            valid_images.append(path)
+            continue
 
-        full_path = (
-            path
-            if os.path.isabs(path)
-            else os.path.join(BASE_DIR, path)
-        )
-
+        full_path = path if os.path.isabs(path) else os.path.join(BASE_DIR, path)
         if os.path.isfile(full_path):
-            return full_path
+            valid_images.append(full_path)
 
-    return None
+    return list(dict.fromkeys(valid_images))
+
+
+def get_destination_image(raw_image_field):
+    """Get the first available destination image (legacy helper)."""
+    images = get_destination_images(raw_image_field)
+    return images[0] if images else None
+
+
+def render_destination_image_slider(raw_image_field, height=165):
+    """Render a card image area that advances automatically every 10 seconds."""
+    images = [
+        image_to_data_uri(path)
+        for path in get_destination_images(raw_image_field)
+    ]
+    images = [image for image in images if image]
+
+    if not images:
+        st.markdown(
+            '<div class="popular-destination-image popular-image-placeholder">🖼️ No photo available</div>',
+            unsafe_allow_html=True,
+        )
+        return
+
+    if len(images) == 1:
+        st.markdown(
+            f'<div class="popular-destination-image"><img src="{html.escape(images[0], quote=True)}" alt="Destination photo"></div>',
+            unsafe_allow_html=True,
+        )
+        return
+
+    image_data = json.dumps(images).replace("<", "\\u003c")
+    slider_html = f"""
+    <!doctype html>
+    <html>
+      <head>
+        <style>
+          html, body {{ margin: 0; padding: 0; overflow: hidden; background: transparent; }}
+          .destination-slider {{ position: relative; width: 100%; height: {int(height)}px; overflow: hidden; border-radius: 10px; }}
+          .destination-slider img {{ width: 100%; height: 100%; object-fit: cover; display: block; opacity: 1; transition: opacity .5s ease; }}
+          .destination-slider img.fade {{ opacity: .15; }}
+          .slider-dots {{ position: absolute; left: 0; right: 0; bottom: 8px; display: flex; justify-content: center; gap: 5px; }}
+          .slider-dot {{ width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.55); box-shadow: 0 1px 3px rgba(0,0,0,.4); }}
+          .slider-dot.active {{ background: #fff; transform: scale(1.25); }}
+        </style>
+      </head>
+      <body>
+        <div class="destination-slider">
+          <img id="destination-slide" src="" alt="Destination photos">
+          <div class="slider-dots" id="destination-dots"></div>
+        </div>
+        <script>
+          const images = {image_data};
+          const slide = document.getElementById("destination-slide");
+          const dots = document.getElementById("destination-dots");
+          let current = 0;
+          slide.src = images[0];
+          images.forEach((_, index) => {{
+            const dot = document.createElement("span");
+            dot.className = "slider-dot" + (index === 0 ? " active" : "");
+            dots.appendChild(dot);
+          }});
+          setInterval(() => {{
+            slide.classList.add("fade");
+            setTimeout(() => {{
+              current = (current + 1) % images.length;
+              slide.src = images[current];
+              slide.classList.remove("fade");
+              Array.from(dots.children).forEach((dot, index) => {{
+                dot.classList.toggle("active", index === current);
+              }});
+            }}, 250);
+          }}, 10000);
+        </script>
+      </body>
+    </html>
+    """
+    components.html(slider_html, height=int(height), scrolling=False)
 
 def image_to_data_uri(image_path):
     """Convert a local image to an embeddable URI; preserve remote URLs."""
@@ -894,19 +969,7 @@ with result_col:
 
         for index, (_, rec) in enumerate(result_df.iterrows(), start=1):
             with st.container(border=True):
-                image = get_destination_image(rec.get("image_path", ""))
-
-                image_uri = image_to_data_uri(image) if image else None
-                if image_uri:
-                    st.markdown(
-                        f'<div class="popular-destination-image"><img src="{html.escape(image_uri, quote=True)}" alt="Destination photo"></div>',
-                        unsafe_allow_html=True,
-                    )
-                else:
-                    st.markdown(
-                        '<div class="popular-destination-image popular-image-placeholder">🖼️ No photo available</div>',
-                        unsafe_allow_html=True,
-                    )
+                render_destination_image_slider(rec.get("image_path", ""), height=165)
 
                 st.markdown(
                     f"### {index}. {safe_value(rec.get('name'), 'Unknown Destination')}"
@@ -1008,20 +1071,13 @@ with result_col:
                 card_cols = st.columns(2)
                 for offset, (_, browse_rec) in enumerate(browse_page_df.iloc[card_start:card_start + 2].iterrows()):
                     with card_cols[offset]:
-                        browse_image = get_destination_image(browse_rec.get("image_path", ""))
-                        browse_image_uri = image_to_data_uri(browse_image) if browse_image else None
-                        image_markup = (
-                            f'<img class="browse-card-image" src="{html.escape(browse_image_uri, quote=True)}" alt="Destination photo">'
-                            if browse_image_uri
-                            else '<div class="browse-card-image browse-image-placeholder">🖼️ No photo available</div>'
-                        )
+                        st.markdown('<div class="browse-destination-card">', unsafe_allow_html=True)
+                        render_destination_image_slider(browse_rec.get("image_path", ""), height=145)
                         browse_name = html.escape(safe_value(browse_rec.get("name"), "Destination"))
                         browse_location = html.escape(f"{get_region(browse_rec)} · {get_category(browse_rec)}")
                         browse_description = html.escape(safe_value(browse_rec.get("description"))[:125])
                         st.markdown(
                             f'''
-                            <div class="browse-destination-card">
-                                {image_markup}
                                 <div class="browse-card-content">
                                     <div class="browse-card-title">{browse_name}</div>
                                     <div class="browse-card-location">📍 {browse_location}</div>
