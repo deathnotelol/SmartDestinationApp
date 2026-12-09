@@ -207,6 +207,22 @@ def _filter_recommendation_candidates(
     q = _clean_text(question)
     candidates = df.copy()
 
+    # Regional expansion added repeated template names (for example,
+    # "<town> Shwezigon Pagoda" and "<town> Heritage Monastery"). Keep these
+    # in the catalogue for audit, but do not recommend them as verified places.
+    # An exact full-name lookup remains possible through the destination detail path.
+    if "destination_name" in candidates.columns:
+        names = candidates["destination_name"].fillna("").astype(str).str.strip()
+        template_name = names.str.match(
+            r"^.+ (?:Shwezigon Pagoda|Myoma Central Market|Heritage Monastery|Hilltop Viewpoint)$",
+            case=False,
+            na=False,
+        )
+        explicitly_named = names.map(
+            lambda value: bool(value) and value.casefold() in q
+        )
+        candidates = candidates.loc[~template_name | explicitly_named].copy()
+
     # "Mandalay city" is narrower than "Mandalay Region".
     city_aliases = ("mandalay city", "မန္တလေးမြို့ပေါ်", "မန္တလေးမြို့")
     if _contains_any(q, list(city_aliases)) and "town_or_area" in candidates.columns:
