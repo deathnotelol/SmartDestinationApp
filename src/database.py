@@ -381,51 +381,44 @@ def create_destination(
     data: Dict[str, Any],
     db_path: str = DB_PATH,
 ) -> int:
-    """Admin မှ destination အသစ်ထည့်ရန်။"""
+    """Admin မှ destination အသစ်ထည့်ရန်။ Legacy နှင့် enriched field များကို သိမ်းသည်။"""
     init_db(db_path)
-
+    allowed_columns = set(LEGACY_COLUMN_TYPES) | set(CSV_COLUMN_TYPES) | set(COST_COLUMN_TYPES)
+    allowed_columns.discard("id")
+    payload = dict(data)
+    payload["name"] = str(payload.get("name") or payload.get("destination_name") or "").strip()
+    if not payload["name"]:
+        raise ValueError("Destination name is required.")
+    if isinstance(payload.get("images"), list):
+        payload["image_path"] = serialize_image_list(payload["images"])
+    elif "image_path" in payload:
+        payload["image_path"] = serialize_image_list(parse_image_list(payload["image_path"]))
+    values = {key: value for key, value in payload.items() if key in allowed_columns}
+    numeric_types = {
+        column: sql_type.upper()
+        for mapping in (CSV_COLUMN_TYPES, COST_COLUMN_TYPES, LEGACY_COLUMN_TYPES)
+        for column, sql_type in mapping.items()
+        if "REAL" in sql_type.upper() or "INTEGER" in sql_type.upper()
+    }
+    for column, value in list(values.items()):
+        if column in numeric_types:
+            if value is None or str(value).strip() == "":
+                values[column] = None
+            elif "REAL" in numeric_types[column]:
+                values[column] = float(value)
+            else:
+                values[column] = int(float(value))
+    columns = list(values)
+    placeholders = ", ".join("?" for _ in columns)
+    quoted_columns = ", ".join(f'"{column}"' for column in columns)
     conn = get_connection(db_path)
-
     try:
-        image_data = _normalize_images_field(data)
-
         cursor = conn.execute(
-            """
-            INSERT INTO destinations (
-                name,
-                region,
-                category,
-                tags,
-                budget,
-                est_cost_mmk,
-                season,
-                recommended_days,
-                hotel_name,
-                rating,
-                description,
-                image_path
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                str(data["name"]).strip(),
-                str(data.get("region", "Myanmar")).strip() or "Myanmar",
-                str(data.get("category", "Nature")).strip() or "Nature",
-                str(data.get("tags", "")).strip(),
-                str(data.get("budget", "Medium")).strip() or "Medium",
-                int(data.get("est_cost_mmk", 75000)),
-                str(data.get("season", "All")).strip() or "All",
-                int(data.get("recommended_days", 2)),
-                str(data.get("hotel_name", "")).strip(),
-                float(data.get("rating", 4.5)),
-                str(data.get("description", "")).strip(),
-                image_data,
-            ),
+            f"INSERT INTO destinations ({quoted_columns}) VALUES ({placeholders})",
+            [values[column] for column in columns],
         )
-
         conn.commit()
         return int(cursor.lastrowid)
-
     finally:
         conn.close()
 
