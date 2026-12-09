@@ -32,7 +32,7 @@ def main() -> int:
         "နေပြည်တော်မြို့က နာမည်ကြီးနေရာတွေ": ({"Naypyidaw"}, "Naypyidaw Union Territory", "Naypyidaw"),
         "နေပြည်တော်မှာ နာမည်ကြီးတဲ့နေရာတွေ": ({"Naypyidaw"}, "Naypyidaw Union Territory", "Naypyidaw"),
         "Famous places in Taunggyi": ({"Taunggyi"}, "Shan State", "Taunggyi"),
-        "တောင်ကြီးမှာ နာမည်ကြီးတဲ့နေရာတွေ": ({"Taunggyi", "Taunggyi area"}, "Shan State", "Taunggyi"),
+        "တောင်ကြီးမှာ နာမည်ကြီးတဲ့နေရာတွေ": ({"Taunggyi"}, "Shan State", "Taunggyi"),
         "ပုဂံက နာမည်ကြီးနေရာတွေ": ({"Bagan", "Bagan (Nyaung-U)", "Nyaung-U"}, "Mandalay Region", "Bagan"),
         "Famous places in Bagan": ({"Bagan", "Bagan (Nyaung-U)", "Nyaung-U"}, "Mandalay Region", "Bagan"),
     }
