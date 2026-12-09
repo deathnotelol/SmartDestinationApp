@@ -42,7 +42,7 @@ st.set_page_config(
 # Load the optional semantic model during app startup instead of on the
 # user's first recommendation request. The precomputed catalogue vectors
 # are loaded separately from data/processed/semantic_destination_embeddings.npz.
-if os.getenv("SMARTDESTINATION_PRELOAD_SEMANTIC_MODEL", "1").strip().lower() not in {
+if os.getenv("SMARTDESTINATION_PRELOAD_SEMANTIC_MODEL", "0").strip().lower() not in {
     "0", "false", "no", "off"
 }:
     with st.spinner("AI Recommendation Model ကို ပြင်ဆင်နေပါတယ်..."):
