@@ -40,6 +40,9 @@ def main():
     mandalay_popular = _filter_recommendation_candidates(
         mandalay_rows, "မန္တလေးက နာမည်ကြီးတဲ့နေရာတွေ ပြပေးပါ"
     )
+    mandalay_general = _filter_recommendation_candidates(
+        mandalay_rows, "မန္တလေးတိုင်းထဲက သွားလည်စရာနေရာတွေ ပြပေးပါ"
+    )
     mandalay_city = _filter_recommendation_candidates(
         mandalay_rows, "မန္တလေးမြို့ပေါ်က နာမည်ကြီးတဲ့နေရာတွေ ပြပေးပါ"
     )
@@ -72,6 +75,12 @@ def main():
         "famous Mandalay recommendations prefer High popularity records": (
             len(mandalay_popular) >= 5
             and mandalay_popular["popularity_level"].fillna("").astype(str).str.casefold().eq("high").all()
+        ),
+        "regional recommendations exclude generated template destination names": (
+            not mandalay_general["destination_name"].fillna("").astype(str).str.contains(
+                r"^.+ (?:Shwezigon Pagoda|Myoma Central Market|Heritage Monastery|Hilltop Viewpoint)$",
+                case=False, regex=True, na=False,
+            ).any()
         ),
         "Mandalay city wording narrows to Mandalay town records": (
             not mandalay_city.empty
