@@ -277,6 +277,28 @@ def personalization_profile(user_id: str) -> dict[str, Any]:
     }
 
 
+@app.get("/api/personalization/summary/{user_id}")
+def personalization_summary(user_id: str) -> dict[str, Any]:
+    events = user_events(user_id)
+    if events.empty:
+        return {"user_id": user_id, "destinations": {}}
+    # Only live clicks/actions drive the visible button states. Synthetic demo
+    # history remains available to the recommender but is not shown as a user's
+    # actual button presses.
+    live = events[events.get("is_synthetic", pd.Series(0, index=events.index)).fillna(0).astype(int).eq(0)]
+    summary: dict[str, dict[str, Any]] = {}
+    for row in live.to_dict("records"):
+        destination_id = str(row.get("destination_id", ""))
+        event_type = str(row.get("event_type", ""))
+        if not destination_id or event_type not in {"like", "save", "visited", "rating"}:
+            continue
+        item = summary.setdefault(destination_id, {"like": 0, "save": 0, "visited": 0, "rating": 0, "rating_value": None})
+        item[event_type] += 1
+        if event_type == "rating" and row.get("rating") is not None:
+            item["rating_value"] = float(row["rating"])
+    return {"user_id": user_id, "destinations": summary}
+
+
 @app.post("/api/personalization/recommendations")
 def personalized_recommendations(payload: PersonalizationRequest) -> dict[str, Any]:
     data = _catalogue()
