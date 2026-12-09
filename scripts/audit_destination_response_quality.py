@@ -42,8 +42,14 @@ def main():
     mandalay_rows = destinations[
         destinations["region"].fillna("").astype(str).str.casefold().eq("mandalay region")
     ]
+    # Keep city and region intent separate: "မန္တလေးက" is covered by the
+    # city-scope regression audit, while an explicit "မန္တလေးတိုင်းထဲက"
+    # query is used here for regional diversity checks.
     mandalay_popular = _filter_recommendation_candidates(
         mandalay_rows, "မန္တလေးက နာမည်ကြီးတဲ့နေရာတွေ ပြပေးပါ"
+    )
+    mandalay_region_popular = _filter_recommendation_candidates(
+        mandalay_rows, "မန္တလေးတိုင်းထဲက နာမည်ကြီးတဲ့နေရာတွေ ပြပေးပါ"
     )
     mandalay_general = _filter_recommendation_candidates(
         mandalay_rows, "မန္တလေးတိုင်းထဲက သွားလည်စရာနေရာတွေ ပြပေးပါ"
@@ -55,7 +61,7 @@ def main():
         mandalay_rows, "ပုဂံက နာမည်ကြီးတဲ့နေရာတွေ ပြပေးပါ"
     )
     mandalay_results = rank_destinations(
-        df=mandalay_popular,
+        df=mandalay_region_popular,
         region=mandalay_region,
         keyword="မန္တလေးက နာမည်ကြီးတဲ့နေရာတွေ ပြပေးပါ",
         top_n=20,
