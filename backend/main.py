@@ -272,18 +272,6 @@ def personalization_my_summary(user: dict = Depends(_require_user)) -> dict[str,
     return {"user_id": user_id, "destinations": summary}
 
 
-@app.get("/api/personalization/users")
-def personalization_users() -> dict[str, Any]:
-    # Fixed demo identities make the presentation reproducible; events are isolated by user_id.
-    return {"users": [
-        {"user_id": "demo_user_001", "display_name": "Traveler A"},
-        {"user_id": "demo_user_002", "display_name": "Traveler B"},
-        {"user_id": "demo_user_003", "display_name": "Traveler C"},
-        {"user_id": "demo_user_004", "display_name": "Traveler D"},
-        {"user_id": "demo_user_005", "display_name": "Traveler E"},
-    ], "mode": "presentation_demo_profiles"}
-
-
 @app.get("/api/personalization/profile")
 def personalization_my_profile(user: dict = Depends(_require_user)) -> dict[str, Any]:
     user_id = _account_user_id(user)
@@ -303,13 +291,6 @@ def personalized_recommendations(payload: PersonalizationRequest, user: dict = D
     ranked, profile = personalize_catalogue(data, user_id, limit=payload.limit)
     profile["account_username"] = user["username"]
     profile["mode"] = "authenticated_user_history"
-    return {"results": _records(ranked), "personalization": profile}
-
-
-@app.post("/api/personalization/recommendations")
-def personalized_recommendations(payload: PersonalizationRequest) -> dict[str, Any]:
-    data = _catalogue()
-    ranked, profile = personalize_catalogue(data, payload.user_id, limit=payload.limit)
     return {"results": _records(ranked), "personalization": profile}
 
 
