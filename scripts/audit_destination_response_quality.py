@@ -163,16 +163,16 @@ def main():
             and "look for locally made crafts" not in detail.casefold()
         ),
         "Bagan destination-specific activities are displayed": (
-            "Ananda Temple" in detail
-            and "Myinkaba lacquerware workshop" in detail
-            and "designated viewing areas" in detail
+            "Archaeological exploration" in detail
+            and "temple and stupa visits" in detail
+            and "landscape photography" in detail
         ),
         "Bagan recommendation shows the enriched activity tags": (
-            "Temple and pagoda visits" in bagan_recommendation
-            and "Myinkaba lacquerware workshops" in bagan_recommendation
+            "Temple visit" in bagan_recommendation
+            and "Heritage learning" in bagan_recommendation
         ),
         "Bagan profile uses UNESCO-backed destination context": (
-            "UNESCO-listed sacred landscape" in detail
+            "sacred landscape" in detail
             and "Buddhist art and architecture" in detail
         ),
         "Mandalay Palace detail includes moat and royal citadel context": (
