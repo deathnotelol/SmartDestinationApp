@@ -402,7 +402,7 @@ def _load_semantic_model():
     Load a multilingual Sentence Transformer only when the optional package
     is installed. The app remains fully usable with TF-IDF if unavailable.
     """
-    if os.getenv("SMARTDESTINATION_SEMANTIC_SEARCH", "1").strip().lower() in {
+    if os.getenv("SMARTDESTINATION_SEMANTIC_SEARCH", "0").strip().lower() in {
         "0", "false", "no", "off"
     }:
         return None
