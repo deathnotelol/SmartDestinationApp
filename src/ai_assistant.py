@@ -8,6 +8,7 @@ import pandas as pd
 from src.database import get_all_destinations
 from src.recommender import rank_destinations
 from src.language_mapping import normalize_query_to_english
+from src.landmark_ranking import apply_landmark_priority
 
 # ---------------------------------------------------------
 # LANGUAGE / INTENT HELPERS
@@ -1048,9 +1049,10 @@ def ask_about_destination(
             season=season,
             family_friendly=family_intent,
             keyword=filter_query,
-            top_n=20 if popular_intent and (region != "All" or requested_area) else 5,
+            top_n=50 if popular_intent else 5,
         )
-        if popular_intent and (region != "All" or requested_area):
+        if popular_intent:
+            results = apply_landmark_priority(results, famous_intent=True)
             results = _diversify_by_area(results, top_n=5)
 
         filters = []
