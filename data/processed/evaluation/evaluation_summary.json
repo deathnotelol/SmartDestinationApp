@@ -5,9 +5,9 @@
     "nan_values": 0,
     "infinite_values": 0,
     "top_k": 5,
-    "average_similarity": 0.8455988951340615,
-    "category_match_rate_percent": 92.57,
-    "region_match_rate_percent": 83.61,
+    "average_similarity": 0.8385488856007944,
+    "category_match_rate_percent": 92.23,
+    "region_match_rate_percent": 84.43,
     "recommendation_count": 5035,
     "evaluation_note": "Similarity and metadata consistency checks only. These metrics do not establish personalized recommendation quality."
 }
