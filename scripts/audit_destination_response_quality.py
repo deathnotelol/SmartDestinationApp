@@ -68,6 +68,17 @@ def main():
 
     bagan = bagan_rows.iloc[0].to_dict()
     detail = _format_destination(bagan, "en")
+
+    def destination_detail(destination_id):
+        matched = destinations[
+            destinations["source_destination_id"].fillna("").astype(str).str.strip().eq(destination_id)
+        ]
+        return _format_destination(matched.iloc[0].to_dict(), "en") if not matched.empty else ""
+
+    palace_detail = destination_detail("MM028")
+    kuthodaw_detail = destination_detail("MM031")
+    u_bein_detail = destination_detail("MM034")
+    bagaya_detail = destination_detail("MM041")
     bagan_recommendation = _format_recommendations(
         bagan_rows, "Regression test: Bagan", "en"
     )
@@ -128,8 +139,24 @@ def main():
             "Temple and pagoda visits" in bagan_recommendation
             and "Myinkaba lacquerware workshops" in bagan_recommendation
         ),
-        "structured attraction type is retained": (
-            "Archaeological site attraction in Bagan" in detail
+        "Bagan profile uses UNESCO-backed destination context": (
+            "UNESCO-listed sacred landscape" in detail
+            and "Buddhist art and architecture" in detail
+        ),
+        "Mandalay Palace detail includes moat and royal citadel context": (
+            "moat" in palace_detail.casefold()
+            and "citadel" in palace_detail.casefold()
+        ),
+        "Kuthodaw detail includes its 729 marble scripture slabs": (
+            "729 marble slabs" in kuthodaw_detail
+            and "Tipitaka" in kuthodaw_detail
+        ),
+        "U Bein Bridge detail identifies Taungthaman Lake": (
+            "Taungthaman Lake" in u_bein_detail
+            and "1.2-kilometre" in u_bein_detail
+        ),
+        "Bagaya Monastery detail includes 267 teak pillars": (
+            "267 teak pillars" in bagaya_detail
         ),
         "Bagan recommendation output is free of catalogue boilerplate": (
             "is catalogued as" not in bagan_recommendation.casefold()
