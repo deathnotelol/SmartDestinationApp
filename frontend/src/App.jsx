@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { Compass, MapPin, Search, Sparkles, Send, CalendarDays, LoaderCircle, Map } from "lucide-react";
+import { MapContainer, TileLayer, CircleMarker, Popup } from "react-leaflet";
+import "leaflet/dist/leaflet.css";
 
 const API = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
 async function request(path, body) {
@@ -25,7 +27,7 @@ function DestinationCard({ place, index }) {
 export default function App() {
   const [health,setHealth]=useState(null), [query,setQuery]=useState("မန္တလေးက နာမည်ကြီးတဲ့နေရာတွေ ပြပေးပါ");
   const [results,setResults]=useState([]), [method,setMethod]=useState(""), [chatQuestion,setChatQuestion]=useState("");
-  const [answer,setAnswer]=useState(""), [origin,setOrigin]=useState("Yangon"), [days,setDays]=useState(3);
+  const [answer,setAnswer]=useState(""), [origin,setOrigin]=useState("Mandalay"), [tripArea,setTripArea]=useState("Mandalay"), [days,setDays]=useState(3);
   const [budget,setBudget]=useState(0), [itinerary,setItinerary]=useState(null), [loading,setLoading]=useState(false), [error,setError]=useState("");
   useEffect(()=>{request("/api/health").then(setHealth).catch(e=>setError(e.message));},[]);
   async function search(event) {
@@ -40,7 +42,7 @@ export default function App() {
   }
   async function planTrip() {
     setLoading(true); setError("");
-    try { const data=await request("/api/itinerary",{query,origin,days:Number(days),places_per_day:2,max_total_budget_mmk:Number(budget)}); setItinerary(data); if(!data.total_places) setError("သတ်မှတ်ချက်နဲ့ ကိုက်ညီတဲ့ ခရီးစဉ် မတည်ဆောက်နိုင်သေးပါ။"); }
+    try { const data=await request("/api/itinerary",{query:tripArea,origin,days:Number(days),places_per_day:2,max_total_budget_mmk:Number(budget)}); setItinerary(data); if(!data.total_places) setError("သတ်မှတ်ချက်နဲ့ ကိုက်ညီတဲ့ ခရီးစဉ် မတည်ဆောက်နိုင်သေးပါ။"); }
     catch(e){setError(e.message);} finally{setLoading(false);}
   }
   return <main className="app-shell">
@@ -49,8 +51,8 @@ export default function App() {
     <section className="search-panel"><div className="section-kicker">01 / DISCOVER</div><h2>Where would you like to go?</h2><form className="search-row" onSubmit={search}><Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Ask in Myanmar or English..."/><button className="primary-button" disabled={loading}>{loading?<LoaderCircle className="spin" size={17}/>:"Find places"}</button></form><div className="quick-prompts">{["ရန်ကုန်က နာမည်ကြီးတဲ့နေရာတွေ","ပုဂံက ဘုရားတွေ","တောင်ကြီးက သဘာဝနေရာတွေ"].map(item=><button key={item} onClick={()=>setQuery(item)}>{item}</button>)}</div></section>
     {error&&<div className="notice">{error}</div>}
     <section className="results-section"><div className="section-heading"><div><div className="section-kicker">02 / AI RECOMMENDATIONS</div><h2>Recommended destinations</h2></div><span className="result-count">{results.length} RESULTS</span></div>{method&&<p className="method-note">Ranking method: {method} · Geographic policy: Strict City Match</p>}<div className="place-grid">{results.map((place,index)=><DestinationCard key={place.source_destination_id||place.destination_id||place.id||index} place={place} index={index}/>)}</div></section>
-    <section className="tools-grid"><div className="tool-panel"><div className="section-kicker">03 / AI ASSISTANT</div><h2>Ask your travel assistant</h2><form className="chat-form" onSubmit={ask}><input value={chatQuestion} onChange={e=>setChatQuestion(e.target.value)} placeholder="မေးခွန်းတစ်ခု ရိုက်ထည့်ပါ..."/><button aria-label="Send"><Send size={17}/></button></form>{answer&&<div className="answer-box">{answer}</div>}</div>
-    <div className="tool-panel"><div className="section-kicker">04 / ITINERARY PLANNER</div><h2>Build a practical trip</h2><div className="planner-fields"><label>Starting city<select value={origin} onChange={e=>setOrigin(e.target.value)}>{["Yangon","Mandalay","Bagan","Naypyidaw","Taunggyi","Mawlamyine"].map(x=><option key={x}>{x}</option>)}</select></label><label>Trip days<input type="number" min="1" max="14" value={days} onChange={e=>setDays(e.target.value)}/></label><label>Maximum budget (MMK)<input type="number" min="0" value={budget} onChange={e=>setBudget(e.target.value)}/></label></div><button className="primary-button full-button" onClick={planTrip}><CalendarDays size={16}/> Generate itinerary</button>{itinerary&&<div className="answer-box">Places: {itinerary.total_places||0} · Estimated total: {itinerary.estimated_total_mmk?.toLocaleString()||"N/A"} MMK<br/>{itinerary.estimate_note}</div>}</div></section>
+    <section className="map-panel"><div className="section-kicker">03 / DESTINATION MAP</div><h2>Explore on the map</h2><div className="map-frame"><MapContainer center={results.length && results[0].latitude && results[0].longitude ? [Number(results[0].latitude),Number(results[0].longitude)] : [19.7633,96.0785]} zoom={results.length ? 10 : 6} scrollWheelZoom={false} style={{height:"360px",width:"100%"}}><TileLayer attribution="&copy; OpenStreetMap contributors" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"/>{results.filter(p=>Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude))).map((p,i)=><CircleMarker key={p.source_destination_id||p.destination_id||i} center={[Number(p.latitude),Number(p.longitude)]} radius={8}><Popup><strong>{p.name||p.destination_name}</strong><br/>{p.town_or_area||p.region||p.state_region}</Popup></CircleMarker>)}</MapContainer></div></section>\n    <section className="tools-grid"><div className="tool-panel"><div className="section-kicker">03 / AI ASSISTANT</div><h2>Ask your travel assistant</h2><form className="chat-form" onSubmit={ask}><input value={chatQuestion} onChange={e=>setChatQuestion(e.target.value)} placeholder="မေးခွန်းတစ်ခု ရိုက်ထည့်ပါ..."/><button aria-label="Send"><Send size={17}/></button></form>{answer&&<div className="answer-box">{answer}</div>}</div>
+    <div className="tool-panel"><div className="section-kicker">04 / ITINERARY PLANNER</div><h2>Build a practical trip</h2><div className="planner-fields"><label>Trip destination city / area<input value={tripArea} onChange={e=>setTripArea(e.target.value)} placeholder="e.g. Mandalay, Bagan, Yangon"/></label><label>Starting city<select value={origin} onChange={e=>setOrigin(e.target.value)}>{["Yangon","Mandalay","Bagan","Naypyidaw","Taunggyi","Mawlamyine"].map(x=><option key={x}>{x}</option>)}</select></label><label>Trip days<input type="number" min="1" max="14" value={days} onChange={e=>setDays(e.target.value)}/></label><label>Maximum budget (MMK)<input type="number" min="0" value={budget} onChange={e=>setBudget(e.target.value)}/></label></div><button className="primary-button full-button" onClick={planTrip}><CalendarDays size={16}/> Generate itinerary</button>{itinerary&&<div className="answer-box">Places: {itinerary.total_places||0} · Estimated total: {itinerary.estimated_total_mmk?.toLocaleString()||"N/A"} MMK<br/>{itinerary.estimate_note}</div>}</div></section>
     <footer>SMART DESTINATION & ITINERARY RECOMMENDER <span>AI Engineering Level 1 Project</span></footer>
   </main>;
 }
