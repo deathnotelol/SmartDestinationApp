@@ -32,7 +32,9 @@ from src.language_mapping import normalize_query_to_english
 from src.landmark_ranking import apply_landmark_priority
 from src.recommender import rank_destinations
 
-_SESSION_SECRET = os.getenv("SMARTDESTINATION_SESSION_SECRET") or secrets.token_urlsafe(32)\n\napp = FastAPI(
+_SESSION_SECRET = os.getenv("SMARTDESTINATION_SESSION_SECRET") or secrets.token_urlsafe(32)
+
+app = FastAPI(
     title="Smart Destination & Itinerary Recommender API",
     version="1.0.0",
     description="Myanmar destination search, hybrid AI recommendations and itinerary planning.",
