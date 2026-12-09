@@ -70,3 +70,31 @@ python scripts/audit_geographic_mapping.py
 ### GitHub Codespaces note
 
 When running in Codespaces, start the API with `uvicorn backend.main:app --host 0.0.0.0 --reload --port 8000`. In the Codespaces Ports tab, copy the forwarded port 8000 URL into frontend/.env as VITE_API_BASE_URL. Set SMARTDESTINATION_CORS_ORIGINS to the forwarded port 5173 URL before starting the API, because the default CORS list is for localhost development. Start the React dev server with `npm run dev` and make sure port 5173 is forwarded.
+
+
+## Admin dashboard and destination photos
+
+The React admin dashboard is a separate route: `/admin`. It uses the same SQLite database as the recommender.
+
+- Initial login: `admin` / `password` (created once in the `admin_users` table).
+- Change the initial password immediately from **Admin users → Change my password**.
+- Passwords are stored as PBKDF2-HMAC-SHA256 hashes, not plaintext.
+- Admin sessions expire after 8 hours. Set `SMARTDESTINATION_SESSION_SECRET` to a long random secret in the backend environment.
+- Admin users can be created, edited, disabled and deleted. Usernames must be unique; passwords must be at least 8 characters.
+
+### Multiple destination image upload
+
+Edit a destination and select multiple JPG, PNG or WEBP files (up to 5 MB each). The backend stores them under `data/images/` and links their URLs into the destination's `image_path` field in SQLite.
+
+To commit uploads directly to this repository, configure these backend environment variables:
+- `GITHUB_REPOSITORY=deathnotelol/SmartDestinationApp`
+- `GITHUB_TOKEN` = fine-grained GitHub token with **Contents: Read and write** permission for this repository.
+- `GITHUB_BRANCH=main` (optional; defaults to `main`).
+
+Keep the token secret; never put it in frontend `.env`, source files, or commit it. Without a GitHub token the upload is saved to the backend's local `data/images/` directory only, which may be ephemeral on hosted deployments. The Admin page indicates the upload results through the API response.
+
+### Frontend pages
+- Home: `/`
+- AI Assistant: full-screen three-column workspace (chat / scrollable destination results / map)
+- Admin: `/admin`
+- Reusable React components live in `frontend/src/components/`; page-level screens live in `frontend/src/pages/`.
