@@ -44,6 +44,7 @@ def main() -> None:
     enrichment_method = clean(df["enrichment_method"])
     source_group = clean(df["source_group"])
     confidence = clean(df["data_confidence"])
+    quality_note = clean(df.get("data_quality_note", pd.Series("", index=df.index)))
     name = clean(df["destination_name"])
 
     # These patterns are review flags, not automatic proof that a place is fake.
@@ -68,7 +69,11 @@ def main() -> None:
         r"source-backed",
         case=False, regex=True, na=False,
     )
-    approximate_coordinate = confidence.str.contains(
+    approximate_coordinate_proxy = quality_note.str.contains(
+        r"coordinates are approximate township/locality-centre proxies",
+        case=False, regex=True, na=False,
+    )
+    unverified_data_confidence = confidence.str.contains(
         r"approximate|proxy|not verified|not independently verified|baseline",
         case=False, regex=True, na=False,
     )
@@ -104,7 +109,8 @@ def main() -> None:
         "blank_required_fields": blank_counts,
         "invalid_coordinates": int(invalid_coordinates.sum()),
         "outside_myanmar_coordinate_bounds": int(outside_myanmar.sum()),
-        "approximate_or_unverified_coordinate_records": int(approximate_coordinate.sum()),
+        "approximate_coordinate_proxy_records": int(approximate_coordinate_proxy.sum()),
+        "records_with_unverified_data_confidence": int(unverified_data_confidence.sum()),
         "rule_based_or_generated_enrichment_records": int(rule_based.sum()),
         "source_backed_descriptive_records": int(source_backed.sum()),
         "generic_experience_profile_records": int(generic_experience.sum()),
@@ -121,7 +127,7 @@ def main() -> None:
 
     review_mask = (
         rule_based | generic_experience | repeated_activity
-        | generated_name | approximate_coordinate
+        | generated_name | unverified_data_confidence | approximate_coordinate_proxy
     )
     review_columns = [
         column for column in [
