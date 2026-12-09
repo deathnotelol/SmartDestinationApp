@@ -140,7 +140,17 @@ def destinations(
                 q.strip(), case=False, regex=False
             )
         data = data.loc[mask]
-    results = data.head(limit)
+    popularity_order = {"very high": 0, "very popular": 0, "high": 1, "popular": 1, "medium": 2, "moderate": 2, "low": 3}
+    if "popularity_level" in data.columns:
+        data["_popularity_rank"] = data["popularity_level"].fillna("").astype(str).str.strip().str.lower().map(popularity_order).fillna(4)
+    else:
+        data["_popularity_rank"] = 4
+    rating = pd.to_numeric(data.get("user_rating", pd.Series(index=data.index, dtype=float)), errors="coerce").fillna(0)
+    reviews = pd.to_numeric(data.get("review_count", pd.Series(index=data.index, dtype=float)), errors="coerce").fillna(0)
+    data["_rating_rank"] = rating
+    data["_review_rank"] = reviews
+    results = data.sort_values(["_popularity_rank", "_rating_rank", "_review_rank"], ascending=[True, False, False]).head(limit)
+    results = results.drop(columns=["_popularity_rank", "_rating_rank", "_review_rank"], errors="ignore")
     return {"count": int(len(results)), "results": _records(results)}
 
 
@@ -294,3 +304,8 @@ def admin_delete_destination(
     if not delete_destination(destination_id):
         raise HTTPException(status_code=404, detail="Destination not found.")
     return {"success": True, "deleted_id": destination_id}
+
+
+@app.get("/api/admin/verify")
+def admin_verify(_: None = __import__("fastapi").Depends(_require_admin)) -> dict[str, bool]:
+    return {"authenticated": True}
