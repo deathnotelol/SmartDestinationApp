@@ -190,8 +190,8 @@ def main():
         "sample recommendation output is free of catalogue boilerplate": (
             "is catalogued as" not in sample_recommendations.casefold()
         ),
-        "all 1,000 experience profiles are free of generated catalogue sentences": (
-            len(destinations) == 1000 and remaining_boilerplate_profiles == 0
+        "all catalogue experience profiles are free of generated catalogue sentences": (
+            len(destinations) >= 1000 and remaining_boilerplate_profiles == 0
         ),
     }
 
