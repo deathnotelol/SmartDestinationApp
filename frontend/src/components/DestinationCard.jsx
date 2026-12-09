@@ -2,7 +2,10 @@ import React from "react";
 import {MapPin,Star,Clock3,Wallet,Camera,ArrowRight,Heart} from "lucide-react";
 import {photo,title,area,description} from "../lib/api";
 export default function DestinationCard({place,onOpen,compact=false,userId="demo_user_001",onAction,interactionUI={}}) {
- const src=photo(place);\n const destinationId=String(place.destination_id||place.source_destination_id||place.id||"");\n const action=(type)=>interactionUI[[userId,destinationId,type].join(":")]||{count:0,active:false};\n const like=action("like"),save=action("save"),visited=action("visited"),rating=action("rating");
+ const src=photo(place);
+ const destinationId=String(place.destination_id||place.source_destination_id||place.id||"");
+ const action=(type)=>interactionUI[[userId,destinationId,type].join(":")]||{count:0,active:false};
+ const like=action("like"),save=action("save"),visited=action("visited"),rating=action("rating");
  return <div className="destination-card-wrap"><button className={"destination-card"+(compact?" compact":"")} onClick={()=>onOpen(place)}>
   <div className="card-photo">{src?<img src={src} alt={title(place)} loading="lazy"/>:<div className="photo-placeholder"><Camera size={27}/><span>Myanmar discovery</span></div>}<span className="photo-category">{place.category||"Explore"}</span><span className="heart"><Heart size={17}/></span></div>
   <div className="card-body"><div className="card-area"><MapPin size={13}/>{area(place)}</div><h3>{title(place)}</h3><p>{description(place)}</p><div className="card-facts">{place.user_rating?<span><Star size={13} fill="currentColor"/> {Number(place.user_rating).toFixed(1)}</span>:null}{place.recommended_duration?<span><Clock3 size={13}/>{place.recommended_duration}</span>:null}{place.budget_level||place.budget?<span><Wallet size={13}/>{place.budget_level||place.budget}</span>:null}</div><span className="card-link">Explore details <ArrowRight size={14}/></span></div>
