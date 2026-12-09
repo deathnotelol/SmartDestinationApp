@@ -116,6 +116,28 @@ def _find_destination(
 
     return None
 
+def _detect_requested_area(question: str) -> str:
+    """Return a display label when the user explicitly names a city/area."""
+    q = _clean_text(question)
+    aliases = [
+        (("မန္တလေးမြို့ပေါ်", "မန္တလေးမြို့", "မန္တလေးမှာ", "မန္တလေးက", "မန္တလေးရှိ", "မန္တလေး", "mandalay city", "in mandalay city", "mandalay"), "Mandalay"),
+        (("နေပြည်တော်မြို့", "နေပြည်တော်မှာ", "နေပြည်တော်က", "နေပြည်တော်ရှိ", "နေပြည်တော်", "naypyidaw city", "nay pyi taw city", "naypyidaw", "nay pyi taw"), "Naypyidaw"),
+        (("တောင်ကြီးမြို့", "တောင်ကြီးမှာ", "တောင်ကြီးက", "တောင်ကြီးရှိ", "တောင်ကြီး", "taunggyi city", "taunggyi"), "Taunggyi"),
+        (("ရန်ကုန်မြို့ပေါ်", "ရန်ကုန်မြို့", "ရန်ကုန်မှာ", "ရန်ကုန်က", "ရန်ကုန်ရှိ", "ရန်ကုန်", "yangon city", "in yangon", "yangon"), "Yangon"),
+        (("ပုဂံမြို့", "ပုဂံမှာ", "ပုဂံက", "ပုဂံရှိ", "ပုဂံ", "bagan", "nyaung-u"), "Bagan"),
+        (("ပြင်ဦးလွင်မှာ", "ပြင်ဦးလွင်က", "ပြင်ဦးလွင်", "pyin oo lwin"), "Pyin Oo Lwin"),
+        (("အမရပူရမှာ", "အမရပူရက", "အမရပူရ", "amarapura"), "Amarapura"),
+        (("အင်းဝမှာ", "အင်းဝက", "အင်းဝ", "inwa", "ava"), "Inwa"),
+        (("မိုးကုတ်မှာ", "မိုးကုတ်က", "မိုးကုတ်", "mogok"), "Mogok"),
+        (("မော်လမြိုင်မှာ", "မော်လမြိုင်က", "မော်လမြိုင်", "mawlamyine"), "Mawlamyine"),
+        (("ဘားအံမှာ", "ဘားအံက", "ဘားအံ", "hpa-an"), "Hpa-An"),
+    ]
+    for terms, label in sorted(aliases, key=lambda item: max(map(len, item[0])), reverse=True):
+        if any(term.casefold() in q for term in terms):
+            return label
+    return ""
+
+
 def _detect_region(df: pd.DataFrame, question: str) -> str:
     """မေးခွန်းထဲမှ Region / State ကို ရှာသည်။"""
 
@@ -881,7 +903,11 @@ def ask_about_destination(
         "famous", "popular", "well-known", "well known", "top attractions",
         "နာမည်ကြီး", "လူသိများ", "ထင်ရှား", "အထင်ကရ",
     ])
-    recommendation_df = _filter_recommendation_candidates(df, filter_query)
+    # Apply geographic scope to the user's original wording. The translated
+    # query may expand a city name into its parent region (e.g. "Mandalay
+    # Region"), which must not override a more precise city-level request.
+    recommendation_df = _filter_recommendation_candidates(df, cleaned_q)
+    requested_area = _detect_requested_area(cleaned_q)
 
     mentioned_place = _find_destination(df, normalized_q)
 
@@ -1020,13 +1046,15 @@ def ask_about_destination(
             season=season,
             family_friendly=family_intent,
             keyword=filter_query,
-            top_n=20 if popular_intent and region != "All" else 5,
+            top_n=20 if popular_intent and (region != "All" or requested_area) else 5,
         )
-        if popular_intent and region != "All":
+        if popular_intent and (region != "All" or requested_area):
             results = _diversify_by_area(results, top_n=5)
 
         filters = []
-        if region != "All":
+        if requested_area:
+            filters.append(requested_area)
+        elif region != "All":
             filters.append(region)
         if category != "All":
             filters.append(category)
