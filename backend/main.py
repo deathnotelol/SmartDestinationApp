@@ -32,7 +32,7 @@ from src.language_mapping import normalize_query_to_english
 from src.landmark_ranking import apply_landmark_priority
 from src.recommender import rank_destinations
 
-app = FastAPI(
+_SESSION_SECRET = os.getenv("SMARTDESTINATION_SESSION_SECRET") or secrets.token_urlsafe(32)\n\napp = FastAPI(
     title="Smart Destination & Itinerary Recommender API",
     version="1.0.0",
     description="Myanmar destination search, hybrid AI recommendations and itinerary planning.",
@@ -300,7 +300,7 @@ def _init_admin_schema():
 
 
 def _session_token(user_id: int, username: str) -> str:
-    secret = os.getenv("SMARTDESTINATION_SESSION_SECRET", "smartdestination-change-this-session-secret")
+    secret = _SESSION_SECRET
     payload = base64.urlsafe_b64encode(json.dumps({
         "uid": user_id, "sub": username, "exp": int(time.time()) + 8 * 60 * 60
     }).encode()).decode().rstrip("=")
@@ -456,7 +456,7 @@ async def admin_upload_images(files: list[UploadFile] = File(...), user: dict = 
             try:
                 with urllib.request.urlopen(request, timeout=30) as response:
                     response.read()
-                image_url = "https://raw.githubusercontent.com/" + repo + "/main/" + relative
+                image_url = "https://raw.githubusercontent.com/" + repo + "/" + os.getenv("GITHUB_BRANCH", "main").strip() + "/" + relative
             except Exception as exc:
                 local_path.unlink(missing_ok=True)
                 raise HTTPException(status_code=502, detail="GitHub image upload failed: " + str(exc))
@@ -517,5 +517,5 @@ def admin_delete_destination(
 
 
 @app.get("/api/admin/verify")
-def admin_verify(_: dict = Depends(_require_admin)) -> dict[str, bool]:
-    return {"authenticated": True}
+def admin_verify(user: dict = Depends(_require_admin)) -> dict[str, Any]:
+    return {"authenticated": True, "user": {"id": user["id"], "username": user["username"], "role": user["role"]}}
