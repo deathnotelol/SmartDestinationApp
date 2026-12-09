@@ -17,7 +17,7 @@ AI Engineering Level 1 project for Myanmar travel discovery and itinerary planni
 
 The ranking score is not a probability. The autoencoder is unsupervised and is not trained on user-preference labels.
 
-## Quick start
+## React application features\n- Destination discovery homepage with popular destination cards and category filters.\n- Destination detail views using the existing SQLite destination catalogue and image manifest.\n- AI travel assistant panel and itinerary preferences.\n- Admin CRUD for destination records in the same SQLite database. Set `SMARTDESTINATION_ADMIN_TOKEN` before starting the API to enable the admin console; keep this token private and use a strong value.\n\n## Quick start
 
 ### Backend
 From the repository root:
@@ -28,7 +28,7 @@ python src/import_dataset.py
 uvicorn backend.main:app --reload --port 8000
 ```
 
-API docs: http://localhost:8000/docs
+API docs: http://localhost:8000/docs\n\nTo enable admin CRUD for local development, set a private token before starting the backend:\n\n```bash\nexport SMARTDESTINATION_ADMIN_TOKEN='replace-with-a-long-random-secret'\nuvicorn backend.main:app --reload --port 8000\n```
 
 ### React frontend
 In another terminal:
