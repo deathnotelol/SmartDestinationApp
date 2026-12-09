@@ -33,7 +33,7 @@ from src.landmark_ranking import apply_landmark_priority
 from src.recommender import rank_destinations
 from backend.personalization import record_event, personalize_catalogue, user_events, interaction_analytics
 
-_SESSION_SECRET = os.getenv("SMARTDESTINATION_SESSION_SECRET") or "smartdestination-change-this-session-secret"
+_SESSION_SECRET = os.getenv("SMARTDESTINATION_SESSION_SECRET") or secrets.token_urlsafe(32)
 
 app = FastAPI(
     title="Smart Destination & Itinerary Recommender API",
