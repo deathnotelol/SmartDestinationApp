@@ -8,7 +8,7 @@ import {request,photo} from "./lib/api";
 import "./styles.css";
 export default function App(){
  const [health,setHealth]=useState(null),[places,setPlaces]=useState([]),[query,setQuery]=useState(""),[results,setResults]=useState([]),[loading,setLoading]=useState(false),[error,setError]=useState(""),[detail,setDetail]=useState(null),[assistant,setAssistant]=useState(false),[category,setCategory]=useState("All");
- const isAdmin=window.location.pathname.replace(/\/$/,"")==="/admin";
+  const isAdmin=window.location.pathname==="/admin" || window.location.pathname==="/admin/";
  useEffect(()=>{request("/api/health").then(setHealth).catch(e=>setError(e.message));request("/api/destinations?limit=30").then(d=>setPlaces(d.results||[])).catch(e=>setError(e.message));},[]);
  const categories=[{name:"Outdoors",icon:"🏞️"},{name:"Food",icon:"🍜"},{name:"Culture",icon:"🏛️"},{name:"Water",icon:"🌊"}];
  const filtered=useMemo(()=>category==="All"?places:places.filter(p=>(p.category||p.attraction_type||"").toLowerCase().includes(category.toLowerCase())),[places,category]);
