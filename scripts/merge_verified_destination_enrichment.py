@@ -27,10 +27,12 @@ def main() -> None:
     lookup = {r["destination_id"].strip(): r for r in rows}
     updates = []
     changed = 0
+    considered = 0
     for research in pilot:
         status = research.get("verification_status", "").strip()
         if not status.startswith("source-backed"):
             continue
+        considered += 1
         did = research.get("destination_id", "").strip()
         target = lookup.get(did)
         if target is None:
@@ -69,7 +71,7 @@ def main() -> None:
     report = {
         "mode": "apply" if args.apply else "dry_run",
         "catalogue_rows": len(rows),
-        "source_backed_rows_considered": len(updates),
+        "source_backed_rows_considered": considered,
         "rows_with_changes": changed,
         "updated_destination_ids": updates,
         "protected_fields": ["latitude", "longitude", "best_season", "ideal_months",
