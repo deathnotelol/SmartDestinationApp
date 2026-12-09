@@ -4,7 +4,7 @@ import {request} from "../lib/api";
 import "../styles.css";
 
 export default function AuthPage(){
- const mode=window.location.pathname.replace(/\\/+$/,"")==="/register"?"register":"login";
+ const mode=window.location.pathname.replace(/\/+$/,"")==="/register"?"register":"login";
  const [username,setUsername]=useState("");
  const [password,setPassword]=useState("");
  const [confirm,setConfirm]=useState("");
