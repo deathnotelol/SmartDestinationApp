@@ -16,4 +16,7 @@ assert root.json().get("docs") == "/docs"
 health = client.get("/api/health")
 assert health.status_code == 200, health.text
 assert "destination_count" in health.json()
-print("API smoke test passed: root and health endpoints respond.")
+model = client.get("/api/model-info")
+assert model.status_code == 200, model.text
+assert "query_relevance" in model.json()
+print("API smoke test passed: root, health and model-info endpoints respond.")
