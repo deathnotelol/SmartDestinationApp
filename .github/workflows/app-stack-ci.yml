@@ -55,7 +55,9 @@ jobs:
                   raise SystemExit(f"{filename} missing columns: {sorted(missing)}")
               print(f"{filename}: {len(frame)} rows, schema OK")
           PY
-      - name: Run API smoke test
+      - name: Import destination dataset for API integration tests
+        run: python src/import_dataset.py
+      - name: Run API integration smoke test
         run: python scripts/smoke_test_api.py
       - name: Run geographic mapping audit
         run: python scripts/audit_geographic_mapping.py
