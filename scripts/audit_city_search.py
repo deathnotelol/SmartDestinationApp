@@ -22,10 +22,15 @@ def main() -> int:
 
     checks = {
         "မန္တလေးမြို့ပေါ်က နာမည်ကြီးတဲ့နေရာတွေ ပြပေးပါ": {"Mandalay"},
+        "မန္တလေးမှာ နာမည်ကြီးတဲ့နေရာတွေ ပြပေးပါ": {"Mandalay"},
+        "မန္တလေးက နာမည်ကြီးတဲ့နေရာတွေ ပြပေးပါ": {"Mandalay"},
         "Show famous places in Mandalay city": {"Mandalay"},
         "နေပြည်တော်မြို့က နာမည်ကြီးနေရာတွေ": {"Naypyidaw"},
+        "နေပြည်တော်မှာ နာမည်ကြီးတဲ့နေရာတွေ": {"Naypyidaw"},
         "Famous places in Taunggyi": {"Taunggyi", "Taunggyi area"},
+        "တောင်ကြီးမှာ နာမည်ကြီးတဲ့နေရာတွေ": {"Taunggyi", "Taunggyi area"},
         "ပုဂံက နာမည်ကြီးနေရာတွေ": {"Bagan", "Bagan (Nyaung-U)", "Nyaung-U"},
+        "Famous places in Bagan": {"Bagan", "Bagan (Nyaung-U)", "Nyaung-U"},
     }
     failed = 0
     area_col = "town_or_area"
