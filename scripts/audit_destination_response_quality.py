@@ -15,6 +15,7 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from src.database import get_all_destinations
+from src.recommender import rank_destinations
 from src.ai_assistant import (
     _clean_enriched_display, _format_destination, _format_recommendations,
     _detect_region, _filter_recommendation_candidates,
@@ -45,6 +46,18 @@ def main():
     )
     mandalay_city = _filter_recommendation_candidates(
         mandalay_rows, "မန္တလေးမြို့ပေါ်က နာမည်ကြီးတဲ့နေရာတွေ ပြပေးပါ"
+    )
+    mandalay_results = rank_destinations(
+        df=mandalay_popular,
+        region=mandalay_region,
+        keyword="မန္တလေးက နာမည်ကြီးတဲ့နေရာတွေ ပြပေးပါ",
+        top_n=5,
+    )
+    mandalay_city_results = rank_destinations(
+        df=mandalay_city,
+        region=mandalay_region,
+        keyword="မန္တလေးမြို့ပေါ်က နာမည်ကြီးတဲ့နေရာတွေ ပြပေးပါ",
+        top_n=5,
     )
 
     bagan_rows = destinations[
@@ -81,6 +94,15 @@ def main():
                 r"^.+ (?:Shwezigon Pagoda|Myoma Central Market|Heritage Monastery|Hilltop Viewpoint)$",
                 case=False, regex=True, na=False,
             ).any()
+        ),
+        "ranked Mandalay famous results stay inside Mandalay Region": (
+            not mandalay_results.empty
+            and mandalay_results["region"].fillna("").astype(str).str.casefold().eq("mandalay region").all()
+            and mandalay_results["popularity_level"].fillna("").astype(str).str.casefold().eq("high").all()
+        ),
+        "ranked Mandalay city results stay inside Mandalay town": (
+            not mandalay_city_results.empty
+            and mandalay_city_results["town_or_area"].fillna("").astype(str).str.casefold().eq("mandalay").all()
         ),
         "Mandalay city wording narrows to Mandalay town records": (
             not mandalay_city.empty
