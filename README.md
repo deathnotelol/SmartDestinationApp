@@ -66,3 +66,7 @@ python scripts/audit_geographic_mapping.py
 - Cost, travel time and route distance are illustrative estimates, not live quotations or navigation.
 - Current preference/visited fields are not model training labels.
 - Nearby places are not added automatically to a named-city search.
+
+### GitHub Codespaces note
+
+When running in Codespaces, start the API with `uvicorn backend.main:app --host 0.0.0.0 --reload --port 8000`. In the Codespaces Ports tab, copy the forwarded port 8000 URL into frontend/.env as VITE_API_BASE_URL. Set SMARTDESTINATION_CORS_ORIGINS to the forwarded port 5173 URL before starting the API, because the default CORS list is for localhost development. Start the React dev server with `npm run dev` and make sure port 5173 is forwarded.
