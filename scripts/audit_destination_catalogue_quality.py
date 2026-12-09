@@ -48,10 +48,7 @@ def main() -> None:
 
     # These patterns are review flags, not automatic proof that a place is fake.
     generated_name_patterns = [
-        r"\bShwezigon Pagoda$",
-        r"\bMyoma Central Market$",
-        r"\bHeritage Monastery$",
-        r"\bHilltop Viewpoint$",
+        r"^.+ (?:Shwezigon Pagoda|Myoma Central Market|Heritage Monastery|Hilltop Viewpoint)$",
     ]
     generated_name = pd.Series(False, index=df.index)
     for pattern in generated_name_patterns:
