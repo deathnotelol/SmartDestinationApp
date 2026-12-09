@@ -17,6 +17,7 @@ from src.ai_assistant import _filter_recommendation_candidates, ask_about_destin
 from src.database import get_all_destinations
 from src.itinerary import ORIGIN_HUBS, generate_itinerary
 from src.language_mapping import normalize_query_to_english
+from src.landmark_ranking import apply_landmark_priority
 from src.recommender import rank_destinations
 
 app = FastAPI(
@@ -153,6 +154,10 @@ def recommendations(payload: RecommendationRequest) -> dict[str, Any]:
             "scope_policy": "strict_city_match",
         }
     ranking_query = normalize_query_to_english(payload.query)
+    famous_intent = any(term in payload.query.casefold() for term in (
+        "famous", "popular", "well-known", "well known", "top attractions",
+        "နာမည်ကြီး", "လူသိများ", "ထင်ရှား", "အထင်ကရ",
+    ))
     ranked = rank_destinations(
         df=scoped,
         category=payload.category,
@@ -160,8 +165,11 @@ def recommendations(payload: RecommendationRequest) -> dict[str, Any]:
         budget=payload.budget,
         season=payload.season,
         keyword=ranking_query,
-        top_n=payload.limit,
+        top_n=max(payload.limit, 50),
         family_friendly=payload.family_friendly,
+    )
+    ranked = apply_landmark_priority(
+        ranked, famous_intent=famous_intent, limit=payload.limit
     )
     method = (
         str(ranked["recommendation_method"].iloc[0])
