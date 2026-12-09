@@ -176,6 +176,8 @@ def recommendations(payload: RecommendationRequest) -> dict[str, Any]:
         if not ranked.empty and "recommendation_method" in ranked.columns
         else "TF-IDF fallback"
     )
+    if not ranked.empty and "landmark_priority_bonus" in ranked.columns and ranked["landmark_priority_bonus"].gt(0).any():
+        method += " + Pilot Landmark Prior"
     return {
         "query": payload.query,
         "count": int(len(ranked)),
