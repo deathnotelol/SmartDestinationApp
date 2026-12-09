@@ -10,12 +10,12 @@ export async function request(path, body, token) {
   if(!response.ok) throw new Error(data.detail || "API request failed");
   return data;
 }
-export const imageList = p => {
+const resolveImage = value => value.startsWith("data/images/") ? API + "/media/images/" + value.split("/").pop() : value.startsWith("/") ? API + value : value;\nexport const imageList = p => {
   const raw=p?.images||p?.image_path||p?.image_url||"";
-  if(Array.isArray(raw)) return raw;
+  if(Array.isArray(raw)) return raw.map(x=>resolveImage(String(x)));
   if(typeof raw!=="string"||!raw.trim()) return [];
   try {const parsed=JSON.parse(raw);if(Array.isArray(parsed))return parsed;}catch{}
-  return raw.split(",").map(x=>x.trim()).filter(Boolean);
+  return raw.split(",").map(x=>x.trim()).filter(Boolean).map(resolveImage);
 };
 export const photo = p => imageList(p).map(x=>x.startsWith("/")?API+x:x).find(x=>/^https?:\/\//i.test(x)) || "";
 export const title = p => p?.name||p?.destination_name||"Myanmar destination";
