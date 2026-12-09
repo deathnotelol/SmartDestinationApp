@@ -14,6 +14,12 @@ on:
       - "scripts/audit_landmark_catalogue.py"
       - "scripts/audit_city_search.py"
       - "scripts/smoke_test_api.py"
+      - "scripts/audit_destination_catalogue_quality.py"
+      - "scripts/audit_destination_response_quality.py"
+      - "scripts/audit_recommendation_quality.py"
+      - "scripts/audit_itinerary_logic.py"
+      - "scripts/audit_database.py"
+      - "ai_model/evaluate.py"
       - "docs/AI_ENGINEERING_LEVEL1_ARCHITECTURE.md"
       - ".github/workflows/app-stack-ci.yml"
   pull_request:
@@ -62,8 +68,20 @@ jobs:
           PY
       - name: Import destination dataset for API integration tests
         run: python src/import_dataset.py
+      - name: Run read-only database consistency audit
+        run: python scripts/audit_database.py
+      - name: Run full destination catalogue quality audit
+        run: python scripts/audit_destination_catalogue_quality.py
       - name: Run strict city search audit
         run: python scripts/audit_city_search.py
+      - name: Run recommendation quality regression audit
+        run: python scripts/audit_recommendation_quality.py --k 5
+      - name: Run destination response and Myanmar query audit
+        run: python scripts/audit_destination_response_quality.py
+      - name: Run itinerary feasibility and cost audit
+        run: python scripts/audit_itinerary_logic.py
+      - name: Evaluate Autoencoder embedding integrity and similarity
+        run: python ai_model/evaluate.py
       - name: Run API integration smoke test
         run: python scripts/smoke_test_api.py
       - name: Run geographic mapping audit
@@ -80,6 +98,12 @@ jobs:
             reports/geographic_mapping_audit.json
             reports/landmark_candidate_mapping.csv
             reports/landmark_candidate_mapping.json
+            reports/destination_catalogue_quality_audit.json
+            reports/destination_catalogue_review.csv
+            reports/itinerary_logic_audit.json
+            reports/itinerary_logic_audit.csv
+            data/processed/evaluation/evaluation_summary.json
+            data/processed/evaluation/recommendation_results.csv
 
   frontend:
     runs-on: ubuntu-latest
