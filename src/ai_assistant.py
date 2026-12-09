@@ -50,6 +50,8 @@ def _get_destination_dataframe() -> pd.DataFrame:
         if target not in df.columns:
             df[target] = ""
         current = df[target].fillna("").astype(str).str.strip()
+        if target == "region":
+            current = current.mask(current.str.casefold().isin({"myanmar", "unknown"}), "")
         for source in sources:
             if source in df.columns:
                 fallback = df[source].fillna("").astype(str).str.strip()
@@ -120,7 +122,7 @@ def _detect_region(df: pd.DataFrame, question: str) -> str:
     q = _clean_text(question)
 
     region_values = pd.Series("", index=df.index, dtype="object")
-    for column in ("region", "state_region"):
+    for column in ("state_region", "region"):
         if column in df.columns:
             values = df[column].fillna("").astype(str).str.strip()
             region_values = region_values.where(region_values.ne(""), values)
