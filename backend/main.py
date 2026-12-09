@@ -78,6 +78,11 @@ class InteractionRequest(BaseModel):
     rating: Optional[float] = Field(default=None, ge=1, le=5)
 
 
+class PersonalizationRequest(BaseModel):
+    user_id: str = Field(..., min_length=1, max_length=80)
+    limit: int = Field(default=10, ge=1, le=50)
+
+
 class ChatRequest(BaseModel):
     question: str = Field(..., min_length=2, max_length=2000)
 
@@ -261,9 +266,9 @@ def personalization_profile(user_id: str) -> dict[str, Any]:
 
 
 @app.post("/api/personalization/recommendations")
-def personalized_recommendations(payload: InteractionRequest) -> dict[str, Any]:
+def personalized_recommendations(payload: PersonalizationRequest) -> dict[str, Any]:
     data = _catalogue()
-    ranked, profile = personalize_catalogue(data, payload.user_id, limit=10)
+    ranked, profile = personalize_catalogue(data, payload.user_id, limit=payload.limit)
     return {"results": _records(ranked), "personalization": profile}
 
 
