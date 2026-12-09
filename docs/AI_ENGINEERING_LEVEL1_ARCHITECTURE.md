@@ -8,13 +8,15 @@ Recommend Myanmar destinations from a structured catalogue, explain why they fit
 2. **Information retrieval** — TF-IDF weighted text vectors and cosine similarity for query-to-destination relevance.
 3. **Neural networks / representation learning** — a PyTorch autoencoder compresses sparse destination features into 128-dimensional latent embeddings; reconstruction loss is used for training and validation.
 4. **Hybrid recommendation** — lexical relevance, optional multilingual SentenceTransformer semantic similarity, autoencoder embeddings for destination-to-destination similarity, and transparent metadata/intent boosts.
-5. **Ranking and evaluation** — top-K ordering, diversity controls, city-scope checks, catalogue audits and embedding integrity checks.
-6. **API engineering** — FastAPI exposes the existing Python recommendation pipeline to a React client.
+5. **Ranking and evaluation** — top-K ordering, diversity controls, strict city-scope checks, catalogue audits and embedding integrity checks.
+6. **Explainable landmark prior** — a small rule-based reranking boost for 14 pilot-linked landmark candidates. The levels are curated demo priors, not verified national rankings or learned labels.
+7. **API engineering** — FastAPI exposes the existing Python recommendation pipeline to a React client.
 
 ## Important model boundaries
 - The autoencoder is an unsupervised representation-learning component. It does not learn human preference labels or predict a probability that a traveller will like a destination.
 - Current user_preference_label and visited_label fields are not used as model targets.
 - Similarity/ranking scores are relative ranking signals, not calibrated probabilities.
+- Landmark boosts are an explainable presentation heuristic from the separate pilot catalogue. Rows remain candidate_pending_verification and must not be described as independently verified or as a trained ranking model.
 - Semantic search is optional and must fall back cleanly to TF-IDF when unavailable.
 - Itinerary distances, durations and MMK amounts are illustrative estimates, not live routes, schedules or quotations.
 - Coordinates can represent approximate township/locality centres rather than attraction entrances.
