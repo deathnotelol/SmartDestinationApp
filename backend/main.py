@@ -140,7 +140,7 @@ def model_info() -> dict[str, Any]:
 @app.get("/api/destinations")
 def destinations(
     q: str = Query(default="", max_length=200),
-    limit: int = Query(default=20, ge=1, le=100),
+    limit: int = Query(default=20, ge=1, le=2000),
 ) -> dict[str, Any]:
     data = _catalogue()
     if q.strip():
