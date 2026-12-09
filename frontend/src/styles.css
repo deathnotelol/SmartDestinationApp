@@ -160,3 +160,6 @@ body{font-size:16px}
 .destination-actions.guest-actions a{color:#267342;font-size:11px;font-weight:800;text-decoration:none;padding:5px 8px}
 .user-create select{min-width:110px;padding:10px;border:1px solid #dce5dd;border-radius:8px;background:#fff;color:#183c2a}
 @media(max-width:700px){.auth-card{padding:23px}.demo-user-control{order:2;margin:8px 0}.account-greeting{display:none}}
+
+.personalization-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.personalization-tags span{display:inline-flex;align-items:center;padding:5px 9px;border-radius:20px;background:#edf6ef;border:1px solid #d9eadc;color:#28613a;font-size:10px;font-weight:750;text-transform:capitalize}
