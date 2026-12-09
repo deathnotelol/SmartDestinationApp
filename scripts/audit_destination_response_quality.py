@@ -18,7 +18,7 @@ from src.database import get_all_destinations
 from src.recommender import rank_destinations
 from src.ai_assistant import (
     _clean_enriched_display, _format_destination, _format_recommendations,
-    _detect_region, _filter_recommendation_candidates,
+    _detect_region, _filter_recommendation_candidates, _diversify_by_area,
 )
 
 
@@ -51,8 +51,9 @@ def main():
         df=mandalay_popular,
         region=mandalay_region,
         keyword="မန္တလေးက နာမည်ကြီးတဲ့နေရာတွေ ပြပေးပါ",
-        top_n=5,
+        top_n=20,
     )
+    mandalay_results = _diversify_by_area(mandalay_results, top_n=5)
     mandalay_city_results = rank_destinations(
         df=mandalay_city,
         region=mandalay_region,
@@ -111,6 +112,13 @@ def main():
             and mandalay_results["region"].fillna("").astype(str).str.casefold().eq("mandalay region").all()
             and mandalay_results["popularity_level"].fillna("").astype(str).str.casefold().eq("high").all()
         ),
+        "famous Mandalay list includes both Bagan and Mandalay city": (
+            mandalay_results["town_or_area"].fillna("").astype(str).str.casefold().str.contains("bagan").any()
+            and mandalay_results["town_or_area"].fillna("").astype(str).str.casefold().eq("mandalay").any()
+        ),
+        "famous Mandalay list is diversified across at least four areas": (
+            mandalay_results["town_or_area"].fillna("").astype(str).nunique() >= 4
+        ),
         "ranked Mandalay city results stay inside Mandalay town": (
             not mandalay_city_results.empty
             and mandalay_city_results["town_or_area"].fillna("").astype(str).str.casefold().eq("mandalay").all()
@@ -168,6 +176,13 @@ def main():
             len(destinations) == 1000 and remaining_boilerplate_profiles == 0
         ),
     }
+
+    print("Mandalay Region famous top 5:")
+    for _, row in mandalay_results.iterrows():
+        print(f"  - {row.get('destination_name', '')} ({row.get('town_or_area', '')})")
+    print("Mandalay city famous top 5:")
+    for _, row in mandalay_city_results.iterrows():
+        print(f"  - {row.get('destination_name', '')} ({row.get('town_or_area', '')})")
 
     for label, passed in checks.items():
         print(f"[{'PASS' if passed else 'FAIL'}] {label}")
