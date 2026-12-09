@@ -74,7 +74,7 @@ class RecommendationRequest(BaseModel):
 class InteractionRequest(BaseModel):
     user_id: str = Field(..., min_length=1, max_length=80)
     destination_id: str = Field(..., min_length=1, max_length=40)
-    event_type: str = Field(..., pattern="^(click|like|save|visited|rating|itinerary_add|dismiss)$")
+    event_type: str = Field(..., pattern="^(search|click|like|save|visited|rating|itinerary_add|dismiss)$")
     rating: Optional[float] = Field(default=None, ge=1, le=5)
 
 
