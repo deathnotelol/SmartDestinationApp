@@ -173,7 +173,7 @@ def _detect_region(df: pd.DataFrame, question: str) -> str:
         "ကယား": "Kayah State",
         "ကယားပြည်": "Kayah State",
         "ကယား": "Kayah State",
-        "kay ah": "Kayah State",
+        "kayah": "Kayah State",
         "ချင်းပြည်နယ်": "Chin State",
         "ချင်း": "Chin State",
         "chin": "Chin State",
@@ -833,7 +833,7 @@ def ask_about_destination(
         # style, region, category, season or budget, rank the whole catalogue
         # from that query instead of forcing a clarification question.
         results = rank_destinations(
-                df=recommendation_df,
+            df=recommendation_df,
             category=category,
             region=region,
             budget=budget,
@@ -893,7 +893,7 @@ def ask_about_destination(
         or list_intent
     ):
         results = rank_destinations(
-                df=recommendation_df,
+            df=recommendation_df,
             category=category,
             region=region,
             budget=budget,
