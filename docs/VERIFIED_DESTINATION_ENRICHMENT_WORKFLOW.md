@@ -15,7 +15,7 @@ Each row is linked by the existing `destination_id`. The overlay separates:
 - image status and local image target path;
 - verification status, including pending review.
 
-The current pilot covers selected destinations in Yangon, Mandalay, Bagan, Naypyidaw and Taunggyi. It is a first researched batch, not full verification of all 1,007 destinations.
+The current pilot covers selected destinations in Yangon, Mandalay, Bagan, Naypyidaw and Taunggyi. The first source-backed batch has now been merged into the main catalogue for 14 existing destination IDs. It is a first researched batch, not full verification of all 1,007 destinations.
 
 ## Safe validation and merge
 
@@ -33,7 +33,7 @@ python scripts/merge_verified_destination_enrichment.py --apply
 python scripts/audit_destination_catalogue_quality.py
 ```
 
-The merge updates descriptive and content fields only for rows whose verification status starts with `source-backed`. Pending rows such as the Taunggyi Sulamuni Pagoda remain unchanged. The merge does not overwrite coordinates, seasonal fields, fees, opening hours, current access, or safety status.
+The merge updates descriptive and content fields only for rows whose verification status starts with `source-backed`. The first applied batch updated 14 rows: MM001–MM005, MM020, MM022, MM024, MM029–MM031, MM076, MM1004 and MM197. Pending rows such as the Taunggyi Sulamuni Pagoda (MM1006) remain unchanged. The merge does not overwrite coordinates, seasonal fields, fees, opening hours, current access, or safety status.
 
 ## Evidence and limits
 
