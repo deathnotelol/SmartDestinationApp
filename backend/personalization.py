@@ -112,3 +112,63 @@ def personalize_catalogue(df: pd.DataFrame, user_id: str, limit: int = 5) -> tup
         "note": "Demo preference reranking; not a trained Neural Collaborative Filtering probability.",
     }
     return result.head(limit), profile
+
+
+
+def interaction_analytics(catalogue: pd.DataFrame | None = None) -> dict[str, Any]:
+    """Aggregate synthetic demo events and live SQLite events separately."""
+    synthetic = pd.DataFrame()
+    if DEMO_EVENTS.exists():
+        synthetic = pd.read_csv(DEMO_EVENTS, dtype={"user_id": str, "destination_id": str})
+        synthetic["is_synthetic"] = 1
+    with _conn() as conn:
+        live = pd.read_sql_query(
+            "SELECT user_id,destination_id,event_type,rating,created_at AS event_timestamp,0 AS is_synthetic "
+            "FROM live_user_events ORDER BY event_id DESC", conn
+        )
+    frames = [frame for frame in (synthetic, live) if not frame.empty]
+    events = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(
+        columns=["user_id", "destination_id", "event_type", "rating", "is_synthetic"]
+    )
+    if events.empty:
+        return {"totals": {"all_events": 0, "live_events": 0, "synthetic_events": 0, "users": 0},
+                "event_types": [], "top_destinations": [], "users": []}
+    events["event_type"] = events["event_type"].fillna("unknown").astype(str)
+    events["user_id"] = events["user_id"].fillna("").astype(str)
+    events["destination_id"] = events["destination_id"].fillna("").astype(str)
+    events["is_synthetic"] = pd.to_numeric(events["is_synthetic"], errors="coerce").fillna(0).astype(int)
+    live_events = events[events["is_synthetic"].eq(0)]
+    type_order = ["like", "save", "visited", "rating", "click", "search", "itinerary_add", "dismiss"]
+    type_counts = events.groupby(["event_type", "is_synthetic"]).size().to_dict()
+    event_types = [{"event_type": kind,
+                    "live": int(type_counts.get((kind, 0), 0)),
+                    "synthetic": int(type_counts.get((kind, 1), 0))}
+                   for kind in type_order if type_counts.get((kind, 0), 0) or type_counts.get((kind, 1), 0)]
+    names: dict[str, str] = {}
+    if catalogue is not None and not catalogue.empty:
+        id_col = next((c for c in ("destination_id", "source_destination_id", "id") if c in catalogue.columns), None)
+        name_col = next((c for c in ("destination_name", "name", "title") if c in catalogue.columns), None)
+        if id_col and name_col:
+            names = dict(zip(catalogue[id_col].astype(str), catalogue[name_col].fillna("").astype(str)))
+    top = live_events.groupby(["destination_id", "event_type"]).size().unstack(fill_value=0)
+    top_rows = []
+    for destination_id, row in top.sum(axis=1).sort_values(ascending=False).head(10).items():
+        counts = {kind: int(row.get(kind, 0)) for kind in ("like", "save", "visited", "rating", "click", "search")}
+        top_rows.append({"destination_id": str(destination_id), "name": names.get(str(destination_id), str(destination_id)),
+                         "total": int(row.sum()), **counts})
+    user_rows = []
+    if not live_events.empty:
+        grouped = live_events.groupby("user_id")
+        for user_id, group in grouped.size().sort_values(ascending=False).head(20).items():
+            user_rows.append({"user_id": str(user_id), "total": int(group),
+                              "likes": int((live_events[live_events.user_id.eq(user_id)].event_type == "like").sum()),
+                              "saves": int((live_events[live_events.user_id.eq(user_id)].event_type == "save").sum()),
+                              "visited": int((live_events[live_events.user_id.eq(user_id)].event_type == "visited").sum()),
+                              "ratings": int((live_events[live_events.user_id.eq(user_id)].event_type == "rating").sum())})
+    return {
+        "totals": {"all_events": int(len(events)), "live_events": int(len(live_events)),
+                   "synthetic_events": int(events["is_synthetic"].sum()),
+                   "users": int(live_events["user_id"].nunique())},
+        "event_types": event_types, "top_destinations": top_rows, "users": user_rows,
+        "disclosure": "Synthetic demo events and live user actions are reported separately. Only live events appear in user and destination leaderboards."
+    }
