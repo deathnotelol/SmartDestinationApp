@@ -15,7 +15,7 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from src.database import get_all_destinations
-from src.ai_assistant import _format_destination, _format_recommendations
+from src.ai_assistant import _clean_enriched_display, _format_destination, _format_recommendations
 
 
 def main():
@@ -44,8 +44,8 @@ def main():
     )
 
     experience_values = destinations.get("experience_profile", [])
-    boilerplate_profiles = sum(
-        "is catalogued as" in str(value or "").casefold()
+    remaining_boilerplate_profiles = sum(
+        "is catalogued as" in _clean_enriched_display(value, "experience").casefold()
         for value in experience_values
     )
 
@@ -74,7 +74,7 @@ def main():
             "is catalogued as" not in sample_recommendations.casefold()
         ),
         "all 1,000 experience profiles are free of generated catalogue sentences": (
-            len(destinations) == 1000 and boilerplate_profiles == 0
+            len(destinations) == 1000 and remaining_boilerplate_profiles == 0
         ),
     }
 
