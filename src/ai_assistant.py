@@ -802,9 +802,9 @@ def ask_about_destination(
                 destination_name = "the selected destination"
 
             results = rank_destinations(
-                df=recommendation_df,
+        df=recommendation_df,
                 keyword=destination_name,
-                region=region if region.casefold() in q else "All",
+                region=region if region != "All" else "All",
                 category=category,
                 budget=budget,
                 season=season,
