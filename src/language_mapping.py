@@ -541,6 +541,12 @@ def normalize_query_to_english(
 
 DEFAULT_QUERY_SYNONYMS = [
     # Travel intent and activity vocabulary used by the destination corpus.
+    ("နာမည်ကြီး", "popular famous"),
+    ("လူသိများ", "popular well-known"),
+    ("အထင်ကရ", "famous iconic"),
+    ("ထင်ရှား", "notable famous"),
+    ("နေရာတွေ", "places attractions"),
+    ("နေရာများ", "places attractions"),
     ("မိသားစုနဲ့", "family-friendly"),
     ("မိသားစု", "family-friendly"),
     ("အပန်းဖြေ", "relaxing"),
