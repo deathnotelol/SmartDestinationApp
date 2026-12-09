@@ -42,6 +42,7 @@ jobs:
           root = Path("data/geography")
           required = {
               "geographic_units.csv": {"geo_id", "geo_name_en", "geo_level"},
+              "geographic_admin_coverage.csv": {"admin_area", "district_count", "township_count_total", "pcode_version"},
               "geographic_aliases.csv": {"alias_id", "geo_id", "alias_name"},
               "geographic_relationships.csv": {"relationship_id", "parent_geo_id", "child_geo_id"},
               "tourism_area_reference.csv": {"tourism_area_id", "tourism_name_en", "related_geo_id"},
