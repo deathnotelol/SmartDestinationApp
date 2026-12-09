@@ -12,6 +12,7 @@ An AI-assisted travel discovery prototype for Myanmar. It retrieves relevant des
 - Current records: 1,007 destinations.
 - Structured fields include destination identity, state/region, town/area, category, attraction type, popularity, budget, season, activities, visitor fit, planning information, ratings and coordinates.
 - Separate pilot reference tables hold geographic units, aliases, relationships, tourism areas and landmark candidates.
+- Administrative coverage counts are based on MIMU PCode Release 9.7. Internal geo_id values are project keys; exact township-level official PCodes remain pending row-level workbook extraction and are not guessed.
 - Important caveat: some descriptive and cost fields are illustrative or rule-enriched; coordinates can be township/locality-centre proxies.
 
 ### 2. Python environment and libraries
@@ -97,3 +98,7 @@ Latest embedding consistency evaluation:
 - Do not claim every destination description, cost or coordinate is independently verified.
 - Do not call the landmark candidate list an official ranking.
 - Do not claim the itinerary is a live road route or booking plan.
+
+## Course-topic alignment
+
+This project demonstrates the AI Engineering topics that naturally fit a recommender: Python data engineering, feature engineering, information retrieval, cosine similarity, representation learning, neural networks, deep learning, model evaluation and API deployment. OCR and face recognition are not forced into the travel-recommender workflow because they do not solve a core project requirement; adding unrelated models would weaken rather than improve the project explanation.
