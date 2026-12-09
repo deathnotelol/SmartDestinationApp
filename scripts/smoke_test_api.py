@@ -30,6 +30,15 @@ assert recommendations.status_code == 200, recommendations.text
 assert recommendations.json().get("scope_policy") == "strict_city_match"
 assert isinstance(recommendations.json().get("results"), list)
 
+famous = client.post(
+    "/api/recommendations",
+    json={"query": "မန္တလေးက နာမည်ကြီးတဲ့နေရာတွေ", "limit": 5},
+)
+assert famous.status_code == 200, famous.text
+famous_rows = famous.json().get("results", [])
+assert famous.json().get("scope_policy") == "strict_city_match"
+assert any(float(row.get("landmark_priority_bonus") or 0) > 0 for row in famous_rows), famous_rows
+
 chat = client.post("/api/chat", json={"question": "Tell me about Mandalay Hill"})
 assert chat.status_code == 200, chat.text
 assert chat.json().get("answer")
@@ -41,4 +50,4 @@ itinerary = client.post(
 assert itinerary.status_code == 200, itinerary.text
 assert "days" in itinerary.json()
 
-print("API integration smoke test passed: health, model-info, recommendations, chat and itinerary.")
+print("API integration smoke test passed: health, model-info, recommendations, landmark reranking, chat and itinerary.")
