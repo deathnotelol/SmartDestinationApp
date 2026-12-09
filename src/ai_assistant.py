@@ -37,9 +37,24 @@ def _get_destination_dataframe() -> pd.DataFrame:
     if df.empty:
         return df
 
-    for col in ["name", "region", "category", "budget", "season"]:
-        if col not in df.columns:
-            df[col] = ""
+    # Populate legacy aliases from enriched CSV fields. Do not create blank
+    # region/name columns that silently disable city and region intent filters.
+    aliases = {
+        "name": ("destination_name",),
+        "region": ("state_region",),
+        "category": (),
+        "budget": ("budget_level",),
+        "season": ("best_season",),
+    }
+    for target, sources in aliases.items():
+        if target not in df.columns:
+            df[target] = ""
+        current = df[target].fillna("").astype(str).str.strip()
+        for source in sources:
+            if source in df.columns:
+                fallback = df[source].fillna("").astype(str).str.strip()
+                current = current.where(current.ne(""), fallback)
+        df[target] = current
 
     return df
 
@@ -104,16 +119,16 @@ def _detect_region(df: pd.DataFrame, question: str) -> str:
 
     q = _clean_text(question)
 
-    if "region" not in df.columns:
-        return "All"
+    region_values = pd.Series("", index=df.index, dtype="object")
+    for column in ("region", "state_region"):
+        if column in df.columns:
+            values = df[column].fillna("").astype(str).str.strip()
+            region_values = region_values.where(region_values.ne(""), values)
 
-    regions = (
-        df["region"]
-        .dropna()
-        .astype(str)
-        .unique()
-        .tolist()
-    )
+    regions = [
+        value for value in region_values.unique().tolist()
+        if value and value.casefold() not in {"nan", "none", "n/a"}
+    ]
 
     regions = sorted(regions, key=len, reverse=True)
 
@@ -231,17 +246,18 @@ def _filter_recommendation_candidates(
     # City/area aliases map to the actual town_or_area values in the dataset.
     # These checks use the original Myanmar text as well as translated English.
     area_aliases = [
-        (("မန္တလေးမြို့ပေါ်", "မန္တလေးမြို့", "mandalay city", "in mandalay city"), r"^mandalay$"),
-        (("နေပြည်တော်မြို့", "နေပြည်တော်", "naypyidaw city", "nay pyi taw city", "naypyidaw"), r"^naypyidaw$"),
-        (("တောင်ကြီးမြို့", "တောင်ကြီး", "taunggyi city", "taunggyi"), r"^taunggyi(?: area)?$"),
-        (("ရန်ကုန်မြို့", "ရန်ကုန်မြို့ပေါ်", "yangon city", "in yangon"), r"^yangon$"),
-        (("ပုဂံမြို့", "ပုဂံ", "bagan", "nyaung-u"), r"^(?:bagan(?: \(nyaung-u\))?|nyaung-u)$"),
-        (("ပြင်ဦးလွင်", "pyin oo lwin"), r"^pyin oo lwin$"),
-        (("အမရပူရ", "amarapura"), r"^amarapura$"),
-        (("အင်းဝ", "inwa", "ava"), r"^(?:inwa|ava)$"),
-        (("မိုးကုတ်", "mogok"), r"^mogok$"),
-        (("မော်လမြိုင်", "mawlamyine"), r"^mawlamyine(?: area)?$"),
-        (("ဘားအံ", "hpa-an"), r"^hpa-an(?: area)?$"),
+        # Support formal names and common Myanmar query endings (က/မှာ/ရှိ).
+        (("မန္တလေးမြို့ပေါ်", "မန္တလေးမြို့", "မန္တလေးမှာ", "မန္တလေးက", "မန္တလေးရှိ", "မန္တလေး", "mandalay city", "in mandalay city", "mandalay"), r"^mandalay$"),
+        (("နေပြည်တော်မြို့", "နေပြည်တော်မှာ", "နေပြည်တော်က", "နေပြည်တော်ရှိ", "နေပြည်တော်", "naypyidaw city", "nay pyi taw city", "naypyidaw", "nay pyi taw"), r"^naypyidaw$"),
+        (("တောင်ကြီးမြို့", "တောင်ကြီးမှာ", "တောင်ကြီးက", "တောင်ကြီးရှိ", "တောင်ကြီး", "taunggyi city", "taunggyi"), r"^taunggyi(?: area)?$"),
+        (("ရန်ကုန်မြို့ပေါ်", "ရန်ကုန်မြို့", "ရန်ကုန်မှာ", "ရန်ကုန်က", "ရန်ကုန်ရှိ", "ရန်ကုန်", "yangon city", "in yangon", "yangon"), r"^yangon$"),
+        (("ပုဂံမြို့", "ပုဂံမှာ", "ပုဂံက", "ပုဂံရှိ", "ပုဂံ", "bagan", "nyaung-u"), r"^(?:bagan(?: \\(nyaung-u\\))?|nyaung-u)$"),
+        (("ပြင်ဦးလွင်မှာ", "ပြင်ဦးလွင်က", "ပြင်ဦးလွင်", "pyin oo lwin"), r"^pyin oo lwin$"),
+        (("အမရပူရမှာ", "အမရပူရက", "အမရပူရ", "amarapura"), r"^amarapura$"),
+        (("အင်းဝမှာ", "အင်းဝက", "အင်းဝ", "inwa", "ava"), r"^(?:inwa|ava)$"),
+        (("မိုးကုတ်မှာ", "မိုးကုတ်က", "မိုးကုတ်", "mogok"), r"^mogok$"),
+        (("မော်လမြိုင်မှာ", "မော်လမြိုင်က", "မော်လမြိုင်", "mawlamyine"), r"^mawlamyine(?: area)?$"),
+        (("ဘားအံမှာ", "ဘားအံက", "ဘားအံ", "hpa-an"), r"^hpa-an(?: area)?$"),
     ]
 
     area_column = "town_or_area" if "town_or_area" in candidates.columns else None
@@ -259,12 +275,8 @@ def _filter_recommendation_candidates(
     for aliases, pattern in sorted(area_aliases, key=lambda item: max(map(len, item[0])), reverse=True):
         if any(alias.casefold() in q for alias in aliases):
             area_mask = areas.str.fullmatch(pattern, case=False, na=False)
-            if not area_mask.any():
-                # Compatibility fallback for older SQLite databases that do
-                # not yet contain town_or_area values.
-                area_mask = destination_names.str.contains(
-                    pattern, case=False, regex=True, na=False
-                )
+            # Never fall back to the whole catalogue when a city is named.
+            # An empty city result is safer than recommending another city.
             candidates = candidates.loc[area_mask].copy()
             break
 
