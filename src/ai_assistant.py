@@ -159,6 +159,9 @@ def _detect_region(df: pd.DataFrame, question: str) -> str:
         "ရှမ်းပြည်နယ်": "Shan State",
         "ရှမ်း": "Shan State",
         "shan": "Shan State",
+        "တောင်ကြီးမြို့": "Shan State",
+        "တောင်ကြီး": "Shan State",
+        "taunggyi": "Shan State",
         "ကချင်ပြည်နယ်": "Kachin State",
         "ကချင်": "Kachin State",
         "kachin": "Kachin State",
@@ -238,7 +241,7 @@ def _filter_recommendation_candidates(
         (("အင်းဝ", "inwa", "ava"), r"^(?:inwa|ava)$"),
         (("မိုးကုတ်", "mogok"), r"^mogok$"),
         (("မော်လမြိုင်", "mawlamyine"), r"^mawlamyine(?: area)?$"),
-        (("ဟpa-an", "ဘားအံ", "hpa-an"), r"^hpa-an(?: area)?$"),
+        (("ဘားအံ", "hpa-an"), r"^hpa-an(?: area)?$"),
     ]
 
     area_column = "town_or_area" if "town_or_area" in candidates.columns else None
