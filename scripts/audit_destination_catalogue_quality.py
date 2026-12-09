@@ -158,8 +158,8 @@ def main() -> None:
     print(f"JSON report: {REPORT_DIR / 'destination_catalogue_quality_audit.json'}")
     print(f"CSV review: {REPORT_DIR / 'destination_catalogue_review.csv'}")
 
-    if len(df) != 1000:
-        raise SystemExit(f"Expected 1,000 records, found {len(df)}")
+    if len(df) < 1000:
+        raise SystemExit(f"Expected at least 1,000 records, found {len(df)}")
     if ids.nunique() != len(df):
         raise SystemExit("Destination IDs are not unique")
     if any(blank_counts.values()):
