@@ -158,11 +158,18 @@ def interaction_analytics(catalogue: pd.DataFrame | None = None) -> dict[str, An
         counts = {kind: int(row.get(kind, 0)) for kind in ("like", "save", "visited", "rating", "click", "search")}
         top_rows.append({"destination_id": str(destination_id), "name": names.get(str(destination_id), str(destination_id)),
                          "total": int(total), **counts})
+    account_names: dict[str, str] = {}
+    try:
+        with _conn() as conn:
+            account_rows = conn.execute("SELECT id,username FROM admin_users").fetchall()
+        account_names = {"account_" + str(row["id"]): str(row["username"]) for row in account_rows}
+    except sqlite3.OperationalError:
+        pass
     user_rows = []
     if not live_events.empty:
         grouped = live_events.groupby("user_id")
         for user_id, group in grouped.size().sort_values(ascending=False).head(20).items():
-            user_rows.append({"user_id": str(user_id), "total": int(group),
+            user_rows.append({"user_id": str(user_id), "username": account_names.get(str(user_id), str(user_id)), "total": int(group),
                               "likes": int((live_events[live_events.user_id.eq(user_id)].event_type == "like").sum()),
                               "saves": int((live_events[live_events.user_id.eq(user_id)].event_type == "save").sum()),
                               "visited": int((live_events[live_events.user_id.eq(user_id)].event_type == "visited").sum()),
