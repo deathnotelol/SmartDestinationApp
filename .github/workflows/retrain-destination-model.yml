@@ -13,6 +13,7 @@ on:
       - "src/language_mapping.py"
       - "scripts/audit_destination_response_quality.py"
       - "scripts/audit_destination_catalogue_quality.py"
+      - "scripts/audit_city_search.py"
       - "ai_model/train.py"
       - "ai_model/predict.py"
       - "ai_model/evaluate.py"
