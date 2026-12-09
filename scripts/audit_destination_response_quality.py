@@ -4,8 +4,7 @@ Regression checks for destination detail and recommendation response formatting.
 Run after importing the current CSV into SQLite:
     python scripts/audit_destination_response_quality.py
 
-These checks verify display consistency only; they do not certify the factual
-accuracy of generated catalogue enrichment.
+These checks validate display consistency, not independent factual accuracy.
 """
 
 import sys
@@ -19,54 +18,65 @@ from src.database import get_all_destinations
 from src.ai_assistant import _format_destination, _format_recommendations
 
 
-def clean(value):
-    return str(value or "").strip()
-
-
 def main():
     destinations = get_all_destinations()
     if destinations is None or destinations.empty:
         raise ValueError("Destination database is empty. Import the CSV first.")
 
-    id_column = (
-        "source_destination_id"
-        if "source_destination_id" in destinations.columns
-        else "destination_id"
-    )
-    if id_column not in destinations.columns:
-        raise ValueError("Database is missing the source destination ID column.")
+    required = {"source_destination_id", "destination_name", "recommended_duration"}
+    missing = required.difference(destinations.columns)
+    if missing:
+        raise ValueError(f"Database is missing required columns: {sorted(missing)}")
 
     bagan_rows = destinations[
-        destinations[id_column].fillna("").astype(str).str.strip().eq("MM019")
+        destinations["source_destination_id"].fillna("").astype(str).str.strip().eq("MM019")
     ]
     if bagan_rows.empty:
-        raise ValueError(
-            "Bagan Archaeological Zone (MM019) was not found. "
-            "Import the current destination CSV first."
-        )
+        raise ValueError("Bagan Archaeological Zone (MM019) was not found in SQLite.")
 
     bagan = bagan_rows.iloc[0].to_dict()
-    detail = _format_destination(bagan, "my")
+    detail = _format_destination(bagan, "en")
+    bagan_recommendation = _format_recommendations(
+        bagan_rows, "Regression test: Bagan", "en"
+    )
+    sample_recommendations = _format_recommendations(
+        destinations.head(5), "Regression test recommendations", "en"
+    )
+
+    experience_values = destinations.get("experience_profile", [])
+    boilerplate_profiles = sum(
+        "is catalogued as" in str(value or "").casefold()
+        for value in experience_values
+    )
 
     checks = {
-        "Bagan duration uses the CSV range (1-3 days)": "1-3 days" in detail,
-        "generated catalogue boilerplate is hidden": "is catalogued as" not in detail,
-        "generic cultural activity prose is hidden": "Learn about local customs" not in detail,
-        "source activity tags remain visible": "Cultural experience;Local crafts;Photography" in detail,
-        "structured attraction type is retained": "Archaeological site attraction in Bagan" in detail,
+        "Bagan duration matches the CSV range (1-3 days)": (
+            str(bagan.get("recommended_duration", "")).strip() == "1-3 days"
+            and "1-3 days" in detail
+        ),
+        "generated catalogue sentence is hidden in detail": (
+            "is catalogued as" not in detail.casefold()
+        ),
+        "generic cultural activity boilerplate is hidden": (
+            "learn about local customs" not in detail.casefold()
+            and "look for locally made crafts" not in detail.casefold()
+        ),
+        "Bagan source activity tags are displayed": (
+            "Cultural experience;Local crafts;Photography" in detail
+        ),
+        "structured attraction type is retained": (
+            "Archaeological site attraction in Bagan" in detail
+        ),
+        "Bagan recommendation output is free of catalogue boilerplate": (
+            "is catalogued as" not in bagan_recommendation.casefold()
+        ),
+        "sample recommendation output is free of catalogue boilerplate": (
+            "is catalogued as" not in sample_recommendations.casefold()
+        ),
+        "all 1,000 experience profiles are free of generated catalogue sentences": (
+            len(destinations) == 1000 and boilerplate_profiles == 0
+        ),
     }
-
-    # Check that recommendation cards do not repeat the same generated
-    # catalogue sentence and use concise catalogue activity tags.
-    sample = destinations.head(5).copy()
-    recommendations = _format_recommendations(
-        sample,
-        "Regression test recommendations",
-        "en",
-    )
-    checks["recommendation output hides catalogue boilerplate"] = (
-        "is catalogued as" not in recommendations
-    )
 
     for label, passed in checks.items():
         print(f"[{'PASS' if passed else 'FAIL'}] {label}")
