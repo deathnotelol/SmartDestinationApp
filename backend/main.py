@@ -72,14 +72,14 @@ class RecommendationRequest(BaseModel):
 
 
 class InteractionRequest(BaseModel):
-    user_id: str = Field(..., min_length=1, max_length=80)
+    user_id: Optional[str] = Field(default=None, max_length=80)
     destination_id: str = Field(..., min_length=1, max_length=40)
     event_type: str = Field(..., pattern="^(search|click|like|save|visited|rating|itinerary_add|dismiss)$")
     rating: Optional[float] = Field(default=None, ge=1, le=5)
 
 
 class PersonalizationRequest(BaseModel):
-    user_id: str = Field(..., min_length=1, max_length=80)
+    user_id: Optional[str] = Field(default=None, max_length=80)
     limit: int = Field(default=10, ge=1, le=50)
 
 
@@ -243,12 +243,33 @@ def recommendations(payload: RecommendationRequest) -> dict[str, Any]:
 
 
 @app.post("/api/personalization/event")
-def personalization_event(payload: InteractionRequest) -> dict[str, Any]:
+def personalization_event(payload: InteractionRequest, user: dict = Depends(_require_user)) -> dict[str, Any]:
+    user_id = _account_user_id(user)
     try:
-        event = record_event(payload.user_id, payload.destination_id, payload.event_type, payload.rating)
+        event = record_event(user_id, payload.destination_id, payload.event_type, payload.rating)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    return {"success": True, "event": event, "message": "Live interaction saved and will affect this user's recommendations."}
+    return {"success": True, "event": event, "message": "Your interaction has been saved to your account."}
+
+
+@app.get("/api/personalization/summary")
+def personalization_my_summary(user: dict = Depends(_require_user)) -> dict[str, Any]:
+    user_id = _account_user_id(user)
+    events = user_events(user_id)
+    if events.empty:
+        return {"user_id": user_id, "destinations": {}}
+    live = events[events.get("is_synthetic", pd.Series(0, index=events.index)).fillna(0).astype(int).eq(0)]
+    summary: dict[str, dict[str, Any]] = {}
+    for row in live.to_dict("records"):
+        destination_id = str(row.get("destination_id", ""))
+        event_type = str(row.get("event_type", ""))
+        if not destination_id or event_type not in {"like", "save", "visited", "rating"}:
+            continue
+        item = summary.setdefault(destination_id, {"like": 0, "save": 0, "visited": 0, "rating": 0, "rating_value": None})
+        item[event_type] += 1
+        if event_type == "rating" and row.get("rating") is not None:
+            item["rating_value"] = float(row["rating"])
+    return {"user_id": user_id, "destinations": summary}
 
 
 @app.get("/api/personalization/users")
@@ -263,40 +284,26 @@ def personalization_users() -> dict[str, Any]:
     ], "mode": "presentation_demo_profiles"}
 
 
-@app.get("/api/personalization/profile/{user_id}")
-def personalization_profile(user_id: str) -> dict[str, Any]:
+@app.get("/api/personalization/profile")
+def personalization_my_profile(user: dict = Depends(_require_user)) -> dict[str, Any]:
+    user_id = _account_user_id(user)
     events = user_events(user_id)
-    synthetic = int(events.get("is_synthetic", pd.Series(dtype=int)).fillna(0).astype(int).sum()) if not events.empty else 0
     return {
         "user_id": user_id,
         "total_events": int(len(events)),
-        "synthetic_demo_events": synthetic,
-        "live_events": int(len(events) - synthetic),
+        "live_events": int(len(events)),
         "event_types": events["event_type"].value_counts().to_dict() if not events.empty else {},
-        "disclosure": "Synthetic seeded records are demo-only. Live presentation actions are stored separately.",
     }
 
 
-@app.get("/api/personalization/summary/{user_id}")
-def personalization_summary(user_id: str) -> dict[str, Any]:
-    events = user_events(user_id)
-    if events.empty:
-        return {"user_id": user_id, "destinations": {}}
-    # Only live clicks/actions drive the visible button states. Synthetic demo
-    # history remains available to the recommender but is not shown as a user's
-    # actual button presses.
-    live = events[events.get("is_synthetic", pd.Series(0, index=events.index)).fillna(0).astype(int).eq(0)]
-    summary: dict[str, dict[str, Any]] = {}
-    for row in live.to_dict("records"):
-        destination_id = str(row.get("destination_id", ""))
-        event_type = str(row.get("event_type", ""))
-        if not destination_id or event_type not in {"like", "save", "visited", "rating"}:
-            continue
-        item = summary.setdefault(destination_id, {"like": 0, "save": 0, "visited": 0, "rating": 0, "rating_value": None})
-        item[event_type] += 1
-        if event_type == "rating" and row.get("rating") is not None:
-            item["rating_value"] = float(row["rating"])
-    return {"user_id": user_id, "destinations": summary}
+@app.post("/api/personalization/recommendations")
+def personalized_recommendations(payload: PersonalizationRequest, user: dict = Depends(_require_user)) -> dict[str, Any]:
+    data = _catalogue()
+    user_id = _account_user_id(user)
+    ranked, profile = personalize_catalogue(data, user_id, limit=payload.limit)
+    profile["account_username"] = user["username"]
+    profile["mode"] = "authenticated_user_history"
+    return {"results": _records(ranked), "personalization": profile}
 
 
 @app.post("/api/personalization/recommendations")
@@ -402,13 +409,13 @@ def _session_token(user_id: int, username: str) -> str:
     return payload + "." + signature
 
 
-def _require_admin(x_admin_token: Optional[str] = Header(default=None)) -> dict:
+def _require_session(x_admin_token: Optional[str] = Header(default=None)) -> dict:
+    """Validate a signed session and reload the current account role from SQLite."""
     if not x_admin_token:
         raise HTTPException(status_code=401, detail="Please sign in.")
     try:
         payload, signature = x_admin_token.split(".", 1)
-        secret = os.getenv("SMARTDESTINATION_SESSION_SECRET", "smartdestination-change-this-session-secret")
-        expected = hmac.new(secret.encode(), payload.encode(), hashlib.sha256).hexdigest()
+        expected = hmac.new(_SESSION_SECRET.encode(), payload.encode(), hashlib.sha256).hexdigest()
         if not hmac.compare_digest(signature, expected):
             raise ValueError("signature")
         data = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
@@ -416,12 +423,79 @@ def _require_admin(x_admin_token: Optional[str] = Header(default=None)) -> dict:
             raise ValueError("expired")
         _init_admin_schema()
         with _admin_conn() as conn:
-            row = conn.execute("SELECT id,username,role,is_active FROM admin_users WHERE id=?", (data["uid"],)).fetchone()
+            row = conn.execute(
+                "SELECT id,username,role,is_active FROM admin_users WHERE id=?",
+                (data["uid"],),
+            ).fetchone()
         if not row or not row["is_active"]:
             raise ValueError("inactive")
         return dict(row)
     except Exception:
         raise HTTPException(status_code=401, detail="Session expired or invalid. Please sign in again.")
+
+
+def _require_admin(user: dict = Depends(_require_session)) -> dict:
+    if user.get("role") not in {"admin", "superadmin"}:
+        raise HTTPException(status_code=403, detail="Admin access is required.")
+    return user
+
+
+def _require_user(user: dict = Depends(_require_session)) -> dict:
+    if user.get("role") != "user":
+        raise HTTPException(status_code=403, detail="A standard user account is required.")
+    return user
+
+
+def _account_user_id(user: dict) -> str:
+    return "account_" + str(user["id"])
+
+
+@app.post("/api/auth/register")
+def register_account(payload: dict[str, Any]) -> dict[str, Any]:
+    _init_admin_schema()
+    username = str(payload.get("username", "")).strip()
+    password = str(payload.get("password", ""))
+    if len(username) < 3 or len(username) > 40:
+        raise HTTPException(status_code=422, detail="Username must be 3–40 characters.")
+    if len(password) < 8:
+        raise HTTPException(status_code=422, detail="Password must be at least 8 characters.")
+    try:
+        with _admin_conn() as conn:
+            cur = conn.execute(
+                "INSERT INTO admin_users(username,password_hash,role,is_active) VALUES(?,?,?,1)",
+                (username, _password_hash(password), "user"),
+            )
+            conn.commit()
+            user_id = cur.lastrowid
+    except sqlite3.IntegrityError:
+        raise HTTPException(status_code=409, detail="This username is already taken.")
+    return {
+        "token": _session_token(user_id, username),
+        "user": {"id": user_id, "username": username, "role": "user"},
+    }
+
+
+@app.post("/api/auth/login")
+def account_login(payload: dict[str, Any]) -> dict[str, Any]:
+    _init_admin_schema()
+    username = str(payload.get("username", "")).strip()
+    password = str(payload.get("password", ""))
+    with _admin_conn() as conn:
+        row = conn.execute(
+            "SELECT * FROM admin_users WHERE username=? AND is_active=1",
+            (username,),
+        ).fetchone()
+    if not row or not _password_matches(password, row["password_hash"]):
+        raise HTTPException(status_code=401, detail="Username or password is incorrect.")
+    return {
+        "token": _session_token(row["id"], row["username"]),
+        "user": {"id": row["id"], "username": row["username"], "role": row["role"]},
+    }
+
+
+@app.get("/api/auth/me")
+def account_me(user: dict = Depends(_require_session)) -> dict[str, Any]:
+    return {"user": {"id": user["id"], "username": user["username"], "role": user["role"]}}
 
 
 @app.post("/api/admin/login")
@@ -433,6 +507,8 @@ def admin_login(payload: dict[str, Any]) -> dict[str, Any]:
         row = conn.execute("SELECT * FROM admin_users WHERE username=? AND is_active=1", (username,)).fetchone()
     if not row or not _password_matches(password, row["password_hash"]):
         raise HTTPException(status_code=401, detail="Username or password is incorrect.")
+    if row["role"] not in {"admin", "superadmin"}:
+        raise HTTPException(status_code=403, detail="This account is not an administrator.")
     return {"token": _session_token(row["id"], row["username"]),
             "user": {"id": row["id"], "username": row["username"], "role": row["role"]}}
 
@@ -451,10 +527,13 @@ def admin_create_user(payload: dict[str, Any], user: dict = Depends(_require_adm
     password = str(payload.get("password", ""))
     if len(username) < 3 or len(password) < 8:
         raise HTTPException(status_code=422, detail="Username must be 3+ characters and password 8+ characters.")
+    role = str(payload.get("role", "admin"))
+    if role not in {"admin", "user"}:
+        raise HTTPException(status_code=422, detail="Role must be admin or user.")
     try:
         with _admin_conn() as conn:
             cur = conn.execute("INSERT INTO admin_users(username,password_hash,role) VALUES(?,?,?)",
-                               (username, _password_hash(password), str(payload.get("role", "admin"))))
+                               (username, _password_hash(password), role))
             conn.commit()
             new_id = cur.lastrowid
     except sqlite3.IntegrityError:
@@ -471,6 +550,13 @@ def admin_update_user(user_id: int, payload: dict[str, Any], user: dict = Depend
         if len(username) < 3:
             raise HTTPException(status_code=422, detail="Username must be at least 3 characters.")
         fields.append("username=?"); values.append(username)
+    if payload.get("role") is not None:
+        role = str(payload["role"])
+        if role not in {"admin", "user"}:
+            raise HTTPException(status_code=422, detail="Role must be admin or user.")
+        if user_id == user["id"] and role not in {"admin", "superadmin"}:
+            raise HTTPException(status_code=400, detail="You cannot remove your own admin role.")
+        fields.append("role=?"); values.append(role)
     if payload.get("password"):
         password = str(payload["password"])
         if len(password) < 8:
