@@ -7,12 +7,23 @@ from __future__ import annotations
 
 import os
 import secrets
+import sqlite3
+import hashlib
+import hmac
+import time
+import base64
+import json
+import urllib.request
+import urllib.error
+from pathlib import Path
 from typing import Any, Optional
 
 import pandas as pd
-from fastapi import FastAPI, HTTPException, Query, Header, Depends
+from fastapi import FastAPI, HTTPException, Query, Header, Depends, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+from fastapi.staticfiles import StaticFiles
+from src.database import DB_PATH, IMAGES_DIR
 
 from src.ai_assistant import _filter_recommendation_candidates, ask_about_destination
 from src.database import (get_all_destinations, get_destination_by_id, create_destination, update_destination, delete_destination)
@@ -35,6 +46,9 @@ origins = [
     ).split(",")
     if item.strip()
 ]
+os.makedirs(IMAGES_DIR, exist_ok=True)
+app.mount("/media/images", StaticFiles(directory=IMAGES_DIR), name="destination-images")
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
@@ -246,15 +260,187 @@ def itinerary(payload: ItineraryRequest) -> dict[str, Any]:
 # Destination detail and lightweight admin CRUD (same SQLite catalogue)
 # ---------------------------------------------------------------------------
 
-def _require_admin(x_admin_token: Optional[str] = Header(default=None)) -> None:
-    configured = os.getenv("SMARTDESTINATION_ADMIN_TOKEN", "").strip()
-    if not configured:
-        raise HTTPException(
-            status_code=503,
-            detail="Admin is disabled. Set SMARTDESTINATION_ADMIN_TOKEN in the backend environment.",
-        )
-    if not x_admin_token or not secrets.compare_digest(x_admin_token, configured):
-        raise HTTPException(status_code=401, detail="Invalid admin token.")
+def _admin_conn():
+    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def _password_hash(password: str, salt: Optional[bytes] = None) -> str:
+    salt = salt or secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, 240000)
+    return salt.hex() + "$" + digest.hex()
+
+
+def _password_matches(password: str, stored: str) -> bool:
+    try:
+        salt_hex, digest_hex = stored.split("$", 1)
+        actual = _password_hash(password, bytes.fromhex(salt_hex)).split("$", 1)[1]
+        return hmac.compare_digest(actual, digest_hex)
+    except Exception:
+        return False
+
+
+def _init_admin_schema():
+    with _admin_conn() as conn:
+        conn.execute("""CREATE TABLE IF NOT EXISTS admin_users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT NOT NULL UNIQUE,
+            password_hash TEXT NOT NULL,
+            role TEXT NOT NULL DEFAULT 'admin',
+            is_active INTEGER NOT NULL DEFAULT 1,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )""")
+        exists = conn.execute("SELECT id FROM admin_users WHERE username='admin'").fetchone()
+        if not exists:
+            conn.execute("INSERT INTO admin_users(username,password_hash,role) VALUES(?,?,?)",
+                         ("admin", _password_hash("password"), "superadmin"))
+        conn.commit()
+
+
+def _session_token(user_id: int, username: str) -> str:
+    secret = os.getenv("SMARTDESTINATION_SESSION_SECRET", "smartdestination-change-this-session-secret")
+    payload = base64.urlsafe_b64encode(json.dumps({
+        "uid": user_id, "sub": username, "exp": int(time.time()) + 8 * 60 * 60
+    }).encode()).decode().rstrip("=")
+    signature = hmac.new(secret.encode(), payload.encode(), hashlib.sha256).hexdigest()
+    return payload + "." + signature
+
+
+def _require_admin(x_admin_token: Optional[str] = Header(default=None)) -> dict:
+    if not x_admin_token:
+        raise HTTPException(status_code=401, detail="Please sign in.")
+    try:
+        payload, signature = x_admin_token.split(".", 1)
+        secret = os.getenv("SMARTDESTINATION_SESSION_SECRET", "smartdestination-change-this-session-secret")
+        expected = hmac.new(secret.encode(), payload.encode(), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(signature, expected):
+            raise ValueError("signature")
+        data = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+        if int(data["exp"]) < int(time.time()):
+            raise ValueError("expired")
+        _init_admin_schema()
+        with _admin_conn() as conn:
+            row = conn.execute("SELECT id,username,role,is_active FROM admin_users WHERE id=?", (data["uid"],)).fetchone()
+        if not row or not row["is_active"]:
+            raise ValueError("inactive")
+        return dict(row)
+    except Exception:
+        raise HTTPException(status_code=401, detail="Session expired or invalid. Please sign in again.")
+
+
+@app.post("/api/admin/login")
+def admin_login(payload: dict[str, Any]) -> dict[str, Any]:
+    _init_admin_schema()
+    username = str(payload.get("username", "")).strip()
+    password = str(payload.get("password", ""))
+    with _admin_conn() as conn:
+        row = conn.execute("SELECT * FROM admin_users WHERE username=? AND is_active=1", (username,)).fetchone()
+    if not row or not _password_matches(password, row["password_hash"]):
+        raise HTTPException(status_code=401, detail="Username or password is incorrect.")
+    return {"token": _session_token(row["id"], row["username"]),
+            "user": {"id": row["id"], "username": row["username"], "role": row["role"]}}
+
+
+@app.get("/api/admin/users")
+def admin_list_users(user: dict = Depends(_require_admin)) -> dict[str, Any]:
+    _init_admin_schema()
+    with _admin_conn() as conn:
+        rows = conn.execute("SELECT id,username,role,is_active,created_at FROM admin_users ORDER BY id").fetchall()
+    return {"results": [dict(row) for row in rows]}
+
+
+@app.post("/api/admin/users")
+def admin_create_user(payload: dict[str, Any], user: dict = Depends(_require_admin)) -> dict[str, Any]:
+    username = str(payload.get("username", "")).strip()
+    password = str(payload.get("password", ""))
+    if len(username) < 3 or len(password) < 8:
+        raise HTTPException(status_code=422, detail="Username must be 3+ characters and password 8+ characters.")
+    try:
+        with _admin_conn() as conn:
+            cur = conn.execute("INSERT INTO admin_users(username,password_hash,role) VALUES(?,?,?)",
+                               (username, _password_hash(password), str(payload.get("role", "admin"))))
+            conn.commit()
+            new_id = cur.lastrowid
+    except sqlite3.IntegrityError:
+        raise HTTPException(status_code=409, detail="Username already exists.")
+    return {"success": True, "id": new_id}
+
+
+@app.put("/api/admin/users/{user_id}")
+def admin_update_user(user_id: int, payload: dict[str, Any], user: dict = Depends(_require_admin)) -> dict[str, Any]:
+    fields = []
+    values = []
+    if payload.get("password"):
+        password = str(payload["password"])
+        if len(password) < 8:
+            raise HTTPException(status_code=422, detail="Password must be at least 8 characters.")
+        fields.append("password_hash=?"); values.append(_password_hash(password))
+    if "is_active" in payload and user_id != user["id"]:
+        fields.append("is_active=?"); values.append(1 if payload["is_active"] else 0)
+    if not fields:
+        raise HTTPException(status_code=422, detail="No valid user changes supplied.")
+    values.append(user_id)
+    with _admin_conn() as conn:
+        cur = conn.execute("UPDATE admin_users SET " + ",".join(fields) + " WHERE id=?", values)
+        conn.commit()
+    if not cur.rowcount:
+        raise HTTPException(status_code=404, detail="User not found.")
+    return {"success": True}
+
+
+@app.delete("/api/admin/users/{user_id}")
+def admin_delete_user(user_id: int, user: dict = Depends(_require_admin)) -> dict[str, Any]:
+    if user_id == user["id"]:
+        raise HTTPException(status_code=400, detail="You cannot delete your own active account.")
+    with _admin_conn() as conn:
+        cur = conn.execute("DELETE FROM admin_users WHERE id=?", (user_id,))
+        conn.commit()
+    if not cur.rowcount:
+        raise HTTPException(status_code=404, detail="User not found.")
+    return {"success": True}
+
+
+@app.post("/api/admin/images")
+async def admin_upload_images(files: list[UploadFile] = File(...), user: dict = Depends(_require_admin)) -> dict[str, Any]:
+    repo = os.getenv("GITHUB_REPOSITORY", "").strip()
+    gh_token = os.getenv("GITHUB_TOKEN", "").strip()
+    saved = []
+    allowed = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
+    for upload in files:
+        suffix = allowed.get(upload.content_type or "")
+        if not suffix:
+            raise HTTPException(status_code=415, detail="Only JPG, PNG and WEBP images are supported.")
+        content = await upload.read()
+        if not content or len(content) > 5 * 1024 * 1024:
+            raise HTTPException(status_code=413, detail="Each image must be under 5 MB.")
+        safe_name = secrets.token_hex(8) + suffix
+        local_path = Path(IMAGES_DIR) / safe_name
+        local_path.write_bytes(content)
+        relative = "data/images/" + safe_name
+        if repo and gh_token:
+            url = "https://api.github.com/repos/" + repo + "/contents/" + relative
+            request = urllib.request.Request(url, data=json.dumps({
+                "message": "Upload destination image " + safe_name,
+                "content": base64.b64encode(content).decode()
+            }).encode(), headers={
+                "Authorization": "Bearer " + gh_token,
+                "Accept": "application/vnd.github+json",
+                "X-GitHub-Api-Version": "2022-11-28",
+                "Content-Type": "application/json"
+            }, method="PUT")
+            try:
+                with urllib.request.urlopen(request, timeout=30) as response:
+                    response.read()
+                image_url = "https://raw.githubusercontent.com/" + repo + "/main/" + relative
+            except Exception as exc:
+                local_path.unlink(missing_ok=True)
+                raise HTTPException(status_code=502, detail="GitHub image upload failed: " + str(exc))
+        else:
+            image_url = "/media/images/" + safe_name
+        saved.append({"name": safe_name, "url": image_url, "path": relative})
+    return {"images": saved}
 
 
 @app.get("/api/destinations/{destination_id}")
@@ -267,13 +453,14 @@ def destination_detail(destination_id: int) -> dict[str, Any]:
 
 @app.get("/api/admin/status")
 def admin_status() -> dict[str, bool]:
-    return {"enabled": bool(os.getenv("SMARTDESTINATION_ADMIN_TOKEN", "").strip())}
+    _init_admin_schema()
+    return {"enabled": True}
 
 
 @app.post("/api/admin/destinations")
 def admin_create_destination(
     payload: dict[str, Any],
-    _: None = Depends(_require_admin),
+    _: dict = Depends(_require_admin),
 ) -> dict[str, Any]:
     if not str(payload.get("name") or payload.get("destination_name") or "").strip():
         raise HTTPException(status_code=422, detail="Destination name is required.")
@@ -287,7 +474,7 @@ def admin_create_destination(
 def admin_update_destination(
     destination_id: int,
     payload: dict[str, Any],
-    _: None = __import__("fastapi").Depends(_require_admin),
+    _: dict = Depends(_require_admin),
 ) -> dict[str, Any]:
     if not get_destination_by_id(destination_id):
         raise HTTPException(status_code=404, detail="Destination not found.")
@@ -307,5 +494,5 @@ def admin_delete_destination(
 
 
 @app.get("/api/admin/verify")
-def admin_verify(_: None = __import__("fastapi").Depends(_require_admin)) -> dict[str, bool]:
+def admin_verify(_: dict = Depends(_require_admin)) -> dict[str, bool]:
     return {"authenticated": True}
