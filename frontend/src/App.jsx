@@ -17,7 +17,7 @@ export default function App(){
  async function loadPersonalized(forUser=userId){const d=await request("/api/personalization/recommendations",{user_id:forUser,limit:200});setResults(d.results||[]);setPersonalization(d.personalization||null);setPage(1);}
  async function changeUser(next){setUserId(next);localStorage.setItem("smartdestination_demo_user",next);setQuery("");setError("");try{await loadPersonalized(next);}catch(e){setError(e.message);}}
  async function handleAction(place,eventType,rating){try{await request("/api/personalization/event",{user_id:userId,destination_id:String(place.destination_id||place.source_destination_id||place.id),event_type:eventType,...(rating?{rating}:{})});await loadPersonalized(userId);}catch(e){setError(e.message);}}
- async function openPlace(p){try{setDetail(p.id?await request("/api/destinations/"+p.id):p);}catch{setDetail(p);}}
+ async function openPlace(p){const destinationId=String(p.destination_id||p.source_destination_id||p.id||"");if(destinationId)request("/api/personalization/event",{user_id:userId,destination_id:destinationId,event_type:"click"}).catch(()=>{});try{setDetail(p.id?await request("/api/destinations/"+p.id):p);}catch{setDetail(p);}}
  if(isAdmin)return <AdminPage/>;
  if(isItinerary)return <><ItineraryPage onClose={()=>{window.location.href="/";}} onOpenPlace={openPlace}/>{detail&&<DetailModal place={detail} onClose={()=>setDetail(null)}/>}</>;
  if(assistant)return <><AssistantPage onClose={()=>setAssistant(false)} onOpenPlace={openPlace}/>{detail&&<DetailModal place={detail} onClose={()=>setDetail(null)}/>}</>;
