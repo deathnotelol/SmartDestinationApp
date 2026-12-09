@@ -15,7 +15,7 @@ Each row is linked by the existing `destination_id`. The overlay separates:
 - image status and local image target path;
 - verification status, including pending review.
 
-The current pilot covers selected destinations in Yangon, Mandalay, Bagan, Naypyidaw and Taunggyi. The first source-backed batch has now been merged into the main catalogue for 14 existing destination IDs. It is a first researched batch, not full verification of all 1,007 destinations.
+The current pilot covers selected destinations in Yangon, Mandalay, Bagan, Naypyidaw and Taunggyi. The first two source-backed batches have now been merged into the main catalogue for 18 existing destination IDs. It is a first researched batch, not full verification of all 1,007 destinations.
 
 ## Safe validation and merge
 
@@ -33,13 +33,14 @@ python scripts/merge_verified_destination_enrichment.py --apply
 python scripts/audit_destination_catalogue_quality.py
 ```
 
-The merge updates descriptive and content fields only for rows whose verification status starts with `source-backed`. The first applied batch updated 14 rows: MM001–MM005, MM020, MM022, MM024, MM029–MM031, MM076, MM1004 and MM197. Pending rows such as the Taunggyi Sulamuni Pagoda (MM1006) remain unchanged. The merge does not overwrite coordinates, seasonal fields, fees, opening hours, current access, or safety status.
+The merge updates descriptive and content fields only for rows whose verification status starts with `source-backed`. The applied batches updated 18 rows: MM001–MM005, MM020, MM022, MM024, MM028–MM033, MM076, MM197, MM331 and MM1004. Pending rows such as the Taunggyi Sulamuni Pagoda (MM1006) remain unchanged. The merge does not overwrite coordinates, seasonal fields, fees, opening hours, current access, or safety status.
 
 ## Evidence and limits
 
 - Official Ministry of Hotels and Tourism regional pages support Yangon and Mandalay place descriptions and broad regional context.
 - UNESCO supports Bagan's property-level heritage context; this does not verify every detail of each individual temple.
 - The Department of Archaeology and National Museum portal provides institutional facts for the National Museum (Naypyidaw) and Cultural Museum (Taunggyi).
+- The Department of Archaeology and National Museum portal provides the Bagan Archaeological Museum's history, location and exhibition-room details.
 - Official reporting provides limited construction and repair context for Uppatasanti Pagoda. A report of earthquake damage and planned repairs is not evidence that repairs are complete or that current access is unrestricted.
 - Existing catalogue coordinates remain unverified attraction-level points unless a separate geospatial source confirms them.
 - Fees, opening hours, access, safety, transport schedules and current conditions must be checked from current authoritative sources before being presented as live facts.
