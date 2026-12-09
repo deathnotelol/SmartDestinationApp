@@ -1,0 +1,13 @@
+relationship_id,parent_geo_id,child_geo_id,relationship_type,verification_status,notes
+GR001,MM-COUNTRY,MM-REG-YGN,administrative_parent,source_backed,State/Region hierarchy
+GR002,MM-COUNTRY,MM-REG-MDY,administrative_parent,source_backed,State/Region hierarchy
+GR003,MM-COUNTRY,MM-REG-SHN,administrative_parent,source_backed,State/Region hierarchy
+GR004,MM-COUNTRY,MM-UT-NPT,administrative_parent,source_backed,Union Territory hierarchy
+GR005,MM-REG-YGN,MM-CITY-YGN,contains_urban_area,internal_reference,Project search scope; not an official boundary polygon
+GR006,MM-REG-MDY,MM-CITY-MDY,contains_urban_area,internal_reference,Project search scope; not an official boundary polygon
+GR007,MM-REG-MDY,MM-TSP-NYAUNGU,administrative_parent,pcode_pending,Verify with MIMU PCode 9.7
+GR008,MM-REG-MDY,MM-AREA-BAGAN,tourism_area_location,partially_verified,Tourism area association; not an administrative parent-child assertion
+GR009,MM-TSP-NYAUNGU,MM-AREA-BAGAN,tourism_area_associated_with,partially_verified,Verify exact tourism area extent separately
+GR010,MM-UT-NPT,MM-CITY-NPT,contains_urban_area,internal_reference,Project search scope; Union Territory contains multiple townships
+GR011,MM-REG-SHN,MM-TSP-TAUNGGYI,administrative_parent,pcode_pending,Verify with MIMU PCode 9.7
+GR012,MM-TSP-TAUNGGYI,MM-CITY-TGI,contains_urban_area,internal_reference,Project search scope; not an official boundary polygon

@@ -1,0 +1,33 @@
+{
+  "algorithm": "TF-IDF vectorization with cosine-similarity ranking",
+  "models": [
+    {
+      "kind": "hotel",
+      "records": 1018,
+      "features": 6450,
+      "record_types": {
+        "illustrative_placeholder": 1000,
+        "directory_listed_real_business": 18
+      },
+      "verification_status": {
+        "demo_only_not_a_real_business": 1000,
+        "listed_not_live_verified": 18
+      },
+      "artifact": "models/supporting_hotel_recommender.joblib"
+    },
+    {
+      "kind": "restaurant",
+      "records": 1010,
+      "features": 6681,
+      "record_types": {
+        "illustrative_placeholder": 1000,
+        "directory_listed_real_business": 10
+      },
+      "verification_status": {
+        "demo_only_not_a_real_business": 1000,
+        "listed_not_live_verified": 10
+      },
+      "artifact": "models/supporting_restaurant_recommender.joblib"
+    }
+  ]
+}

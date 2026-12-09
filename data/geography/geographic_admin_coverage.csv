@@ -1,0 +1,5 @@
+admin_area,admin_level,administrative_parent,district_count,township_count_gad,township_count_total,delisted_township_count,pcode_version,source_url,notes
+Yangon,Region,Myanmar,4,45,46,1,9.7,https://themimu.info/sites/themimu.info/files/documents/MIMU_PCodesMajorChangesbetweenVersion9.6and9.7_22Jan2026_0.pdf,MIMU version 9.7 administrative-unit count table; total includes one delisted township entry
+Mandalay,Region,Myanmar,7,28,28,0,9.7,https://themimu.info/sites/themimu.info/files/documents/MIMU_PCodesMajorChangesbetweenVersion9.6and9.7_22Jan2026_0.pdf,MIMU version 9.7 administrative-unit count table
+Nay Pyi Taw,Union Territory,Myanmar,2,8,8,0,9.7,https://themimu.info/sites/themimu.info/files/documents/MIMU_PCodesMajorChangesbetweenVersion9.6and9.7_22Jan2026_0.pdf,MIMU version 9.7 administrative-unit count table
+Shan (South),Subregion of Shan State,Shan State,3,21,21,0,9.7,https://themimu.info/sites/themimu.info/files/documents/MIMU_PCodesMajorChangesbetweenVersion9.6and9.7_22Jan2026_0.pdf,Taunggyi pilot administrative scope; confirm current district and township PCode rows in workbook

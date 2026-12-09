@@ -1,0 +1,54 @@
+{
+  "rows": 1007,
+  "features": 3203,
+  "numeric_columns": [
+    "recommended_duration_hours",
+    "latitude",
+    "longitude",
+    "user_rating",
+    "review_count"
+  ],
+  "categorical_columns": [
+    "state_region",
+    "category",
+    "attraction_type",
+    "popularity_level",
+    "budget_level",
+    "recommended_duration",
+    "landscape_type",
+    "best_season",
+    "indoor_outdoor",
+    "family_friendly_estimate",
+    "mobility_accessibility",
+    "entrance_fee_status",
+    "current_access_status",
+    "safety_status"
+  ],
+  "text_columns": [
+    "destination_name",
+    "description",
+    "ideal_months",
+    "travel_style_tags",
+    "activity_tags",
+    "transport_options",
+    "accommodation_nearby",
+    "food_options_nearby",
+    "photo_opportunities",
+    "nearby_destination_group",
+    "experience_profile",
+    "activity_details",
+    "visitor_fit",
+    "planning_guidance",
+    "recommendation_text"
+  ],
+  "excluded_columns": [
+    "destination_id",
+    "user_preference_label",
+    "visited_label",
+    "data_confidence",
+    "source_note",
+    "last_verified_date",
+    "source_group"
+  ],
+  "target_labels_available": false
+}

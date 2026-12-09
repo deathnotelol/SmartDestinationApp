@@ -1,0 +1,138 @@
+name: App stack CI
+
+on:
+  push:
+    paths:
+      - "backend/**"
+      - "scripts/audit_personalization_ranking.py"
+      - "src/ai_assistant.py"
+      - "src/landmark_ranking.py"
+      - "src/recommender.py"
+      - "src/language_mapping.py"
+      - "frontend/**"
+      - "data/geography/**"
+      - "data/myanmar_1000_tourist_destinations_enriched.csv"
+      - "data/research/destination_source_verified_pilot.csv"
+      - "scripts/audit_verified_destination_enrichment.py"
+      - "scripts/merge_verified_destination_enrichment.py"
+      - "scripts/audit_geographic_mapping.py"
+      - "scripts/audit_landmark_catalogue.py"
+      - "scripts/audit_city_search.py"
+      - "scripts/smoke_test_api.py"
+      - "scripts/audit_destination_catalogue_quality.py"
+      - "scripts/audit_destination_response_quality.py"
+      - "scripts/audit_recommendation_quality.py"
+      - "scripts/audit_itinerary_logic.py"
+      - "scripts/audit_database.py"
+      - "ai_model/evaluate.py"
+      - "docs/AI_ENGINEERING_LEVEL1_ARCHITECTURE.md"
+      - ".github/workflows/app-stack-ci.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - "data/research/destination_source_verified_pilot.csv"
+      - "scripts/audit_verified_destination_enrichment.py"
+      - "scripts/merge_verified_destination_enrichment.py"
+      - "data/geography/**"
+      - "scripts/audit_geographic_mapping.py"
+      - "scripts/smoke_test_api.py"
+      - "docs/AI_ENGINEERING_LEVEL1_ARCHITECTURE.md"
+      - ".github/workflows/app-stack-ci.yml"
+  workflow_dispatch:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install backend test dependencies
+        run: python -m pip install -r backend/requirements.txt httpx
+      - name: Compile backend and audit scripts
+        run: python -m py_compile backend/main.py backend/personalization.py scripts/audit_personalization_ranking.py src/ai_assistant.py src/landmark_ranking.py src/recommender.py src/language_mapping.py scripts/audit_geographic_mapping.py scripts/audit_landmark_catalogue.py scripts/audit_city_search.py scripts/smoke_test_api.py scripts/audit_verified_destination_enrichment.py scripts/merge_verified_destination_enrichment.py
+      - name: Validate source-backed destination enrichment
+        run: |
+          python scripts/audit_verified_destination_enrichment.py
+          python scripts/merge_verified_destination_enrichment.py --dry-run
+      - name: Validate geographic reference CSV files
+        run: |
+          python - <<'PY'
+          import pandas as pd
+          from pathlib import Path
+          root = Path("data/geography")
+          required = {
+              "geographic_units.csv": {"geo_id", "geo_name_en", "geo_level"},
+              "geographic_admin_coverage.csv": {"admin_area", "district_count", "township_count_total", "pcode_version"},
+              "geographic_aliases.csv": {"alias_id", "geo_id", "alias_name"},
+              "geographic_relationships.csv": {"relationship_id", "parent_geo_id", "child_geo_id"},
+              "tourism_area_reference.csv": {"tourism_area_id", "tourism_name_en", "related_geo_id"},
+              "landmark_master_catalogue.csv": {"landmark_id", "destination_name", "geo_id", "verification_status"},
+          }
+          for filename, columns in required.items():
+              frame = pd.read_csv(root / filename, dtype=str).fillna("")
+              missing = columns - set(frame.columns)
+              if missing:
+                  raise SystemExit(f"{filename} missing columns: {sorted(missing)}")
+              print(f"{filename}: {len(frame)} rows, schema OK")
+          PY
+      - name: Import destination dataset for API integration tests
+        run: python src/import_dataset.py
+      - name: Run read-only database consistency audit
+        run: python scripts/audit_database.py
+      - name: Run full destination catalogue quality audit
+        run: python scripts/audit_destination_catalogue_quality.py
+      - name: Run strict city search audit
+        run: python scripts/audit_city_search.py
+      - name: Run recommendation quality regression audit
+        run: python scripts/audit_recommendation_quality.py --k 5
+      - name: Run destination response and Myanmar query audit
+        run: python scripts/audit_destination_response_quality.py
+      - name: Run itinerary feasibility and cost audit
+        run: python scripts/audit_itinerary_logic.py
+      - name: Evaluate Autoencoder embedding integrity and similarity
+        run: python ai_model/evaluate.py
+      - name: Run personalization ranking regression audit
+        run: python scripts/audit_personalization_ranking.py
+      - name: Run API integration smoke test
+        run: python scripts/smoke_test_api.py
+      - name: Run geographic mapping audit
+        run: python scripts/audit_geographic_mapping.py
+      - name: Run landmark candidate mapping audit
+        run: python scripts/audit_landmark_catalogue.py
+      - name: Upload pilot audit reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: pilot-geographic-landmark-audits
+          path: |
+            reports/geographic_mapping_audit.csv
+            reports/geographic_unmatched_records.csv
+            reports/geographic_mapping_audit.json
+            reports/landmark_candidate_mapping.csv
+            reports/landmark_candidate_mapping.json
+            reports/destination_catalogue_quality_audit.json
+            reports/destination_catalogue_review.csv
+            reports/verified_destination_enrichment_audit.json
+            reports/verified_destination_enrichment_merge.json
+            reports/itinerary_logic_audit.json
+            reports/itinerary_logic_audit.csv
+            reports/personalization_ranking_audit.json
+            data/processed/evaluation/evaluation_summary.json
+            data/processed/evaluation/recommendation_results.csv
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install frontend dependencies
+        run: npm install
+      - name: Build React frontend
+        run: npm run build

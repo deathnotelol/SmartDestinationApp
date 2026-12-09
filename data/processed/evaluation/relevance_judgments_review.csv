@@ -1,0 +1,84 @@
+query_destination_id,relevant_destination_id,relevance_grade,query_destination,candidate_destination,candidate_region,candidate_type,candidate_reason
+MM046,MM365,2,Inle Lake,Boutaloke Lake (Pindaya),Shan State,Lake,same attraction type; same category
+MM046,MM250,1,Inle Lake,Hlawga Lake,Yangon Region,Lake,same attraction type; same category
+MM046,MM455,1,Inle Lake,Htee Pwint Kan (Umbrella Pond),Kayah State,Lake,same attraction type; same category
+MM046,MM006,1,Inle Lake,Inya Lake,Yangon Region,Lake,same attraction type; same category
+MM046,MM402,2,Inle Lake,Kan Thar Yar Lake (Hpa-An),Kayin State,Lake,same attraction type; same category
+MM046,MM256,1,Inle Lake,Meiktila Lake,Mandalay Region,Lake,same attraction type; same category
+MM046,MM149,2,Inle Lake,Mogok Twin Lakes,Mandalay Region,Lake,same attraction type; same category
+MM019,MM040,2,Bagan Archaeological Zone,Ava (Inwa) Archaeological Area,Mandalay Region,Archaeological site,same attraction type
+MM019,MM118,3,Bagan Archaeological Zone,Beikthano Archaeological Zone,Magway Region,Archaeological site,same attraction type
+MM019,MM375,3,Bagan Archaeological Zone,Hanlin Pyu Ancient City,Sagaing Region,Archaeological site,same attraction type
+MM019,MM057,3,Bagan Archaeological Zone,Mrauk-U Archaeological Area,Rakhine State,Archaeological site,same attraction type
+MM019,MM089,3,Bagan Archaeological Zone,Thayekhittaya (Sri Ksetra) Archaeological Zone,Bago Region,Archaeological site,same attraction type
+MM019,MM738,1,Bagan Archaeological Zone,Amarapura Heritage Monastery,Mandalay Region,Monastery,same category
+MM019,MM323,0,Bagan Archaeological Zone,Amarapura Silk Weaving Workshops,Mandalay Region,Craft workshop,same category
+MM001,MM004,3,Shwedagon Pagoda,Botahtaung Pagoda,Yangon Region,Pagoda,same attraction type; same category; same landscape
+MM001,MM320,2,Shwedagon Pagoda,Ein Daw Yar Pagoda,Mandalay Region,Pagoda,same attraction type; same category; same landscape
+MM001,MM378,2,Shwedagon Pagoda,Hintha Gon Pagoda,Bago Region,Pagoda,same attraction type; same category; same landscape
+MM001,MM031,2,Shwedagon Pagoda,Kuthodaw Pagoda,Mandalay Region,Pagoda,same attraction type; same category; same landscape
+MM001,MM010,2,Shwedagon Pagoda,Kyaik Than Lan Pagoda,Mon State,Pagoda,same attraction type; same category; same landscape
+MM001,MM016,2,Shwedagon Pagoda,Kyaikpun Pagoda,Bago Region,Pagoda,same attraction type; same category; same landscape
+MM001,MM091,2,Shwedagon Pagoda,Magway Myathalun Pagoda,Magway Region,Pagoda,same attraction type; same category; same landscape
+MM062,MM096,3,Ngapali Beach,Chaung Tha Beach,Ayeyarwady Region,Beach,same attraction type; same category; same landscape
+MM062,MM224,2,Ngapali Beach,Dawei Peninsula Paradise Beach,Tanintharyi Region,Beach,same attraction type; same category; same landscape
+MM062,MM422,2,Ngapali Beach,Grandfather Beach (Po Po Kyauk),Tanintharyi Region,Beach,same attraction type; same category; same landscape
+MM062,MM073,2,Ngapali Beach,Maungmagan Beach,Tanintharyi Region,Beach,same attraction type; same category; same landscape
+MM062,MM225,2,Ngapali Beach,Nabule Beach,Tanintharyi Region,Beach,same attraction type; same category; same landscape
+MM062,MM097,3,Ngapali Beach,Ngwe Saung Beach,Ayeyarwady Region,Beach,same attraction type; same category; same landscape
+MM062,MM135,1,Ngapali Beach,Pyinsalu Beach,Ayeyarwady Region,Beach,same attraction type; same category; same landscape
+MM026,MM063,2,Mount Popa,Mount Zwegabin,Kayin State,Mountain,same attraction type; same category; same landscape
+MM026,MM217,2,Mount Popa,Dawkalaw Mountain,Kayin State,Mountain,same attraction type; same category
+MM026,MM451,2,Mount Popa,Kennedy Peak (Len Nupa),Chin State,Mountain,same attraction type; same landscape
+MM026,MM399,2,Mount Popa,Taung Wine Mountain,Kayin State,Mountain,same attraction type; same landscape
+MM026,MM449,1,Mount Popa,Bongtila Waterfall,Chin State,Waterfall,same category; same landscape
+MM026,MM045,0,Mount Popa,Gokteik Viaduct,Shan State,Railway bridge,same category; same landscape
+MM026,MM353,1,Mount Popa,Green Hill Valley Elephant Camp,Shan State,Wildlife camp,same category; same landscape
+MM051,MM044,2,Pindaya Caves,Peik Chin Myaung Cave,Mandalay Region,Cave,same attraction type; same category; same landscape
+MM051,MM210,2,Pindaya Caves,Htee Pwint Kan Cave,Kayah State,Cave,same attraction type; same category
+MM051,MM213,2,Pindaya Caves,Kaw Ka Thaung Cave,Kayin State,Cave,same attraction type; same category
+MM051,MM397,3,Pindaya Caves,Kyaung Rak Cave (Hpa-An),Kayin State,Cave,same attraction type; same category
+MM051,MM453,3,Pindaya Caves,Kyet Cave (Bat Cave Loikaw),Kayah State,Cave,same attraction type; same category
+MM051,MM398,3,Pindaya Caves,Linno Cave (Bat Cave),Kayin State,Cave,same attraction type; same category
+MM051,MM065,3,Pindaya Caves,Saddan Cave,Kayin State,Cave,same attraction type; same category
+MM034,MM050,3,U Bein Bridge,Maing Thauk Bridge,Shan State,Bridge,same attraction type; same category
+MM034,MM445,2,U Bein Bridge,Putao Mulashidi Suspension Bridge,Kachin State,Bridge,same attraction type; same category
+MM034,MM041,1,U Bein Bridge,Bagaya Monastery,Mandalay Region,Monastery,same category; same landscape
+MM034,MM086,1,U Bein Bridge,Bilu Island,Mon State,Island,same category; same landscape
+MM034,MM322,1,U Bein Bridge,Kyaung Taw Yar Shwe Kyaung,Mandalay Region,Monastery,same category; same landscape
+MM034,MM393,1,U Bein Bridge,Mudon Slate & Rubber Workshops,Mon State,Craft workshop,same category; same landscape
+MM034,MM344,1,U Bein Bridge,Shwe Yan Pyay Monastery,Shan State,Monastery,same category; same landscape
+MM100,MM046,3,Indawgyi Lake,Inle Lake,Shan State,Lake,same category; same landscape
+MM100,MM090,1,Indawgyi Lake,Akauk Taung,Bago Region,River cliffs,same category
+MM100,MM153,1,Indawgyi Lake,Alaungdaw Kathapa National Park,Sagaing Region,National park,same category
+MM100,MM873,1,Indawgyi Lake,Amarapura Hilltop Viewpoint,Mandalay Region,Viewpoint,same category
+MM100,MM335,1,Indawgyi Lake,Anisakan Falls (Dat Taw Gyaint),Mandalay Region,Waterfall,same category
+MM100,MM890,1,Indawgyi Lake,Aungban Hilltop Viewpoint,Shan State,Viewpoint,same category
+MM100,MM974,1,Indawgyi Lake,Aunglan Hilltop Viewpoint,Magway Region,Viewpoint,same category
+MM057,MM040,2,Mrauk-U Archaeological Area,Ava (Inwa) Archaeological Area,Mandalay Region,Archaeological site,same attraction type; same category; same landscape
+MM057,MM089,3,Mrauk-U Archaeological Area,Thayekhittaya (Sri Ksetra) Archaeological Zone,Bago Region,Archaeological site,same attraction type; same category; same landscape
+MM057,MM118,2,Mrauk-U Archaeological Area,Beikthano Archaeological Zone,Magway Region,Archaeological site,same attraction type; same category
+MM057,MM375,3,Mrauk-U Archaeological Area,Hanlin Pyu Ancient City,Sagaing Region,Archaeological site,same attraction type; same category
+MM057,MM019,3,Mrauk-U Archaeological Area,Bagan Archaeological Zone,Mandalay Region,Archaeological site,same attraction type
+MM057,MM066,1,Mrauk-U Archaeological Area,Kawgun Cave,Kayin State,Cave,same category; same landscape
+MM057,MM358,2,Mrauk-U Archaeological Area,Little Bagan (Hsipaw),Shan State,Pagoda complex,same category; same landscape
+MM001,MM015,2,Shwedagon Pagoda,Shwemawdaw Pagoda,Bago Region,Pagoda,same attraction type; same category
+MM001,MM081,2,Shwedagon Pagoda,Monywa Thanboddhay Pagoda,Sagaing Region,Pagoda,same attraction type; same category
+MM001,MM076,2,Shwedagon Pagoda,Naypyidaw Uppatasanti Pagoda,Naypyidaw Union Territory,Pagoda,same attraction type; same category
+MM001,MM021,3,Shwedagon Pagoda,Shwezigon Pagoda,Mandalay Region,Pagoda,same attraction type; same category; prominent gilded pagoda
+MM019,MM099,0,Bagan Archaeological Zone,Putao,Kachin State,Mountain town,not an archaeological or cultural heritage site
+MM019,MM062,0,Bagan Archaeological Zone,Ngapali Beach,Rakhine State,Beach,not an archaeological or cultural heritage site
+MM026,MM334,3,Mount Popa,Mount Popa Viewpoint Resort Area,Mandalay Region,Viewpoint,"same mountain destination area; directly overlooks Mount Popa"
+MM046,MM100,3,Inle Lake,Indawgyi Lake,Kachin State,Lake and protected area,"same attraction type; major freshwater lake and nature destination"
+MM046,MM297,2,Inle Lake,Mong Nai Lake,Shan State,Lake,"same attraction type; lake landscape"
+MM046,MM206,2,Inle Lake,Pang Oung Lake,Shan State,Lake,"same attraction type; scenic lake destination"
+MM046,MM098,1,Inle Lake,Kalaw,Shan State,Hill town and trekking base,"nearby Shan nature and trekking destination; not a lake"
+MM046,MM072,1,Inle Lake,Myeik Archipelago,Tanintharyi Region,Island group,"nature and water landscape; different marine island experience"
+MM051,MM889,1,Pindaya Caves,Pindaya Hilltop Viewpoint,Shan State,Viewpoint,"same Pindaya locality; viewpoint rather than cave attraction"
+MM051,MM885,0,Pindaya Caves,Taunggyi Hilltop Viewpoint,Shan State,Viewpoint,"different attraction type and locality; no strong cave or heritage match"
+MM057,MM084,2,Mrauk-U Archaeological Area,Pho Win Taung Caves,Sagaing Region,Cave complex,"historic religious art and heritage site; different archaeological form"
+MM062,MM013,2,Ngapali Beach,Setse Beach,Mon State,Beach,"same attraction type; coastal beach destination"
+MM100,MM072,1,Indawgyi Lake,Myeik Archipelago,Tanintharyi Region,Island group,"nature and water landscape; marine island group rather than inland lake"
+MM100,MM099,1,Indawgyi Lake,Putao,Kachin State,Mountain town,"same state and nature tourism; different mountain and trekking experience"
+MM100,MM075,1,Indawgyi Lake,Macleod Island,Tanintharyi Region,Island,"nature and water landscape; marine island rather than freshwater lake"
+MM100,MM098,1,Indawgyi Lake,Kalaw,Shan State,Hill town and trekking base,"nature destination with landscape and outdoor activities; not a lake"
