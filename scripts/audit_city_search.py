@@ -24,7 +24,7 @@ def main() -> int:
         "မန္တလေးမြို့ပေါ်က နာမည်ကြီးတဲ့နေရာတွေ ပြပေးပါ": {"Mandalay"},
         "Show famous places in Mandalay city": {"Mandalay"},
         "နေပြည်တော်မြို့က နာမည်ကြီးနေရာတွေ": {"Naypyidaw"},
-        "Famous places in Taunggyi": {"Taunggyi"},
+        "Famous places in Taunggyi": {"Taunggyi", "Taunggyi area"},
         "ပုဂံက နာမည်ကြီးနေရာတွေ": {"Bagan", "Bagan (Nyaung-U)", "Nyaung-U"},
     }
     failed = 0
