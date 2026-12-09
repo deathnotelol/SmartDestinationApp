@@ -1,6 +1,6 @@
 {
-  "rows": 1000,
-  "features": 3191,
+  "rows": 1007,
+  "features": 3203,
   "numeric_columns": [
     "recommended_duration_hours",
     "latitude",
