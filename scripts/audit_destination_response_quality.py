@@ -15,7 +15,7 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from src.database import get_all_destinations
-from src.ai_assistant import _clean_enriched_display, _format_destination, _format_recommendations
+from src.ai_assistant import (\n    _clean_enriched_display, _format_destination, _format_recommendations,\n    _detect_region, _filter_recommendation_candidates,\n)
 
 
 def main():
@@ -27,6 +27,19 @@ def main():
     missing = required.difference(destinations.columns)
     if missing:
         raise ValueError(f"Database is missing required columns: {sorted(missing)}")
+
+    mandalay_region = _detect_region(
+        destinations, "မန္တလေးက နာမည်ကြီးတဲ့နေရာတွေ ပြပေးပါ"
+    )
+    mandalay_rows = destinations[
+        destinations["region"].fillna("").astype(str).str.casefold().eq("mandalay region")
+    ]
+    mandalay_popular = _filter_recommendation_candidates(
+        mandalay_rows, "မန္တလေးက နာမည်ကြီးတဲ့နေရာတွေ ပြပေးပါ"
+    )
+    mandalay_city = _filter_recommendation_candidates(
+        mandalay_rows, "မန္တလေးမြို့ပေါ်က နာမည်ကြီးတဲ့နေရာတွေ ပြပေးပါ"
+    )
 
     bagan_rows = destinations[
         destinations["source_destination_id"].fillna("").astype(str).str.strip().eq("MM019")
@@ -50,6 +63,17 @@ def main():
     )
 
     checks = {
+        "Myanmar Mandalay wording resolves to Mandalay Region": (
+            mandalay_region == "Mandalay Region"
+        ),
+        "famous Mandalay recommendations prefer High popularity records": (
+            len(mandalay_popular) >= 5
+            and mandalay_popular["popularity_level"].fillna("").astype(str).str.casefold().eq("high").all()
+        ),
+        "Mandalay city wording narrows to Mandalay town records": (
+            not mandalay_city.empty
+            and mandalay_city["town_or_area"].fillna("").astype(str).str.casefold().eq("mandalay").all()
+        ),
         "Bagan duration matches the CSV range (1-3 days)": (
             str(bagan.get("recommended_duration", "")).strip() == "1-3 days"
             and "1-3 days" in detail
