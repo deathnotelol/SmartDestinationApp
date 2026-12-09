@@ -364,12 +364,13 @@ def _format_recommendations(
         budget = row.get("budget", "N/A")
         landscape = _get_value(row.to_dict(), "landscape_type", default="")
         activities = _get_value(row.to_dict(), "activity_tags", "travel_style_tags", default="")
+        experience = _get_value(row.to_dict(), "experience_profile", default="")
+        activity_details = _get_value(row.to_dict(), "activity_details", default="")
+        visitor_fit = _get_value(row.to_dict(), "visitor_fit", default="")
         season = _get_value(row.to_dict(), "best_season", "season", default="")
-        reasons = [
-            str(value) for value in (landscape, activities)
-            if value and str(value) != "N/A"
-        ]
-        reason_text = "; ".join(reasons[:2])
+        experience = str(experience or landscape)[:220]
+        activity_details = str(activity_details or activities)[:220]
+        visitor_fit = str(visitor_fit)[:180]
 
         if language == "my":
             lines.append(
@@ -377,7 +378,9 @@ def _format_recommendations(
                 f"- **တိုင်းဒေသကြီး / ပြည်နယ်:** {region}\n"
                 f"- **အမျိုးအစား:** {category}\n"
                 f"- **ခရီးစရိတ်အဆင့်:** {budget}\n"
-                f"- **ခရီးသွားပုံစံ / လှုပ်ရှားမှု:** {reason_text or 'အချက်အလက်မရှိသေးပါ'}\n"
+                f"- **အတွေ့အကြုံပုံစံ:** {experience or 'အချက်အလက်မရှိသေးပါ'}\n"
+                f"- **လုပ်ဆောင်နိုင်သည့်အရာများ:** {activity_details or 'အချက်အလက်မရှိသေးပါ'}\n"
+                f"- **သင့်တော်သောခရီးသွားများ:** {visitor_fit or 'အချက်အလက်မရှိသေးပါ'}\n"
                 f"- **သင့်တော်သောရာသီ:** {season}\n"
             )
         else:
@@ -386,7 +389,9 @@ def _format_recommendations(
                 f"- **Region:** {region}\n"
                 f"- **Category:** {category}\n"
                 f"- **Budget:** {budget}\n"
-                f"- **Travel features:** {reason_text or 'Not available'}\n"
+                f"- **Experience:** {experience or 'Not available'}\n"
+                f"- **Activities:** {activity_details or 'Not available'}\n"
+                f"- **Suitable visitors:** {visitor_fit or 'Not available'}\n"
                 f"- **Best season:** {season}\n"
             )
 
