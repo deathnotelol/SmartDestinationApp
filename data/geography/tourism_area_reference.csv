@@ -1,0 +1,6 @@
+tourism_area_id,tourism_name_en,tourism_name_mm,related_geo_id,source_name,source_url,verification_status,boundary_status,notes
+MM-TA-YGN,Yangon Tourism Search Area,ရန်ကုန်ခရီးသွားဒေသ,MM-CITY-YGN,Ministry of Hotels and Tourism,https://tourism.gov.mm/,source_backed,not_digitized,Project search scope; no official polygon asserted
+MM-TA-MDY,Mandalay Tourism Search Area,မန္တလေးခရီးသွားဒေသ,MM-CITY-MDY,Ministry of Hotels and Tourism,https://tourism.gov.mm/,source_backed,not_digitized,Project search scope; no official polygon asserted
+MM-TA-BAGAN,Bagan Archaeological and Tourism Area,ပုဂံရှေးဟောင်းနှင့်ခရီးသွားဒေသ,MM-AREA-BAGAN,UNESCO World Heritage Centre,https://whc.unesco.org/en/list/1588/,partially_verified,property_map_available,Tourism area is not identical to UNESCO property or buffer zone
+MM-TA-NPT,Naypyidaw Tourism Search Area,နေပြည်တော်ခရီးသွားဒေသ,MM-CITY-NPT,Ministry of Hotels and Tourism,https://tourism.gov.mm/,source_backed,not_digitized,Project search scope; no official polygon asserted
+MM-TA-TGI,Taunggyi Tourism Search Area,တောင်ကြီးခရီးသွားဒေသ,MM-CITY-TGI,Ministry of Hotels and Tourism,https://tourism.gov.mm/,source_backed,not_digitized,Project search scope; no official polygon asserted
