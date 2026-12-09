@@ -644,9 +644,8 @@ def _intent_preference_bonus(
     family_friendly: bool = False,
 ) -> np.ndarray:
     """
-    Add small, explainable preference boosts without turning soft interests
-    into hard category filters. This helps fallback ranking when semantic
-    embeddings are not installed.
+    Add explainable family, relaxation and natural-outdoor preference boosts.
+    These are ranking signals, not factual suitability guarantees.
     """
     bonus = np.zeros(len(working), dtype=np.float32)
     query = str(keyword or "").casefold()
@@ -663,10 +662,6 @@ def _intent_preference_bonus(
             regex=True,
             na=False,
         )
-        # Keep all explicitly family-suitable destinations eligible, but
-        # prioritize records that say they suit all ages over those aimed
-        # mainly at older children. This is a ranking preference, not a
-        # hard exclusion: families with older children may still want them.
         all_ages_match = family_values.str.contains(
             r"very family.?friendly|all ages|suitable for all ages",
             regex=True,
@@ -685,20 +680,50 @@ def _intent_preference_bonus(
         r"relax|relaxing|leisure|unwind|recreation|picnic|အပန်းဖြေ|အနားယူ|အပန်းအဖြေ",
         query,
     ))
+    nature_request = bool(re.search(
+        r"nature|natural|outdoor|wildlife|forest|mountain|lake|waterfall|"
+        r"cave|river|national park|သဘာဝ|တော|တောင်|ရေကန်|ရေတံခွန်",
+        query,
+    ))
+
+    candidate_text = _clean_text_series(
+        working.get("_corpus", pd.Series("", index=working.index))
+    ).str.casefold()
+
     if relaxation_request:
-        candidate_text = _clean_text_series(
-            working.get("_corpus", pd.Series("", index=working.index))
-        ).str.casefold()
         relaxation_match = candidate_text.str.contains(
             r"relax|leisure|picnic|park|lake|beach|garden|waterfront|"
             r"scenic|nature walk|resort|swimming|recreation|အပန်းဖြေ|အနားယူ",
             regex=True,
             na=False,
         )
-        bonus += relaxation_match.to_numpy(dtype=np.float32) * 0.14
+        bonus += relaxation_match.to_numpy(dtype=np.float32) * 0.10
+
+    if nature_request:
+        strong_nature_match = candidate_text.str.contains(
+            r"forest|mountain|lake|waterfall|cave|river|national park|"
+            r"nature reserve|wildlife|bird.?watch|trekking|hiking|"
+            r"hot spring|mangrove|wetland|ကျွန်း|တောင်တန်း|ရေကန်|ရေတံခွန်",
+            regex=True,
+            na=False,
+        )
+        outdoor_match = candidate_text.str.contains(
+            r"outdoor|scenic|landscape|garden|park|island|beach|"
+            r"nature|natural|သဘာဝ",
+            regex=True,
+            na=False,
+        )
+        built_attraction_match = candidate_text.str.contains(
+            r"shopping mall|shopping center|amusement park|theme park|"
+            r"water park|indoor entertainment|commercial complex",
+            regex=True,
+            na=False,
+        )
+        bonus += strong_nature_match.to_numpy(dtype=np.float32) * 0.16
+        bonus += outdoor_match.to_numpy(dtype=np.float32) * 0.05
+        bonus -= built_attraction_match.to_numpy(dtype=np.float32) * 0.12
 
     return bonus
-
 
 def _destination_diversity_key(name: str) -> str:
     """
