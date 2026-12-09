@@ -242,6 +242,48 @@ def recommendations(payload: RecommendationRequest) -> dict[str, Any]:
 
 
 
+def _require_session(x_admin_token: Optional[str] = Header(default=None)) -> dict:
+    """Validate a signed session and reload the current account role from SQLite."""
+    if not x_admin_token:
+        raise HTTPException(status_code=401, detail="Please sign in.")
+    try:
+        payload, signature = x_admin_token.split(".", 1)
+        expected = hmac.new(_SESSION_SECRET.encode(), payload.encode(), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(signature, expected):
+            raise ValueError("signature")
+        data = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+        if int(data["exp"]) < int(time.time()):
+            raise ValueError("expired")
+        _init_admin_schema()
+        with _admin_conn() as conn:
+            row = conn.execute(
+                "SELECT id,username,role,is_active FROM admin_users WHERE id=?",
+                (data["uid"],),
+            ).fetchone()
+        if not row or not row["is_active"]:
+            raise ValueError("inactive")
+        return dict(row)
+    except Exception:
+        raise HTTPException(status_code=401, detail="Session expired or invalid. Please sign in again.")
+
+
+def _require_admin(user: dict = Depends(_require_session)) -> dict:
+    if user.get("role") not in {"admin", "superadmin"}:
+        raise HTTPException(status_code=403, detail="Admin access is required.")
+    return user
+
+
+def _require_user(user: dict = Depends(_require_session)) -> dict:
+    if user.get("role") != "user":
+        raise HTTPException(status_code=403, detail="A standard user account is required.")
+    return user
+
+
+def _account_user_id(user: dict) -> str:
+    return "account_" + str(user["id"])
+
+
+
 @app.post("/api/personalization/event")
 def personalization_event(payload: InteractionRequest, user: dict = Depends(_require_user)) -> dict[str, Any]:
     user_id = _account_user_id(user)
@@ -390,45 +432,6 @@ def _session_token(user_id: int, username: str) -> str:
     return payload + "." + signature
 
 
-def _require_session(x_admin_token: Optional[str] = Header(default=None)) -> dict:
-    """Validate a signed session and reload the current account role from SQLite."""
-    if not x_admin_token:
-        raise HTTPException(status_code=401, detail="Please sign in.")
-    try:
-        payload, signature = x_admin_token.split(".", 1)
-        expected = hmac.new(_SESSION_SECRET.encode(), payload.encode(), hashlib.sha256).hexdigest()
-        if not hmac.compare_digest(signature, expected):
-            raise ValueError("signature")
-        data = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
-        if int(data["exp"]) < int(time.time()):
-            raise ValueError("expired")
-        _init_admin_schema()
-        with _admin_conn() as conn:
-            row = conn.execute(
-                "SELECT id,username,role,is_active FROM admin_users WHERE id=?",
-                (data["uid"],),
-            ).fetchone()
-        if not row or not row["is_active"]:
-            raise ValueError("inactive")
-        return dict(row)
-    except Exception:
-        raise HTTPException(status_code=401, detail="Session expired or invalid. Please sign in again.")
-
-
-def _require_admin(user: dict = Depends(_require_session)) -> dict:
-    if user.get("role") not in {"admin", "superadmin"}:
-        raise HTTPException(status_code=403, detail="Admin access is required.")
-    return user
-
-
-def _require_user(user: dict = Depends(_require_session)) -> dict:
-    if user.get("role") != "user":
-        raise HTTPException(status_code=403, detail="A standard user account is required.")
-    return user
-
-
-def _account_user_id(user: dict) -> str:
-    return "account_" + str(user["id"])
 
 
 @app.post("/api/auth/register")
