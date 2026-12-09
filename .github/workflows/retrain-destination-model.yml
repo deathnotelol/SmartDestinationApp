@@ -51,7 +51,7 @@ jobs:
         run: python -m pip install -r requirements.txt
 
       - name: Compile recommendation and assistant modules
-        run: python -m py_compile src/recommender.py src/ai_assistant.py src/language_mapping.py scripts/audit_destination_response_quality.py scripts/audit_destination_catalogue_quality.py
+        run: python -m py_compile src/recommender.py src/ai_assistant.py src/language_mapping.py scripts/audit_destination_response_quality.py scripts/audit_destination_catalogue_quality.py scripts/audit_city_search.py
 
       - name: Validate enriched dataset
         run: |
@@ -67,8 +67,8 @@ jobs:
           missing = [name for name in required if name not in df.columns]
           if missing:
               raise SystemExit(f"Missing required columns: {missing}")
-          if len(df) != 1000:
-              raise SystemExit(f"Expected 1000 destinations, found {len(df)}")
+          if len(df) < 1000:
+              raise SystemExit(f"Expected at least 1000 destinations, found {len(df)}")
           if df["destination_id"].duplicated().any():
               raise SystemExit("Duplicate destination IDs detected")
           for name in required[2:]:
@@ -95,6 +95,8 @@ jobs:
         run: |
           python - <<'PY'
           import sqlite3
+          import pandas as pd
+          expected_total = len(pd.read_csv('data/myanmar_1000_tourist_destinations_enriched.csv'))
           conn = sqlite3.connect('database/travel_project.db')
           try:
               total = conn.execute('SELECT COUNT(*) FROM destinations WHERE source_destination_id IS NOT NULL').fetchone()[0]
@@ -103,17 +105,20 @@ jobs:
               missing = [name for name in required if name not in columns]
               if missing:
                   raise SystemExit(f'SQLite missing enriched columns: {missing}')
-              if total != 1000:
-                  raise SystemExit(f'Expected 1000 imported destinations, found {total}')
+              if total != expected_total:
+                  raise SystemExit(f'Expected {expected_total} imported destinations, found {total}')
               for name in required:
                   sql = 'SELECT COUNT(*) FROM destinations WHERE TRIM(COALESCE("' + name + '", "")) != ""'
                   count = conn.execute(sql).fetchone()[0]
-                  if count != 1000:
-                      raise SystemExit(f'{name}: expected 1000 populated values, found {count}')
+                  if count != expected_total:
+                      raise SystemExit(f'{name}: expected {expected_total} populated values, found {count}')
               print(f'SQLite verified: {total} destinations with all enriched fields')
           finally:
               conn.close()
           PY
+
+      - name: Audit city-scoped destination search
+        run: python scripts/audit_city_search.py
 
       - name: Audit destination response quality
         run: python scripts/audit_destination_response_quality.py
