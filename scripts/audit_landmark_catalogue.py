@@ -72,6 +72,8 @@ def main() -> int:
     print("LANDMARK CANDIDATE MAPPING AUDIT")
     for key, value in summary.items():
         print(f"{key}: {value}")
+    for row in rows:
+        print(f"  {row['mapping_status']}: {row['landmark_id']} | {row['destination_name']} | {row['matched_destination_ids']}")
     print(f"CSV: {REPORTS / 'landmark_candidate_mapping.csv'}")
     return 0
 
