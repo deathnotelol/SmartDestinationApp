@@ -21,7 +21,7 @@ PILOT_ALIASES = {
     "MM-CITY-MDY": {"mandalay", "mandalay city", "မန္တလေး", "မန္တလေးမြို့"},
     "MM-AREA-BAGAN": {"bagan", "bagan (nyaung-u)", "ပုဂံ", "ပုဂံဒေသ"},
     "MM-CITY-NPT": {"naypyidaw", "nay pyi taw", "naypyidaw city", "နေပြည်တော်", "နေပြည်တော်မြို့"},
-    "MM-CITY-TGI": {"taunggyi", "taunggyi area", "taunggyi city", "တောင်ကြီး", "တောင်ကြီးမြို့"},
+    "MM-CITY-TGI": {"taunggyi", "taunggyi city", "တောင်ကြီး", "တောင်ကြီးမြို့"},
 }
 EXPECTED_REGIONS = {
     "MM-CITY-YGN": {"yangon region"},
