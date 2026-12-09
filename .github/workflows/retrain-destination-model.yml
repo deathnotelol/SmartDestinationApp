@@ -118,6 +118,10 @@ jobs:
             echo "No model artifact changes to commit."
           else
             git commit -m "Rebuild destination recommendation model from enriched catalogue"
+            # Generated files outside the explicit artifact list may still be modified.
+            # The runner is disposable, so discard those leftover working-tree changes
+            # before rebasing the artifact commit onto the latest main branch.
+            git reset --hard HEAD
             # Bring in commits that landed while the model was training.
             git pull --rebase origin main
             git push origin HEAD:main
