@@ -274,6 +274,40 @@ def _detect_language(question: str) -> str:
     return "my" if re.search(r"[\u1000-\u109F]", str(question or "")) else "en"
 
 
+def _clean_enriched_display(value: str, kind: str = "") -> str:
+    """Remove known catalogue boilerplate while preserving destination-specific text."""
+    text = str(value or "").strip()
+    if not text:
+        return ""
+
+    if kind == "activities":
+        boilerplate = [
+            r"Visit the listed attraction and take time to observe its setting and notable features\.?",
+            r"Explore the natural surroundings on foot where paths and local conditions allow\.?",
+            r"Allow time for landscape, architecture, or everyday local-life photography; follow site rules\.?",
+        ]
+        for pattern in boilerplate:
+            text = re.sub(pattern, "", text, flags=re.IGNORECASE)
+
+    elif kind == "planning":
+        text = re.sub(
+            r"General seasonal guidance:\s*[^.]*?(?:\(months:\s*[^)]*\))?\.?",
+            "",
+            text,
+            flags=re.IGNORECASE,
+        )
+
+    elif kind == "visitor":
+        text = re.sub(
+            r"^Visitor fit in the catalogue:\s*",
+            "",
+            text,
+            flags=re.IGNORECASE,
+        )
+
+    return re.sub(r"\s+", " ", text).strip(" ;,.-")
+
+
 def _format_destination(place: Dict, language: str = "en") -> str:
     """Format the destination record and its enriched planning fields."""
     name = _get_value(place, "name")
@@ -289,6 +323,31 @@ def _format_destination(place: Dict, language: str = "en") -> str:
     visitor_fit = _get_value(place, "visitor_fit", default="")
     planning = _get_value(place, "planning_guidance", default="")
     recommendation = _get_value(place, "recommendation_text", default="")
+
+    # The enriched catalogue may repeat the short description at the start
+    # of the experience profile. Remove that duplicate instead of displaying
+    # the same sentence twice.
+    if description and experience.casefold().startswith(str(description).casefold()):
+        experience = experience[len(str(description)):].lstrip(" .;:-")
+
+    activities = _clean_enriched_display(activities, "activities")
+    if not activities:
+        activities = _clean_enriched_display(
+            _get_value(place, "activity_tags", default=""), "activities"
+        )
+    visitor_fit = _clean_enriched_display(visitor_fit, "visitor")
+    planning = _clean_enriched_display(planning, "planning")
+
+    # Some legacy recommendation_text rows are serialized copies of the
+    # same metadata already displayed above, not additional advice.
+    recommendation_prefix = " ".join(
+        str(value).strip()
+        for value in (name, category, _get_value(place, "attraction_type", default=""),
+                      _get_value(place, "landscape_type", default=""))
+        if str(value).strip() and str(value).strip().lower() not in {"n/a", "none"}
+    ).casefold()
+    if recommendation_prefix and str(recommendation).casefold().startswith(recommendation_prefix):
+        recommendation = ""
 
     cost = _get_value(place, "est_cost_mmk", default=None)
     try:
@@ -397,10 +456,20 @@ def _format_recommendations(
         category = value(row, "category") or "N/A"
         budget = value(row, "budget") or "N/A"
         experience = value(row, "experience_profile", "landscape_type")
-        activities = value(row, "activity_details", "activity_tags", "travel_style_tags")
-        visitors = value(row, "visitor_fit", "family_friendly_estimate")
+        description = value(row, "description")
+        if description and experience.casefold().startswith(description.casefold()):
+            experience = experience[len(description):].lstrip(" .;:-")
+        activities = _clean_enriched_display(
+            value(row, "activity_details", "activity_tags", "travel_style_tags"),
+            "activities",
+        )
+        if not activities:
+            activities = value(row, "activity_tags", "travel_style_tags")
+        visitors = _clean_enriched_display(
+            value(row, "visitor_fit", "family_friendly_estimate"), "visitor"
+        )
         season = value(row, "best_season", "season")
-        planning = value(row, "planning_guidance")
+        planning = _clean_enriched_display(value(row, "planning_guidance"), "planning")
 
         if language == "my":
             lines.extend([
