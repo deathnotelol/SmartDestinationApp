@@ -74,7 +74,7 @@ class RecommendationRequest(BaseModel):
 class InteractionRequest(BaseModel):
     user_id: str = Field(..., min_length=1, max_length=80)
     destination_id: str = Field(..., min_length=1, max_length=40)
-    event_type: str = Field(..., pattern="^(click|save|visited|rating|itinerary_add|dismiss)$")
+    event_type: str = Field(..., pattern="^(click|like|save|visited|rating|itinerary_add|dismiss)$")
     rating: Optional[float] = Field(default=None, ge=1, le=5)
 
 
@@ -249,6 +249,18 @@ def personalization_event(payload: InteractionRequest) -> dict[str, Any]:
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return {"success": True, "event": event, "message": "Live interaction saved and will affect this user's recommendations."}
+
+
+@app.get("/api/personalization/users")
+def personalization_users() -> dict[str, Any]:
+    # Fixed demo identities make the presentation reproducible; events are isolated by user_id.
+    return {"users": [
+        {"user_id": "demo_user_001", "display_name": "Traveler A"},
+        {"user_id": "demo_user_002", "display_name": "Traveler B"},
+        {"user_id": "demo_user_003", "display_name": "Traveler C"},
+        {"user_id": "demo_user_004", "display_name": "Traveler D"},
+        {"user_id": "demo_user_005", "display_name": "Traveler E"},
+    ], "mode": "presentation_demo_profiles"}
 
 
 @app.get("/api/personalization/profile/{user_id}")
