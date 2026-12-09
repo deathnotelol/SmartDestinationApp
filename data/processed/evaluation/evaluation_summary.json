@@ -1,13 +1,16 @@
 {
-    "total_destinations": 1000,
-    "embedding_dimensions": 128,
-    "total_embedding_values": 128000,
-    "nan_values": 0,
-    "infinite_values": 0,
-    "top_k": 5,
-    "average_similarity": 0.8209428533999998,
-    "category_match_rate_percent": 92.32,
-    "region_match_rate_percent": 84.6,
-    "recommendation_count": 5000,
-    "evaluation_note": "Similarity and metadata consistency checks only. These metrics do not establish personalized recommendation quality."
+  "total_destinations": 1007,
+  "embedding_dimensions": 128,
+  "total_embedding_values": 128896,
+  "nan_values": 0,
+  "infinite_values": 0,
+  "top_k": 5,
+  "average_similarity": 0.8433084627606753,
+  "category_match_rate_percent": 92.17,
+  "region_match_rate_percent": 84.71,
+  "recommendation_count": 5035,
+  "training_samples": 805,
+  "validation_samples": 202,
+  "autoencoder_best_validation_loss": 0.00027518517840284816,
+  "evaluation_note": "Similarity and metadata consistency checks only. These metrics do not establish personalized recommendation quality."
 }
