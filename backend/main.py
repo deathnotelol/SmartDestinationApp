@@ -153,7 +153,6 @@ def recommendations(payload: RecommendationRequest) -> dict[str, Any]:
             "scope_policy": "strict_city_match",
         }
     ranking_query = normalize_query_to_english(payload.query)
-    ranking_query = normalize_query_to_english(query) if query else ""
     ranked = rank_destinations(
         df=scoped,
         category=payload.category,
@@ -199,6 +198,7 @@ def itinerary(payload: ItineraryRequest) -> dict[str, Any]:
             "feasible": False, "total_places": 0, "days": {},
             "message": "No destinations match the requested city/area.",
         }
+    ranking_query = normalize_query_to_english(query) if query else ""
     ranked = rank_destinations(
         df=scoped,
         category=payload.category,
