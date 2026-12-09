@@ -62,8 +62,8 @@ For a destination-to-destination query, it:
 2. Builds a weighted text corpus from category, attraction type, landscape, activities, region, budget, season, name, and description.
 3. Calculates TF-IDF cosine similarity.
 4. If a matching Autoencoder embedding exists, calculates embedding cosine similarity and combines the two:
-   - Autoencoder: 80%
-   - TF-IDF: 20%
+   - Autoencoder: 65%
+   - TF-IDF: 35%
 5. Adds metadata/filter/rating bonuses and sorts candidates by the resulting match score.
 
 If the embedding files are absent, invalid, or the query does not resolve to a destination ID, the recommender falls back to TF-IDF and metadata scoring. The model is not trained automatically when a user opens the app.
