@@ -246,6 +246,37 @@ def _filter_recommendation_candidates(
 
     return candidates
 
+
+def _diversify_by_area(results: pd.DataFrame, top_n: int = 5) -> pd.DataFrame:
+    """Prefer one high-ranked destination per town/area before filling the list."""
+    if results is None or results.empty or "town_or_area" not in results.columns:
+        return results.head(top_n) if results is not None else results
+
+    ordered = results.copy()
+    if "match_score" in ordered.columns:
+        ordered = ordered.sort_values("match_score", ascending=False, kind="stable")
+
+    selected_indices = []
+    seen_areas = set()
+    for index, row in ordered.iterrows():
+        area = _clean_text(row.get("town_or_area", "")).casefold()
+        if not area or area not in seen_areas:
+            selected_indices.append(index)
+            if area:
+                seen_areas.add(area)
+        if len(selected_indices) >= top_n:
+            break
+
+    if len(selected_indices) < top_n:
+        for index in ordered.index:
+            if index not in selected_indices:
+                selected_indices.append(index)
+            if len(selected_indices) >= top_n:
+                break
+
+    return ordered.loc[selected_indices].head(top_n).reset_index(drop=True)
+
+
 def _detect_category(df: pd.DataFrame, question: str) -> str:
     """Category ကို English / Myanmar keyword ဖြင့် ခွဲခြားသည်။"""
 
@@ -777,6 +808,10 @@ def ask_about_destination(
         "family", "family-friendly", "family friendly", "children", "kids",
         "with children", "မိသားစု", "ကလေး", "ကလေးများ",
     ])
+    popular_intent = _contains_any(_clean_text(filter_query), [
+        "famous", "popular", "well-known", "well known", "top attractions",
+        "နာမည်ကြီး", "လူသိများ", "ထင်ရှား", "အထင်ကရ",
+    ])
     recommendation_df = _filter_recommendation_candidates(df, filter_query)
 
     mentioned_place = _find_destination(df, normalized_q)
@@ -916,8 +951,10 @@ def ask_about_destination(
             season=season,
             family_friendly=family_intent,
             keyword=filter_query,
-            top_n=5,
+            top_n=20 if popular_intent and region != "All" else 5,
         )
+        if popular_intent and region != "All":
+            results = _diversify_by_area(results, top_n=5)
 
         filters = []
         if region != "All":
