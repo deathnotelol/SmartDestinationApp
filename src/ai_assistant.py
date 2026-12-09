@@ -275,7 +275,7 @@ def _filter_recommendation_candidates(
         # Support formal names and common Myanmar query endings (က/မှာ/ရှိ).
         (("မန္တလေးမြို့ပေါ်", "မန္တလေးမြို့", "မန္တလေးမှာ", "မန္တလေးက", "မန္တလေးရှိ", "မန္တလေး", "mandalay city", "in mandalay city", "mandalay"), r"^mandalay$"),
         (("နေပြည်တော်မြို့", "နေပြည်တော်မှာ", "နေပြည်တော်က", "နေပြည်တော်ရှိ", "နေပြည်တော်", "naypyidaw city", "nay pyi taw city", "naypyidaw", "nay pyi taw"), r"^naypyidaw$"),
-        (("တောင်ကြီးမြို့", "တောင်ကြီးမှာ", "တောင်ကြီးက", "တောင်ကြီးရှိ", "တောင်ကြီး", "taunggyi city", "taunggyi"), r"^taunggyi(?: area)?$"),
+        (("တောင်ကြီးမြို့", "တောင်ကြီးမှာ", "တောင်ကြီးက", "တောင်ကြီးရှိ", "တောင်ကြီး", "taunggyi city", "taunggyi"), r"^taunggyi$"),
         (("ရန်ကုန်မြို့ပေါ်", "ရန်ကုန်မြို့", "ရန်ကုန်မှာ", "ရန်ကုန်က", "ရန်ကုန်ရှိ", "ရန်ကုန်", "yangon city", "in yangon", "yangon"), r"^yangon$"),
         (("ပုဂံမြို့", "ပုဂံမှာ", "ပုဂံက", "ပုဂံရှိ", "ပုဂံ", "bagan", "nyaung-u"), r"^(?:bagan(?: \(nyaung-u\))?|nyaung-u)$"),
         (("ပြင်ဦးလွင်မှာ", "ပြင်ဦးလွင်က", "ပြင်ဦးလွင်", "pyin oo lwin"), r"^pyin oo lwin$"),
