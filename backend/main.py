@@ -372,6 +372,11 @@ def admin_create_user(payload: dict[str, Any], user: dict = Depends(_require_adm
 def admin_update_user(user_id: int, payload: dict[str, Any], user: dict = Depends(_require_admin)) -> dict[str, Any]:
     fields = []
     values = []
+    if payload.get("username") is not None:
+        username = str(payload["username"]).strip()
+        if len(username) < 3:
+            raise HTTPException(status_code=422, detail="Username must be at least 3 characters.")
+        fields.append("username=?"); values.append(username)
     if payload.get("password"):
         password = str(payload["password"])
         if len(password) < 8:
@@ -382,9 +387,12 @@ def admin_update_user(user_id: int, payload: dict[str, Any], user: dict = Depend
     if not fields:
         raise HTTPException(status_code=422, detail="No valid user changes supplied.")
     values.append(user_id)
-    with _admin_conn() as conn:
-        cur = conn.execute("UPDATE admin_users SET " + ",".join(fields) + " WHERE id=?", values)
-        conn.commit()
+    try:
+        with _admin_conn() as conn:
+            cur = conn.execute("UPDATE admin_users SET " + ",".join(fields) + " WHERE id=?", values)
+            conn.commit()
+    except sqlite3.IntegrityError:
+        raise HTTPException(status_code=409, detail="Username already exists.")
     if not cur.rowcount:
         raise HTTPException(status_code=404, detail="User not found.")
     return {"success": True}
