@@ -66,52 +66,302 @@ def user_events(user_id: str) -> pd.DataFrame:
 
 
 def personalize_catalogue(df: pd.DataFrame, user_id: str, limit: int = 5) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """Blend the production catalogue rank with a user's explicit content preferences.
+
+    This is transparent profile-based reranking, not collaborative filtering or NCF.
+    """
+    import re
+
     events = user_events(user_id)
     if df is None or df.empty:
         return df, {"user_id": user_id, "event_count": len(events), "mode": "empty"}
-    result = df.copy()
-    id_col = "destination_id" if "destination_id" in result.columns else "id"
-    if id_col not in result.columns:
-        return result.head(limit), {"user_id": user_id, "event_count": len(events), "mode": "catalogue_id_missing"}
-    scores: dict[str, float] = {}
-    for row in events.to_dict("records"):
-        kind = str(row.get("event_type", "")).lower()
-        weight = WEIGHTS.get(kind, 0.0)
-        if kind == "rating":
-            try:
-                weight *= max(0.0, (float(row.get("rating", 3)) - 3.0) / 2.0)
-            except (TypeError, ValueError):
-                weight = 0.0
-        key = str(row.get("destination_id", ""))
-        scores[key] = scores.get(key, 0.0) + weight
-    result["_personal_score"] = result[id_col].astype(str).map(scores).fillna(0.0)
-    # Learn a simple content preference vector from interacted destinations.
-    name_col = "destination_name" if "destination_name" in result.columns else "name"
-    for col in ("category", "state_region", "travel_style_tags", "activity_tags", "landscape_type"):
-        if col not in result.columns:
+
+    result = df.copy().reset_index(drop=True)
+
+    def row_keys(frame: pd.DataFrame) -> pd.Series:
+        keys = pd.Series("", index=frame.index, dtype="object")
+        for column in ("source_destination_id", "destination_id", "id"):
+            if column in frame.columns:
+                values = frame[column].fillna("").astype(str).str.strip()
+                keys = keys.where(keys.ne(""), values)
+        return keys
+
+    keys = row_keys(result)
+    if keys.eq("").all():
+        return result.head(limit), {
+            "user_id": user_id, "event_count": int(len(events)),
+            "mode": "catalogue_id_missing",
+        }
+
+    # Preserve the existing hybrid AI ranking as the baseline instead of
+    # sorting an unranked database table with arbitrary row order.
+    baseline_order: dict[str, int] = {}
+    try:
+        from src.recommender import rank_destinations
+
+        baseline = rank_destinations(
+            df=result.copy(),
+            keyword="popular famous highly rated tourist destinations in Myanmar",
+            top_n=len(result),
+        )
+        if baseline is not None and not baseline.empty:
+            baseline_keys = row_keys(baseline.reset_index(drop=True))
+            baseline_order = {
+                key: rank for rank, key in enumerate(baseline_keys.tolist())
+                if key and key not in baseline_order
+            }
+    except Exception:
+        baseline_order = {}
+
+    if not baseline_order:
+        rating = pd.to_numeric(
+            result.get("user_rating", result.get("rating", pd.Series(0, index=result.index))),
+            errors="coerce",
+        ).fillna(0).clip(0, 5)
+        popularity = result.get(
+            "popularity_level", pd.Series("", index=result.index)
+        ).fillna("").astype(str).str.casefold().map({
+            "very high": 4, "very popular": 4, "high": 3,
+            "popular": 3, "medium": 2, "moderate": 2, "low": 1,
+        }).fillna(0)
+        fallback_order = (rating * 0.7 + popularity * 0.3).sort_values(
+            ascending=False, kind="stable"
+        ).index.tolist()
+        baseline_order = {
+            str(keys.iloc[index]): rank
+            for rank, index in enumerate(fallback_order)
+            if str(keys.iloc[index])
+        }
+
+    total_rows = max(1, len(result))
+    result["_baseline_score"] = keys.map(
+        lambda key: 1.0 - (baseline_order.get(str(key), total_rows) / total_rows)
+    ).astype(float)
+
+    # Events may refer to either the source CSV ID or the internal SQLite ID.
+    alias_to_index: dict[str, int] = {}
+    for index, row in result.iterrows():
+        for column in ("source_destination_id", "destination_id", "id"):
+            value = str(row.get(column, "") or "").strip()
+            if value:
+                alias_to_index[value] = index
+
+    event_weights = {
+        "search": 0.15, "click": 0.35, "like": 3.5, "save": 4.0,
+        "visited": 1.25, "itinerary_add": 3.0, "dismiss": -3.5,
+    }
+    row_event_scores = pd.Series(0.0, index=result.index)
+    positive_seed_weights: dict[int, float] = {}
+    negative_seed_weights: dict[int, float] = {}
+    event_type_counts: dict[str, int] = {}
+    if not events.empty:
+        for event in events.to_dict("records"):
+            kind = str(event.get("event_type", "")).strip().lower()
+            event_type_counts[kind] = event_type_counts.get(kind, 0) + 1
+            weight = event_weights.get(kind, 0.0)
+            if kind == "rating":
+                try:
+                    weight = (float(event.get("rating", 3.0)) - 3.0) * 1.5
+                except (TypeError, ValueError):
+                    weight = 0.0
+            event_id = str(event.get("destination_id", "") or "").strip()
+            index = alias_to_index.get(event_id)
+            if index is None or not weight:
+                continue
+            row_event_scores.loc[index] += weight
+            if weight > 0:
+                positive_seed_weights[index] = positive_seed_weights.get(index, 0.0) + weight
+            else:
+                negative_seed_weights[index] = negative_seed_weights.get(index, 0.0) + abs(weight)
+
+    positive_total = sum(positive_seed_weights.values())
+    negative_total = sum(negative_seed_weights.values())
+
+    # Learn explicit field preferences. Category and region carry the strongest
+    # signal; travel style, activities and landscape refine the matches.
+    preference_fields = {
+        "category": 1.25,
+        "state_region": 1.10,
+        "region": 1.10,
+        "travel_style_tags": 1.20,
+        "activity_tags": 0.95,
+        "landscape_type": 0.85,
+        "attraction_type": 0.75,
+        "experience_profile": 0.60,
+    }
+    field_preferences: dict[str, dict[str, float]] = {}
+    def split_tokens(value: Any) -> list[str]:
+        if value is None or pd.isna(value):
+            return []
+        return [
+            token.strip().casefold()
+            for token in re.split(r"[;,|]", str(value))
+            if token.strip()
+        ]
+
+    for field in preference_fields:
+        if field not in result.columns:
             continue
-        preference: dict[str, float] = {}
-        lookup = result.set_index(result[id_col].astype(str))[col].fillna("").astype(str).to_dict()
-        for dest_id, score in scores.items():
-            value = lookup.get(dest_id, "")
-            for token in value.replace(";", "|").split("|"):
-                token = token.strip().casefold()
-                if token and score:
-                    preference[token] = preference.get(token, 0.0) + score
-        if preference:
-            result["_personal_score"] += result[col].fillna("").astype(str).map(
-                lambda value: sum(preference.get(t.strip().casefold(), 0.0) for t in value.replace(";", "|").split("|")) * 0.12
+        counts: dict[str, float] = {}
+        for index, seed_weight in positive_seed_weights.items():
+            for token in set(split_tokens(result.at[index, field])):
+                counts[token] = counts.get(token, 0.0) + seed_weight
+        if counts and positive_total:
+            field_preferences[field] = {
+                token: min(1.0, value / positive_total)
+                for token, value in counts.items()
+            }
+
+    categorical_scores = pd.Series(0.0, index=result.index)
+    categorical_weight_total = sum(
+        preference_fields[field] for field in field_preferences
+    )
+    if categorical_weight_total:
+        for field, preferences in field_preferences.items():
+            weight = preference_fields[field]
+            matches = result[field].map(
+                lambda value: min(
+                    1.0,
+                    sum(preferences.get(token, 0.0) for token in set(split_tokens(value))),
+                )
             )
-    result = result.sort_values(["_personal_score"], ascending=False).drop(columns=["_personal_score"])
+            categorical_scores += matches * weight
+        categorical_scores /= categorical_weight_total
+
+    # TF-IDF profile centroid compares the user's positive history with all
+    # catalogue descriptions/tags, so similar destinations can rise even when
+    # the user has never interacted with them.
+    content_scores = pd.Series(0.0, index=result.index)
+    negative_content_scores = pd.Series(0.0, index=result.index)
+    try:
+        from sklearn.feature_extraction.text import TfidfVectorizer
+        from sklearn.metrics.pairwise import cosine_similarity
+        from scipy.sparse import csr_matrix
+
+        text_fields = (
+            "destination_name", "name", "category", "attraction_type",
+            "state_region", "region", "landscape_type", "travel_style_tags",
+            "activity_tags", "description", "experience_profile",
+            "activity_details", "visitor_fit", "recommendation_text",
+        )
+        available = [field for field in text_fields if field in result.columns]
+        documents = result[available].fillna("").astype(str).agg(" ".join, axis=1)
+        vectorizer = TfidfVectorizer(
+            lowercase=True, ngram_range=(1, 2), max_features=12000,
+            min_df=1, stop_words="english", sublinear_tf=True,
+        )
+        matrix = vectorizer.fit_transform(documents.tolist())
+        if positive_seed_weights:
+            indices = list(positive_seed_weights)
+            weights = pd.Series(
+                [positive_seed_weights[index] for index in indices], dtype=float
+            ).to_numpy()
+            centroid = csr_matrix(weights.reshape(1, -1)) @ matrix[indices]
+            content_scores = pd.Series(
+                cosine_similarity(matrix, centroid).ravel(), index=result.index
+            )
+        if negative_seed_weights:
+            indices = list(negative_seed_weights)
+            weights = pd.Series(
+                [negative_seed_weights[index] for index in indices], dtype=float
+            ).to_numpy()
+            centroid = csr_matrix(weights.reshape(1, -1)) @ matrix[indices]
+            negative_content_scores = pd.Series(
+                cosine_similarity(matrix, centroid).ravel(), index=result.index
+            )
+    except Exception:
+        # Categorical profile scoring remains available if optional text tooling fails.
+        pass
+
+    max_direct = max(1.0, float(row_event_scores.clip(lower=0).max()))
+    direct_scores = row_event_scores.clip(lower=0) / max_direct
+    negative_direct_scores = (-row_event_scores.clip(upper=0)) / max(
+        1.0, float((-row_event_scores.clip(upper=0)).max())
+    )
+
+    has_profile = bool(positive_seed_weights or negative_seed_weights)
+    if has_profile:
+        # Keep the established AI ranking as a small stabilising prior while
+        # making actual user preferences the dominant ranking signal.
+        result["_personal_score"] = (
+            0.10 * result["_baseline_score"]
+            + 0.40 * content_scores
+            + 0.38 * categorical_scores
+            + 0.12 * direct_scores
+            - 0.18 * negative_content_scores
+            - 0.16 * negative_direct_scores
+        )
+        result["_personal_score"] = result["_personal_score"].clip(lower=0)
+    else:
+        result["_personal_score"] = result["_baseline_score"]
+
+    result["personalization_score"] = (
+        result["_personal_score"].rank(method="min", ascending=True, pct=True) * 100
+    ).round(1)
+    result["personalization_reasons"] = ""
+    for index in result.index:
+        reasons = []
+        if positive_seed_weights:
+            for field in ("category", "state_region", "travel_style_tags", "activity_tags"):
+                if field not in result.columns or field not in field_preferences:
+                    continue
+                matched = [
+                    token for token in set(split_tokens(result.at[index, field]))
+                    if field_preferences[field].get(token, 0.0) > 0
+                ]
+                if matched:
+                    reasons.append(field.replace("_", " ") + ": " + ", ".join(sorted(matched)[:2]))
+        if direct_scores.loc[index] > 0:
+            reasons.append("direct interaction")
+        result.at[index, "personalization_reasons"] = "; ".join(reasons[:3])
+
+    result = result.sort_values(
+        ["_personal_score", "_baseline_score"],
+        ascending=[False, False],
+        kind="stable",
+    )
+    top_preferences: dict[str, list[str]] = {}
+    for field in ("category", "state_region", "travel_style_tags", "activity_tags"):
+        if field in field_preferences:
+            top_preferences[field] = [
+                token for token, _ in sorted(
+                    field_preferences[field].items(),
+                    key=lambda item: item[1],
+                    reverse=True,
+                )[:5]
+            ]
+
+    top_seed_ids = [
+        str(keys.iloc[index]) for index, _ in sorted(
+            positive_seed_weights.items(), key=lambda item: item[1], reverse=True
+        )[:5]
+    ]
     profile = {
         "user_id": user_id,
         "event_count": int(len(events)),
-        "synthetic_event_count": int(events.get("is_synthetic", pd.Series(dtype=int)).fillna(0).astype(int).sum()) if not events.empty else 0,
-        "live_event_count": int((events.get("is_synthetic", pd.Series(dtype=int)).fillna(0).astype(int) == 0).sum()) if not events.empty else 0,
-        "mode": "synthetic_history_plus_live_session",
-        "note": "Demo preference reranking; not a trained Neural Collaborative Filtering probability.",
+        "live_event_count": int(len(events)),
+        "synthetic_event_count": 0,
+        "event_types": event_type_counts,
+        "mode": "content_profile_reranking" if has_profile else "baseline_no_interactions",
+        "positive_seed_count": int(len(positive_seed_weights)),
+        "negative_seed_count": int(len(negative_seed_weights)),
+        "top_seed_destination_ids": top_seed_ids,
+        "top_preferences": top_preferences,
+        "ranking_weights": {
+            "baseline_ai": 0.10, "content_similarity": 0.40,
+            "category_region_and_style": 0.38, "direct_interaction": 0.12,
+        },
+        "note": (
+            "User-specific content reranking: baseline AI ranking + TF-IDF similarity + "
+            "category/region/travel-style preferences + direct interaction signals. "
+            "This is not trained collaborative filtering or NCF."
+            if has_profile else
+            "No interaction history yet; showing the existing baseline AI ranking."
+        ),
     }
-    return result.head(limit), profile
+    return result.drop(
+        columns=["_personal_score", "_baseline_score"], errors="ignore"
+    ).head(limit), profile
 
 
 
