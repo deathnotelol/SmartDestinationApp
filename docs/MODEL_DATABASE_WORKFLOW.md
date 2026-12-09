@@ -106,3 +106,22 @@ After these commands, restart Streamlit so the app reloads the refreshed SQLite 
 ## 5. Coordinate correction caveat
 
 The 165 coordinate changes documented in `GEOGRAPHIC_AUDIT.md` use township/locality-center proxies, not attraction entrance coordinates. The latitude/longitude fields are model inputs, so rebuilding preprocessing, training, and embeddings is appropriate; however, the model will learn the approximate area-level coordinates as features. It does not turn those proxy points into verified attraction locations.
+
+## 6. React and FastAPI application path
+
+The new web client uses a separate API layer without duplicating the AI logic:
+
+```text
+React + Vite (frontend/)
+        |
+        | HTTP / JSON
+        v
+FastAPI (backend/main.py)
+        |
+        +--> src/ai_assistant.py
+        +--> src/recommender.py
+        +--> src/itinerary.py
+        +--> src/database.py
+```
+
+The API exposes health, model information, destination search, recommendations, chat and itinerary endpoints. The React client uses Leaflet with OpenStreetMap tiles for the map. The original Streamlit app remains available as a legacy/demo interface while the React client is brought up and tested.
