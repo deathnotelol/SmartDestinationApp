@@ -21,10 +21,14 @@ The Myanmar Ministry of Hotels and Tourism regional pages provide destination-sp
 
 ## Research batch update (2026-12-09 — Naypyidaw and Taunggyi)
 
-The pilot now includes two additional existing catalogue records:
+The pilot now includes four further existing catalogue records from the second research batch:
 
 - **MM1004 — National Museum (Naypyidaw):** official museum portal supports its address/locality, opening date (15 July 2015), five-building layout and 13 exhibition galleries. Published hours and admission fees are dynamic visitor information and must be reconfirmed before travel.
 - **MM197 — Shan State Cultural Museum (Taunggyi):** official museum portal identifies the Cultural Museum (Taunggyi), its Thit Taw Ward location, two-storey layout, four exhibition halls and establishment date (11 May 1974). The project catalogue label is mapped to the official portal listing.
+- **MM028 — Mandalay Palace:** Ministry source supports its identity as the last royal palace built by Burmese kings, central Mandalay location and moat/wall setting.
+- **MM032 — Shwenandaw Monastery:** Ministry source supports its carved teak architecture and gold-decorated history.
+- **MM033 — Atumashi Monastery:** Ministry source supports its 1857 construction, 1890 fire and 1996 reconstruction.
+- **MM331 — Bagan Archaeological Museum:** official museum portal supports the museum's location, historical development and 10 exhibition rooms.
 - **MM076 — Uppatasanti Pagoda:** official reporting supports the 2006 groundbreaking and 440-pile foundation. A 2025 report documents earthquake-related damage and planned repairs. This is historical reporting, not proof of current repair completion or present access.
 - **MM1006 — Sulamuni Pagoda (Taunggyi):** remains explicitly pending. Do not replace the pending row with generated details until an authoritative site-specific source is found.
 
@@ -36,6 +40,8 @@ New repeatable scripts:
 Official sources for this batch:
 - Department of Archaeology and National Museum, National Museum (Nay Pyi Taw): https://portal.museummyanmar.gov.mm/museums/national-museum-nay-pyi-taw
 - Department of Archaeology and National Museum, Cultural Museum (Taunggyi): https://portal.museummyanmar.gov.mm/museums/cultural-museumtaunggyi
+- Department of Archaeology and National Museum, Bagan Archaeological Museum: https://portal.museummyanmar.gov.mm/museums/bagan-archaeological-museum
+- Ministry of Hotels and Tourism, Mandalay Region: https://tourism.gov.mm/en/regions/mandalay
 - Ministry of Information, Uppatasanti Pagoda repair report: https://www.moi.gov.mm/moi%3Aeng/news/17574
 - Myanmar Digital News, Uppatasanti Pagoda visit and 2006 construction context: https://mdn.gov.mm/en/president-republic-tatarstan-visits-uppatasanti-pagoda-construction-site-maravijaya-buddha-image
 
