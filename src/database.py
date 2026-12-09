@@ -56,6 +56,14 @@ CSV_COLUMN_TYPES = {
     "source_note": "TEXT",
     "last_verified_date": "TEXT",
     "source_group": "TEXT",
+    "experience_profile": "TEXT",
+    "activity_details": "TEXT",
+    "visitor_fit": "TEXT",
+    "planning_guidance": "TEXT",
+    "recommendation_text": "TEXT",
+    "enrichment_method": "TEXT",
+    "enrichment_confidence": "TEXT",
+    "data_quality_note": "TEXT",
 }
 
 COST_COLUMN_TYPES = {
