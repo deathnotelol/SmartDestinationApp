@@ -11,12 +11,33 @@ This batch prioritizes the five pilot geographies and starts with destination ID
 - Yangon: Shwedagon Pagoda (MM001), Sule Pagoda (MM002), Chaukhtatgyi Buddha Temple (MM003), Botahtaung Pagoda (MM004), Kandawgyi Lake (MM005).
 - Mandalay: Mandalay Hill (MM029), Mahamuni Buddha Temple (MM030), Kuthodaw Pagoda (MM031).
 - Bagan: Ananda Temple (MM020), Dhammayangyi Temple (MM022), Sulamani Temple (MM024).
-- Naypyidaw: Uppatasanti Pagoda (MM076) retained as pending dedicated source verification.
-- Taunggyi: Sulamuni Pagoda (MM1006) retained as pending dedicated source verification.
+- Naypyidaw: Uppatasanti Pagoda (MM076) now has a source-backed description with a dated earthquake-repair caveat; National Museum (MM1004) added to the research overlay from the Department of Archaeology and National Museum portal.
+- Taunggyi: Shan State Cultural Museum (MM197) now has a source-backed institutional description from the Department of Archaeology and National Museum portal. Sulamuni Pagoda (MM1006) remains pending dedicated site verification.
 
 The Myanmar Ministry of Hotels and Tourism regional pages provide destination-specific descriptions for Yangon and Mandalay. UNESCO provides authoritative property-level context for Bagan. The Ministry's source describes the Mandalay Hill height and setting, Kuthodaw's 1868 construction and 729 inscribed marble slabs, and the Mahamuni image and devotional ritual. It describes Yangon landmarks and the urban setting around Sule Pagoda.
 
 **Important distinction:** UNESCO's Bagan entry describes the whole World Heritage property and its 11th–13th century CE cultural context. It does not, by itself, verify every detailed claim about each individual temple. The Bagan temple rows therefore carry property-level context and are marked for further site-specific research.
+
+
+## Research batch update (2026-12-09 — Naypyidaw and Taunggyi)
+
+The pilot now includes two additional existing catalogue records:
+
+- **MM1004 — National Museum (Naypyidaw):** official museum portal supports its address/locality, opening date (15 July 2015), five-building layout and 13 exhibition galleries. Published hours and admission fees are dynamic visitor information and must be reconfirmed before travel.
+- **MM197 — Shan State Cultural Museum (Taunggyi):** official museum portal identifies the Cultural Museum (Taunggyi), its Thit Taw Ward location, two-storey layout, four exhibition halls and establishment date (11 May 1974). The project catalogue label is mapped to the official portal listing.
+- **MM076 — Uppatasanti Pagoda:** official reporting supports the 2006 groundbreaking and 440-pile foundation. A 2025 report documents earthquake-related damage and planned repairs. This is historical reporting, not proof of current repair completion or present access.
+- **MM1006 — Sulamuni Pagoda (Taunggyi):** remains explicitly pending. Do not replace the pending row with generated details until an authoritative site-specific source is found.
+
+New repeatable scripts:
+- `scripts/audit_verified_destination_enrichment.py` checks overlay schema, destination-ID linkage, source URLs and review status.
+- `scripts/merge_verified_destination_enrichment.py --dry-run` previews changes. Use `--apply` only after reviewing the report. The merge never overwrites coordinates, seasons, fees, hours, access or safety fields.
+- CI now runs both checks and uploads their JSON reports.
+
+Official sources for this batch:
+- Department of Archaeology and National Museum, National Museum (Nay Pyi Taw): https://portal.museummyanmar.gov.mm/museums/national-museum-nay-pyi-taw
+- Department of Archaeology and National Museum, Cultural Museum (Taunggyi): https://portal.museummyanmar.gov.mm/museums/cultural-museumtaunggyi
+- Ministry of Information, Uppatasanti Pagoda repair report: https://www.moi.gov.mm/moi%3Aeng/news/17574
+- Myanmar Digital News, Uppatasanti Pagoda visit and 2006 construction context: https://mdn.gov.mm/en/president-republic-tatarstan-visits-uppatasanti-pagoda-construction-site-maravijaya-buddha-image
 
 ## Data quality policy for the research layer
 
