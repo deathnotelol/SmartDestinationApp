@@ -6,15 +6,16 @@ Run from the repository root:
 from __future__ import annotations
 
 import os
+import secrets
 from typing import Any, Optional
 
 import pandas as pd
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Header
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from src.ai_assistant import _filter_recommendation_candidates, ask_about_destination
-from src.database import get_all_destinations
+from src.database import (get_all_destinations, get_destination_by_id, create_destination, update_destination, delete_destination)
 from src.itinerary import ORIGIN_HUBS, generate_itinerary
 from src.language_mapping import normalize_query_to_english
 from src.landmark_ranking import apply_landmark_priority
@@ -229,3 +230,67 @@ def itinerary(payload: ItineraryRequest) -> dict[str, Any]:
     )
     result["scope_policy"] = "strict_city_match" if query else "all_catalogue"
     return result
+
+
+# ---------------------------------------------------------------------------
+# Destination detail and lightweight admin CRUD (same SQLite catalogue)
+# ---------------------------------------------------------------------------
+
+def _require_admin(x_admin_token: Optional[str] = Header(default=None)) -> None:
+    configured = os.getenv("SMARTDESTINATION_ADMIN_TOKEN", "").strip()
+    if not configured:
+        raise HTTPException(
+            status_code=503,
+            detail="Admin is disabled. Set SMARTDESTINATION_ADMIN_TOKEN in the backend environment.",
+        )
+    if not x_admin_token or not secrets.compare_digest(x_admin_token, configured):
+        raise HTTPException(status_code=401, detail="Invalid admin token.")
+
+
+@app.get("/api/destinations/{destination_id}")
+def destination_detail(destination_id: int) -> dict[str, Any]:
+    item = get_destination_by_id(destination_id)
+    if not item:
+        raise HTTPException(status_code=404, detail="Destination not found.")
+    return item
+
+
+@app.get("/api/admin/status")
+def admin_status() -> dict[str, bool]:
+    return {"enabled": bool(os.getenv("SMARTDESTINATION_ADMIN_TOKEN", "").strip())}
+
+
+@app.post("/api/admin/destinations")
+def admin_create_destination(
+    payload: dict[str, Any],
+    _: None = __import__("fastapi").Depends(_require_admin),
+) -> dict[str, Any]:
+    if not str(payload.get("name") or payload.get("destination_name") or "").strip():
+        raise HTTPException(status_code=422, detail="Destination name is required.")
+    data = dict(payload)
+    data["name"] = str(data.get("name") or data.get("destination_name")).strip()
+    new_id = create_destination(data)
+    return {"success": True, "id": new_id, "destination": get_destination_by_id(new_id)}
+
+
+@app.put("/api/admin/destinations/{destination_id}")
+def admin_update_destination(
+    destination_id: int,
+    payload: dict[str, Any],
+    _: None = __import__("fastapi").Depends(_require_admin),
+) -> dict[str, Any]:
+    if not get_destination_by_id(destination_id):
+        raise HTTPException(status_code=404, detail="Destination not found.")
+    if not update_destination(destination_id, payload):
+        raise HTTPException(status_code=422, detail="No editable fields supplied.")
+    return {"success": True, "destination": get_destination_by_id(destination_id)}
+
+
+@app.delete("/api/admin/destinations/{destination_id}")
+def admin_delete_destination(
+    destination_id: int,
+    _: None = __import__("fastapi").Depends(_require_admin),
+) -> dict[str, Any]:
+    if not delete_destination(destination_id):
+        raise HTTPException(status_code=404, detail="Destination not found.")
+    return {"success": True, "deleted_id": destination_id}
