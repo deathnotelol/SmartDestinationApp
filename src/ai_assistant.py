@@ -275,23 +275,26 @@ def _detect_language(question: str) -> str:
 
 
 def _format_destination(place: Dict, language: str = "en") -> str:
-    """Destination အချက်အလက်ကို မေးခွန်း၏ ဘာသာစကားအလိုက် Markdown ပြောင်းသည်."""
-
+    """Format the destination record and its enriched planning fields."""
     name = _get_value(place, "name")
     region = _get_value(place, "region", "state_region")
     category = _get_value(place, "category")
     budget = _get_value(place, "budget", "budget_level")
-    season = _get_value(place, "season", "best_season")
-    description = _get_value(place, "description")
+    season = _get_value(place, "best_season", "season")
+    description = _get_value(place, "description", default="")
     rating = _get_value(place, "rating", "user_rating")
     days = _get_value(place, "recommended_days", "recommended_duration")
+    experience = _get_value(place, "experience_profile", default="")
+    activities = _get_value(place, "activity_details", "activity_tags", default="")
+    visitor_fit = _get_value(place, "visitor_fit", default="")
+    planning = _get_value(place, "planning_guidance", default="")
+    recommendation = _get_value(place, "recommendation_text", default="")
 
     cost = _get_value(place, "est_cost_mmk", default=None)
     try:
         numeric_cost = float(cost) if cost is not None else 0
     except (ValueError, TypeError):
         numeric_cost = 0
-
     if numeric_cost > 0:
         cost_text = f"{int(numeric_cost):,} MMK/day"
     else:
@@ -302,30 +305,56 @@ def _format_destination(place: Dict, language: str = "en") -> str:
             else ("အချက်အလက်မရှိသေးပါ" if language == "my" else "Not available")
         )
 
-    if language == "my":
-        return (
-            f"### {name}\n\n"
-            f"- **တိုင်းဒေသကြီး / ပြည်နယ်:** {region}\n"
-            f"- **အမျိုးအစား:** {category}\n"
-            f"- **ခရီးစရိတ်အဆင့်:** {budget}\n"
-            f"- **ခန့်မှန်းကုန်ကျစရိတ်:** {cost_text}\n"
-            f"- **သွားရောက်ရန် သင့်တော်သောရာသီ:** {season}\n"
-            f"- **အကြံပြုကြာချိန်:** {days}\n"
-            f"- **အဆင့်သတ်မှတ်ချက်:** {rating}\n\n"
-            f"**နေရာအကြောင်း**\n\n{description}\n"
-        )
+    missing = {"", "nan", "none", "n/a"}
+    def present(value):
+        return str(value).strip() not in missing
 
-    return (
-        f"### {name}\n\n"
-        f"- **Region:** {region}\n"
-        f"- **Category:** {category}\n"
-        f"- **Budget:** {budget}\n"
-        f"- **Estimated cost:** {cost_text}\n"
-        f"- **Best season:** {season}\n"
-        f"- **Recommended duration:** {days}\n"
-        f"- **Rating:** {rating}\n\n"
-        f"**About this destination**\n\n{description}\n"
-    )
+    if language == "my":
+        lines = [
+            f"### {name}",
+            "",
+            f"- **တိုင်းဒေသကြီး / ပြည်နယ်:** {region}",
+            f"- **အမျိုးအစား:** {category}",
+            f"- **ခရီးစရိတ်အဆင့်:** {budget}",
+            f"- **ခန့်မှန်းကုန်ကျစရိတ်:** {cost_text}",
+            f"- **သွားရောက်ရန် သင့်တော်သောရာသီ:** {season}",
+            f"- **အကြံပြုကြာချိန်:** {days}",
+            f"- **အဆင့်သတ်မှတ်ချက်:** {rating}",
+        ]
+        sections = [
+            ("နေရာအကြောင်း", description),
+            ("အတွေ့အကြုံပုံစံ", experience),
+            ("လုပ်ဆောင်နိုင်သည့်အရာများ", activities),
+            ("သင့်တော်သောခရီးသွားများ", visitor_fit),
+            ("ခရီးစဉ်စီစဉ်ရန် အကြံပြုချက်", planning),
+            ("AI အကြံပြုချက်", recommendation),
+        ]
+    else:
+        lines = [
+            f"### {name}",
+            "",
+            f"- **Region:** {region}",
+            f"- **Category:** {category}",
+            f"- **Budget:** {budget}",
+            f"- **Estimated cost:** {cost_text}",
+            f"- **Best season:** {season}",
+            f"- **Recommended duration:** {days}",
+            f"- **Rating:** {rating}",
+        ]
+        sections = [
+            ("About this destination", description),
+            ("Experience profile", experience),
+            ("Things to do", activities),
+            ("Suitable visitors", visitor_fit),
+            ("Planning guidance", planning),
+            ("Recommendation", recommendation),
+        ]
+
+    for heading, value in sections:
+        if present(value):
+            lines.extend(["", f"**{heading}**", "", str(value).strip()])
+
+    return "\n".join(lines) + "\n"
 
 
 def _format_recommendations(
@@ -333,15 +362,13 @@ def _format_recommendations(
     intro: str,
     language: str = "en",
 ) -> str:
-    """Similarity score အမြင့်ဆုံးမှ အနိမ့်ဆုံးအတိုင်း စီပြီး Markdown ပြောင်းသည်."""
-
+    """Format ranked destinations without cutting enriched field values."""
     if results is None or results.empty:
         if language == "my":
             return f"{intro}\n\nသက်ဆိုင်ရာ ခရီးသွားနေရာကို database ထဲတွင် ရှာမတွေ့သေးပါ။"
         return f"{intro}\n\nNo matching destinations were found in the database."
 
     results = results.copy()
-
     ranking_column = (
         "match_score" if "match_score" in results.columns
         else "similarity_score" if "similarity_score" in results.columns
@@ -355,59 +382,71 @@ def _format_recommendations(
             ranking_column, ascending=False, kind="stable"
         )
 
-    lines = [intro, ""]
+    missing = {"", "nan", "none", "n/a"}
+    def value(row, *keys):
+        for key in keys:
+            item = row.get(key, "")
+            if item is not None and str(item).strip().lower() not in missing:
+                return str(item).strip()
+        return ""
 
+    lines = [intro, ""]
     for index, (_, row) in enumerate(results.head(5).iterrows(), start=1):
-        name = row.get("name", "Unknown")
-        region = row.get("region", "N/A")
-        category = row.get("category", "N/A")
-        budget = row.get("budget", "N/A")
-        landscape = _get_value(row.to_dict(), "landscape_type", default="")
-        activities = _get_value(row.to_dict(), "activity_tags", "travel_style_tags", default="")
-        experience = _get_value(row.to_dict(), "experience_profile", default="")
-        activity_details = _get_value(row.to_dict(), "activity_details", default="")
-        visitor_fit = _get_value(row.to_dict(), "visitor_fit", default="")
-        season = _get_value(row.to_dict(), "best_season", "season", default="")
-        experience = str(experience or landscape)[:220]
-        activity_details = str(activity_details or activities)[:220]
-        visitor_fit = str(visitor_fit)[:180]
+        name = value(row, "name") or "Unknown"
+        region = value(row, "region") or "N/A"
+        category = value(row, "category") or "N/A"
+        budget = value(row, "budget") or "N/A"
+        experience = value(row, "experience_profile", "landscape_type")
+        activities = value(row, "activity_details", "activity_tags", "travel_style_tags")
+        visitors = value(row, "visitor_fit", "family_friendly_estimate")
+        season = value(row, "best_season", "season")
+        planning = value(row, "planning_guidance")
 
         if language == "my":
-            lines.append(
-                f"**{index}. {name}**\n"
-                f"- **တိုင်းဒေသကြီး / ပြည်နယ်:** {region}\n"
-                f"- **အမျိုးအစား:** {category}\n"
-                f"- **ခရီးစရိတ်အဆင့်:** {budget}\n"
-                f"- **အတွေ့အကြုံပုံစံ:** {experience or 'အချက်အလက်မရှိသေးပါ'}\n"
-                f"- **လုပ်ဆောင်နိုင်သည့်အရာများ:** {activity_details or 'အချက်အလက်မရှိသေးပါ'}\n"
-                f"- **သင့်တော်သောခရီးသွားများ:** {visitor_fit or 'အချက်အလက်မရှိသေးပါ'}\n"
-                f"- **သင့်တော်သောရာသီ:** {season}\n"
-            )
+            lines.extend([
+                f"**{index}. {name}**",
+                f"- **တိုင်းဒေသကြီး / ပြည်နယ်:** {region}",
+                f"- **အမျိုးအစား:** {category}",
+                f"- **ခရီးစရိတ်အဆင့်:** {budget}",
+            ])
+            labels = [
+                ("အတွေ့အကြုံပုံစံ", experience),
+                ("လုပ်ဆောင်နိုင်သည့်အရာများ", activities),
+                ("သင့်တော်သောခရီးသွားများ", visitors),
+                ("သင့်တော်သောရာသီ", season),
+                ("ခရီးစဉ်စီစဉ်ရန်", planning),
+            ]
         else:
-            lines.append(
-                f"**{index}. {name}**\n"
-                f"- **Region:** {region}\n"
-                f"- **Category:** {category}\n"
-                f"- **Budget:** {budget}\n"
-                f"- **Experience:** {experience or 'Not available'}\n"
-                f"- **Activities:** {activity_details or 'Not available'}\n"
-                f"- **Suitable visitors:** {visitor_fit or 'Not available'}\n"
-                f"- **Best season:** {season}\n"
-            )
+            lines.extend([
+                f"**{index}. {name}**",
+                f"- **Region:** {region}",
+                f"- **Category:** {category}",
+                f"- **Budget:** {budget}",
+            ])
+            labels = [
+                ("Experience", experience),
+                ("Activities", activities),
+                ("Suitable visitors", visitors),
+                ("Best season", season),
+                ("Planning guidance", planning),
+            ]
+
+        for label, item in labels:
+            if item:
+                lines.append(f"- **{label}:** {item}")
+        lines.append("")
 
     if language == "my":
         lines.append(
-            "\n*AI အဆင့်သတ်မှတ်ရမှတ်သည် ranking တန်ဖိုးသာဖြစ်ပြီး "
-            "ခရီးသွားအတွေ့အကြုံ သို့မဟုတ် အောင်မြင်နိုင်ခြေ ရာခိုင်နှုန်း မဟုတ်ပါ။*"
+            "*AI အဆင့်သတ်မှတ်ရမှတ်သည် နေရာများကို စီစဉ်ပေးသည့် ranking တန်ဖိုးသာဖြစ်ပြီး "
+            "ခရီးသွားအတွေ့အကြုံ၏ အောင်မြင်နိုင်ခြေ ရာခိုင်နှုန်း မဟုတ်ပါ။*"
         )
     else:
         lines.append(
-            "\n*The AI ranking score is a model ranking value, not a "
-            "probability or a guarantee of travel experience.*"
+            "*The AI ranking score orders candidates; it is not a probability "
+            "or a guarantee of travel experience.*"
         )
-
     return "\n".join(lines)
-
 
 def _get_recommendation_method(
     results: pd.DataFrame,
