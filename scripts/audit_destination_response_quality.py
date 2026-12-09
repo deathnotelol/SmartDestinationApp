@@ -15,7 +15,10 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from src.database import get_all_destinations
-from src.ai_assistant import (\n    _clean_enriched_display, _format_destination, _format_recommendations,\n    _detect_region, _filter_recommendation_candidates,\n)
+from src.ai_assistant import (
+    _clean_enriched_display, _format_destination, _format_recommendations,
+    _detect_region, _filter_recommendation_candidates,
+)
 
 
 def main():
