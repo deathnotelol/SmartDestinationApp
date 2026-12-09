@@ -150,6 +150,8 @@ jobs:
             data/processed/destination_ids.csv
             data/processed/preprocessing_metadata.json
             data/processed/destination_embeddings.npy
+            data/processed/evaluation/evaluation_summary.json
+            data/processed/evaluation/recommendation_results.csv
             models/destination_preprocessor.joblib
             models/feature_names.json
             models/destination_autoencoder.pth
