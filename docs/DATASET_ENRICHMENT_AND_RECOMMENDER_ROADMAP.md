@@ -137,3 +137,22 @@ Sources:
 - UNESCO World Heritage Committee decision 43 COM 8B.20: https://whc.unesco.org/en/decisions/7380
 
 The pilot overlay now contains 26 records: 25 source-backed descriptive records and one pending review record (MM1006). The audit confirms structure, ID linkage and provenance only; it does not independently prove factual truth. Existing coordinates remain unverified, and current operating details remain outside this batch.
+
+
+## Five-city prominence and model-training pass (2026-12-10)
+
+A single prominence pass was added for the existing catalogue records in Yangon, Mandalay's nearby cultural-travel catchment, Bagan, Naypyidaw and Taunggyi's nearby catchment. This adds `prominence_rank`, `prominence_score`, `prominence_tier` and `prominence_scope` to the main CSV and includes the numeric/categorical prominence fields in model preprocessing.
+
+The ranking is an editorial recommendation prior informed by Ministry of Hotels and Tourism destination pages and UNESCO Bagan context; it is not represented as an official government ranking. Nearby attractions (for example Mingun, Amarapura and Kakku) are explicitly labelled as catchment scope, not city-centre attractions. Existing records are prioritized; no new attraction identities or unverified operating details are fabricated.
+
+The model rebuild workflow now validates the five-city ordering and trains from the updated prominence-aware feature matrix. The runtime landmark reranker applies a stronger, explainable boost to these source-listed landmarks for famous-place intent and a smaller boost for general queries. Personal Like/Save reranking remains a separate user-specific layer.
+
+Primary source pages:
+- Yangon: https://tourism.gov.mm/en/regions/yangon
+- Mandalay: https://tourism.gov.mm/en/regions/mandalay
+- Bagan: https://whc.unesco.org/en/list/1588/
+- Naypyidaw: https://tourism.gov.mm/en/regions/naypyitaw
+- Shan / Taunggyi: https://tourism.gov.mm/en/regions/shan
+- Kakku near Taunggyi: https://tourism.gov.mm/en/festivals/kakku-festival
+
+The five-city audit reports catalogue identity, rank order and feature coverage; it does not certify every destination's factual details or present access conditions.

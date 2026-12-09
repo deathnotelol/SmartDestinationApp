@@ -1,7 +1,8 @@
-"""Transparent landmark-priority reranking for the five-city presentation pilot.
+"""Explainable prominence prior for source-listed landmarks in five pilot destinations.
 
-Only rows explicitly marked pilot_demo_prior are used. These are editorial
-demo candidates, not independently verified facts or learned user preferences.
+The rank is a project editorial order based on official tourism/UNESCO destination
+coverage, not an official government ranking. Nearby attractions are kept in a
+separate catchment scope and should not be mistaken for city-centre attractions.
 """
 from __future__ import annotations
 
@@ -13,8 +14,6 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 CATALOGUE_PATH = ROOT / "data" / "geography" / "landmark_master_catalogue.csv"
 
-LEVEL_BONUS = {1: 0.08, 2: 0.05, 3: 0.025}
-
 
 @lru_cache(maxsize=1)
 def load_landmark_priority_map() -> dict[str, float]:
@@ -25,21 +24,21 @@ def load_landmark_priority_map() -> dict[str, float]:
     except Exception as exc:
         print(f"Landmark catalogue unavailable; ranking without landmark prior: {exc}")
         return {}
-    required = {"destination_id", "landmark_level", "ranking_eligibility"}
+    required = {"destination_id", "prominence_score", "ranking_eligibility"}
     if not required.issubset(frame.columns):
         return {}
     frame = frame[
-        (frame["ranking_eligibility"] == "pilot_demo_prior")
+        frame["ranking_eligibility"].eq("official_source_prior")
         & frame["destination_id"].str.strip().ne("")
     ]
-    result = {}
+    result: dict[str, float] = {}
     for _, row in frame.iterrows():
         try:
-            level = int(float(row["landmark_level"]))
+            score = float(row["prominence_score"])
         except (TypeError, ValueError):
             continue
-        if level in LEVEL_BONUS:
-            result[str(row["destination_id"]).strip()] = LEVEL_BONUS[level]
+        if 0.0 < score <= 1.0:
+            result[str(row["destination_id"]).strip()] = score
     return result
 
 
@@ -49,7 +48,7 @@ def apply_landmark_priority(
     famous_intent: bool = False,
     limit: int | None = None,
 ) -> pd.DataFrame:
-    """Apply a small explainable boost to pilot-curated landmark candidates."""
+    """Promote source-listed landmarks, with a stronger prior for famous-place queries."""
     if results is None or results.empty:
         return results
     id_column = (
@@ -63,7 +62,9 @@ def apply_landmark_priority(
     priority_map = load_landmark_priority_map()
     working = results.copy()
     ids = working[id_column].fillna("").astype(str).str.strip()
-    scale = 1.5 if famous_intent else 0.65
+    # Famous-place intent should surface nationally/city-recognized landmarks
+    # before ordinary catalogue entries; other queries retain a smaller nudge.
+    scale = 0.85 if famous_intent else 0.18
     working["landmark_priority_bonus"] = (
         ids.map(priority_map).fillna(0.0).astype(float) * scale
     )

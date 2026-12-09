@@ -42,6 +42,8 @@ NUMERIC_COLUMNS = [
     "longitude",
     "user_rating",
     "review_count",
+    "prominence_rank",
+    "prominence_score",
 ]
 
 # Low-cardinality / structured text fields suitable for one-hot encoding.
@@ -60,6 +62,8 @@ CATEGORICAL_COLUMNS = [
     "entrance_fee_status",
     "current_access_status",
     "safety_status",
+    "prominence_tier",
+    "prominence_scope",
 ]
 
 # Free-text fields are combined and processed with TF-IDF.

@@ -1,5 +1,0 @@
-# Optional multilingual semantic-search dependencies.
-# Install separately to keep the default Streamlit deployment lightweight:
-#   pip install -r requirements-semantic.txt
--r requirements.txt
-sentence-transformers>=3.0,<6
