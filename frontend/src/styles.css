@@ -18,3 +18,8 @@
 
 /* Detail modal must overlay the fixed assistant workspace */
 .assistant-workspace + .modal-backdrop{z-index:1300}
+
+/* Admin catalogue thumbnails */
+.admin-destination-row{display:flex;align-items:center;gap:12px;min-width:0}.admin-row-thumb{width:62px;height:52px;flex:0 0 62px;border-radius:8px;overflow:hidden;background:#edf3ed;color:#65816c;display:grid;place-items:center}.admin-row-thumb img{width:100%;height:100%;object-fit:cover}.admin-table>article>.admin-destination-row{flex:1}.admin-table>article>.admin-destination-row>div:last-child{min-width:0}.admin-table>article>.admin-destination-row b,.admin-table>article>.admin-destination-row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Assistant detail modal overlays the complete three-column workspace */
+.assistant-workspace{position:relative;z-index:1}.modal-backdrop{z-index:5000!important}.detail-modal{z-index:5001}.detail-itinerary-cta{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin:18px 0 22px;padding:13px 16px;border:0;border-radius:10px;background:#176b3a;color:#fff;font-weight:750;font-size:13px}.detail-itinerary-cta:hover{background:#10552d}
