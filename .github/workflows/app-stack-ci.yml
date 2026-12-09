@@ -8,6 +8,7 @@ on:
       - "data/geography/**"
       - "scripts/audit_geographic_mapping.py"
       - "scripts/audit_landmark_catalogue.py"
+      - "scripts/audit_city_search.py"
       - "scripts/smoke_test_api.py"
       - "docs/AI_ENGINEERING_LEVEL1_ARCHITECTURE.md"
       - ".github/workflows/app-stack-ci.yml"
@@ -33,7 +34,7 @@ jobs:
       - name: Install backend test dependencies
         run: python -m pip install fastapi uvicorn pandas numpy scikit-learn scipy joblib httpx
       - name: Compile backend and audit scripts
-        run: python -m py_compile backend/main.py scripts/audit_geographic_mapping.py scripts/audit_landmark_catalogue.py scripts/smoke_test_api.py
+        run: python -m py_compile backend/main.py scripts/audit_geographic_mapping.py scripts/audit_landmark_catalogue.py scripts/audit_city_search.py scripts/smoke_test_api.py
       - name: Validate geographic reference CSV files
         run: |
           python - <<'PY'
@@ -57,6 +58,8 @@ jobs:
           PY
       - name: Import destination dataset for API integration tests
         run: python src/import_dataset.py
+      - name: Run strict city search audit
+        run: python scripts/audit_city_search.py
       - name: Run API integration smoke test
         run: python scripts/smoke_test_api.py
       - name: Run geographic mapping audit
