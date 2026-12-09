@@ -43,6 +43,15 @@ chat = client.post("/api/chat", json={"question": "Tell me about Mandalay Hill"}
 assert chat.status_code == 200, chat.text
 assert chat.json().get("answer")
 
+famous_chat = client.post(
+    "/api/chat", json={"question": "မန္တလေးက နာမည်ကြီးတဲ့နေရာတွေ ပြပေးပါ"}
+)
+assert famous_chat.status_code == 200, famous_chat.text
+assert any(
+    name in famous_chat.json().get("answer", "")
+    for name in ("Mandalay Hill", "Mahamuni Buddha Temple", "Kuthodaw Pagoda")
+), famous_chat.json()
+
 itinerary = client.post(
     "/api/itinerary",
     json={"query": "Mandalay", "origin": "Mandalay", "days": 2},
@@ -50,4 +59,4 @@ itinerary = client.post(
 assert itinerary.status_code == 200, itinerary.text
 assert "days" in itinerary.json()
 
-print("API integration smoke test passed: health, model-info, recommendations, landmark reranking, chat and itinerary.")
+print("API integration smoke test passed: health, model-info, recommendations, landmark reranking, Burmese famous-place chat and itinerary.")
