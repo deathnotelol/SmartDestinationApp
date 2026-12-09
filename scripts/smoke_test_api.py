@@ -1,4 +1,4 @@
-"""Minimal API smoke test for CI; does not require trained model artifacts."""
+"""API integration smoke test using the real destination CSV and SQLite import."""
 import sys
 from pathlib import Path
 
@@ -13,10 +13,32 @@ client = TestClient(app)
 root = client.get("/")
 assert root.status_code == 200, root.text
 assert root.json().get("docs") == "/docs"
+
 health = client.get("/api/health")
 assert health.status_code == 200, health.text
-assert "destination_count" in health.json()
+assert health.json().get("destination_count", 0) >= 1000, health.json()
+
 model = client.get("/api/model-info")
 assert model.status_code == 200, model.text
 assert "query_relevance" in model.json()
-print("API smoke test passed: root, health and model-info endpoints respond.")
+
+recommendations = client.post(
+    "/api/recommendations",
+    json={"query": "Mandalay", "limit": 5},
+)
+assert recommendations.status_code == 200, recommendations.text
+assert recommendations.json().get("scope_policy") == "strict_city_match"
+assert isinstance(recommendations.json().get("results"), list)
+
+chat = client.post("/api/chat", json={"question": "Tell me about Mandalay Hill"})
+assert chat.status_code == 200, chat.text
+assert chat.json().get("answer")
+
+itinerary = client.post(
+    "/api/itinerary",
+    json={"query": "Mandalay", "origin": "Mandalay", "days": 2},
+)
+assert itinerary.status_code == 200, itinerary.text
+assert "days" in itinerary.json()
+
+print("API integration smoke test passed: health, model-info, recommendations, chat and itinerary.")
