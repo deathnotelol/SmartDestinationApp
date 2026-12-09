@@ -61,8 +61,14 @@ def main():
             "learn about local customs" not in detail.casefold()
             and "look for locally made crafts" not in detail.casefold()
         ),
-        "Bagan source activity tags are displayed": (
-            "Cultural experience;Local crafts;Photography" in detail
+        "Bagan destination-specific activities are displayed": (
+            "Ananda Temple" in detail
+            and "Myinkaba lacquerware workshop" in detail
+            and "designated viewing areas" in detail
+        ),
+        "Bagan recommendation shows the enriched activity tags": (
+            "Temple and pagoda visits" in bagan_recommendation
+            and "Myinkaba lacquerware workshops" in bagan_recommendation
         ),
         "structured attraction type is retained": (
             "Archaeological site attraction in Bagan" in detail
