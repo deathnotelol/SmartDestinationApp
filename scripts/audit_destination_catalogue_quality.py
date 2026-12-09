@@ -64,6 +64,10 @@ def main() -> None:
         r"rule-based|regional baseline|generated",
         case=False, regex=True, na=False,
     )
+    source_backed = enrichment_method.str.contains(
+        r"source-backed",
+        case=False, regex=True, na=False,
+    )
     approximate_coordinate = confidence.str.contains(
         r"approximate|proxy|not verified|not independently verified|baseline",
         case=False, regex=True, na=False,
@@ -102,6 +106,7 @@ def main() -> None:
         "outside_myanmar_coordinate_bounds": int(outside_myanmar.sum()),
         "approximate_or_unverified_coordinate_records": int(approximate_coordinate.sum()),
         "rule_based_or_generated_enrichment_records": int(rule_based.sum()),
+        "source_backed_descriptive_records": int(source_backed.sum()),
         "generic_experience_profile_records": int(generic_experience.sum()),
         "repeated_activity_template_records": int(repeated_activity.sum()),
         "repeated_activity_template_count": int(sum(n >= 10 for n in template_counts.values())),
