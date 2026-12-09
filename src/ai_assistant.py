@@ -284,6 +284,8 @@ def _clean_enriched_display(value: str, kind: str = "") -> str:
         boilerplate = [
             r"Visit the listed attraction and take time to observe its setting and notable features\.?",
             r"Explore the natural surroundings on foot where paths and local conditions allow\.?",
+            r"Learn about local customs and community life respectfully\.?",
+            r"Look for locally made crafts and learn about traditional techniques where available\.?",
             r"Allow time for landscape, architecture, or everyday local-life photography; follow site rules\.?",
         ]
         for pattern in boilerplate:
@@ -292,6 +294,17 @@ def _clean_enriched_display(value: str, kind: str = "") -> str:
     elif kind == "planning":
         text = re.sub(
             r"General seasonal guidance:\s*[^.]*?(?:\(months:\s*[^)]*\))?\.?",
+            "",
+            text,
+            flags=re.IGNORECASE,
+        )
+
+    elif kind == "experience":
+        # Remove generated catalogue boilerplate; use structured fields below.
+        text = re.sub(
+            r".+? is catalogued as an? .+? attraction in .+?\.\s*"
+            r"Its recorded setting is .+? and its travel category is .+\.\s*"
+            r"The catalogue associates it with .+?\.?$",
             "",
             text,
             flags=re.IGNORECASE,
@@ -317,7 +330,9 @@ def _format_destination(place: Dict, language: str = "en") -> str:
     season = _get_value(place, "best_season", "season")
     description = _get_value(place, "description", default="")
     rating = _get_value(place, "rating", "user_rating")
-    days = _get_value(place, "recommended_days", "recommended_duration")
+    # Prefer the source CSV's human-readable duration range; legacy numeric
+    # recommended_days may contain only a stale minimum.
+    days = _get_value(place, "recommended_duration", "recommended_days")
     experience = _get_value(place, "experience_profile", default="")
     activities = _get_value(place, "activity_details", "activity_tags", default="")
     visitor_fit = _get_value(place, "visitor_fit", default="")
@@ -329,6 +344,22 @@ def _format_destination(place: Dict, language: str = "en") -> str:
     # the same sentence twice.
     if description and experience.casefold().startswith(str(description).casefold()):
         experience = experience[len(str(description)):].lstrip(" .;:-")
+    experience = _clean_enriched_display(experience, "experience")
+    if not experience:
+        attraction = _get_value(place, "attraction_type", default="")
+        area = _get_value(place, "town_or_area", default="")
+        landscape = _get_value(place, "landscape_type", default="")
+        themes = _get_value(place, "travel_style_tags", "tags", default="")
+        profile_parts = []
+        if attraction and area:
+            profile_parts.append(f"{attraction} attraction in {area}")
+        elif attraction:
+            profile_parts.append(f"{attraction} attraction")
+        if landscape:
+            profile_parts.append(f"Setting: {landscape}")
+        if themes:
+            profile_parts.append("Travel themes: " + str(themes).replace(";", ", "))
+        experience = ". ".join(profile_parts)
 
     activities = _clean_enriched_display(activities, "activities")
     if not activities:
@@ -455,16 +486,36 @@ def _format_recommendations(
         region = value(row, "region") or "N/A"
         category = value(row, "category") or "N/A"
         budget = value(row, "budget") or "N/A"
-        experience = value(row, "experience_profile", "landscape_type")
+        experience = value(row, "experience_profile")
         description = value(row, "description")
         if description and experience.casefold().startswith(description.casefold()):
             experience = experience[len(description):].lstrip(" .;:-")
+        experience = _clean_enriched_display(experience, "experience")
+        if not experience:
+            attraction = value(row, "attraction_type")
+            area = value(row, "town_or_area")
+            landscape = value(row, "landscape_type")
+            themes = value(row, "travel_style_tags", "tags")
+            profile_parts = []
+            if attraction and area:
+                profile_parts.append(f"{attraction} attraction in {area}")
+            elif attraction:
+                profile_parts.append(f"{attraction} attraction")
+            if landscape:
+                profile_parts.append(f"Setting: {landscape}")
+            if themes:
+                profile_parts.append("Travel themes: " + themes.replace(";", ", "))
+            experience = ". ".join(profile_parts)
+
+        # Prefer concise source activity tags over generic generated prose.
         activities = _clean_enriched_display(
-            value(row, "activity_details", "activity_tags", "travel_style_tags"),
+            value(row, "activity_tags", "travel_style_tags", "activity_details"),
             "activities",
         )
         if not activities:
-            activities = value(row, "activity_tags", "travel_style_tags")
+            activities = _clean_enriched_display(
+                value(row, "activity_details"), "activities"
+            )
         visitors = _clean_enriched_display(
             value(row, "visitor_fit", "family_friendly_estimate"), "visitor"
         )
