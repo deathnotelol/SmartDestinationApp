@@ -1,12 +1,14 @@
 {
   "rows": 1007,
-  "features": 3203,
+  "features": 3215,
   "numeric_columns": [
     "recommended_duration_hours",
     "latitude",
     "longitude",
     "user_rating",
-    "review_count"
+    "review_count",
+    "prominence_rank",
+    "prominence_score"
   ],
   "categorical_columns": [
     "state_region",
@@ -22,7 +24,9 @@
     "mobility_accessibility",
     "entrance_fee_status",
     "current_access_status",
-    "safety_status"
+    "safety_status",
+    "prominence_tier",
+    "prominence_scope"
   ],
   "text_columns": [
     "destination_name",
