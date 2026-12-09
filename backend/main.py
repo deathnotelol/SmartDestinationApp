@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 from src.ai_assistant import _filter_recommendation_candidates, ask_about_destination
 from src.database import get_all_destinations
 from src.itinerary import ORIGIN_HUBS, generate_itinerary
+from src.language_mapping import normalize_query_to_english
 from src.recommender import rank_destinations
 
 app = FastAPI(
@@ -133,13 +134,15 @@ def recommendations(payload: RecommendationRequest) -> dict[str, Any]:
             "query": payload.query, "count": 0, "results": [],
             "scope_policy": "strict_city_match",
         }
+    ranking_query = normalize_query_to_english(payload.query)
+    ranking_query = normalize_query_to_english(query) if query else ""
     ranked = rank_destinations(
         df=scoped,
         category=payload.category,
         region=payload.region,
         budget=payload.budget,
         season=payload.season,
-        keyword=payload.query,
+        keyword=ranking_query,
         top_n=payload.limit,
         family_friendly=payload.family_friendly,
     )
@@ -183,7 +186,7 @@ def itinerary(payload: ItineraryRequest) -> dict[str, Any]:
         category=payload.category,
         region=payload.region,
         budget=payload.budget,
-        keyword=query,
+        keyword=ranking_query,
         top_n=150,
     )
     result = generate_itinerary(
