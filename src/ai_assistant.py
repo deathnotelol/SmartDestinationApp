@@ -1,5 +1,6 @@
 
 import re
+from functools import lru_cache
 from typing import Dict, List, Tuple, Optional
 
 import pandas as pd
@@ -28,6 +29,7 @@ def _get_value(place: Dict, *keys, default="N/A"):
 
     return default
 
+@lru_cache(maxsize=1)
 def _get_destination_dataframe() -> pd.DataFrame:
     """Database မှ destination data ရယူသည်။"""
     df = get_all_destinations()
@@ -197,9 +199,10 @@ def _filter_recommendation_candidates(
     question: str,
 ) -> pd.DataFrame:
     """
-    Apply location scope and popularity intent before model ranking.
-    Explicit city wording narrows to that town; otherwise a region query
-    keeps all destinations inside the detected region.
+    Apply a strict city/area scope before ranking. A region is not a city:
+    Mandalay city must not return Bagan, Pyin Oo Lwin, or other Mandalay
+    Region destinations. Keep regional queries broad only when no city is
+    explicitly named.
     """
     if df is None or df.empty:
         return df
@@ -207,12 +210,11 @@ def _filter_recommendation_candidates(
     q = _clean_text(question)
     candidates = df.copy()
 
-    # Regional expansion added repeated template names (for example,
-    # "<town> Shwezigon Pagoda" and "<town> Heritage Monastery"). Keep these
-    # in the catalogue for audit, but do not recommend them as verified places.
-    # An exact full-name lookup remains possible through the destination detail path.
-    if "destination_name" in candidates.columns:
-        names = candidates["destination_name"].fillna("").astype(str).str.strip()
+    # Generated regional templates are retained for audit but excluded from
+    # public recommendations unless the exact template name was requested.
+    name_column = "destination_name" if "destination_name" in candidates.columns else "name"
+    if name_column in candidates.columns:
+        names = candidates[name_column].fillna("").astype(str).str.strip()
         template_name = names.str.match(
             r"^.+ (?:Shwezigon Pagoda|Myoma Central Market|Heritage Monastery|Hilltop Viewpoint)$",
             case=False,
@@ -223,33 +225,45 @@ def _filter_recommendation_candidates(
         )
         candidates = candidates.loc[~template_name | explicitly_named].copy()
 
-    # Distinguish a whole region from a named city/town inside it.
-    # Bagan records may be labelled Bagan, Bagan (Nyaung-U), or Nyaung-U.
+    # City/area aliases map to the actual town_or_area values in the dataset.
+    # These checks use the original Myanmar text as well as translated English.
     area_aliases = [
-        ("mandalay city", r"^mandalay$"),
-        ("မန္တလေးမြို့ပေါ်", r"^mandalay$"),
-        ("မန္တလေးမြို့", r"^mandalay$"),
-        ("bagan", r"bagan|nyaung-u"),
-        ("ပုဂံ", r"bagan|nyaung-u"),
-        ("amarapura", r"amarapura"),
-        ("အမရပူရ", r"amarapura"),
-        ("inwa", r"inwa"),
-        ("အင်းဝ", r"inwa"),
-        ("pyin oo lwin", r"pyin oo lwin"),
-        ("ပြင်ဦးလွင်", r"pyin oo lwin"),
-        ("mogok", r"mogok"),
-        ("မိုးကုတ်", r"mogok"),
+        (("မန္တလေးမြို့ပေါ်", "မန္တလေးမြို့", "mandalay city", "in mandalay city"), r"^mandalay$"),
+        (("နေပြည်တော်မြို့", "နေပြည်တော်", "naypyidaw city", "nay pyi taw city", "naypyidaw"), r"^naypyidaw$"),
+        (("တောင်ကြီးမြို့", "တောင်ကြီး", "taunggyi city", "taunggyi"), r"^taunggyi(?: area)?$"),
+        (("ရန်ကုန်မြို့", "ရန်ကုန်မြို့ပေါ်", "yangon city", "in yangon"), r"^yangon$"),
+        (("ပုဂံမြို့", "ပုဂံ", "bagan", "nyaung-u"), r"^(?:bagan(?: \(nyaung-u\))?|nyaung-u)$"),
+        (("ပြင်ဦးလွင်", "pyin oo lwin"), r"^pyin oo lwin$"),
+        (("အမရပူရ", "amarapura"), r"^amarapura$"),
+        (("အင်းဝ", "inwa", "ava"), r"^(?:inwa|ava)$"),
+        (("မိုးကုတ်", "mogok"), r"^mogok$"),
+        (("မော်လမြိုင်", "mawlamyine"), r"^mawlamyine(?: area)?$"),
+        (("ဟpa-an", "ဘားအံ", "hpa-an"), r"^hpa-an(?: area)?$"),
     ]
-    if "town_or_area" in candidates.columns:
-        areas = candidates["town_or_area"].fillna("").astype(str).str.strip().str.casefold()
-        for alias, pattern in sorted(area_aliases, key=lambda item: len(item[0]), reverse=True):
-            if alias in q:
-                area_rows = candidates.loc[
-                    areas.str.contains(pattern, case=False, regex=True, na=False)
-                ].copy()
-                if not area_rows.empty:
-                    candidates = area_rows
-                    break
+
+    area_column = "town_or_area" if "town_or_area" in candidates.columns else None
+    destination_names = (
+        candidates[name_column].fillna("").astype(str).str.strip()
+        if name_column in candidates.columns
+        else pd.Series("", index=candidates.index)
+    )
+    areas = (
+        candidates[area_column].fillna("").astype(str).str.strip().str.casefold()
+        if area_column
+        else pd.Series("", index=candidates.index)
+    )
+
+    for aliases, pattern in sorted(area_aliases, key=lambda item: max(map(len, item[0])), reverse=True):
+        if any(alias.casefold() in q for alias in aliases):
+            area_mask = areas.str.fullmatch(pattern, case=False, na=False)
+            if not area_mask.any():
+                # Compatibility fallback for older SQLite databases that do
+                # not yet contain town_or_area values.
+                area_mask = destination_names.str.contains(
+                    pattern, case=False, regex=True, na=False
+                )
+            candidates = candidates.loc[area_mask].copy()
+            break
 
     popular_intent = _contains_any(q, [
         "famous", "popular", "well-known", "well known", "top attractions",
@@ -259,8 +273,6 @@ def _filter_recommendation_candidates(
         high_popularity = candidates[
             candidates["popularity_level"].fillna("").astype(str).str.casefold().eq("high")
         ].copy()
-        # Prefer verified catalogue popularity labels when there are enough
-        # candidates to return a useful list; otherwise keep the wider pool.
         if len(high_popularity) >= 5:
             candidates = high_popularity
 
