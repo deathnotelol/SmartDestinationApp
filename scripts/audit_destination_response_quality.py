@@ -16,6 +16,7 @@ if str(ROOT_DIR) not in sys.path:
 
 from src.database import get_all_destinations
 from src.recommender import rank_destinations
+from src.language_mapping import normalize_query_to_english
 from src.ai_assistant import (
     _clean_enriched_display, _format_destination, _format_recommendations,
     _detect_region, _filter_recommendation_candidates, _diversify_by_area,
@@ -35,6 +36,9 @@ def main():
     mandalay_region = _detect_region(
         destinations, "မန္တလေးက နာမည်ကြီးတဲ့နေရာတွေ ပြပေးပါ"
     )
+    normalized_mandalay_query = normalize_query_to_english(
+        "မန္တလေးက နာမည်ကြီးတဲ့နေရာတွေ ပြပေးပါ"
+    ).casefold()
     mandalay_rows = destinations[
         destinations["region"].fillna("").astype(str).str.casefold().eq("mandalay region")
     ]
@@ -99,6 +103,11 @@ def main():
     checks = {
         "Myanmar Mandalay wording resolves to Mandalay Region": (
             mandalay_region == "Mandalay Region"
+        ),
+        "Myanmar famous-place wording normalizes for semantic ranking": (
+            "mandalay region" in normalized_mandalay_query
+            and "popular" in normalized_mandalay_query
+            and "places" in normalized_mandalay_query
         ),
         "famous Mandalay recommendations prefer High popularity records": (
             len(mandalay_popular) >= 5
