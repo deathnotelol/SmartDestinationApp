@@ -590,6 +590,8 @@ DEFAULT_TERM_TRANSLATIONS = [
     ("region", "Shan State", "ရှမ်းပြည်နယ်"),
     ("region", "Kachin State", "ကချင်ပြည်နယ်"),
     ("region", "Mandalay Region", "မန္တလေးတိုင်းဒေသကြီး"),
+    ("region", "Mandalay Region", "မန္တလေးတိုင်း"),
+    ("region", "Mandalay Region", "မန္တလေး"),
     ("region", "Yangon Region", "ရန်ကုန်တိုင်းဒေသကြီး"),
     ("region", "Bago Region", "ပဲခူးတိုင်းဒေသကြီး"),
     ("region", "Sagaing Region", "စစ်ကိုင်းတိုင်းဒေသကြီး"),
