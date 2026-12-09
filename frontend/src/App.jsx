@@ -8,6 +8,7 @@ import ItineraryPage from "./pages/ItineraryPage";
 import {request,photo} from "./lib/api";
 import "./styles.css";
 export default function App(){
+ const [userId,setUserId]=useState(()=>localStorage.getItem("smartdestination_demo_user")||"demo_user_001"),[personalization,setPersonalization]=useState(null);
  const [health,setHealth]=useState(null),[places,setPlaces]=useState([]),[query,setQuery]=useState(""),[results,setResults]=useState([]),[loading,setLoading]=useState(false),[error,setError]=useState(""),[detail,setDetail]=useState(null),[assistant,setAssistant]=useState(false),[category,setCategory]=useState("All"),[page,setPage]=useState(1);const pageSize=30;
   const isAdmin=window.location.pathname==="/admin" || window.location.pathname==="/admin/";const isItinerary=window.location.pathname==="/itinerary"||window.location.pathname==="/itinerary/";
  useEffect(()=>{request("/api/health").then(setHealth).catch(e=>setError(e.message));request("/api/destinations?limit=2000").then(d=>setPlaces(d.results||[])).catch(e=>setError(e.message));},[]);
