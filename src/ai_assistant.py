@@ -749,6 +749,7 @@ def _format_recommendations(
             lines.extend([
                 f"**{index}. {name}**",
                 f"- **တိုင်းဒေသကြီး / ပြည်နယ်:** {region}",
+                f"- **မြို့ / ဒေသ:** {value(row, 'town_or_area') or 'အချက်အလက်မရှိသေးပါ'}",
                 f"- **အမျိုးအစား:** {category}",
                 f"- **ခရီးစရိတ်အဆင့်:** {budget}",
             ])
@@ -763,6 +764,7 @@ def _format_recommendations(
             lines.extend([
                 f"**{index}. {name}**",
                 f"- **Region:** {region}",
+                f"- **Town / Area:** {value(row, 'town_or_area') or 'Not available'}",
                 f"- **Category:** {category}",
                 f"- **Budget:** {budget}",
             ])
