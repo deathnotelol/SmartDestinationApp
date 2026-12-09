@@ -25,3 +25,60 @@
 .assistant-workspace{position:relative;z-index:1}.modal-backdrop{z-index:5000!important}.detail-modal{z-index:5001}.detail-itinerary-cta{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin:18px 0 22px;padding:13px 16px;border:0;border-radius:10px;background:#176b3a;color:#fff;font-weight:750;font-size:13px}.detail-itinerary-cta:hover{background:#10552d}
 
 .assistant-card-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:9px}.assistant-card-actions>button{margin:0!important}.assistant-card-actions .assistant-plan-place{display:inline-flex;align-items:center;gap:6px;border:1px solid #dce8dd;border-radius:20px;background:#f4f8f4;color:#28633b;padding:7px 11px;font-size:11px;font-weight:750}.assistant-card-actions .assistant-plan-place:hover{background:#e8f3e9}
+
+
+/* Final UI typography pass: improve readability consistently without changing layout geometry */
+:root{font-size:17px}
+body{font-size:16px}
+.site-header nav a,.site-header nav button{font-size:14px}
+.header-search input{font-size:15px}
+.header-search button,.primary-button{font-size:14px}
+.welcome-strip p{font-size:16px}
+.eyebrow,.section-title small{font-size:11px}
+.section-title h2{font-size:26px}
+.section-title p{font-size:15px}
+.text-button{font-size:13px}
+.filter-row button{font-size:12px}
+.filter-row span{font-size:12px}
+.card-area{font-size:12px}
+.card-body h3{font-size:18px}
+.card-body p{font-size:13px}
+.card-facts span{font-size:12px}
+.card-link{font-size:13px}
+.count-pill{font-size:11px}
+.ai-banner small{font-size:11px}
+.ai-banner h2{font-size:29px}
+.ai-banner p{font-size:14px}
+.admin-page,.admin-page button,.admin-page input,.admin-page select,.admin-page textarea{font-size:14px}
+.admin-page small,.admin-page .muted{font-size:12px}
+.assistant-workspace{font-size:15px}
+.assistant-workspace button,.assistant-workspace input,.assistant-workspace textarea{font-size:14px}
+.assistant-card-actions>button{font-size:13px}
+.detail-modal{font-size:15px}
+.detail-modal p{font-size:14px;line-height:1.7}
+.detail-itinerary-cta{font-size:14px}
+.itinerary-form h2{font-size:19px}
+.itinerary-form label{font-size:13px}
+.itinerary-form input,.itinerary-form select{font-size:14px}
+.itinerary-note{font-size:12px}
+.itinerary-empty p{font-size:14px}
+.itinerary-summary small{font-size:11px}
+.itinerary-summary h2{font-size:31px}
+.itinerary-summary p{font-size:13px}
+.itinerary-summary>span{font-size:12px}
+.cost-breakdown small{font-size:12px}
+.cost-breakdown b{font-size:13px}
+.itinerary-day>header>b{font-size:16px}
+.itinerary-day>header>span{font-size:12px}
+.itinerary-day-cards h3{font-size:15px}
+.itinerary-day-cards p{font-size:12px}
+.itinerary-day-cards small,.itinerary-day-cards article>section>span{font-size:11px}
+.day-cost{font-size:12px}
+@media(max-width:600px){
+ .site-header nav{gap:12px}
+ .site-header nav a,.site-header nav button{font-size:12px}
+ .welcome-strip h1{font-size:clamp(34px,9vw,48px)}
+ .section-title h2{font-size:22px}
+ .card-body h3{font-size:17px}
+ .assistant-workspace{font-size:14px}
+}
