@@ -402,6 +402,21 @@ def admin_delete_user(user_id: int, user: dict = Depends(_require_admin)) -> dic
     return {"success": True}
 
 
+
+@app.post("/api/admin/change-password")
+def admin_change_password(payload: dict[str, Any], user: dict = Depends(_require_admin)) -> dict[str, bool]:
+    current = str(payload.get("current_password", ""))
+    new = str(payload.get("new_password", ""))
+    if len(new) < 8:
+        raise HTTPException(status_code=422, detail="New password must be at least 8 characters.")
+    with _admin_conn() as conn:
+        row = conn.execute("SELECT password_hash FROM admin_users WHERE id=?", (user["id"],)).fetchone()
+        if not row or not _password_matches(current, row["password_hash"]):
+            raise HTTPException(status_code=401, detail="Current password is incorrect.")
+        conn.execute("UPDATE admin_users SET password_hash=? WHERE id=?", (_password_hash(new), user["id"]))
+        conn.commit()
+    return {"success": True}
+
 @app.post("/api/admin/images")
 async def admin_upload_images(files: list[UploadFile] = File(...), user: dict = Depends(_require_admin)) -> dict[str, Any]:
     repo = os.getenv("GITHUB_REPOSITORY", "").strip()
@@ -486,7 +501,7 @@ def admin_update_destination(
 @app.delete("/api/admin/destinations/{destination_id}")
 def admin_delete_destination(
     destination_id: int,
-    _: None = __import__("fastapi").Depends(_require_admin),
+    _: dict = Depends(_require_admin),
 ) -> dict[str, Any]:
     if not delete_destination(destination_id):
         raise HTTPException(status_code=404, detail="Destination not found.")
