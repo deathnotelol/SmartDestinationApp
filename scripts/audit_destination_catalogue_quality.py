@@ -77,8 +77,7 @@ def main() -> None:
     invalid_coordinates = lat.isna() | lon.isna()
     outside_myanmar = (
         lat.notna() & lon.notna()
-        & ~lat.between(9.0, 29.0)
-        | lon.notna() & ~lon.between(92.0, 102.0)
+        & (~lat.between(9.0, 29.0) | ~lon.between(92.0, 102.0))
     )
 
     required_text = [
