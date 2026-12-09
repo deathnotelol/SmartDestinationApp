@@ -152,10 +152,12 @@ def interaction_analytics(catalogue: pd.DataFrame | None = None) -> dict[str, An
             names = dict(zip(catalogue[id_col].astype(str), catalogue[name_col].fillna("").astype(str)))
     top = live_events.groupby(["destination_id", "event_type"]).size().unstack(fill_value=0)
     top_rows = []
-    for destination_id, row in top.sum(axis=1).sort_values(ascending=False).head(10).items():
+    destination_totals = top.sum(axis=1).sort_values(ascending=False).head(10)
+    for destination_id, total in destination_totals.items():
+        row = top.loc[destination_id]
         counts = {kind: int(row.get(kind, 0)) for kind in ("like", "save", "visited", "rating", "click", "search")}
         top_rows.append({"destination_id": str(destination_id), "name": names.get(str(destination_id), str(destination_id)),
-                         "total": int(row.sum()), **counts})
+                         "total": int(total), **counts})
     user_rows = []
     if not live_events.empty:
         grouped = live_events.groupby("user_id")
