@@ -101,6 +101,24 @@ def health() -> dict[str, Any]:
     }
 
 
+@app.get("/api/model-info")
+def model_info() -> dict[str, Any]:
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    embedding_path = os.path.join(root, "data", "processed", "destination_embeddings.npy")
+    autoencoder_path = os.path.join(root, "models", "destination_autoencoder.pth")
+    semantic_enabled = os.getenv("SMARTDESTINATION_SEMANTIC_SEARCH", "0").strip().lower() in {"1", "true", "yes", "on"}
+    return {
+        "query_relevance": "TF-IDF vectorization + cosine similarity",
+        "neural_representation_learning": "PyTorch autoencoder (128-dimensional latent embeddings)",
+        "autoencoder_artifacts_available": os.path.exists(autoencoder_path),
+        "destination_embeddings_available": os.path.exists(embedding_path),
+        "multilingual_semantic_search_enabled": semantic_enabled,
+        "semantic_model": os.getenv("SMARTDESTINATION_SEMANTIC_MODEL", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"),
+        "ranking_score_note": "Relative ranking signal; not a probability or preference prediction.",
+        "geographic_policy": "Strict City Match; nearby areas only when explicitly requested.",
+    }
+
+
 @app.get("/api/destinations")
 def destinations(
     q: str = Query(default="", max_length=200),
