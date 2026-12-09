@@ -223,13 +223,33 @@ def _filter_recommendation_candidates(
         )
         candidates = candidates.loc[~template_name | explicitly_named].copy()
 
-    # "Mandalay city" is narrower than "Mandalay Region".
-    city_aliases = ("mandalay city", "မန္တလေးမြို့ပေါ်", "မန္တလေးမြို့")
-    if _contains_any(q, list(city_aliases)) and "town_or_area" in candidates.columns:
+    # Distinguish a whole region from a named city/town inside it.
+    # Bagan records may be labelled Bagan, Bagan (Nyaung-U), or Nyaung-U.
+    area_aliases = [
+        ("mandalay city", r"^mandalay$"),
+        ("မန္တလေးမြို့ပေါ်", r"^mandalay$"),
+        ("မန္တလေးမြို့", r"^mandalay$"),
+        ("bagan", r"bagan|nyaung-u"),
+        ("ပုဂံ", r"bagan|nyaung-u"),
+        ("amarapura", r"amarapura"),
+        ("အမရပူရ", r"amarapura"),
+        ("inwa", r"inwa"),
+        ("အင်းဝ", r"inwa"),
+        ("pyin oo lwin", r"pyin oo lwin"),
+        ("ပြင်ဦးလွင်", r"pyin oo lwin"),
+        ("mogok", r"mogok"),
+        ("မိုးကုတ်", r"mogok"),
+    ]
+    if "town_or_area" in candidates.columns:
         areas = candidates["town_or_area"].fillna("").astype(str).str.strip().str.casefold()
-        city_rows = candidates.loc[areas.eq("mandalay")].copy()
-        if not city_rows.empty:
-            candidates = city_rows
+        for alias, pattern in sorted(area_aliases, key=lambda item: len(item[0]), reverse=True):
+            if alias in q:
+                area_rows = candidates.loc[
+                    areas.str.contains(pattern, case=False, regex=True, na=False)
+                ].copy()
+                if not area_rows.empty:
+                    candidates = area_rows
+                    break
 
     popular_intent = _contains_any(q, [
         "famous", "popular", "well-known", "well known", "top attractions",
