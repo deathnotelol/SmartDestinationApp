@@ -156,6 +156,20 @@ def destinations(
                 q.strip(), case=False, regex=False
             )
         data = data.loc[mask]
+    # Rank the complete homepage catalogue with the same hybrid recommender used by search.
+    # This is a general-interest ranking, not a user-personalised prediction.
+    try:
+        ranked = rank_destinations(
+            df=data,
+            keyword="popular famous highly rated tourist destinations in Myanmar",
+            top_n=limit,
+        )
+        if ranked is not None and not ranked.empty:
+            return {"count": int(len(ranked)), "results": _records(ranked)}
+    except Exception:
+        # Keep discovery available if optional model artifacts are unavailable.
+        pass
+
     popularity_order = {"very high": 0, "very popular": 0, "high": 1, "popular": 1, "medium": 2, "moderate": 2, "low": 3}
     if "popularity_level" in data.columns:
         data["_popularity_rank"] = data["popularity_level"].fillna("").astype(str).str.strip().str.lower().map(popularity_order).fillna(4)
