@@ -1,0 +1,68 @@
+# Smart Destination & Itinerary Recommender
+
+AI Engineering Level 1 project for Myanmar travel discovery and itinerary planning.
+
+## What the system does
+- Search Myanmar destinations in English and Myanmar.
+- Recommend destinations using a hybrid AI/ML pipeline.
+- Enforce strict city/area matching when a city is named.
+- Generate budget-aware illustrative itineraries.
+- Expose the Python engine through FastAPI and a React (Vite) frontend.
+
+## AI/ML methods
+- TF-IDF text vectorization and cosine similarity for query relevance.
+- PyTorch autoencoder for unsupervised destination representation learning (128-dimensional embeddings).
+- Optional multilingual SentenceTransformer semantic matching.
+- Hybrid metadata and intent-aware reranking with diversity controls.
+
+The ranking score is not a probability. The autoencoder is unsupervised and is not trained on user-preference labels.
+
+## Quick start
+
+### Backend
+From the repository root:
+
+```bash
+python -m pip install -r backend/requirements.txt
+python src/import_dataset.py
+uvicorn backend.main:app --reload --port 8000
+```
+
+API docs: http://localhost:8000/docs
+
+### React frontend
+In another terminal:
+
+```bash
+cd frontend
+npm install
+cp .env.example .env
+npm run dev
+```
+
+Open http://localhost:5173.
+
+### Train / rebuild the ML model
+```bash
+python src/preprocessing.py
+python ai_model/train.py
+python ai_model/predict.py
+python ai_model/evaluate.py --top_k 5
+```
+
+PyTorch is installed separately by the model-rebuild GitHub Actions workflow. Install it locally before running training.
+
+## Geographic pilot
+Reference CSVs for Yangon, Mandalay, Bagan, Naypyidaw and Taunggyi are in data/geography/. Internal geographic IDs are project identifiers, not official PCodes. Official PCode values remain blank until checked against the MIMU PCode Release 9.7 workbook.
+
+Run the non-destructive mapping audit:
+
+```bash
+python scripts/audit_geographic_mapping.py
+```
+
+## Important limitations
+- Some coordinates are township/locality-centre proxies, not exact attraction entrances.
+- Cost, travel time and route distance are illustrative estimates, not live quotations or navigation.
+- Current preference/visited fields are not model training labels.
+- Nearby places are not added automatically to a named-city search.
