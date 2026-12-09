@@ -10,6 +10,7 @@ on:
       - "src/database.py"
       - "src/recommender.py"
       - "src/ai_assistant.py"
+      - "scripts/audit_destination_response_quality.py"
       - "ai_model/train.py"
       - "ai_model/predict.py"
       - "ai_model/evaluate.py"
@@ -100,6 +101,9 @@ jobs:
           finally:
               conn.close()
           PY
+
+      - name: Audit destination response quality
+        run: python scripts/audit_destination_response_quality.py
 
       - name: Build model features
         run: python src/preprocessing.py
