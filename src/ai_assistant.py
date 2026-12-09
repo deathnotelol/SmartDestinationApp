@@ -119,31 +119,116 @@ def _detect_region(df: pd.DataFrame, question: str) -> str:
         if region.lower() in q:
             return region
 
-    # Common English shorthand
+    # English and Myanmar location aliases. A short Myanmar place reference
+    # such as "မန္တလေးက" must still activate a hard region filter.
     aliases = {
-        "shan": "Shan State",
-        "kachin": "Kachin State",
-        "mandalay": "Mandalay Region",
-        "yangon": "Yangon Region",
-        "bagan": "Mandalay Region",
-        "naypyidaw": "Naypyidaw Union Territory",
         "nay pyi taw": "Naypyidaw Union Territory",
+        "naypyidaw": "Naypyidaw Union Territory",
+        "မန္တလေးတိုင်းဒေသကြီး": "Mandalay Region",
+        "မန္တလေးတိုင်း": "Mandalay Region",
+        "မန္တလေး": "Mandalay Region",
+        "mandalay": "Mandalay Region",
+        "ပုဂံ": "Mandalay Region",
+        "bagan": "Mandalay Region",
+        "ရန်ကုန်တိုင်းဒေသကြီး": "Yangon Region",
+        "ရန်ကုန်တိုင်း": "Yangon Region",
+        "ရန်ကုန်": "Yangon Region",
+        "yangon": "Yangon Region",
+        "ပဲခူးတိုင်းဒေသကြီး": "Bago Region",
+        "ပဲခူးတိုင်း": "Bago Region",
+        "ပဲခူး": "Bago Region",
+        "bago": "Bago Region",
+        "စစ်ကိုင်းတိုင်းဒေသကြီး": "Sagaing Region",
+        "စစ်ကိုင်းတိုင်း": "Sagaing Region",
+        "စစ်ကိုင်း": "Sagaing Region",
+        "sagaing": "Sagaing Region",
+        "မကွေးတိုင်းဒေသကြီး": "Magway Region",
+        "မကွေးတိုင်း": "Magway Region",
+        "မကွေး": "Magway Region",
+        "magway": "Magway Region",
+        "ဧရာဝတီတိုင်းဒေသကြီး": "Ayeyarwady Region",
+        "ဧရာဝတီတိုင်း": "Ayeyarwady Region",
+        "ဧရာဝတီ": "Ayeyarwady Region",
+        "ayeyarwady": "Ayeyarwady Region",
+        "တနင်္သာရီတိုင်းဒေသကြီး": "Tanintharyi Region",
+        "တနင်္သာရီတိုင်း": "Tanintharyi Region",
+        "တနင်္သာရီ": "Tanintharyi Region",
+        "tanintharyi": "Tanintharyi Region",
+        "ရှမ်းပြည်နယ်": "Shan State",
+        "ရှမ်း": "Shan State",
+        "shan": "Shan State",
+        "ကချင်ပြည်နယ်": "Kachin State",
+        "ကချင်": "Kachin State",
+        "kachin": "Kachin State",
+        "မွန်ပြည်နယ်": "Mon State",
+        "မွန်": "Mon State",
+        "mon": "Mon State",
+        "ရခိုင်ပြည်နယ်": "Rakhine State",
+        "ရခိုင်": "Rakhine State",
+        "rakhine": "Rakhine State",
+        "ကရင်ပြည်နယ်": "Kayin State",
+        "ကရင်": "Kayin State",
+        "kayin": "Kayin State",
+        "ကယားပြည်နယ်": "Kayah State",
+        "ကယား": "Kayah State",
+        "ကယားပြည်": "Kayah State",
+        "ကယား": "Kayah State",
+        "kay ah": "Kayah State",
+        "ချင်းပြည်နယ်": "Chin State",
+        "ချင်း": "Chin State",
+        "chin": "Chin State",
     }
 
-    for alias, region in aliases.items():
+    # Longer aliases first prevents a short name from shadowing a full region.
+    for alias, region in sorted(aliases.items(), key=lambda item: len(item[0]), reverse=True):
         if alias in q:
             match = next(
-                (
-                    r for r in regions
-                    if r.lower() == region.lower()
-                ),
+                (r for r in regions if r.casefold() == region.casefold()),
                 None,
             )
-
             if match:
                 return match
 
     return "All"
+
+
+def _filter_recommendation_candidates(
+    df: pd.DataFrame,
+    question: str,
+) -> pd.DataFrame:
+    """
+    Apply location scope and popularity intent before model ranking.
+    Explicit city wording narrows to that town; otherwise a region query
+    keeps all destinations inside the detected region.
+    """
+    if df is None or df.empty:
+        return df
+
+    q = _clean_text(question)
+    candidates = df.copy()
+
+    # "Mandalay city" is narrower than "Mandalay Region".
+    city_aliases = ("mandalay city", "မန္တလေးမြို့ပေါ်", "မန္တလေးမြို့")
+    if _contains_any(q, list(city_aliases)) and "town_or_area" in candidates.columns:
+        areas = candidates["town_or_area"].fillna("").astype(str).str.strip().str.casefold()
+        city_rows = candidates.loc[areas.eq("mandalay")].copy()
+        if not city_rows.empty:
+            candidates = city_rows
+
+    popular_intent = _contains_any(q, [
+        "famous", "popular", "well-known", "well known", "top attractions",
+        "နာမည်ကြီး", "လူသိများ", "ထင်ရှား", "အထင်ကရ",
+    ])
+    if popular_intent and "popularity_level" in candidates.columns:
+        high_popularity = candidates[
+            candidates["popularity_level"].fillna("").astype(str).str.casefold().eq("high")
+        ].copy()
+        # Prefer verified catalogue popularity labels when there are enough
+        # candidates to return a useful list; otherwise keep the wider pool.
+        if len(high_popularity) >= 5:
+            candidates = high_popularity
+
+    return candidates
 
 def _detect_category(df: pd.DataFrame, question: str) -> str:
     """Category ကို English / Myanmar keyword ဖြင့် ခွဲခြားသည်။"""
@@ -676,6 +761,7 @@ def ask_about_destination(
         "family", "family-friendly", "family friendly", "children", "kids",
         "with children", "မိသားစု", "ကလေး", "ကလေးများ",
     ])
+    recommendation_df = _filter_recommendation_candidates(df, filter_query)
 
     mentioned_place = _find_destination(df, normalized_q)
 
@@ -716,7 +802,7 @@ def ask_about_destination(
                 destination_name = "the selected destination"
 
             results = rank_destinations(
-                df=df,
+                df=recommendation_df,
                 keyword=destination_name,
                 region=region if region.casefold() in q else "All",
                 category=category,
@@ -747,7 +833,7 @@ def ask_about_destination(
         # style, region, category, season or budget, rank the whole catalogue
         # from that query instead of forcing a clarification question.
         results = rank_destinations(
-            df=df,
+                df=recommendation_df,
             category=category,
             region=region,
             budget=budget,
@@ -807,7 +893,7 @@ def ask_about_destination(
         or list_intent
     ):
         results = rank_destinations(
-            df=df,
+                df=recommendation_df,
             category=category,
             region=region,
             budget=budget,
@@ -854,7 +940,7 @@ def ask_about_destination(
     # 5. General travel-query fallback: use the complete query as a TF-IDF
     # signal so open-ended travel requests still receive model-ranked results.
     results = rank_destinations(
-        df=df,
+                df=recommendation_df,
         category=category,
         region=region,
         budget=budget,
