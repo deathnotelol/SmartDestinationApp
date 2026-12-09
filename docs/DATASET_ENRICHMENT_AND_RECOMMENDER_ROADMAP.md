@@ -116,3 +116,24 @@ The next dataset additions should be separate, versioned tables/files rather tha
 3. Merge only supported fields from the research layer into the main catalogue, retaining source metadata.
 4. Retrain the content representation and compare retrieval results before introducing supervised ranker.
 5. Create human-reviewed relevance labels; only then train and report supervised ranking metrics.
+
+
+## Third research batch (2026-12-10)
+
+Seven more existing catalogue records have been added to the source-backed research overlay:
+
+- **MM006 — Inya Lake:** Ministry-supported description as one of Yangon’s major urban green spaces.
+- **MM007 — National Museum of Myanmar:** limited Ministry-supported identification as a Yangon visitor attraction; collection and exhibition details remain unverified in this row.
+- **MM008 — Bogyoke Aung San Market:** Ministry-supported market description, including more than 2,000 shops and broad merchandise categories.
+- **MM019 — Bagan Archaeological Zone:** UNESCO property-level context: sacred landscape, eight components and 3,595 recorded monuments; this does not establish site-specific facts for every temple.
+- **MM142 — Kyauktawgyi Pagoda (Mandalay):** Ministry-supported 1865 construction date and large Sagyin-marble Buddha image.
+- **MM152 — Shwe Kyin Monastery:** Ministry-supported descriptive context for the teak monastery and its religious wall imagery.
+- **MM317 — Zegyo Market:** Ministry-supported description as Mandalay’s central market and its broad merchandise range.
+
+Sources:
+- Ministry of Hotels and Tourism, Yangon Region: https://tourism.gov.mm/en/regions/yangon
+- Ministry of Hotels and Tourism, Mandalay Region: https://tourism.gov.mm/en/regions/mandalay
+- UNESCO World Heritage Centre, Bagan: https://whc.unesco.org/en/list/1588/
+- UNESCO World Heritage Committee decision 43 COM 8B.20: https://whc.unesco.org/en/decisions/7380
+
+The pilot overlay now contains 26 records: 25 source-backed descriptive records and one pending review record (MM1006). The audit confirms structure, ID linkage and provenance only; it does not independently prove factual truth. Existing coordinates remain unverified, and current operating details remain outside this batch.
