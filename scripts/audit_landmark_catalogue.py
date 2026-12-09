@@ -1,7 +1,7 @@
-"""Link landmark pilot candidates to catalogue IDs using exact normalized names.
+"""Validate pilot landmark links against the destination catalogue.
 
-This is a review audit only: it never promotes a candidate to verified and
-never edits the source destination or landmark CSV files.
+Name aliases are explicit in destination_match_name. Matching does not verify
+prominence and never makes a candidate eligible for ranking by itself.
 """
 from __future__ import annotations
 
@@ -27,7 +27,10 @@ def main() -> int:
     destinations = pd.read_csv(DESTINATIONS, dtype=str).fillna("")
     landmarks = pd.read_csv(LANDMARKS, dtype=str).fillna("")
     required_dest = {"destination_id", "destination_name"}
-    required_landmark = {"landmark_id", "destination_name", "geo_id", "verification_status"}
+    required_landmark = {
+        "landmark_id", "destination_id", "destination_name",
+        "destination_match_name", "geo_id", "verification_status",
+    }
     if not required_dest.issubset(destinations.columns):
         raise SystemExit("Destination CSV is missing destination_id or destination_name")
     if not required_landmark.issubset(landmarks.columns):
@@ -41,14 +44,23 @@ def main() -> int:
 
     rows = []
     for _, row in landmarks.iterrows():
-        matches = lookup.get(norm(row["destination_name"]), [])
+        match_name = row["destination_match_name"].strip() or row["destination_name"]
+        matches = lookup.get(norm(match_name), [])
+        stored_id = row["destination_id"].strip()
+        if stored_id and matches and stored_id not in matches:
+            raise SystemExit(
+                "Landmark destination_id mismatch for "
+                + row["landmark_id"] + ": stored " + stored_id
+                + ", catalogue match " + ", ".join(matches)
+            )
         rows.append({
             "landmark_id": row["landmark_id"],
             "destination_name": row["destination_name"],
-            "geo_id": row["geo_id"],
+            "destination_match_name": match_name,
+            "stored_destination_id": stored_id,
             "matched_destination_ids": ";".join(matches),
             "match_count": len(matches),
-            "mapping_status": "exact_match" if len(matches) == 1 else (
+            "mapping_status": "linked_exact_or_alias" if len(matches) == 1 else (
                 "ambiguous_match" if len(matches) > 1 else "not_in_destination_catalogue"
             ),
             "verification_status": row["verification_status"],
@@ -60,7 +72,7 @@ def main() -> int:
     report.to_csv(REPORTS / "landmark_candidate_mapping.csv", index=False, encoding="utf-8-sig")
     summary = {
         "candidate_count": int(len(report)),
-        "exact_matches": int((report["mapping_status"] == "exact_match").sum()),
+        "exact_matches_or_aliases": int((report["mapping_status"] == "linked_exact_or_alias").sum()),
         "ambiguous_matches": int((report["mapping_status"] == "ambiguous_match").sum()),
         "not_in_catalogue": int((report["mapping_status"] == "not_in_destination_catalogue").sum()),
         "verified_ranking_eligible": int(report["eligible_for_ranking"].sum()),
@@ -71,10 +83,13 @@ def main() -> int:
     )
     print("LANDMARK CANDIDATE MAPPING AUDIT")
     for key, value in summary.items():
-        print(f"{key}: {value}")
+        print(key + ": " + str(value))
     for row in rows:
-        print(f"  {row['mapping_status']}: {row['landmark_id']} | {row['destination_name']} | {row['matched_destination_ids']}")
-    print(f"CSV: {REPORTS / 'landmark_candidate_mapping.csv'}")
+        print(
+            row["mapping_status"] + ": " + row["landmark_id"] + " | "
+            + row["destination_name"] + " | " + row["matched_destination_ids"]
+        )
+    print("CSV: " + str(REPORTS / "landmark_candidate_mapping.csv"))
     return 0
 
 
