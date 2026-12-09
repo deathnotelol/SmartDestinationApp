@@ -47,6 +47,9 @@ def main():
     mandalay_city = _filter_recommendation_candidates(
         mandalay_rows, "မန္တလေးမြို့ပေါ်က နာမည်ကြီးတဲ့နေရာတွေ ပြပေးပါ"
     )
+    bagan_scope = _filter_recommendation_candidates(
+        mandalay_rows, "ပုဂံက နာမည်ကြီးတဲ့နေရာတွေ ပြပေးပါ"
+    )
     mandalay_results = rank_destinations(
         df=mandalay_popular,
         region=mandalay_region,
@@ -126,6 +129,12 @@ def main():
         "Mandalay city wording narrows to Mandalay town records": (
             not mandalay_city.empty
             and mandalay_city["town_or_area"].fillna("").astype(str).str.casefold().eq("mandalay").all()
+        ),
+        "Bagan wording narrows to Bagan and Nyaung-U records": (
+            not bagan_scope.empty
+            and bagan_scope["town_or_area"].fillna("").astype(str).str.casefold().str.contains(
+                r"bagan|nyaung-u", regex=True, na=False
+            ).all()
         ),
         "Bagan duration matches the CSV range (1-3 days)": (
             str(bagan.get("recommended_duration", "")).strip() == "1-3 days"
