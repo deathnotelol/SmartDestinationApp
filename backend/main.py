@@ -31,6 +31,7 @@ from src.itinerary import ORIGIN_HUBS, generate_itinerary
 from src.language_mapping import normalize_query_to_english
 from src.landmark_ranking import apply_landmark_priority
 from src.recommender import rank_destinations
+from backend.personalization import record_event, personalize_catalogue, user_events
 
 _SESSION_SECRET = os.getenv("SMARTDESTINATION_SESSION_SECRET") or secrets.token_urlsafe(32)
 
@@ -68,6 +69,13 @@ class RecommendationRequest(BaseModel):
     budget: str = "All"
     season: str = "All"
     family_friendly: bool = False
+
+
+class InteractionRequest(BaseModel):
+    user_id: str = Field(..., min_length=1, max_length=80)
+    destination_id: str = Field(..., min_length=1, max_length=40)
+    event_type: str = Field(..., regex="^(click|save|visited|rating|itinerary_add|dismiss)$")
+    rating: Optional[float] = Field(default=None, ge=1, le=5)
 
 
 class ChatRequest(BaseModel):
@@ -226,6 +234,37 @@ def recommendations(payload: RecommendationRequest) -> dict[str, Any]:
         "recommendation_method": method,
         "results": _records(ranked),
     }
+
+
+
+@app.post("/api/personalization/event")
+def personalization_event(payload: InteractionRequest) -> dict[str, Any]:
+    try:
+        event = record_event(payload.user_id, payload.destination_id, payload.event_type, payload.rating)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"success": True, "event": event, "message": "Live interaction saved and will affect this user's recommendations."}
+
+
+@app.get("/api/personalization/profile/{user_id}")
+def personalization_profile(user_id: str) -> dict[str, Any]:
+    events = user_events(user_id)
+    synthetic = int(events.get("is_synthetic", pd.Series(dtype=int)).fillna(0).astype(int).sum()) if not events.empty else 0
+    return {
+        "user_id": user_id,
+        "total_events": int(len(events)),
+        "synthetic_demo_events": synthetic,
+        "live_events": int(len(events) - synthetic),
+        "event_types": events["event_type"].value_counts().to_dict() if not events.empty else {},
+        "disclosure": "Synthetic seeded records are demo-only. Live presentation actions are stored separately.",
+    }
+
+
+@app.post("/api/personalization/recommendations")
+def personalized_recommendations(payload: InteractionRequest) -> dict[str, Any]:
+    data = _catalogue()
+    ranked, profile = personalize_catalogue(data, payload.user_id, limit=10)
+    return {"results": _records(ranked), "personalization": profile}
 
 
 @app.post("/api/chat")
