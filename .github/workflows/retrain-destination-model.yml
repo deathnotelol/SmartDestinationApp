@@ -11,6 +11,7 @@ on:
       - "src/recommender.py"
       - "src/ai_assistant.py"
       - "scripts/audit_destination_response_quality.py"
+      - "scripts/audit_destination_catalogue_quality.py"
       - "ai_model/train.py"
       - "ai_model/predict.py"
       - "ai_model/evaluate.py"
@@ -74,6 +75,17 @@ jobs:
                   raise SystemExit(f"Blank enriched values found in {name}")
           print(f"Dataset validated: {len(df)} destinations, {len(df.columns)} columns")
           PY
+
+      - name: Audit full destination catalogue
+        run: python scripts/audit_destination_catalogue_quality.py
+
+      - name: Upload catalogue audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: destination-catalogue-quality-audit
+          path: |
+            reports/destination_catalogue_quality_audit.json
+            reports/destination_catalogue_review.csv
 
       - name: Import enriched CSV into SQLite
         run: python src/import_dataset.py
