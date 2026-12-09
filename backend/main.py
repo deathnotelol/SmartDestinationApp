@@ -10,7 +10,7 @@ import secrets
 from typing import Any, Optional
 
 import pandas as pd
-from fastapi import FastAPI, HTTPException, Query, Header
+from fastapi import FastAPI, HTTPException, Query, Header, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -273,7 +273,7 @@ def admin_status() -> dict[str, bool]:
 @app.post("/api/admin/destinations")
 def admin_create_destination(
     payload: dict[str, Any],
-    _: None = __import__("fastapi").Depends(_require_admin),
+    _: None = Depends(_require_admin),
 ) -> dict[str, Any]:
     if not str(payload.get("name") or payload.get("destination_name") or "").strip():
         raise HTTPException(status_code=422, detail="Destination name is required.")
