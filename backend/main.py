@@ -31,7 +31,7 @@ from src.itinerary import ORIGIN_HUBS, generate_itinerary
 from src.language_mapping import normalize_query_to_english
 from src.landmark_ranking import apply_landmark_priority
 from src.recommender import rank_destinations
-from backend.personalization import record_event, personalize_catalogue, user_events
+from backend.personalization import record_event, personalize_catalogue, user_events, interaction_analytics
 
 _SESSION_SECRET = os.getenv("SMARTDESTINATION_SESSION_SECRET") or secrets.token_urlsafe(32)
 
@@ -608,6 +608,11 @@ def admin_delete_destination(
     if not delete_destination(destination_id):
         raise HTTPException(status_code=404, detail="Destination not found.")
     return {"success": True, "deleted_id": destination_id}
+
+
+@app.get("/api/admin/interaction-analytics")
+def admin_interaction_analytics(user: dict = Depends(_require_admin)) -> dict[str, Any]:
+    return interaction_analytics(_catalogue())
 
 
 @app.get("/api/admin/verify")
