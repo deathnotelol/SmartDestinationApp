@@ -61,6 +61,16 @@ jobs:
         run: python scripts/audit_geographic_mapping.py
       - name: Run landmark candidate mapping audit
         run: python scripts/audit_landmark_catalogue.py
+      - name: Upload pilot audit reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: pilot-geographic-landmark-audits
+          path: |
+            reports/geographic_mapping_audit.csv
+            reports/geographic_unmatched_records.csv
+            reports/geographic_mapping_audit.json
+            reports/landmark_candidate_mapping.csv
+            reports/landmark_candidate_mapping.json
 
   frontend:
     runs-on: ubuntu-latest
