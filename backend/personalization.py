@@ -15,7 +15,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 DEMO_EVENTS = ROOT / "data" / "demo" / "synthetic_user_destination_events.csv"
 DB_PATH = Path(os.getenv("SMARTDESTINATION_PERSONALIZATION_DB", ROOT / "database" / "travel_project.db"))
-WEIGHTS = {"click": 1.0, "like": 2.5, "save": 3.0, "visited": 2.5, "rating": 1.0, "itinerary_add": 3.5, "dismiss": -2.0}
+WEIGHTS = {"search": 0.7, "click": 1.0, "like": 2.5, "save": 3.0, "visited": 2.5, "rating": 1.0, "itinerary_add": 3.5, "dismiss": -2.0}
 
 
 def _conn():
