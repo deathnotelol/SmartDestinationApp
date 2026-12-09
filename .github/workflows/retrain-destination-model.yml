@@ -118,19 +118,58 @@ jobs:
         run: python ai_model/evaluate.py --destination "Inle Lake" --top_k 5
 
       - name: Commit rebuilt model artifacts
+        shell: bash
         run: |
+          set -euo pipefail
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add database/travel_project.db data/processed/destination_features.npz data/processed/destination_ids.csv data/processed/preprocessing_metadata.json data/processed/destination_embeddings.npy models/destination_preprocessor.joblib models/feature_names.json models/destination_autoencoder.pth models/autoencoder_info.json
+
+          ARTIFACTS=(
+            database/travel_project.db
+            data/processed/destination_features.npz
+            data/processed/destination_ids.csv
+            data/processed/preprocessing_metadata.json
+            data/processed/destination_embeddings.npy
+            models/destination_preprocessor.joblib
+            models/feature_names.json
+            models/destination_autoencoder.pth
+            models/autoencoder_info.json
+          )
+
+          # Preserve generated artifacts outside Git before syncing the branch.
+          BACKUP_DIR="$(mktemp -d)"
+          for path in "${ARTIFACTS[@]}"; do
+            mkdir -p "$BACKUP_DIR/$(dirname "$path")"
+            cp "$path" "$BACKUP_DIR/$path"
+          done
+
+          git fetch origin main
+
+          # Do not publish a model trained from stale source data or code.
+          if ! git diff --quiet HEAD origin/main -- \
+            data/myanmar_1000_tourist_destinations_enriched.csv \
+            src/preprocessing.py src/import_dataset.py src/database.py \
+            src/recommender.py src/ai_assistant.py \
+            ai_model/train.py ai_model/predict.py ai_model/evaluate.py; then
+            echo "Source dataset or model code changed during training; refusing to publish stale artifacts."
+            exit 1
+          fi
+
+          # Start from the latest main branch, then replace only generated artifacts.
+          # This avoids binary merge/rebase conflicts in SQLite and joblib files.
+          git reset --hard origin/main
+
+          for path in "${ARTIFACTS[@]}"; do
+            mkdir -p "$(dirname "$path")"
+            cp "$BACKUP_DIR/$path" "$path"
+          done
+
+          git add "${ARTIFACTS[@]}"
+
           if git diff --cached --quiet; then
             echo "No model artifact changes to commit."
           else
             git commit -m "Rebuild destination recommendation model from enriched catalogue"
-            # Generated files outside the explicit artifact list may still be modified.
-            # The runner is disposable, so discard those leftover working-tree changes
-            # before rebasing the artifact commit onto the latest main branch.
-            git reset --hard HEAD
-            # Bring in commits that landed while the model was training.
-            git pull --rebase origin main
             git push origin HEAD:main
           fi
