@@ -11,6 +11,7 @@ on:
       - "src/language_mapping.py"
       - "frontend/**"
       - "data/geography/**"
+      - "data/myanmar_1000_tourist_destinations_enriched.csv"
       - "data/research/destination_source_verified_pilot.csv"
       - "scripts/audit_verified_destination_enrichment.py"
       - "scripts/merge_verified_destination_enrichment.py"
