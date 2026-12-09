@@ -4,6 +4,10 @@ on:
   push:
     paths:
       - "backend/**"
+      - "src/ai_assistant.py"
+      - "src/landmark_ranking.py"
+      - "src/recommender.py"
+      - "src/language_mapping.py"
       - "frontend/**"
       - "data/geography/**"
       - "scripts/audit_geographic_mapping.py"
@@ -34,7 +38,7 @@ jobs:
       - name: Install backend test dependencies
         run: python -m pip install fastapi uvicorn pandas numpy scikit-learn scipy joblib httpx
       - name: Compile backend and audit scripts
-        run: python -m py_compile backend/main.py src/landmark_ranking.py scripts/audit_geographic_mapping.py scripts/audit_landmark_catalogue.py scripts/audit_city_search.py scripts/smoke_test_api.py
+        run: python -m py_compile backend/main.py src/ai_assistant.py src/landmark_ranking.py src/recommender.py src/language_mapping.py scripts/audit_geographic_mapping.py scripts/audit_landmark_catalogue.py scripts/audit_city_search.py scripts/smoke_test_api.py
       - name: Validate geographic reference CSV files
         run: |
           python - <<'PY'
