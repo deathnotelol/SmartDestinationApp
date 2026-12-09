@@ -139,6 +139,8 @@ def _detect_region(df: pd.DataFrame, question: str) -> str:
     # English and Myanmar location aliases. A short Myanmar place reference
     # such as "မန္တလေးက" must still activate a hard region filter.
     aliases = {
+        "နေပြည်တော်မြို့": "Naypyidaw Union Territory",
+        "နေပြည်တော်": "Naypyidaw Union Territory",
         "nay pyi taw": "Naypyidaw Union Territory",
         "naypyidaw": "Naypyidaw Union Territory",
         "မန္တလေးတိုင်းဒေသကြီး": "Mandalay Region",
@@ -251,7 +253,7 @@ def _filter_recommendation_candidates(
         (("နေပြည်တော်မြို့", "နေပြည်တော်မှာ", "နေပြည်တော်က", "နေပြည်တော်ရှိ", "နေပြည်တော်", "naypyidaw city", "nay pyi taw city", "naypyidaw", "nay pyi taw"), r"^naypyidaw$"),
         (("တောင်ကြီးမြို့", "တောင်ကြီးမှာ", "တောင်ကြီးက", "တောင်ကြီးရှိ", "တောင်ကြီး", "taunggyi city", "taunggyi"), r"^taunggyi(?: area)?$"),
         (("ရန်ကုန်မြို့ပေါ်", "ရန်ကုန်မြို့", "ရန်ကုန်မှာ", "ရန်ကုန်က", "ရန်ကုန်ရှိ", "ရန်ကုန်", "yangon city", "in yangon", "yangon"), r"^yangon$"),
-        (("ပုဂံမြို့", "ပုဂံမှာ", "ပုဂံက", "ပုဂံရှိ", "ပုဂံ", "bagan", "nyaung-u"), r"^(?:bagan(?: \\(nyaung-u\\))?|nyaung-u)$"),
+        (("ပုဂံမြို့", "ပုဂံမှာ", "ပုဂံက", "ပုဂံရှိ", "ပုဂံ", "bagan", "nyaung-u"), r"^(?:bagan(?: \(nyaung-u\))?|nyaung-u)$"),
         (("ပြင်ဦးလွင်မှာ", "ပြင်ဦးလွင်က", "ပြင်ဦးလွင်", "pyin oo lwin"), r"^pyin oo lwin$"),
         (("အမရပူရမှာ", "အမရပူရက", "အမရပူရ", "amarapura"), r"^amarapura$"),
         (("အင်းဝမှာ", "အင်းဝက", "အင်းဝ", "inwa", "ava"), r"^(?:inwa|ava)$"),
@@ -272,8 +274,26 @@ def _filter_recommendation_candidates(
         else pd.Series("", index=candidates.index)
     )
 
+    # A request for an entire state/region must not be narrowed to its
+    # capital city merely because the city name is part of the region name.
+    region_scope_phrases = (
+        "mandalay region", "မန္တလေးတိုင်း",
+        "yangon region", "ရန်ကုန်တိုင်း",
+        "shan state", "ရှမ်းပြည်နယ်",
+        "kachin state", "ကချင်ပြည်နယ်",
+        "kayin state", "ကရင်ပြည်နယ်",
+        "mon state", "မွန်ပြည်နယ်",
+        "rakhine state", "ရခိုင်ပြည်နယ်",
+        "bago region", "ပဲခူးတိုင်း",
+        "sagaing region", "စစ်ကိုင်းတိုင်း",
+        "magway region", "မကွေးတိုင်း",
+        "ayeyarwady region", "ဧရာဝတီတိုင်း",
+        "tanintharyi region", "တနင်္သာရီတိုင်း",
+    )
+    has_explicit_region_scope = any(term in q for term in region_scope_phrases)
+
     for aliases, pattern in sorted(area_aliases, key=lambda item: max(map(len, item[0])), reverse=True):
-        if any(alias.casefold() in q for alias in aliases):
+        if not has_explicit_region_scope and any(alias.casefold() in q for alias in aliases):
             area_mask = areas.str.fullmatch(pattern, case=False, na=False)
             # Never fall back to the whole catalogue when a city is named.
             # An empty city result is safer than recommending another city.
