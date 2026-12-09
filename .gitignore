@@ -12,3 +12,9 @@ venv/
 *.db
 *.sqlite
 *.sqlite3
+
+# React / Vite
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
