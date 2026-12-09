@@ -1,0 +1,23 @@
+export const API = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+export async function request(path, body, token) {
+  const isForm = body instanceof FormData;
+  const response = await fetch(API + path, {
+    method: body ? (isForm ? "POST" : (body.method || "POST")) : "GET",
+    headers: { ...(body && !isForm ? {"Content-Type":"application/json"} : {}), ...(token ? {"X-Admin-Token":token} : {}) },
+    body: body ? (isForm ? body : JSON.stringify(body.payload ?? body)) : undefined
+  });
+  const data = await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(data.detail || "API request failed");
+  return data;
+}
+export const imageList = p => {
+  const raw=p?.images||p?.image_path||p?.image_url||"";
+  if(Array.isArray(raw)) return raw;
+  if(typeof raw!=="string"||!raw.trim()) return [];
+  try {const parsed=JSON.parse(raw);if(Array.isArray(parsed))return parsed;}catch{}
+  return raw.split(",").map(x=>x.trim()).filter(Boolean);
+};
+export const photo = p => imageList(p).map(x=>x.startsWith("/")?API+x:x).find(x=>/^https?:\/\//i.test(x)) || "";
+export const title = p => p?.name||p?.destination_name||"Myanmar destination";
+export const area = p => p?.town_or_area||p?.region||p?.state_region||"Myanmar";
+export const description = p => p?.description||p?.experience_profile||p?.recommendation_text||"Discover this destination in Myanmar.";
