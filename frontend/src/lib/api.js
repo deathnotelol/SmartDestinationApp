@@ -10,7 +10,8 @@ export async function request(path, body, token) {
   if(!response.ok) throw new Error(data.detail || "API request failed");
   return data;
 }
-const resolveImage = value => value.startsWith("data/images/") ? API + "/media/images/" + value.split("/").pop() : value.startsWith("/") ? API + value : value;\nexport const imageList = p => {
+const resolveImage = value => value.startsWith("data/images/") ? API + "/media/images/" + value.split("/").pop() : value.startsWith("/") ? API + value : value;
+export const imageList = p => {
   const raw=p?.images||p?.image_path||p?.image_url||"";
   if(Array.isArray(raw)) return raw.map(x=>resolveImage(String(x)));
   if(typeof raw!=="string"||!raw.trim()) return [];
