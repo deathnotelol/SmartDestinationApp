@@ -63,9 +63,8 @@ def search_one(destination: dict, page_size: int, retries: int, timeout: int) ->
         if query and query.casefold() not in {q.casefold() for q in queries}:
             queries.append(query)
 
-    payload = None
-    selected_query = ""
-    last_error = ""
+    collected_results = []
+    errors_seen = []
     for query in queries:
         params = urlencode({
             "q": query,
@@ -82,12 +81,14 @@ def search_one(destination: dict, page_size: int, retries: int, timeout: int) ->
             try:
                 with urlopen(request, timeout=timeout) as response:
                     candidate_payload = json.loads(response.read().decode("utf-8"))
-                payload = candidate_payload
-                selected_query = query
+                for item in candidate_payload.get("results", []):
+                    item = dict(item)
+                    item["_matched_query"] = query
+                    collected_results.append(item)
                 break
             except HTTPError as exc:
                 if exc.code not in (429, 500, 502, 503, 504) or attempt >= retries:
-                    last_error = f"HTTP {exc.code}: {exc.reason}"
+                    errors_seen.append(f"HTTP {exc.code}: {exc.reason}")
                     break
                 retry_after = exc.headers.get("Retry-After")
                 try:
@@ -97,16 +98,21 @@ def search_one(destination: dict, page_size: int, retries: int, timeout: int) ->
                 time.sleep(min(wait, 30) if wait > 0 else min(3 * (2 ** attempt), 15))
             except (URLError, TimeoutError, json.JSONDecodeError) as exc:
                 if attempt >= retries:
-                    last_error = str(exc)
+                    errors_seen.append(str(exc))
                     break
                 time.sleep(min(2 * (2 ** attempt), 20))
-        if payload and payload.get("results"):
-            break
-        if last_error:
-            return destination.get("destination_id", ""), [], last_error
 
+    if not collected_results and errors_seen:
+        return destination.get("destination_id", ""), [], "; ".join(errors_seen[:2])
+
+    deduplicated = {}
+    for item in collected_results:
+        key = item.get("id") or item.get("url") or item.get("thumbnail")
+        if key and key not in deduplicated:
+            deduplicated[key] = item
     output = []
-    for item in (payload or {}).get("results", []):
+    for item in deduplicated.values():
+        selected_query = item.get("_matched_query", "")
         license_code = str(item.get("license") or "").lower()
         # The API filter excludes NC/ND licenses; retain a defensive allow-list.
         license_ok = license_code in {"cc0", "pdm", "by", "by-sa"}
