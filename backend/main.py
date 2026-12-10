@@ -62,6 +62,7 @@ app.mount("/media/images", StaticFiles(directory=IMAGES_DIR), name="destination-
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
+    allow_origin_regex=r"https://smart-destination[a-z0-9-]*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
