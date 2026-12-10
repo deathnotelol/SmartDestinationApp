@@ -1,0 +1,43 @@
+name: Replace generated destination art with real Commons photos
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/replace_generated_with_real_commons_photos.py"
+      - ".github/workflows/replace-generated-with-real-photos.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency:
+  group: destination-real-photo-refresh
+  cancel-in-progress: false
+
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Find real geotagged and openly licensed photographs
+        run: |
+          set -euo pipefail
+          python -m py_compile scripts/replace_generated_with_real_commons_photos.py
+          python scripts/replace_generated_with_real_commons_photos.py
+          python scripts/audit_destination_image_coverage.py
+      - name: Commit real-photo manifest and remove synthetic SVGs
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/supporting/destination_images.csv data/images/generated reports/destination_image_coverage.json reports/destination_image_missing.csv
+          if ! git diff --cached --quiet; then
+            git commit -m "photos: replace generated destination art with real Commons images"
+            git push origin HEAD:main
+          fi
