@@ -1,6 +1,11 @@
 name: Google Images browser scraping pilot
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/google-images-browser-pilot.yml"
+      - "scripts/google_images_browser_pilot.py"
   workflow_dispatch:
 
 permissions:
