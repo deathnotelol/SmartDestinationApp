@@ -68,7 +68,10 @@ def main():
             item = {"destination_id":did,"destination_name":name,"query":query,"status":"not_found"}
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=45000)
-                page.wait_for_timeout(2200)
+                page.wait_for_timeout(5000)
+                item["page_title"] = (page.title() or "")[:160]
+                item["final_url"] = page.url[:500]
+                item["page_text"] = (page.locator("body").inner_text(timeout=10000) or "")[:500]
                 # Google's image result thumbnails; skip inline placeholders and tiny icons.
                 candidates = page.locator("img").evaluate_all("""imgs => imgs.map(img => ({
                     src: img.currentSrc || img.src || '',
@@ -77,6 +80,8 @@ def main():
                     height: img.naturalHeight || 0,
                     link: img.closest('a')?.href || ''
                 }))""")
+                item["image_elements_seen"] = len(candidates)
+                item["image_elements_with_http_src"] = sum(1 for x in candidates if (x.get("src") or "").startswith("http"))
                 chosen = None
                 for c in candidates:
                     src = c["src"]
