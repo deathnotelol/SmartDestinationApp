@@ -1,20 +1,25 @@
 name: Collect destination images from Openverse
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/collect-destination-images.yml"
   workflow_dispatch:
     inputs:
       start_index:
         description: "1-based destination row to start from"
         required: true
-        default: "131"
+        default: "1"
       limit:
         description: "Number of destination rows to process (0 means all remaining)"
         required: true
-        default: "326"
+        default: "0"
       batch_size:
         description: "Destinations per checkpointed GitHub commit"
         required: true
-        default: "50"
+        default: "25"
       workers:
         description: "Concurrent Openverse requests (keep at 2 to reduce rate limits)"
         required: true
@@ -30,7 +35,7 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 300
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -44,10 +49,10 @@ jobs:
 
       - name: Collect, audit, build and commit in resumable batches
         env:
-          START_INDEX: ${{ inputs.start_index }}
-          TOTAL_LIMIT: ${{ inputs.limit }}
-          BATCH_SIZE: ${{ inputs.batch_size }}
-          WORKERS: ${{ inputs.workers }}
+          START_INDEX: ${{ github.event.inputs.start_index || '1' }}
+          TOTAL_LIMIT: ${{ github.event.inputs.limit || '0' }}
+          BATCH_SIZE: ${{ github.event.inputs.batch_size || '25' }}
+          WORKERS: ${{ github.event.inputs.workers || '2' }}
         run: |
           set -euo pipefail
 
@@ -70,7 +75,7 @@ jobs:
               CHUNK="$REMAINING"
             fi
             CHUNK_END=$((CURRENT_START + CHUNK - 1))
-            echo "=== Processing destination rows $CURRENT_START-$CHUNK_END ==="
+            echo "=== Processing destination rows $CURRENT_START-$CHUNK_END of $TOTAL_ROWS ==="
 
             python scripts/collect_openverse_destination_image_candidates.py \
               --start-index "$CURRENT_START" \
@@ -86,16 +91,19 @@ jobs:
               --start-index "$CURRENT_START" \
               --limit "$CHUNK" \
               --apply
+            python scripts/audit_destination_image_coverage.py
 
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add data/supporting/destination_image_candidates.csv \
                     data/supporting/destination_image_review.csv \
                     data/supporting/destination_images.csv \
-                    data/supporting/destination_image_demo_selection.csv
+                    data/supporting/destination_image_demo_selection.csv \
+                    reports/destination_image_coverage.json \
+                    reports/destination_image_missing.csv
 
             if git diff --cached --quiet; then
-              echo "No CSV changes to commit for rows $CURRENT_START-$CHUNK_END."
+              echo "No CSV/report changes to commit for rows $CURRENT_START-$CHUNK_END."
             else
               git commit -m "Collect destination images rows $CURRENT_START-$CHUNK_END"
               git push origin HEAD:main
@@ -105,4 +113,13 @@ jobs:
             REMAINING=$((REMAINING - CHUNK))
           done
 
+          echo "=== Final full-catalogue image coverage audit ==="
+          python scripts/audit_destination_image_coverage.py
+          git add reports/destination_image_coverage.json reports/destination_image_missing.csv
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "report: audit destination image coverage"
+            git push origin HEAD:main
+          fi
           echo "All requested destination batches completed."
