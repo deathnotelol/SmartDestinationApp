@@ -1,4 +1,6 @@
-export const API = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+// Empty API base uses the Vite dev-server proxy, which works in GitHub Codespaces
+// where browser-side localhost is not the remote Codespace container.
+export const API = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
 export async function request(path, body, token) {
   const isForm = body instanceof FormData;
   const response = await fetch(API + path, {
@@ -10,12 +12,18 @@ export async function request(path, body, token) {
   if(!response.ok) throw new Error(data.detail || "API request failed");
   return data;
 }
-const resolveImage = value => value.startsWith("data/images/") ? API + "/media/images/" + value.split("/").pop() : value.startsWith("/") ? API + value : value;
+const resolveImage = value => {
+  if(value.startsWith("data/images/")) {
+    const relativePath=value.slice("data/images/".length).split("/").map(encodeURIComponent).join("/");
+    return API + "/media/images/" + relativePath;
+  }
+  return value.startsWith("/") ? API + value : value;
+};
 export const imageList = p => {
   const raw=p?.images||p?.image_path||p?.image_url||"";
   if(Array.isArray(raw)) return raw.map(x=>resolveImage(String(x)));
   if(typeof raw!=="string"||!raw.trim()) return [];
-  try {const parsed=JSON.parse(raw);if(Array.isArray(parsed))return parsed;}catch{}
+  try {const parsed=JSON.parse(raw);if(Array.isArray(parsed))return parsed.map(x=>resolveImage(String(x)));}catch{}
   return raw.split(",").map(x=>x.trim()).filter(Boolean).map(resolveImage);
 };
 export const photo = p => imageList(p).map(x=>x.startsWith("/")?API+x:x).find(x=>/^https?:\/\//i.test(x)) || "";
