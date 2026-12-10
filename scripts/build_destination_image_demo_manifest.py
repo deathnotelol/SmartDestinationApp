@@ -117,7 +117,7 @@ def eligible(row: dict[str, str]) -> bool:
         and license_ok
         and (
             val(row, "attraction_type_match") == "1"
-            or name_score >= 0.65
+            or name_score >= 0.35
         )
     )
 
