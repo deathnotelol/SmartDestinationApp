@@ -41,14 +41,21 @@ app = FastAPI(
     description="Myanmar destination search, hybrid AI recommendations and itinerary planning.",
 )
 
-origins = [
-    item.strip()
-    for item in os.getenv(
-        "SMARTDESTINATION_CORS_ORIGINS",
-        "http://localhost:5173,http://127.0.0.1:5173",
-    ).split(",")
-    if item.strip()
-]
+# Keep the deployed Vercel frontend allowed even when Railway has a
+# SMARTDESTINATION_CORS_ORIGINS variable configured. Extra origins can be
+# supplied through that environment variable (comma-separated).
+origins = list(dict.fromkeys(
+    [
+        "https://smart-destination-app.vercel.app",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ]
+    + [
+        item.strip()
+        for item in os.getenv("SMARTDESTINATION_CORS_ORIGINS", "").split(",")
+        if item.strip()
+    ]
+))
 os.makedirs(IMAGES_DIR, exist_ok=True)
 app.mount("/media/images", StaticFiles(directory=IMAGES_DIR), name="destination-images")
 
