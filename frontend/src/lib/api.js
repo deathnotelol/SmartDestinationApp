@@ -1,6 +1,6 @@
 // Empty API base uses the Vite dev-server proxy, which works in GitHub Codespaces
 // where browser-side localhost is not the remote Codespace container.
-export const API = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+const configuredApiBase = import.meta.env.VITE_API_BASE_URL || "";\nexport const API = import.meta.env.DEV && /^https?:\\/\\/(localhost|127\\.0\\.0\\.1)(:\\d+)?$/i.test(configuredApiBase)\n  ? ""\n  : configuredApiBase.replace(/\\/$/, "");
 export async function request(path, body, token) {
   const isForm = body instanceof FormData;
   const response = await fetch(API + path, {
