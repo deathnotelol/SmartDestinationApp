@@ -5,6 +5,8 @@ import "../styles.css";
 
 export default function AuthPage(){
  const mode=window.location.pathname.replace(/\/+$/,"")==="/register"?"register":"login";
+ const requestedNext=new URLSearchParams(window.location.search).get("next");
+ const safeNext=requestedNext&&requestedNext.startsWith("/")&&!requestedNext.startsWith("//")?requestedNext:"/admin";
  const [username,setUsername]=useState("");
  const [password,setPassword]=useState("");
  const [confirm,setConfirm]=useState("");
@@ -21,7 +23,7 @@ export default function AuthPage(){
    localStorage.setItem("sd_auth_user",JSON.stringify(result.user));
    if(result.user.role==="admin"||result.user.role==="superadmin"){
     sessionStorage.setItem("sd_admin_token",result.token);
-    window.location.href="/admin";
+    window.location.replace(safeNext);
    }else{
     sessionStorage.removeItem("sd_admin_token");
     window.location.href="/";
