@@ -76,8 +76,17 @@ def tokens(value: str) -> set[str]:
 
 
 def license_allowed(name: str) -> bool:
-    n = (name or "").lower()
-    return any(x.lower() in n for x in ALLOWED_LICENSES)
+    n = re.sub(r"\\s+", " ", (name or "").strip().lower())
+    # Exclude non-commercial and other restricted variants; allow only the
+    # standard CC0 / CC BY / CC BY-SA families and public-domain labels.
+    if "noncommercial" in n or "non-commercial" in n or "nc" in re.split(r"[- ]", n):
+        return False
+    return (
+        n.startswith("cc0")
+        or n.startswith("cc by ")
+        or n.startswith("cc by-sa ")
+        or n.startswith("public domain")
+    )
 
 
 def choose_candidate(destination: dict[str, str]) -> dict | None:
