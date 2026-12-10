@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+<title id="title">Seindon Mibaya Kyaung — illustrative destination artwork</title>
+<desc id="desc">Generated vector illustration representing a Myanmar travel destination. This is not a verified photograph of the exact site.</desc>
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#d7d8c4"/><stop offset="1" stop-color="#f6e8c9"/></linearGradient><linearGradient id="glow" x2="0" y2="1"><stop stop-color="#f2d7a0"/><stop offset="1" stop-color="#e7a35e"/></linearGradient></defs>
+<rect width="1200" height="800" fill="url(#sky)"/><circle cx="940" cy="175" r="82" fill="url(#glow)" opacity=".95"/><circle cx="395" cy="90" r="3" fill="#fff8dc" opacity=".75"/><circle cx="374" cy="137" r="4" fill="#fff8dc" opacity=".75"/><circle cx="432" cy="184" r="5" fill="#fff8dc" opacity=".75"/><circle cx="1050" cy="231" r="6" fill="#fff8dc" opacity=".75"/><circle cx="387" cy="278" r="3" fill="#fff8dc" opacity=".75"/><circle cx="644" cy="115" r="4" fill="#fff8dc" opacity=".75"/><circle cx="841" cy="162" r="5" fill="#fff8dc" opacity=".75"/><circle cx="1008" cy="209" r="6" fill="#fff8dc" opacity=".75"/><circle cx="120" cy="256" r="3" fill="#fff8dc" opacity=".75"/><circle cx="265" cy="93" r="4" fill="#fff8dc" opacity=".75"/><circle cx="406" cy="140" r="5" fill="#fff8dc" opacity=".75"/><circle cx="545" cy="187" r="6" fill="#fff8dc" opacity=".75"/>
+<path d="M0 500 Q190 330 370 485 Q590 290 790 480 Q990 310 1200 455 L1200 800 L0 800Z" fill="#779b87" opacity=".55"/>
+<g transform="translate(600 0)"><path d="M-105 570 L105 570 L80 535 L-80 535Z" fill="#426c61"/><path d="M-68 535 L-48 420 L0 350 L48 420 L68 535Z" fill="#f2d7a0" stroke="#426c61" stroke-width="7"/><path d="M-48 420 Q0 390 48 420 M-35 455 Q0 430 35 455 M-25 490 Q0 470 25 490" fill="none" stroke="#426c61" stroke-width="7"/><path d="M-9 350 L0 300 L9 350Z" fill="#f2d7a0" stroke="#426c61" stroke-width="5"/></g><path d="M0 650 Q260 600 520 660 T1200 635 L1200 800 L0 800Z" fill="#426c61" opacity=".85"/>
+<rect x="54" y="54" width="1092" height="692" rx="34" fill="none" stroke="#fff8e8" stroke-width="5" opacity=".8"/>
+<rect x="72" y="604" width="1056" height="132" rx="22" fill="#172d35" opacity=".83"/>
+<text x="108" y="660" fill="#fff8e8" font-family="Arial, sans-serif" font-size="39" font-weight="700">Seindon Mibaya Kyaung</text>
+<text x="110" y="704" fill="#f5dba9" font-family="Arial, sans-serif" font-size="23">Mawlamyine · Mon State</text>
+<text x="1090" y="105" text-anchor="end" fill="#fff" font-family="Arial, sans-serif" font-size="18" letter-spacing="4">MYANMAR · TRAVEL</text>
+</svg>

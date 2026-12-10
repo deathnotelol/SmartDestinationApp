@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+<title id="title">Grandfather Beach (Po Po Kyauk) — illustrative destination artwork</title>
+<desc id="desc">Generated vector illustration representing a Myanmar travel destination. This is not a verified photograph of the exact site.</desc>
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f6d89a"/><stop offset="1" stop-color="#f6e8c9"/></linearGradient><linearGradient id="glow" x2="0" y2="1"><stop stop-color="#fff0c8"/><stop offset="1" stop-color="#e7a35e"/></linearGradient></defs>
+<rect width="1200" height="800" fill="url(#sky)"/><circle cx="940" cy="175" r="82" fill="url(#glow)" opacity=".95"/><circle cx="369" cy="164" r="3" fill="#fff8dc" opacity=".75"/><circle cx="881" cy="211" r="4" fill="#fff8dc" opacity=".75"/><circle cx="166" cy="258" r="5" fill="#fff8dc" opacity=".75"/><circle cx="917" cy="95" r="6" fill="#fff8dc" opacity=".75"/><circle cx="841" cy="142" r="3" fill="#fff8dc" opacity=".75"/><circle cx="871" cy="189" r="4" fill="#fff8dc" opacity=".75"/><circle cx="955" cy="236" r="5" fill="#fff8dc" opacity=".75"/><circle cx="545" cy="283" r="6" fill="#fff8dc" opacity=".75"/><circle cx="409" cy="120" r="3" fill="#fff8dc" opacity=".75"/><circle cx="929" cy="167" r="4" fill="#fff8dc" opacity=".75"/><circle cx="738" cy="214" r="5" fill="#fff8dc" opacity=".75"/><circle cx="191" cy="261" r="6" fill="#fff8dc" opacity=".75"/>
+<path d="M0 500 Q190 330 370 485 Q590 290 790 480 Q990 310 1200 455 L1200 800 L0 800Z" fill="#4ca6b5" opacity=".55"/>
+<path d="M0 565 Q180 499 350 490 Q560 426 760 505 Q980 420 1200 500 L1200 800 L0 800Z" fill="#4ca6b5"/><path d="M0 590 Q250 555 500 595 T1200 585 L1200 800 L0 800Z" fill="#287181" opacity=".88"/><path d="M90 650 Q250 630 410 650 T730 650 T1100 650" fill="none" stroke="#fff0c8" stroke-width="8" opacity=".8"/>
+<rect x="54" y="54" width="1092" height="692" rx="34" fill="none" stroke="#fff8e8" stroke-width="5" opacity=".8"/>
+<rect x="72" y="604" width="1056" height="132" rx="22" fill="#172d35" opacity=".83"/>
+<text x="108" y="660" fill="#fff8e8" font-family="Arial, sans-serif" font-size="39" font-weight="700">Grandfather Beach (Po Po Kyauk)</text>
+<text x="110" y="704" fill="#f5dba9" font-family="Arial, sans-serif" font-size="23">Dawei · Tanintharyi Region</text>
+<text x="1090" y="105" text-anchor="end" fill="#fff" font-family="Arial, sans-serif" font-size="18" letter-spacing="4">MYANMAR · TRAVEL</text>
+</svg>
