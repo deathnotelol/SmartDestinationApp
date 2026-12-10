@@ -1,0 +1,48 @@
+name: Google Images browser scraping pilot
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: google-images-pilot
+  cancel-in-progress: false
+
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install browser automation
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Search Google Images and download up to 20 candidates
+        run: |
+          python -m py_compile scripts/google_images_browser_pilot.py
+          python scripts/google_images_browser_pilot.py
+      - name: Commit pilot images and report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+users.noreply.github.com"
+          git add data/images data/supporting/destination_images.csv reports/google_images_pilot.json
+          if ! git diff --cached --quiet; then
+            git commit -m "images: add Google Images browser-scraping pilot candidates"
+            git push origin HEAD:main
+          fi
+      - name: Upload pilot report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: google-images-pilot-report
+          path: reports/google_images_pilot.json
+          if-no-files-found: ignore
