@@ -19,11 +19,11 @@ on:
       batch_size:
         description: "Destinations per checkpointed GitHub commit"
         required: true
-        default: "25"
+        default: "50"
       workers:
         description: "Concurrent Openverse requests (keep at 2 to reduce rate limits)"
         required: true
-        default: "2"
+        default: "3"
 
 permissions:
   contents: write
@@ -51,8 +51,8 @@ jobs:
         env:
           START_INDEX: ${{ github.event.inputs.start_index || '1' }}
           TOTAL_LIMIT: ${{ github.event.inputs.limit || '0' }}
-          BATCH_SIZE: ${{ github.event.inputs.batch_size || '25' }}
-          WORKERS: ${{ github.event.inputs.workers || '2' }}
+          BATCH_SIZE: ${{ github.event.inputs.batch_size || '50' }}
+          WORKERS: ${{ github.event.inputs.workers || '3' }}
         run: |
           set -euo pipefail
 
