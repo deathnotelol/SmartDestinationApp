@@ -1,0 +1,129 @@
+{
+  "pilot_limit": 20,
+  "destinations_tested": 20,
+  "downloaded": 0,
+  "not_found": 20,
+  "errors": 0,
+  "results": [
+    {
+      "destination_id": "MM082",
+      "destination_name": "Bodhi Tataung (1,000 Bodhi Trees)",
+      "query": "Bodhi Tataung (1,000 Bodhi Trees) Monywa Sagaing Region Myanmar",
+      "status": "no_usable_result"
+    },
+    {
+      "destination_id": "MM083",
+      "destination_name": "Laykyun Sekkya Buddha",
+      "query": "Laykyun Sekkya Buddha Monywa Sagaing Region Myanmar",
+      "status": "no_usable_result"
+    },
+    {
+      "destination_id": "MM084",
+      "destination_name": "Pho Win Taung Caves",
+      "query": "Pho Win Taung Caves Monywa area Sagaing Region Myanmar",
+      "status": "no_usable_result"
+    },
+    {
+      "destination_id": "MM085",
+      "destination_name": "Shwe Ba Taung",
+      "query": "Shwe Ba Taung Monywa area Sagaing Region Myanmar",
+      "status": "no_usable_result"
+    },
+    {
+      "destination_id": "MM087",
+      "destination_name": "Kyaikmaraw Pagoda",
+      "query": "Kyaikmaraw Pagoda Kyaikmaraw Mon State Myanmar",
+      "status": "no_usable_result"
+    },
+    {
+      "destination_id": "MM089",
+      "destination_name": "Thayekhittaya (Sri Ksetra) Archaeological Zone",
+      "query": "Thayekhittaya (Sri Ksetra) Archaeological Zone Pyay Bago Region Myanmar",
+      "status": "no_usable_result"
+    },
+    {
+      "destination_id": "MM092",
+      "destination_name": "Salay Yoke Sone Monastery",
+      "query": "Salay Yoke Sone Monastery Salay Magway Region Myanmar",
+      "status": "no_usable_result"
+    },
+    {
+      "destination_id": "MM094",
+      "destination_name": "Minbu Mann Shwe Settaw Pagoda",
+      "query": "Minbu Mann Shwe Settaw Pagoda Minbu Magway Region Myanmar",
+      "status": "no_usable_result"
+    },
+    {
+      "destination_id": "MM095",
+      "destination_name": "Taungthaman Lake",
+      "query": "Taungthaman Lake Amarapura Mandalay Region Myanmar",
+      "status": "no_usable_result"
+    },
+    {
+      "destination_id": "MM106",
+      "destination_name": "National Races Village",
+      "query": "National Races Village Thanlyin Yangon Region Myanmar",
+      "status": "no_usable_result"
+    },
+    {
+      "destination_id": "MM110",
+      "destination_name": "Swe Taw Myat Pagoda",
+      "query": "Swe Taw Myat Pagoda Yangon Yangon Region Myanmar",
+      "status": "no_usable_result"
+    },
+    {
+      "destination_id": "MM112",
+      "destination_name": "Yangon Circular Train Route",
+      "query": "Yangon Circular Train Route Yangon Yangon Region Myanmar",
+      "status": "no_usable_result"
+    },
+    {
+      "destination_id": "MM113",
+      "destination_name": "Kyaik Hmaw Wun Pagoda",
+      "query": "Kyaik Hmaw Wun Pagoda Thanlyin Yangon Region Myanmar",
+      "status": "no_usable_result"
+    },
+    {
+      "destination_id": "MM114",
+      "destination_name": "Yele Pagoda",
+      "query": "Yele Pagoda Kyauktan Yangon Region Myanmar",
+      "status": "no_usable_result"
+    },
+    {
+      "destination_id": "MM115",
+      "destination_name": "Moeyungyi Wetland Wildlife Sanctuary",
+      "query": "Moeyungyi Wetland Wildlife Sanctuary Waw Township Bago Region Myanmar",
+      "status": "no_usable_result"
+    },
+    {
+      "destination_id": "MM118",
+      "destination_name": "Beikthano Archaeological Zone",
+      "query": "Beikthano Archaeological Zone Taungdwingyi Magway Region Myanmar",
+      "status": "no_usable_result"
+    },
+    {
+      "destination_id": "MM119",
+      "destination_name": "Thayekhittaya Museum",
+      "query": "Thayekhittaya Museum Pyay Bago Region Myanmar",
+      "status": "no_usable_result"
+    },
+    {
+      "destination_id": "MM122",
+      "destination_name": "Myathalun Pagoda Riverside",
+      "query": "Myathalun Pagoda Riverside Magway Magway Region Myanmar",
+      "status": "no_usable_result"
+    },
+    {
+      "destination_id": "MM123",
+      "destination_name": "Aunglan Riverside",
+      "query": "Aunglan Riverside Aunglan Magway Region Myanmar",
+      "status": "no_usable_result"
+    },
+    {
+      "destination_id": "MM124",
+      "destination_name": "Thayet Hot Springs",
+      "query": "Thayet Hot Springs Thayet Magway Region Myanmar",
+      "status": "no_usable_result"
+    }
+  ]
+}
