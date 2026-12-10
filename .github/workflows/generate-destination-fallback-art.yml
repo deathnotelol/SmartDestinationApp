@@ -1,0 +1,52 @@
+name: Generate fallback artwork for every destination
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/generate_destination_fallback_art.py"
+      - ".github/workflows/generate-destination-fallback-art.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: destination-fallback-art
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate an illustrative SVG for every destination without an image
+        run: |
+          set -euo pipefail
+          python -m py_compile scripts/generate_destination_fallback_art.py
+          python scripts/generate_destination_fallback_art.py
+          python scripts/audit_destination_image_coverage.py
+
+      - name: Commit generated artwork and updated manifest
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/images/generated data/supporting/destination_images.csv reports/destination_image_coverage.json reports/destination_image_missing.csv
+          if git diff --cached --quiet; then
+            echo "No generated artwork changes were required."
+          else
+            git commit -m "assets: generate fallback artwork for all destinations"
+            git push origin HEAD:main
+          fi
