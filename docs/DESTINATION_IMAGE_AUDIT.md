@@ -1,79 +1,75 @@
-# Destination Images — Simple 1,000-Place Workflow
+# Destination Images — Full Catalogue Workflow
 
-The goal for this academic demo is to show a suitable photo for as many of the
-1,000 destinations as possible. Prefer an exact attraction photo when Commons
-has one. If it does not, a representative photo of the same attraction type is
-acceptable: pagoda/temple destinations use pagoda or temple photos, beaches use
-beach photos, lakes use lake photos, waterfalls use waterfall photos, and so
-on. The photo does not have to show the exact named landmark when a suitable
-same-type image is available.
+The goal is to provide a suitable, source-attributed image for every destination
+in the current catalogue (currently 1,007 records). Prefer an exact landmark
+photo. If one is unavailable, a representative photo of the same attraction
+type may be used when the candidate's text and locality are consistent with the
+destination. Do not use a clearly unrelated image just to fill a slot.
 
-## 1. Collect candidates for all destinations
+## Automated GitHub Actions workflow
 
-The Wikimedia Commons collector searches in this order:
+The GitHub Actions workflow
+`.github/workflows/collect-destination-images.yml` is configured to process
+the full catalogue from row 1 when manually dispatched (and when the workflow
+file itself is updated on `main`). It works in resumable batches, collects
+openly licensed candidates from Openverse, audits candidate relevance and
+license metadata, updates the manifest, and commits each completed batch.
 
-1. Exact destination name.
-2. Town/area + attraction type + Myanmar.
-3. Attraction type + category + Myanmar.
-4. Category-level Myanmar search.
+The workflow defaults are:
+- Start row: 1
+- Limit: 0 (all remaining catalogue rows)
+- Batch size: 25 destinations per commit
+- Concurrent requests: 2
+
+To run it manually, open **GitHub → Actions → Collect destination images from
+Openverse → Run workflow**, keep the default values, and start the run. If the
+run is interrupted, rerun it with the first unprocessed row as `start_index`.
+The workflow synchronizes the image manifest to the current destination CSV,
+so newly added destination IDs are included as well.
+
+## Local collection and review
 
 Run from the repository root:
 
 ```bash
-python scripts/collect_destination_image_candidates.py --start-index 1 --limit 0 --candidates-per-destination 5 --delay 2
+python scripts/collect_openverse_destination_image_candidates.py --start-index 1 --limit 0 --page-size 8 --workers 2 --retries 2 --timeout 25 --checkpoint-every 10
+python scripts/audit_destination_image_candidates.py
+python scripts/build_destination_image_demo_manifest.py --start-index 1 --limit 0
 ```
 
-The collector saves source page, image URL, creator, license and attribution
-metadata. It merges results by destination ID, so completed work is retained
-when later batches are run. If a batch has API errors, rerun the affected row
-range after the temporary rate limit clears.
-
-For a smaller batch, use for example:
+Preview first. To apply selected candidates:
 
 ```bash
-python scripts/collect_destination_image_candidates.py --start-index 1 --limit 100 --candidates-per-destination 5 --delay 2
+python scripts/build_destination_image_demo_manifest.py --start-index 1 --limit 0 --apply
+python scripts/audit_destination_image_coverage.py
 ```
 
-## 2. Match photos by attraction type
+The builder keeps existing image paths, adds manifest rows for every destination
+in the main CSV, excludes obvious foreign/incidental results and rejects
+candidates whose text conflicts with another catalogue locality. It retains
+the image URL, original source page, photographer/author, license and
+attribution. The app reads `data/supporting/destination_images.csv` at runtime;
+a SQLite re-import is not required for manifest changes.
+
+## Verification and limitations
 
 Run:
 
 ```bash
-python scripts/audit_destination_image_candidates.py
+python scripts/audit_destination_image_coverage.py
 ```
 
-This labels candidates using destination-name, attraction-type and town/area
-text. It is a practical text-based match, not a guarantee that the exact
-landmark is pictured.
+The audit reports the number of destinations with an image and complete
+attribution, plus a CSV of missing/incomplete records. Add `--strict` to make
+the command fail while any destination lacks an image or one of the required
+attribution fields.
 
-## 3. Fill the image manifest
+Automated text triage does not prove that image pixels depict the exact
+landmark. Candidate-selected rows are explicitly labelled
+`automated_text_match_not_visual_verified`; they must not be described as
+manually verified. The workflow only selects candidates with compatible
+license metadata and retains creator/source details so attribution can be
+displayed and audited. If no suitable openly licensed candidate is found, the
+destination remains without an image rather than receiving a misleading photo.
 
-Preview the number of selected and missing destinations:
-
-```bash
-python scripts/build_destination_image_demo_manifest.py --start-index 1 --limit 0
-```
-
-If the preview looks reasonable, write the selected images:
-
-```bash
-python scripts/build_destination_image_demo_manifest.py --start-index 1 --limit 0 --apply
-```
-
-The builder preserves existing images by default and fills destinations that
-still have no image. To rebuild all rows, including existing images, add
-`--replace-existing`.
-
-Only static JPG, JPEG, PNG and WebP files with image URLs and source/license
-metadata are selected. Each manifest row retains the Commons source page,
-creator, license and attribution. The app reads
-`data/supporting/destination_images.csv` and displays the image on destination
-cards; no SQLite re-import is needed. Refresh the Streamlit app after updating
-the manifest (the destination data cache may take up to 60 seconds to refresh).
-
-## Important note
-
-These are representative demo images selected by text metadata. Exact landmark
-identity and the current validity of every license have not been independently
-verified. Keep the source and attribution fields with every image, and do not
-describe a generic same-type photo as a verified photograph of the exact site.
+The frontend displays a neutral photo placeholder when no image is available.
