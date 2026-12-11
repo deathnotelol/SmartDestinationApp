@@ -29,7 +29,11 @@ guests receive `401`/`403`. There is **no public upload path**.
 
 The response is a list of `{ "name", "url", "path" }` entries. The upload
 endpoint stores the file only; attaching it to a destination still happens via
-the destination create/update endpoint.
+the destination create/update endpoint. In the Admin Dashboard, editing a
+destination supports two modes: Add Photos (keep current images and append the
+new uploads) and Replace all existing photos (use only the newly uploaded
+images). Replace mode requires at least one selected new image and is explicit;
+it is not enabled by default.
 
 ## Moderation scope
 
