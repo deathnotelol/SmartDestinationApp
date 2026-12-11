@@ -232,7 +232,8 @@ def _resolve_itinerary_origin(data: pd.DataFrame, requested: str) -> Optional[di
     raw = str(requested or "").strip()
     if not raw:
         return None
-    normalized = normalize_query_to_english(raw).strip()
+    detected_area = detect_city_scope(raw, data)
+    normalized = str(detected_area or normalize_query_to_english(raw)).strip()
 
     def key(value: str) -> str:
         value = str(value or "").casefold().strip()
