@@ -194,9 +194,17 @@ class ChatRequest(BaseModel):
     question: str = Field(..., min_length=2, max_length=2000)
 
 
+class ItineraryRouteSuggestionsRequest(BaseModel):
+    origin: str = Field(min_length=2, max_length=200)
+    destination: str = Field(min_length=2, max_length=200)
+    limit: int = Field(default=12, ge=4, le=24)
+
+
 class ItineraryRequest(BaseModel):
     query: str = Field(default="", max_length=500)
     origin: str = Field(default="Yangon", min_length=2, max_length=200)
+    return_destination: str = Field(default="", max_length=200)
+    via_stop_ids: list[str] = Field(default_factory=list)
     days: int = Field(default=3, ge=1, le=14)
     places_per_day: int = Field(default=2, ge=1, le=5)
     max_total_budget_mmk: int = Field(default=0, ge=0)
@@ -665,6 +673,57 @@ def itinerary_origins() -> dict[str, Any]:
     }
 
 
+@app.post("/api/itinerary/route-suggestions")
+def itinerary_route_suggestions(payload: ItineraryRouteSuggestionsRequest) -> dict[str, Any]:
+    """Recommend notable catalogue stops near the corridor between two selected towns."""
+    data = _catalogue()
+    start = _resolve_itinerary_origin(data, payload.origin)
+    end = _resolve_itinerary_origin(data, payload.destination)
+    if not start or not end:
+        raise HTTPException(status_code=422, detail="Choose valid starting and destination towns from the suggestions.")
+    a = (float(start["latitude"]), float(start["longitude"]))
+    b = (float(end["latitude"]), float(end["longitude"]))
+    lat_scale = 111.0
+    lon_scale = max(20.0, 111.0 * abs(__import__("math").cos(__import__("math").radians((a[0] + b[0]) / 2))))
+    ax, ay = a[1] * lon_scale, a[0] * lat_scale
+    bx, by = b[1] * lon_scale, b[0] * lat_scale
+    dx, dy = bx - ax, by - ay
+    denom = dx * dx + dy * dy or 1.0
+    frame = data.copy()
+    frame["_lat"] = pd.to_numeric(frame.get("latitude"), errors="coerce")
+    frame["_lon"] = pd.to_numeric(frame.get("longitude"), errors="coerce")
+    frame = frame[frame["_lat"].between(9, 29) & frame["_lon"].between(92, 102)].copy()
+    frame["_x"] = frame["_lon"] * lon_scale
+    frame["_y"] = frame["_lat"] * lat_scale
+    t = (((frame["_x"] - ax) * dx + (frame["_y"] - ay) * dy) / denom).clip(0, 1)
+    frame["_corridor_km"] = (((frame["_x"] - (ax + t * dx)) ** 2 + (frame["_y"] - (ay + t * dy)) ** 2) ** 0.5)
+    frame["_progress"] = t
+    frame = frame[(frame["_corridor_km"] <= 85) & (frame["_progress"] > 0.04) & (frame["_progress"] < 0.96)]
+    if frame.empty:
+        return {"results": [], "count": 0}
+    name_col = "destination_name" if "destination_name" in frame.columns else "name"
+    id_col = "source_destination_id" if "source_destination_id" in frame.columns else "id"
+    frame = frame.sort_values(["_corridor_km", "_progress"], ascending=[True, True], kind="stable")
+    groups = []
+    seen_areas = set()
+    for _, row in frame.iterrows():
+        area_name = str(row.get("town_or_area") or row.get("region") or "Myanmar").strip()
+        key = area_name.casefold()
+        if key in seen_areas:
+            continue
+        seen_areas.add(key)
+        locality = frame[frame.get("town_or_area", pd.Series(index=frame.index, dtype=str)).fillna("").astype(str).str.casefold().eq(key)]
+        if locality.empty:
+            locality = pd.DataFrame([row])
+        cards = []
+        for _, place in locality.sort_values("_corridor_km").head(3).iterrows():
+            cards.append({"id": str(place.get(id_col) or place.get("id") or ""), "name": str(place.get(name_col) or "Myanmar attraction"), "category": str(place.get("category") or "Attraction"), "description": str(place.get("description") or place.get("experience_profile") or ""), "image_path": place.get("image_path") or place.get("images") or "", "latitude": float(place["_lat"]), "longitude": float(place["_lon"])})
+        groups.append({"locality": area_name, "region": str(row.get("region") or row.get("state_region") or ""), "distance_from_route_km": round(float(row["_corridor_km"]), 1), "route_progress": round(float(row["_progress"]), 2), "destinations": cards})
+        if len(groups) >= payload.limit:
+            break
+    return {"results": groups, "count": len(groups), "origin": start["value"], "destination": end["value"]}
+
+
 @app.post("/api/itinerary")
 def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optional_session)) -> dict[str, Any]:
     data = _catalogue()
@@ -686,6 +745,19 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
             status_code=422,
             detail="Starting location was not found. Choose a suggested city, township, or destination.",
         )
+    return_text = payload.return_destination.strip() or payload.origin
+    resolved_return = _resolve_itinerary_origin(data, return_text)
+    normalized_return = normalize_query_to_english(return_text).strip()
+    return_destination = (
+        str(resolved_return["value"]) if resolved_return
+        else next((hub for hub in ORIGIN_HUBS if hub.casefold() == normalized_return.casefold()), return_text)
+    )
+    return_coordinates = (
+        (float(resolved_return["latitude"]), float(resolved_return["longitude"]))
+        if resolved_return else ORIGIN_HUBS.get(return_destination)
+    )
+    if return_coordinates is None:
+        raise HTTPException(status_code=422, detail="Return destination was not found. Choose a suggested city or township.")
     query = payload.query.strip()
     interests = [item.strip() for item in payload.interests if item and item.strip()]
     # Combine the original query with its English normalization so locality
@@ -766,10 +838,12 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
         interests=interests,
         preferred_ids=preferred_ids,
         origin_coordinates=origin_coordinates,
-        # The planner form asks for a starting city and destination query;
-        # treat this as a one-way trip unless a return option is added.
-        return_to_origin=False,
+        return_to_origin=True,
+        return_coordinates=return_coordinates,
+        required_stop_ids=payload.via_stop_ids,
     )
+    result["return_destination"] = return_destination
+    result["via_stop_ids"] = payload.via_stop_ids
     if not query:
         result["scope_policy"] = "all_catalogue"
     elif itinerary_area:
