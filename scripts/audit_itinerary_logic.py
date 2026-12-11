@@ -97,8 +97,12 @@ def main() -> int:
                 float(item.get("travel_hours") or 0) <= MAX_DAILY_TRAVEL_HOURS + 0.1
                 for item in daily.values()
             ),
-            "daily route distance stays within configured limit": all(
-                float(item.get("route_distance_km") or 0) <= MAX_DAILY_ROUTE_DISTANCE_KM + 1
+            # The 250 km cap applies to local sightseeing travel only.
+            # Intercity transfers are tracked separately and may legitimately
+            # exceed 250 km; they remain subject to the daily total-time limit.
+            "daily local route distance stays within configured limit": all(
+                float(item.get("local_route_distance_km", item.get("route_distance_km", 0)) or 0)
+                <= MAX_DAILY_ROUTE_DISTANCE_KM + 1
                 for item in daily.values()
             ),
         }
