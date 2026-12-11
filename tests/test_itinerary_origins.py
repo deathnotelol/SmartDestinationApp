@@ -53,9 +53,10 @@ class ItineraryOriginCatalogueTests(unittest.TestCase):
             "area": "Insein", "region": "Yangon Region",
             "latitude": 16.89, "longitude": 96.12,
         }]
-        with patch("backend.main.normalize_query_to_english", return_value="Insein Township"), patch(
-            "backend.main.build_origin_catalogue", return_value=catalogue
-        ):
+        with patch.dict(_resolve_itinerary_origin.__globals__, {
+            "normalize_query_to_english": lambda _value: "Insein Township",
+            "build_origin_catalogue": lambda _data: catalogue,
+        }):
             result = _resolve_itinerary_origin(frame, "အင်းစိန်")
         self.assertIsNotNone(result)
         self.assertEqual(result["area"], "Insein")
