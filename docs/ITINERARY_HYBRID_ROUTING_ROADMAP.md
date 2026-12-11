@@ -39,12 +39,15 @@ The median of attraction coordinates is only a locality proxy. It is not a surve
 - Coordinates remain approximate locality/attraction proxies, so the route may snap to a nearby mapped road rather than the exact entrance.
 - Do not use the OSRM public demo server as the application's production dependency: its policy limits use to reasonable, non-commercial traffic at no more than one request per second and provides no uptime guarantee.
 
-## Phase 3 — Route optimization
+## Phase 3 — Route optimization (first bounded optimizer implemented)
 
-- Optimize the visit order across the selected destinations using distance/time matrices and daily visit constraints.
-- Keep intercity transfers separate from local sightseeing time.
-- Make budget, trip length, visit duration, and overnight stops explicit constraints.
-- If no feasible plan exists, return a reason and a useful adjustment rather than fabricate a route.
+- After the AI recommender selects up to five suitable destinations, evaluate all possible visit orders (at most 5! = 120) using the same feasibility and budget checks.
+- Choose the feasible order with the lowest total estimated daily time, then the lowest total route distance. Use OSM matrix metrics when configured; otherwise optimize against clearly labelled coordinate estimates.
+- Keep intercity transfer hours/distance separate from local sightseeing travel, while counting both toward the 10-hour daily total-time limit.
+- Preserve the local 6-hour / 250-km cap for local travel legs, and include return-to-origin travel in the final day.
+- Show the optimizer method and number of visit orders evaluated in the itinerary result.
+- This is a bounded combinatorial route-order optimizer, not a neural network or a claim of globally optimal nationwide trip planning. A future larger-scale solver can be evaluated if the project needs more stops or complex time windows.
+- If no feasible plan exists, return the existing feasibility/budget status rather than inventing a route.
 
 ## Phase 4 — AI extensions without paid LLM APIs
 
