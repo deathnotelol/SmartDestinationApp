@@ -53,3 +53,22 @@ Periodically open a PR `image-storage` -> `main` if you want the images and mani
 
 As a second guard, set Watch Paths on the Railway service so changes under
 `data/images/**` do not trigger deploys.
+
+## Model-rebuild workflow fix (manual GitHub edit required)
+
+`.github/workflows/retrain-destination-model.yml` as it exists on `main` retrains on
+every branch push that touches `src/database.py`, can push to `main` from any
+branch, and commits `database/travel_project.db`. The corrected version is in
+`docs/workflow-fixes/retrain-destination-model.yml` (patch:
+`docs/workflow-fixes/retrain-destination-model.patch`). Railway's GitHub app cannot
+push workflow files, so copy it over the live file on GitHub (web editor, or
+`git apply -p0 docs/workflow-fixes/retrain-destination-model.patch`) and commit it to
+`main` **before merging the persistence PR**.
+
+What it changes: a read-only `validate` job runs on PRs and `main` pushes; a separate
+`publish` job (write access) runs only for `refs/heads/main` and never for pull
+requests, with a second in-script branch check; the production database is never
+packaged or committed (it is only used inside the CI runner); `src/database.py` no
+longer triggers retraining; the stale-source guard compares the trained commit with
+`origin/main`. Consequence: if the dataset CSV changes, refresh the seed database
+deliberately in a reviewed PR rather than by the bot.
