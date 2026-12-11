@@ -1,6 +1,7 @@
 """Offline tests for unsupervised destination clustering."""
 
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
@@ -27,7 +28,7 @@ class DestinationClusteringTests(unittest.TestCase):
         embeddings = np.array([[1.0, 0.1]] * 10, dtype=np.float32)
         labels_k2 = np.array([0] * 5 + [1] * 5)
         labels_k3 = np.array([0] * 4 + [1] * 3 + [2] * 3)
-        with unittest.mock.patch(
+        with patch(
             "ai_model.cluster_destinations.KMeans"
         ) as kmeans, unittest.mock.patch(
             "ai_model.cluster_destinations.silhouette_score",
