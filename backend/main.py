@@ -827,9 +827,19 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
             preferred_ids = [value for value in saved_ids if value not in excluded]
     if payload.via_stop_ids:
         wanted = {str(value).strip() for value in payload.via_stop_ids if str(value).strip()}
-        id_column = "source_destination_id" if "source_destination_id" in data.columns else "id"
-        via_rows = data[data[id_column].fillna("").astype(str).isin(wanted)].copy()
-        if len(via_rows) != len(wanted):
+        via_mask = pd.Series(False, index=data.index)
+        for id_column in ("source_destination_id", "destination_id", "id"):
+            if id_column in data.columns:
+                via_mask |= data[id_column].fillna("").astype(str).isin(wanted)
+        via_rows = data[via_mask].copy()
+        via_rows = via_rows.drop_duplicates(subset=["name", "latitude", "longitude"] if {"name", "latitude", "longitude"}.issubset(via_rows.columns) else None)
+        found_via_ids = set()
+        for _, via_row in via_rows.iterrows():
+            for id_column in ("source_destination_id", "destination_id", "id"):
+                value = str(via_row.get(id_column) or "").strip()
+                if value in wanted:
+                    found_via_ids.add(value)
+        if found_via_ids != wanted:
             raise HTTPException(status_code=422, detail="One or more selected route stops could not be found.")
         top_score = float(pd.to_numeric(ranked.get("match_score", pd.Series([1.0])), errors="coerce").fillna(0).max() or 1.0)
         via_rows["match_score"] = top_score * 1.25
