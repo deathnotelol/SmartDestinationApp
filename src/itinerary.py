@@ -357,7 +357,7 @@ def _build_costed_plan(
                 if not math.isfinite(leg_hours):
                     continue
                 visit_hours = _visit_duration(row)
-                if leg_hours <= 8.0 and leg_hours + visit_hours <= DAILY_TRAVEL_LIMIT_HOURS + 0.25:
+                if leg_km <= MAX_DAILY_ROUTE_DISTANCE_KM and leg_hours <= 8.0 and leg_hours + visit_hours <= DAILY_TRAVEL_LIMIT_HOURS + 0.25:
                     continue
                 score = _number(row.get("match_score"), 0) / max_score
                 utility = (0.55 * score) + (0.45 / (1.0 + leg_hours / 2.0))
