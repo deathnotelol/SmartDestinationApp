@@ -20,16 +20,24 @@
 
 The median of attraction coordinates is only a locality proxy. It is not a surveyed township-centre coordinate and it is not the entrance coordinate for any attraction. Duplicate attraction coordinates may be expected when multiple records use the same township reference. The UI/API must describe these as approximate.
 
-## Phase 2 — Hybrid road-distance provider (next)
+## Phase 2 — Hybrid road-distance provider (implemented behind an optional key)
 
-Use a provider interface with two clearly labelled sources:
+- Add the official lightweight `justrouting` Python SDK. It has no third-party runtime dependencies beyond the standard library and supports Python 3.10+.
+- Use JustRouting's OSM-backed Myanmar coverage through its matrix endpoint when `JUSTROUTING_API_KEY` is configured.
+- The free plan currently advertises 100 requests/day, up to 5 requests/second, and up to 100 matrix coordinates; the listed coverage includes Myanmar. No credit card is advertised as required. Verify the provider's current terms and quota before relying on it.
+- One matrix request is made per distinct itinerary candidate set (origin plus at most 99 candidates), rather than making a request for each leg. Successful matrices are cached in-process for one hour; failed requests are briefly cached to avoid repeated retries.
+- If the key is missing, a route is unavailable, the provider is over quota, or the upstream times out, the itinerary falls back to the existing coordinate estimate. Every selected leg records whether it used the OSM road network or the coordinate fallback.
+- Intercity transfer time is now reported separately from local sightseeing travel time, but both count toward the daily total-time limit. The local 6-hour / 250-km cap applies only to local travel legs.
+- The API key is never stored in GitHub. It must be added as a Railway secret by the project owner before live OSM routing can be activated. Until then, production behavior remains on the coordinate fallback.
+- Region-comparison helper itineraries deliberately do not call the external matrix API, preserving the free request quota.
 
-1. **Road-network route**: use OpenStreetMap-derived road distances/times only when a Myanmar road graph or compatible OSRM/Valhalla endpoint is available and the requested route is covered.
-2. **Coordinate fallback**: when road routing is unavailable, use the existing Haversine-based estimate and explicitly label it as an illustrative estimate.
+### Provider limitations and safeguards
 
-Do not silently treat straight-line distance multiplied by a factor as a real road route. Do not invent ferry, train, bus, flight, traffic, access, or timetable information.
-
-Before enabling road routing by default, audit coverage across all 15 regions and representative cross-region pairs, compare route distances with known corridors, set request timeouts, cache results, and test the provider's memory/CPU impact. A public demo routing endpoint should not be treated as a production SLA.
+- JustRouting is a third-party hosted API, not an OpenStreetMap Foundation service. It requires a free API key and can change its limits or availability.
+- OSM-based routing is not live traffic. It does not confirm bus, train, ferry, flight, road closure, safety, or actual travel schedules.
+- A null/unreachable matrix pair is not treated as a real zero-distance route; the planner marks that leg as a coordinate-estimate fallback.
+- Coordinates remain approximate locality/attraction proxies, so the route may snap to a nearby mapped road rather than the exact entrance.
+- Do not use the OSRM public demo server as the application's production dependency: its policy limits use to reasonable, non-commercial traffic at no more than one request per second and provides no uptime guarantee.
 
 ## Phase 3 — Route optimization
 
@@ -52,5 +60,7 @@ Before enabling road routing by default, audit coverage across all 15 regions an
 - Unknown origins are rejected rather than silently changed to Yangon.
 - Test short-distance, long-distance, same-township, cross-region, and no-coordinate cases.
 - Verify that the selected origin changes the actual first-leg distance and itinerary order.
-- Record the route source on every result (road network vs coordinate estimate).
+- Record the route source on every leg and expose provider status/attribution in the itinerary response.
+- Verify representative Myanmar origin/destination pairs in each region using a project-owned free API key before enabling it in production.
+- Monitor the 100-request/day provider quota and the app's cache behavior.
 - Confirm the backend remains within Railway Free resource limits before adding any resident routing graph or local LLM.
