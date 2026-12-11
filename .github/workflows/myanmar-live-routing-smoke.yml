@@ -1,0 +1,76 @@
+name: Myanmar live road-routing smoke test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/global-itinerary-hybrid-routing]
+    paths:
+      - ".github/workflows/myanmar-live-routing-smoke.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: myanmar-live-routing-smoke
+  cancel-in-progress: false
+
+jobs:
+  live-routing-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/global-itinerary-hybrid-routing
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install routing dependencies
+        run: python -m pip install -r backend/requirements.txt
+
+      - name: Call one bounded Myanmar road matrix
+        env:
+          JUSTROUTING_API_KEY: ${{ secrets.JUSTROUTING_API_KEY }}
+          JUSTROUTING_DAILY_REQUEST_LIMIT: "5"
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import sys
+          from src.routing import get_road_distance_matrix
+
+          if not os.getenv("JUSTROUTING_API_KEY", "").strip():
+              print("ERROR: JUSTROUTING_API_KEY secret is missing or empty.")
+              sys.exit(2)
+
+          places = [
+              ("Yangon", (16.8661, 96.1951)),
+              ("Naypyidaw", (19.7633, 96.0785)),
+              ("Mandalay", (21.9588, 96.0891)),
+              ("Bagan", (21.1717, 94.8585)),
+              ("Nyaungshwe (Inle)", (20.6600, 96.9300)),
+              ("Mawlamyine", (16.4905, 97.6283)),
+          ]
+          result = get_road_distance_matrix([point for _, point in places], timeout_seconds=8.0)
+          matrix = result.get("matrix") or {}
+          print("Provider:", result.get("provider"))
+          print("Available:", result.get("available"))
+          print("Cache hit:", result.get("cache_hit"))
+          print("Message:", result.get("message"))
+          print("Routable directed pairs:", len(matrix))
+          print("Attribution:", result.get("attribution", "Not returned"))
+          for (start, end), (km, hours) in matrix.items():
+              start_name = next((name for name, point in places if tuple(round(v, 6) for v in point) == start), str(start))
+              end_name = next((name for name, point in places if tuple(round(v, 6) for v in point) == end), str(end))
+              print(f"{start_name} -> {end_name}: {km:.1f} road km, {hours:.2f} hours")
+          if not result.get("available") or not matrix:
+              print("LIVE ROUTING DID NOT RETURN A ROAD MATRIX. Check provider response/key/quota; app fallback remains active.")
+              sys.exit(1)
+          print("LIVE MYANMAR ROAD-ROUTING SMOKE TEST PASSED.")
+          PY
