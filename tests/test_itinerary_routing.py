@@ -62,5 +62,29 @@ class ItineraryRoadMatrixTests(unittest.TestCase):
         self.assertFalse(plan["feasible"])
 
 
+    def test_long_outbound_transfer_gets_its_own_day(self):
+        slow_matrix = {
+            (_route_coordinate_key(self.origin), _route_coordinate_key(self.destination)): (500.0, 9.0),
+            (_route_coordinate_key(self.destination), _route_coordinate_key(self.origin)): (500.0, 9.0),
+        }
+        selected = self.selected.copy()
+        selected.loc[0, "recommended_duration_hours"] = 2.0
+        plan = _build_costed_plan(
+            selected, 3, 1, "Test origin",
+            origin_coordinates=self.origin,
+            route_matrix=slow_matrix,
+        )
+
+        self.assertTrue(plan["feasible"])
+        self.assertEqual(plan["actual_days"], 3)
+        self.assertEqual(plan["days"]["Day 1"], [])
+        self.assertEqual(len(plan["days"]["Day 2"]), 1)
+        self.assertEqual(plan["days"]["Day 3"], [])
+        self.assertEqual(plan["daily_breakdown"]["Day 1"]["intercity_transfer_hours"], 9.0)
+        self.assertEqual(plan["daily_breakdown"]["Day 2"]["visit_hours"], 2.0)
+        self.assertEqual(plan["daily_breakdown"]["Day 3"]["intercity_transfer_hours"], 9.0)
+        self.assertGreater(plan["daily_breakdown"]["Day 1"]["transport_mmk"], 0)
+        self.assertGreater(plan["daily_breakdown"]["Day 3"]["transport_mmk"], 0)
+
 if __name__ == "__main__":
     unittest.main()
