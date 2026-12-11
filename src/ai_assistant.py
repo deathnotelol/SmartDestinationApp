@@ -171,11 +171,10 @@ def _detect_requested_area(question: str) -> str:
     return ""
 
 
-def detect_city_scope(question: str) -> str:
-    """Return the recognized city label only when a hard city scope applies.
+def detect_city_scope(question: str, df: Optional[pd.DataFrame] = None) -> str:
+    """Return a recognized city/area label, including any catalogue locality.
 
-    Mirrors :func:`_filter_recommendation_candidates`: an explicit region/state
-    request is not narrowed to its capital, so it returns an empty string.
+    An explicit region/state request is never narrowed to its capital city.
     """
     q = _clean_text(question)
     if _has_explicit_region_scope(q):
@@ -187,6 +186,15 @@ def detect_city_scope(question: str) -> str:
     ):
         if any(term.casefold() in q for term in terms):
             return label
+    if df is not None and "town_or_area" in df.columns:
+        areas = [
+            str(value).strip()
+            for value in df["town_or_area"].dropna().unique().tolist()
+            if str(value).strip()
+        ]
+        matches = [area for area in areas if _term_present(q, area.casefold())]
+        if matches:
+            return max(matches, key=len)
     return ""
 
 
@@ -339,6 +347,7 @@ def _filter_recommendation_candidates(
     # capital city merely because the city name is part of the region name.
     has_explicit_region_scope = _has_explicit_region_scope(q)
 
+    city_scope_applied = False
     for aliases, pattern, _label in sorted(
         AREA_SCOPE_RULES,
         key=lambda item: max(map(len, item[0])),
@@ -349,7 +358,21 @@ def _filter_recommendation_candidates(
             # Never fall back to the whole catalogue when a city is named.
             # An empty city result is safer than recommending another city.
             candidates = candidates.loc[area_mask].copy()
+            city_scope_applied = True
             break
+
+    # Support every locality present in the dataset, not only the small set of
+    # hand-written popular-city aliases above. Exact phrase matching prevents
+    # arbitrary text fragments from being interpreted as a township.
+    if not city_scope_applied and not has_explicit_region_scope and area_column:
+        available_areas = [
+            area for area in areas.dropna().unique().tolist()
+            if area and area not in {"nan", "none", "null"}
+        ]
+        area_matches = [area for area in available_areas if _term_present(q, area)]
+        if area_matches:
+            selected_area = max(area_matches, key=len)
+            candidates = candidates.loc[areas.eq(selected_area)].copy()
 
     popular_intent = _contains_any(q, [
         "famous", "popular", "well-known", "well known", "top attractions",
