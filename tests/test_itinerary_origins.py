@@ -1,4 +1,5 @@
 """Tests for dataset-derived itinerary starting locations."""
+# Keep this module runnable with the backend dependency set alone.
 
 import unittest
 
