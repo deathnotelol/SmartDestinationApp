@@ -8,6 +8,8 @@ import math
 import re
 import pandas as pd
 
+from src.routing import get_road_distance_matrix, route_api_configured
+
 ORIGIN_HUBS = {
     "Yangon": (16.8661, 96.1951),
     "Mandalay": (21.9588, 96.0891),
@@ -55,8 +57,14 @@ def _haversine_km(a: Tuple[float, float], b: Tuple[float, float]) -> float:
     return 6371.0 * 2 * math.atan2(math.sqrt(value), math.sqrt(max(0.0, 1 - value)))
 
 
+def _route_coordinate_key(point: Tuple[float, float]) -> Tuple[float, float]:
+    return round(float(point[0]), 6), round(float(point[1]), 6)
+
+
 def _leg_metrics_full(
-    start: Optional[Tuple[float, float]], end: Optional[Tuple[float, float]]
+    start: Optional[Tuple[float, float]],
+    end: Optional[Tuple[float, float]],
+    route_matrix: Optional[Dict[Any, Tuple[float, float]]] = None,
 ) -> Tuple[float, float, float]:
     """Return (straight_line_km, road_distance_km, hours) for a single leg.
 
@@ -67,6 +75,12 @@ def _leg_metrics_full(
     if start is None or end is None:
         return float("inf"), float("inf"), float("inf")
     straight_km = _haversine_km(start, end)
+    if route_matrix:
+        road_metric = route_matrix.get(
+            (_route_coordinate_key(start), _route_coordinate_key(end))
+        )
+        if road_metric is not None:
+            return straight_km, float(road_metric[0]), float(road_metric[1])
     if straight_km < 1:
         return straight_km, straight_km, 0.1
     road_km = straight_km * ROAD_DISTANCE_FACTOR
@@ -75,19 +89,27 @@ def _leg_metrics_full(
     return straight_km, road_km, hours
 
 
-def _leg_metrics(start: Optional[Tuple[float, float]], end: Optional[Tuple[float, float]]) -> Tuple[float, float]:
+def _leg_metrics(
+    start: Optional[Tuple[float, float]],
+    end: Optional[Tuple[float, float]],
+    route_matrix: Optional[Dict[Any, Tuple[float, float]]] = None,
+) -> Tuple[float, float]:
     """Backwards-compatible (road_distance_km, hours) helper."""
-    _, road_km, hours = _leg_metrics_full(start, end)
+    _, road_km, hours = _leg_metrics_full(start, end, route_matrix)
     return road_km, hours
 
 
-def _transport_cost(start: Optional[Tuple[float, float]], end: Optional[Tuple[float, float]]) -> int:
+def _transport_cost(
+    start: Optional[Tuple[float, float]],
+    end: Optional[Tuple[float, float]],
+    route_matrix: Optional[Dict[Any, Tuple[float, float]]] = None,
+) -> int:
     """Estimate one-way transport using distance bands and a realistic intercity floor.
 
     For intercity journeys (100 km+), use at least 50,000 MMK per leg.
     Short local transfers use a separate lower per-km estimate.
     """
-    road_km, _ = _leg_metrics(start, end)
+    road_km, _ = _leg_metrics(start, end, route_matrix)
     if not math.isfinite(road_km) or road_km <= 0:
         return 0
     if road_km >= 100:
@@ -199,6 +221,7 @@ def _build_costed_plan(
     travelers: int = 1,
     preferred_ids: Optional[set] = None,
     origin_coordinates: Optional[Tuple[float, float]] = None,
+    route_matrix: Optional[Dict[Any, Tuple[float, float]]] = None,
 ) -> Dict[str, Any]:
     """Build a sequential day-by-day route and reject plans exceeding daily time limits."""
     travelers = max(1, int(travelers))
