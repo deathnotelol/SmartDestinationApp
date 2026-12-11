@@ -33,6 +33,7 @@ on:
       - "scripts/audit_destination_graph_quality.py"
       - "docs/AI_ENGINEERING_LEVEL1_ARCHITECTURE.md"
       - "docs/PRODUCTION_RELEASE_CHECKLIST.md"
+      - "docs/ITINERARY_HYBRID_ROUTING_ROADMAP.md"
       - ".github/workflows/app-stack-ci.yml"
   pull_request:
     paths:
