@@ -237,6 +237,9 @@ def _build_costed_plan(
         group: List[Dict[str, Any]] = []
         day_hours = 0.0
         day_travel_hours = 0.0
+        day_intercity_transfer_hours = 0.0
+        day_intercity_distance = 0.0
+        day_intercity_straight = 0.0
         day_visit_hours = 0.0
         day_distance = 0.0
         day_straight = 0.0
@@ -253,14 +256,16 @@ def _build_costed_plan(
             feasible = []
             for row in remaining:
                 point = _coordinates(row)
-                straight_km, leg_km, leg_hours = _leg_metrics_full(current_point, point)
+                straight_km, leg_km, leg_hours = _leg_metrics_full(current_point, point, route_matrix)
                 visit_hours = _visit_duration(row)
                 if not math.isfinite(leg_hours):
                     continue
-                # Long intercity legs are costed as transfers but are not
-                # treated as local sightseeing time within the day plan.
-                local_leg_hours = 0.0 if leg_km > MAX_DAILY_ROUTE_DISTANCE_KM else leg_hours
-                if day_hours + local_leg_hours + visit_hours > DAILY_TRAVEL_LIMIT_HOURS:
+                # Intercity transfers are tracked separately from local sightseeing
+                # travel, but still count toward the overall daily time budget.
+                is_intercity = leg_km > MAX_DAILY_ROUTE_DISTANCE_KM
+                local_leg_hours = 0.0 if is_intercity else leg_hours
+                intercity_leg_hours = leg_hours if is_intercity else 0.0
+                if day_hours + leg_hours + visit_hours > DAILY_TRAVEL_LIMIT_HOURS:
                     continue
                 score = _number(row.get("match_score"), 0)
                 # Balance AI relevance with proximity from the actual current city/location.
@@ -285,16 +290,29 @@ def _build_costed_plan(
             chosen["estimated_leg_travel_hours"] = round(leg_hours, 1)
             chosen["estimated_leg_straight_line_km"] = round(straight_km, 1)
             chosen["estimated_leg_road_distance_km"] = round(leg_km, 1)
+            chosen["estimated_leg_route_source"] = (
+                "OSM road network"
+                if route_matrix and (
+                    _route_coordinate_key(current_point), _route_coordinate_key(point)
+                ) in route_matrix
+                else "Coordinate estimate fallback"
+            )
             chosen["estimated_visit_duration_hours"] = round(visit_hours, 1)
             chosen["travel_feasibility_status"] = "Estimated feasible"
-            chosen["travel_feasibility_note"] = "Fits the illustrative daily travel-time limit"
+            chosen["travel_feasibility_note"] = "Travel time includes the estimated transfer and visit duration"
             group.append(chosen)
             remaining.remove(chosen_row)
-            local_leg_hours = 0.0 if leg_km > MAX_DAILY_ROUTE_DISTANCE_KM else leg_hours
-            day_hours += local_leg_hours + visit_hours
+            is_intercity = leg_km > MAX_DAILY_ROUTE_DISTANCE_KM
+            local_leg_hours = 0.0 if is_intercity else leg_hours
+            intercity_leg_hours = leg_hours if is_intercity else 0.0
+            day_hours += leg_hours + visit_hours
             day_travel_hours += local_leg_hours
+            day_intercity_transfer_hours += intercity_leg_hours
             day_visit_hours += visit_hours
-            if local_leg_hours > 0:
+            if is_intercity:
+                day_intercity_distance += leg_km
+                day_intercity_straight += straight_km
+            else:
                 day_distance += leg_km
                 day_straight += straight_km
             current_point = point
@@ -303,16 +321,20 @@ def _build_costed_plan(
             # Reject a day that is technically under the 10-hour total limit but
             # still requires an excessive amount of travel or distance.
             if (
-                day_travel_hours > MAX_DAILY_TRAVEL_HOURS
+                day_hours > DAILY_TRAVEL_LIMIT_HOURS
+                or day_travel_hours > MAX_DAILY_TRAVEL_HOURS
                 or day_distance > MAX_DAILY_ROUTE_DISTANCE_KM
             ):
                 return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": len(remaining)}
             groups.append(group)
             group_metrics.append({
                 "travel_hours": day_travel_hours,
+                "intercity_transfer_hours": day_intercity_transfer_hours,
+                "intercity_transfer_distance_km": day_intercity_distance,
                 "visit_hours": day_visit_hours,
-                "route_distance_km": day_distance,
-                "straight_line_km": day_straight,
+                "route_distance_km": day_distance + day_intercity_distance,
+                "local_route_distance_km": day_distance,
+                "straight_line_km": day_straight + day_intercity_straight,
             })
 
         if not remaining:
@@ -324,19 +346,25 @@ def _build_costed_plan(
     # Include the return leg in the final day. If it exceeds the day limit, reject the plan.
     final_group = groups[-1]
     final_point = _coordinates(final_group[-1])
-    return_straight_km, return_km, return_hours = _leg_metrics_full(final_point, _origin_point(origin, origin_coordinates))
+    return_straight_km, return_km, return_hours = _leg_metrics_full(final_point, _origin_point(origin, origin_coordinates), route_matrix)
     if not math.isfinite(return_hours):
         return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": 0}
-    # A long return leg is an intercity transfer estimate. Its cost is
-    # included below, but it is not counted as local sightseeing travel time.
-    if return_km <= MAX_DAILY_ROUTE_DISTANCE_KM:
+    # The return transfer counts toward the daily total time even when it is
+    # an intercity leg; only the local-travel cap excludes intercity transfers.
+    if return_km > MAX_DAILY_ROUTE_DISTANCE_KM:
+        group_metrics[-1]["intercity_transfer_hours"] += return_hours
+        group_metrics[-1]["intercity_transfer_distance_km"] += return_km
+    else:
         group_metrics[-1]["travel_hours"] += return_hours
-        group_metrics[-1]["route_distance_km"] += return_km
-        group_metrics[-1]["straight_line_km"] += return_straight_km
+        group_metrics[-1]["local_route_distance_km"] += return_km
+    group_metrics[-1]["route_distance_km"] += return_km
+    group_metrics[-1]["straight_line_km"] += return_straight_km
     if (
-        group_metrics[-1]["travel_hours"] + group_metrics[-1]["visit_hours"] > DAILY_TRAVEL_LIMIT_HOURS
+        group_metrics[-1]["travel_hours"]
+        + group_metrics[-1]["intercity_transfer_hours"]
+        + group_metrics[-1]["visit_hours"] > DAILY_TRAVEL_LIMIT_HOURS
         or group_metrics[-1]["travel_hours"] > MAX_DAILY_TRAVEL_HOURS
-        or group_metrics[-1]["route_distance_km"] > MAX_DAILY_ROUTE_DISTANCE_KM
+        or group_metrics[-1]["local_route_distance_km"] > MAX_DAILY_ROUTE_DISTANCE_KM
     ):
         return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": 0}
 
@@ -349,14 +377,14 @@ def _build_costed_plan(
         start_point = _origin_point(origin, origin_coordinates) if day_index == 0 else _coordinates(groups[day_index - 1][-1])
         first_point = _coordinates(group[0])
         last_point = _coordinates(group[-1])
-        transport = _transport_cost(start_point, first_point)
+        transport = _transport_cost(start_point, first_point, route_matrix)
         # Include every transfer between destinations on the same day.
         for previous_place, next_place in zip(group, group[1:]):
             transport += _transport_cost(
-                _coordinates(previous_place), _coordinates(next_place)
+                _coordinates(previous_place), _coordinates(next_place), route_matrix
             )
         if day_index == len(groups) - 1:
-            transport += _transport_cost(last_point, _origin_point(origin, origin_coordinates))
+            transport += _transport_cost(last_point, _origin_point(origin, origin_coordinates), route_matrix)
 
         def average_cost(column: str) -> int:
             values = [_number(row.get(column)) for row in group]
@@ -386,9 +414,16 @@ def _build_costed_plan(
             "local_transport_mmk": local_transport,
             "other_mmk": other,
             "travel_hours": round(metrics["travel_hours"], 1),
+            "intercity_transfer_hours": round(metrics.get("intercity_transfer_hours", 0), 1),
+            "intercity_transfer_distance_km": round(metrics.get("intercity_transfer_distance_km", 0)),
             "visit_hours": round(metrics["visit_hours"], 1),
-            "total_time_hours": round(metrics["travel_hours"] + metrics["visit_hours"], 1),
+            "total_time_hours": round(
+                metrics["travel_hours"]
+                + metrics.get("intercity_transfer_hours", 0)
+                + metrics["visit_hours"], 1
+            ),
             "route_distance_km": round(metrics["route_distance_km"]),
+            "local_route_distance_km": round(metrics.get("local_route_distance_km", 0)),
             "straight_line_distance_km": round(metrics.get("straight_line_km", 0)),
             "overnight_stop": (
                 str(last.get("name") or last.get("destination_name") or "")
