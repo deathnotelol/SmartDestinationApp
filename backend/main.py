@@ -1038,13 +1038,25 @@ async def admin_upload_images(files: list[UploadFile] = File(...), user: dict = 
                 "X-GitHub-Api-Version": "2022-11-28",
                 "Content-Type": "application/json"
             }, method="PUT")
-            try:
-                with urllib.request.urlopen(request, timeout=30) as response:
-                    response.read()
-                image_url = "https://raw.githubusercontent.com/" + repo + "/" + os.getenv("GITHUB_BRANCH", "main").strip() + "/" + relative
-            except Exception as exc:
+            last_exc = None
+            for attempt in range(4):
+                try:
+                    with urllib.request.urlopen(request, timeout=45) as response:
+                        response.read()
+                    last_exc = None
+                    break
+                except urllib.error.HTTPError as exc:
+                    last_exc = exc
+                    # 409/422/5xx/rate limits are transient on the GitHub contents API.
+                    if exc.code not in (409, 422, 429, 500, 502, 503, 504) and not (exc.code == 403 and attempt < 2):
+                        break
+                except Exception as exc:
+                    last_exc = exc
+                time.sleep(0.8 * (attempt + 1))
+            if last_exc is not None:
                 local_path.unlink(missing_ok=True)
-                raise HTTPException(status_code=502, detail="GitHub image upload failed: " + str(exc))
+                raise HTTPException(status_code=502, detail="Image storage is busy, please retry: " + str(last_exc))
+            image_url = "https://raw.githubusercontent.com/" + repo + "/" + os.getenv("GITHUB_BRANCH", "main").strip() + "/" + relative
         else:
             image_url = "/media/images/" + safe_name
         saved.append({"name": safe_name, "url": image_url, "path": relative})
