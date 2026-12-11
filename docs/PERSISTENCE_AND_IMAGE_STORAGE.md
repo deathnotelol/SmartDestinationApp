@@ -39,15 +39,18 @@ secret. Nothing is logged except normal access lines.
 * SQLite stores only the `https://raw.githubusercontent.com/...` URL.
   `data/supporting/destination_images.csv` is updated (one commit, only when the
   row changes) whenever a destination with such URLs is saved.
-* If `GITHUB_REPOSITORY`/`GITHUB_TOKEN` are missing the upload endpoint returns 503
-  instead of using the ephemeral disk (set `ALLOW_LOCAL_IMAGE_UPLOADS=1` for local dev only).
+* If `GITHUB_REPOSITORY`, `GITHUB_TOKEN`, or a dedicated non-deployment
+  `GITHUB_IMAGE_BRANCH` is missing, the upload endpoint returns 503 instead of
+  using the ephemeral disk (set `ALLOW_LOCAL_IMAGE_UPLOADS=1` for local dev only).
 * The token lives only in backend environment variables.
 
 ### Avoiding redeploys on image commits
 Railway deploys every push to the branch it tracks (`main`), so each upload used to
 redeploy the backend. Set `GITHUB_IMAGE_BRANCH=image-storage` on the backend: uploads and
-manifest syncs then go to that branch (created automatically from the default branch)
-and no deployment is triggered. Raw URLs include the branch name, so keep the branch.
+manifest syncs then go to that dedicated branch and no deployment is triggered.
+The repository's `image-storage` branch is prepared separately. Uploads fail closed
+if this variable is missing or points to the Railway deployment branch; the code
+never silently falls back to `main`. Raw URLs include the branch name, so keep the branch.
 Periodically open a PR `image-storage` -> `main` if you want the images and manifest in
 `main`; merging it deploys once, on purpose.
 
