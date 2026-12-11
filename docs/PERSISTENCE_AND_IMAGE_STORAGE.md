@@ -85,4 +85,4 @@ deliberately in a reviewed PR rather than by the bot.
 - The committed seed database contains an `admin` superadmin whose password is the old default. On startup any admin or superadmin that still uses a known default password is given the bootstrap password (if its username matches) or disabled. Real passwords are never changed.
 - `GET /api/admin/backup` is superadmin only and contains password hashes.
 - On startup, destinations with an EMPTY `image_path` are re-linked from `data/supporting/destination_images.csv` (plus the same file on `GITHUB_IMAGE_BRANCH`). Rows that already have an image are never changed. Images not listed in the manifest (the orphan files) are never linked automatically. Caveat: an image the admin deliberately cleared is re-filled from the manifest.
-- The seed also holds 75 test accounts and 56 test events; they are not removed.
+- The 75 test accounts and 56 test events that were in the seed were removed (pre-scrub copy kept outside the repo); only the `admin` superadmin remains.
