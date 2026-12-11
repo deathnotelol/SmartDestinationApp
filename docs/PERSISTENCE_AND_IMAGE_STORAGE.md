@@ -62,7 +62,7 @@ branch, and commits `database/travel_project.db`. The corrected version is in
 `docs/workflow-fixes/retrain-destination-model.yml` (patch:
 `docs/workflow-fixes/retrain-destination-model.patch`). Railway's GitHub app cannot
 push workflow files, so copy it over the live file on GitHub (web editor, or
-`git apply -p0 docs/workflow-fixes/retrain-destination-model.patch`) and commit it to
+`git apply docs/workflow-fixes/retrain-destination-model.patch`) and commit it to
 `main` **before merging the persistence PR**.
 
 What it changes: a read-only `validate` job runs on PRs and `main` pushes; a separate

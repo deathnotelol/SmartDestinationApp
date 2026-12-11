@@ -1,7 +1,7 @@
-diff --git tmp/orig.yml .github/workflows/retrain-destination-model.yml
+diff --git a/.github/workflows/retrain-destination-model.yml b/.github/workflows/retrain-destination-model.yml
 index 8e97a13..72b2983 100644
---- tmp/orig.yml
-+++ .github/workflows/retrain-destination-model.yml
+--- a/.github/workflows/retrain-destination-model.yml
++++ b/.github/workflows/retrain-destination-model.yml
 @@ -1,8 +1,33 @@
  name: Rebuild destination recommendation model
  
