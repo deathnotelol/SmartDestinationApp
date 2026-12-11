@@ -7,6 +7,8 @@ on:
       - "src/itinerary.py"
       - "backend/main.py"
       - "tests/**"
+      - "src/routing.py"
+      - "backend/requirements.txt"
       - ".github/workflows/itinerary-origin-tests.yml"
   push:
     branches: [feature/global-itinerary-hybrid-routing]
