@@ -7,18 +7,23 @@ Recommend Myanmar destinations from a structured catalogue, explain why they fit
 1. **Data preprocessing** — numeric imputation/scaling, categorical one-hot encoding, text normalization and TF-IDF vectorization.
 2. **Information retrieval** — TF-IDF weighted text vectors and cosine similarity for query-to-destination relevance.
 3. **Neural networks / representation learning** — a PyTorch autoencoder compresses sparse destination features into 128-dimensional latent embeddings; reconstruction loss is used for training and validation.
-4. **Hybrid recommendation** — lexical relevance, optional multilingual SentenceTransformer semantic similarity, autoencoder embeddings for destination-to-destination similarity, and transparent metadata/intent boosts.
-5. **Ranking and evaluation** — top-K ordering, diversity controls, strict city-scope checks, catalogue audits and embedding integrity checks.
-6. **Explainable landmark prior** — a small rule-based reranking boost for 14 pilot-linked landmark candidates. The levels are curated demo priors, not verified national rankings or learned labels.
-7. **API engineering** — FastAPI exposes the existing Python recommendation pipeline to a React client.
+4. **Unsupervised clustering** — K-Means groups normalized autoencoder embeddings; candidate K values are compared with cosine silhouette scores, and cluster profiles summarize region/category composition. Cluster IDs are exploratory, not human-labelled travel themes.
+5. **Hybrid recommendation** — lexical relevance, optional multilingual SentenceTransformer semantic similarity, autoencoder embeddings for destination-to-destination similarity, and transparent metadata/intent boosts.
+6. **Ranking and evaluation** — top-K ordering, diversity controls, strict city-scope checks, catalogue audits, embedding integrity checks and clustering silhouette reports.
+7. **Route optimization** — a bounded exhaustive permutation search orders up to five selected stops under daily time, distance, intercity-transfer and budget constraints. This is combinatorial optimization, not a neural network.
+8. **Explainable landmark prior** — a small rule-based reranking boost for 14 pilot-linked landmark candidates. The levels are curated demo priors, not verified national rankings or learned labels.
+9. **Hybrid OSM routing** — an optional JustRouting matrix provider can supply Myanmar road distances/times when a project-owned free API key is configured; coordinate estimates remain the fallback.
+10. **API engineering** — FastAPI exposes the existing Python recommendation pipeline to a React client.
 
 ## Important model boundaries
 - The autoencoder is an unsupervised representation-learning component. It does not learn human preference labels or predict a probability that a traveller will like a destination.
 - Current user_preference_label and visited_label fields are not used as model targets.
 - Similarity/ranking scores are relative ranking signals, not calibrated probabilities.
+- K-Means cluster IDs are arbitrary. Silhouette score is an internal geometric measure, not proof that clusters match traveller intent or tourism categories.
 - Landmark boosts are an explainable presentation heuristic from the separate pilot catalogue. Rows remain candidate_pending_verification and must not be described as independently verified or as a trained ranking model.
 - Semantic search is optional and must fall back cleanly to TF-IDF when unavailable.
-- Itinerary distances, durations and MMK amounts are illustrative estimates, not live routes, schedules or quotations.
+- Itinerary distances, durations and MMK amounts are illustrative estimates unless a returned leg is explicitly labelled as OSM road-network data. OSM routing is not live traffic or public-transport schedule data.
+- The visit-order optimizer only optimizes the order of the already selected stops; it does not prove a globally optimal nationwide itinerary.
 - Coordinates can represent approximate township/locality centres rather than attraction entrances.
 
 ## Runtime architecture
@@ -48,6 +53,7 @@ python src/preprocessing.py
 python ai_model/train.py
 python ai_model/predict.py
 python ai_model/evaluate.py --top_k 5
+python ai_model/cluster_destinations.py
 ```
 GitHub Actions installs CPU PyTorch separately and rebuilds generated artifacts.
 
