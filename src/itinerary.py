@@ -814,6 +814,8 @@ def generate_itinerary(
                 + 0.10 * saved_flag
             ).sort_values("_priority", ascending=False, kind="stable")
         route_points = [origin_coords]
+        if return_coordinates is not None:
+            route_points.append((float(return_coordinates[0]), float(return_coordinates[1])))
         for _, candidate in route_shortlist.iterrows():
             point = _coordinates(candidate.to_dict())
             if point is not None:
