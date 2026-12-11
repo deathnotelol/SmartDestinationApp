@@ -15,6 +15,7 @@ import hmac
 import time
 import base64
 import json
+import re
 import urllib.request
 import urllib.error
 from pathlib import Path
@@ -226,6 +227,59 @@ def _catalogue() -> pd.DataFrame:
         )
     return data
 
+def _resolve_itinerary_origin(data: pd.DataFrame, requested: str) -> Optional[dict[str, Any]]:
+    """Resolve a typed Myanmar/English locality to its dataset-backed coordinates."""
+    raw = str(requested or "").strip()
+    if not raw:
+        return None
+    detected_area = detect_city_scope(raw, data)
+    normalized = str(detected_area or normalize_query_to_english(raw)).strip()
+
+    def key(value: str) -> str:
+        value = str(value or "").casefold().strip()
+        value = re.sub(r"\b(township|town|city|district)\b", " ", value)
+        value = re.sub(r"[^a-z0-9 ]+", " ", value)
+        return " ".join(value.split())
+
+    requested_key = key(normalized or raw)
+    if not requested_key:
+        return None
+    origins = build_origin_catalogue(data)
+    matches = []
+    for item in origins:
+        area_key = key(item.get("area", ""))
+        region_key = key(item.get("region", ""))
+        full_key = key(item.get("value", ""))
+        if requested_key == area_key or requested_key == full_key:
+            return item
+        if area_key and (
+            requested_key.startswith(area_key + " ")
+            or area_key.startswith(requested_key + " ")
+        ):
+            score = len(area_key)
+            if region_key and region_key in requested_key:
+                score += 1000
+            matches.append((score, item))
+    if matches:
+        matches.sort(key=lambda pair: pair[0], reverse=True)
+        return matches[0][1]
+
+    # Also accept an exact destination/attraction name as a starting point.
+    name_col = "destination_name" if "destination_name" in data.columns else "name"
+    if name_col in data.columns:
+        names = data[name_col].fillna("").astype(str).str.strip()
+        exact = data.loc[names.str.casefold().eq(normalized.casefold())]
+        if not exact.empty:
+            row = exact.iloc[0]
+            try:
+                return {
+                    "value": raw, "label": raw, "area": raw, "region": "",
+                    "latitude": float(row["latitude"]),
+                    "longitude": float(row["longitude"]),
+                }
+            except (KeyError, TypeError, ValueError):
+                pass
+    return None
 
 @app.get("/")
 def root() -> dict[str, str]:
@@ -614,17 +668,23 @@ def itinerary_origins() -> dict[str, Any]:
 @app.post("/api/itinerary")
 def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optional_session)) -> dict[str, Any]:
     data = _catalogue()
-    origin_lookup = {
-        item["value"]: (item["latitude"], item["longitude"])
-        for item in build_origin_catalogue(data)
-    }
-    origin_coordinates = origin_lookup.get(payload.origin)
-    if origin_coordinates is None and payload.origin in ORIGIN_HUBS:
-        origin_coordinates = ORIGIN_HUBS[payload.origin]
+    resolved_origin = _resolve_itinerary_origin(data, payload.origin)
+    normalized_origin = normalize_query_to_english(payload.origin).strip()
+    origin = (
+        str(resolved_origin["value"]) if resolved_origin
+        else next(
+            (hub for hub in ORIGIN_HUBS if hub.casefold() == normalized_origin.casefold()),
+            str(payload.origin).strip(),
+        )
+    )
+    origin_coordinates = (
+        (float(resolved_origin["latitude"]), float(resolved_origin["longitude"]))
+        if resolved_origin else ORIGIN_HUBS.get(origin)
+    )
     if origin_coordinates is None:
         raise HTTPException(
             status_code=422,
-            detail="Choose a starting city/township from the available dataset locations.",
+            detail="Starting location was not found. Choose a suggested city, township, or destination.",
         )
     query = payload.query.strip()
     interests = [item.strip() for item in payload.interests if item and item.strip()]
@@ -634,10 +694,32 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
         part for part in (query, normalize_query_to_english(query)) if part
     )
     scoped = _filter_recommendation_candidates(data, scope_query) if query else data
+    itinerary_area = detect_city_scope(scope_query, data) if query else ""
+    direct_destination_match = False
+    if query and not itinerary_area and len(scoped) == len(data):
+        # Do not silently replace an unrecognized destination with unrelated
+        # places from the full catalogue. Exact attraction-name searches remain
+        # valid when a user types a landmark rather than its township.
+        name_col = "destination_name" if "destination_name" in data.columns else "name"
+        if name_col in data.columns:
+            names = data[name_col].fillna("").astype(str).str.casefold()
+            direct_matches = pd.Series(False, index=data.index)
+            for term in (query.casefold(), normalize_query_to_english(query).casefold()):
+                term = term.strip()
+                if term:
+                    direct_matches |= names.str.contains(term, regex=False, na=False)
+            if direct_matches.any():
+                scoped = data.loc[direct_matches].copy()
+                direct_destination_match = True
+        if not direct_destination_match:
+            return {
+                "feasible": False, "total_places": 0, "days": {},
+                "message": "သွားလိုသည့် မြို့၊ မြို့နယ် သို့မဟုတ် နေရာအမည်ကို မတွေ့ပါ။ နေရာအမည်ကို ပြန်စစ်ပြီး ရှာပေးပါ။",
+            }
     if scoped.empty:
         return {
             "feasible": False, "total_places": 0, "days": {},
-            "message": "No destinations match the requested city/area.",
+            "message": "သွားလိုသည့်နေရာအတွက် ခရီးသွားမှတ်တမ်း မတွေ့ပါ။",
         }
     # The user's travel interests join the query text so the existing AI ranker
     # also sees them, while itinerary planning adds a smaller tag-based boost.
@@ -679,7 +761,7 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
         category=payload.category,
         budget=payload.budget,
         max_total_budget_mmk=payload.max_total_budget_mmk,
-        origin=payload.origin,
+        origin=origin,
         travelers=payload.travelers,
         interests=interests,
         preferred_ids=preferred_ids,
@@ -688,16 +770,14 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
         # treat this as a one-way trip unless a return option is added.
         return_to_origin=False,
     )
-    itinerary_area = detect_city_scope(scope_query, data) if query else ""
     if not query:
         result["scope_policy"] = "all_catalogue"
     elif itinerary_area:
         result["scope_policy"] = "strict_city_match"
+    elif direct_destination_match:
+        result["scope_policy"] = "exact_destination_match"
     else:
         result["scope_policy"] = "open_catalogue"
-        result["scope_note"] = (
-            "No specific city/area was recognised; the itinerary uses the broader catalogue."
-        )
     result["scope_area"] = itinerary_area or None
     result["season"] = payload.season
     result["include_saved_requested"] = bool(payload.include_saved)

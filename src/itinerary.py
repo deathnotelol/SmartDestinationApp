@@ -237,7 +237,8 @@ def _build_costed_plan(
     group_metrics: List[Dict[str, Any]] = []
     outbound_arrival_key = None
 
-    for day_index in range(days):
+    day_index = 0
+    while day_index < days:
         group: List[Dict[str, Any]] = []
         day_hours = 0.0
         day_travel_hours = 0.0
@@ -277,7 +278,7 @@ def _build_costed_plan(
                 is_intercity = leg_km > MAX_DAILY_ROUTE_DISTANCE_KM
                 local_leg_hours = 0.0 if is_intercity else leg_hours
                 intercity_leg_hours = leg_hours if is_intercity else 0.0
-                if day_hours + leg_hours + visit_hours > DAILY_TRAVEL_LIMIT_HOURS:
+                if day_hours + leg_hours + visit_hours > DAILY_TRAVEL_LIMIT_HOURS + 0.25:
                     continue
                 score = _number(row.get("match_score"), 0)
                 # Balance AI relevance with proximity from the actual current city/location.
@@ -334,20 +335,20 @@ def _build_costed_plan(
                 day_straight += straight_km
             current_point = point
 
-        if not group and remaining and not groups and day_index == 0 and days > 1:
-            # If the origin-to-destination transfer plus the first visit cannot
-            # fit on Day 1, allow a dedicated outbound transfer day. This lets
-            # users travel between distant cities without silently replacing
-            # their requested destination with places near the origin.
+        if not group and remaining and not groups and day_index == 0:
+            # For long intercity journeys, create transfer-only travel days.
+            # This prevents a distant requested destination from being rejected
+            # merely because one estimated leg exceeds a single day's limit.
             outbound_options = []
             remaining_scores = [_number(item.get("match_score"), 0) for item in remaining]
             max_score = max(remaining_scores, default=1.0) or 1.0
             for row in remaining:
                 point = _coordinates(row)
                 straight_km, leg_km, leg_hours = _leg_metrics_full(current_point, point, route_matrix)
-                if not math.isfinite(leg_hours) or leg_km <= MAX_DAILY_ROUTE_DISTANCE_KM:
+                if not math.isfinite(leg_hours):
                     continue
-                if leg_hours > DAILY_TRAVEL_LIMIT_HOURS:
+                visit_hours = _visit_duration(row)
+                if leg_hours <= 8.0 and leg_hours + visit_hours <= DAILY_TRAVEL_LIMIT_HOURS + 0.25:
                     continue
                 score = _number(row.get("match_score"), 0) / max_score
                 utility = (0.55 * score) + (0.45 / (1.0 + leg_hours / 2.0))
@@ -355,30 +356,40 @@ def _build_costed_plan(
             if outbound_options:
                 outbound_options.sort(key=lambda item: (item[0], item[1]), reverse=True)
                 _, _, arrival_row, arrival_point, straight_km, leg_km, leg_hours = outbound_options[0]
-                source = (
-                    "OSM road network"
-                    if route_matrix and (
-                        _route_coordinate_key(current_point), _route_coordinate_key(arrival_point)
-                    ) in route_matrix
-                    else ("Coordinate estimate fallback (no OSM path)" if route_matrix else "Coordinate estimate fallback")
-                )
-                groups.append([])
-                group_metrics.append({
-                    "travel_hours": 0.0,
-                    "intercity_transfer_hours": leg_hours,
-                    "intercity_transfer_distance_km": leg_km,
-                    "visit_hours": 0.0,
-                    "route_distance_km": leg_km,
-                    "local_route_distance_km": 0.0,
-                    "straight_line_km": straight_km,
-                    "outbound_transfer": True,
-                    "outbound_leg_route_source": source,
-                    "transfer_from": current_point,
-                    "transfer_to": arrival_point,
-                    "end_point": arrival_point,
-                })
+                transfer_days = max(1, int(math.ceil(leg_hours / 8.0)))
+                # Keep at least one day for the requested destination. If needed,
+                # the plan transparently grows beyond the requested duration.
+                days = max(days, day_index + transfer_days + 1)
+                source = "Coordinate estimate for multi-day transfer"
+                segment_start = current_point
+                for segment_index in range(transfer_days):
+                    fraction = (segment_index + 1) / transfer_days
+                    segment_end = (
+                        current_point[0] + (arrival_point[0] - current_point[0]) * fraction,
+                        current_point[1] + (arrival_point[1] - current_point[1]) * fraction,
+                    )
+                    segment_hours = leg_hours / transfer_days
+                    segment_km = leg_km / transfer_days
+                    segment_straight = straight_km / transfer_days
+                    groups.append([])
+                    group_metrics.append({
+                        "travel_hours": 0.0,
+                        "intercity_transfer_hours": segment_hours,
+                        "intercity_transfer_distance_km": segment_km,
+                        "visit_hours": 0.0,
+                        "route_distance_km": segment_km,
+                        "local_route_distance_km": 0.0,
+                        "straight_line_km": segment_straight,
+                        "outbound_transfer": True,
+                        "outbound_leg_route_source": source,
+                        "transfer_from": segment_start,
+                        "transfer_to": segment_end,
+                        "end_point": segment_end,
+                    })
+                    segment_start = segment_end
                 current_point = arrival_point
                 outbound_arrival_key = _destination_key(arrival_row)
+                day_index += transfer_days
                 continue
 
         if group:
@@ -404,6 +415,7 @@ def _build_costed_plan(
 
         if not remaining:
             break
+        day_index += 1
 
     if remaining or not groups:
         return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": len(remaining)}

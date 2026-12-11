@@ -49,18 +49,63 @@ class ItineraryRoadMatrixTests(unittest.TestCase):
         place = plan["days"]["Day 1"][0]
         self.assertEqual(place["estimated_leg_route_source"], "OSM road network")
 
-    def test_long_transfer_that_exceeds_daily_limit_is_rejected(self):
+    def test_long_transfer_is_given_a_separate_travel_day(self):
         slow_matrix = {
-            (_route_coordinate_key(self.origin), _route_coordinate_key(self.destination)): (300.0, 6.0),
-            (_route_coordinate_key(self.destination), _route_coordinate_key(self.origin)): (300.0, 6.0),
+            (_route_coordinate_key(self.origin), _route_coordinate_key(self.destination)): (500.0, 9.0),
         }
+        selected = self.selected.copy()
+        selected.loc[0, "recommended_duration_hours"] = 2.0
         plan = _build_costed_plan(
-            self.selected, 1, 1, "Test origin",
+            selected, 1, 1, "Test origin",
             origin_coordinates=self.origin,
             route_matrix=slow_matrix,
+            return_to_origin=False,
         )
-        self.assertFalse(plan["feasible"])
+        self.assertTrue(plan["feasible"])
+        self.assertEqual(plan["actual_days"], 3)
+        self.assertEqual(plan["days"]["Day 1"], [])
+        self.assertEqual(plan["days"]["Day 2"], [])
+        self.assertEqual(len(plan["days"]["Day 3"]), 1)
 
+
+    def test_very_long_transfer_is_split_across_multiple_days(self):
+        far_origin = (16.8661, 96.1951)
+        far_destination = (21.1717, 94.8585)
+        slow_matrix = {
+            (_route_coordinate_key(far_origin), _route_coordinate_key(far_destination)): (900.0, 18.0),
+        }
+        far_row = self.selected.copy()
+        far_row.loc[0, "latitude"] = far_destination[0]
+        far_row.loc[0, "longitude"] = far_destination[1]
+        plan = _build_costed_plan(
+            far_row, 3, 1, "Yangon",
+            origin_coordinates=far_origin,
+            route_matrix=slow_matrix,
+            return_to_origin=False,
+        )
+        self.assertTrue(plan["feasible"])
+        self.assertEqual(plan["actual_days"], 4)
+        self.assertEqual(plan["days"]["Day 1"], [])
+        self.assertEqual(plan["days"]["Day 2"], [])
+        self.assertEqual(plan["days"]["Day 3"], [])
+        self.assertEqual(len(plan["days"]["Day 4"]), 1)
+        for day in ("Day 1", "Day 2", "Day 3"):
+            self.assertLessEqual(plan["daily_breakdown"][day]["total_time_hours"], 8.0)
+
+    def test_yangon_to_bagan_coordinate_estimate_gets_a_reachable_arrival_day(self):
+        yangon = (16.8661, 96.1951)
+        bagan = (21.1717, 94.8585)
+        bagan_row = self.selected.copy()
+        bagan_row.loc[0, "latitude"] = bagan[0]
+        bagan_row.loc[0, "longitude"] = bagan[1]
+        plan = _build_costed_plan(
+            bagan_row, 3, 1, "Yangon",
+            origin_coordinates=yangon,
+            return_to_origin=False,
+        )
+        self.assertTrue(plan["feasible"])
+        self.assertGreaterEqual(plan["actual_days"], 2)
+        self.assertEqual(len(plan["days"][f"Day {plan['actual_days']}"]), 1)
 
     def test_one_way_origin_to_destination_does_not_add_return_leg(self):
         selected = self.selected.copy()
@@ -98,11 +143,13 @@ class ItineraryRoadMatrixTests(unittest.TestCase):
         )
 
         self.assertTrue(plan["feasible"])
-        self.assertEqual(plan["actual_days"], 2)
+        self.assertEqual(plan["actual_days"], 3)
         self.assertEqual(plan["days"]["Day 1"], [])
-        self.assertEqual(len(plan["days"]["Day 2"]), 1)
-        self.assertEqual(plan["daily_breakdown"]["Day 1"]["intercity_transfer_hours"], 9.0)
-        self.assertEqual(plan["daily_breakdown"]["Day 2"]["visit_hours"], 2.0)
+        self.assertEqual(plan["days"]["Day 2"], [])
+        self.assertEqual(len(plan["days"]["Day 3"]), 1)
+        self.assertEqual(plan["daily_breakdown"]["Day 1"]["intercity_transfer_hours"], 4.5)
+        self.assertEqual(plan["daily_breakdown"]["Day 2"]["intercity_transfer_hours"], 4.5)
+        self.assertEqual(plan["daily_breakdown"]["Day 3"]["visit_hours"], 2.0)
         self.assertGreater(plan["daily_breakdown"]["Day 1"]["transport_mmk"], 0)
 
 if __name__ == "__main__":
