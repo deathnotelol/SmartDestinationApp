@@ -701,13 +701,18 @@ def itinerary_route_suggestions(payload: ItineraryRouteSuggestionsRequest) -> di
     frame = frame[(frame["_corridor_km"] <= 85) & (frame["_progress"] > 0.04) & (frame["_progress"] < 0.96)]
     if frame.empty:
         return {"results": [], "count": 0}
+
+    def cell(row: Any, key: str, default: Any = "") -> Any:
+        value = row.get(key, default)
+        return default if value is None or (not isinstance(value, (list, dict)) and pd.isna(value)) else value
+
     name_col = "destination_name" if "destination_name" in frame.columns else "name"
     id_col = "source_destination_id" if "source_destination_id" in frame.columns else "id"
     frame = frame.sort_values(["_corridor_km", "_progress"], ascending=[True, True], kind="stable")
     groups = []
     seen_areas = set()
     for _, row in frame.iterrows():
-        area_name = str(row.get("town_or_area") or row.get("region") or "Myanmar").strip()
+        area_name = str(cell(row, "town_or_area") or cell(row, "region") or "Myanmar").strip()
         key = area_name.casefold()
         if key in seen_areas:
             continue
@@ -717,8 +722,8 @@ def itinerary_route_suggestions(payload: ItineraryRouteSuggestionsRequest) -> di
             locality = pd.DataFrame([row])
         cards = []
         for _, place in locality.sort_values("_corridor_km").head(3).iterrows():
-            cards.append({"id": str(place.get(id_col) or place.get("id") or ""), "name": str(place.get(name_col) or "Myanmar attraction"), "category": str(place.get("category") or "Attraction"), "description": str(place.get("description") or place.get("experience_profile") or ""), "image_path": place.get("image_path") or place.get("images") or "", "latitude": float(place["_lat"]), "longitude": float(place["_lon"])})
-        groups.append({"locality": area_name, "region": str(row.get("region") or row.get("state_region") or ""), "distance_from_route_km": round(float(row["_corridor_km"]), 1), "route_progress": round(float(row["_progress"]), 2), "destinations": cards})
+            cards.append({"id": str(cell(place, id_col) or cell(place, "id") or ""), "name": str(cell(place, name_col) or "Myanmar attraction"), "category": str(cell(place, "category") or "Attraction"), "description": str(cell(place, "description") or cell(place, "experience_profile") or ""), "image_path": cell(place, "image_path") or cell(place, "images") or "", "latitude": float(place["_lat"]), "longitude": float(place["_lon"])})
+        groups.append({"locality": area_name, "region": str(cell(row, "region") or cell(row, "state_region") or ""), "distance_from_route_km": round(float(row["_corridor_km"]), 1), "route_progress": round(float(row["_progress"]), 2), "destinations": cards})
         if len(groups) >= payload.limit:
             break
     return {"results": groups, "count": len(groups), "origin": start["value"], "destination": end["value"]}
