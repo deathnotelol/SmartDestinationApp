@@ -1098,7 +1098,7 @@ async def admin_upload_images(files: list[UploadFile] = File(...), user: dict = 
     if not github_images.is_configured() and not local_ok:
         raise HTTPException(
             status_code=503,
-            detail="Image storage is not configured. Set GITHUB_REPOSITORY and GITHUB_TOKEN on the backend.",
+            detail="Image storage is not configured. Set GITHUB_REPOSITORY, GITHUB_TOKEN, and a dedicated GITHUB_IMAGE_BRANCH on the backend.",
         )
     allowed = {"image/jpeg", "image/png", "image/webp"}
     prepared: list[tuple[str, bytes]] = []
