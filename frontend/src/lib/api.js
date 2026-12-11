@@ -64,15 +64,18 @@ export const rawImageList = p => {
   return raw.split(",").map(x=>x.trim()).filter(Boolean);
 };
 
-// Some manifests list an unreachable thumb.wikimedia.org URL before a working
-// local or raw.githubusercontent.com copy. Prefer displayable sources so a
-// single blocked host does not hide an image that is already available.
+// Uploaded photos are committed to GitHub and must remain displayable on
+// Vercel/Railway even when the backend's local media directory is ephemeral.
+// Prefer the durable raw GitHub URL over a relative/local copy of the same photo;
+// keep local media as a fallback for development and offline catalogue assets.
 const imagePriority = value => {
-  if(value.startsWith("data/images/") || value.startsWith("/media/images/")) return 0;
-  if(value.includes("raw.githubusercontent.com")) return 1;
-  if(value.includes("thumb.wikimedia.org")) return 3;
-  if(value.includes("commons.wikimedia.org")) return 3;
-  return 2;
+  if(value.includes("raw.githubusercontent.com")) return 0;
+  if(value.startsWith("data/images/") || value.startsWith("/media/images/")) return 1;
+  if(value.startsWith("http://") || value.startsWith("https://")) {
+    if(value.includes("thumb.wikimedia.org") || value.includes("commons.wikimedia.org")) return 4;
+    return 2;
+  }
+  return 3;
 };
 
 export const imageList = p => rawImageList(p)
