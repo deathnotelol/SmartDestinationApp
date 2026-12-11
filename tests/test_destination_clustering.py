@@ -23,6 +23,24 @@ class DestinationClusteringTests(unittest.TestCase):
         self.assertEqual(len(set(labels.tolist())), 3)
         self.assertGreater(scores["3"], scores["2"])
 
+    def test_prefers_smaller_k_when_silhouette_scores_are_near_tied(self):
+        embeddings = np.array([[1.0, 0.1]] * 10, dtype=np.float32)
+        labels_k2 = np.array([0] * 5 + [1] * 5)
+        labels_k3 = np.array([0] * 4 + [1] * 3 + [2] * 3)
+        with unittest.mock.patch(
+            "ai_model.cluster_destinations.KMeans"
+        ) as kmeans, unittest.mock.patch(
+            "ai_model.cluster_destinations.silhouette_score",
+            side_effect=[0.229, 0.230],
+        ):
+            kmeans.return_value.fit_predict.side_effect = [labels_k2, labels_k3]
+            labels, scores, selected_k = select_best_clustering(
+                embeddings, k_values=[2, 3], random_state=42
+            )
+        self.assertEqual(selected_k, 2)
+        self.assertEqual(scores, {"2": 0.229, "3": 0.230})
+        self.assertEqual(len(set(labels.tolist())), 2)
+
     def test_builds_cluster_assignments_and_profiles(self):
         embeddings = np.vstack([
             np.tile([1.0, 0.0], (5, 1)),
