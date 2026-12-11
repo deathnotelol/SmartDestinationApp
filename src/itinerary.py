@@ -1,7 +1,7 @@
-"""Travel-feasible, budget-aware itinerary planning using destination coordinates and visit metadata.
+"""Travel-feasible, budget-aware itinerary planning with optional OSM road metrics.
 
-Travel durations are illustrative estimates derived from straight-line distance. They are
-not live road, ferry, flight, traffic, or timetable data.
+When the optional provider is unavailable, travel durations fall back to clearly
+labelled coordinate estimates. No live traffic or public-transport schedules are used.
 """
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 import math
@@ -69,8 +69,8 @@ def _leg_metrics_full(
     """Return (straight_line_km, road_distance_km, hours) for a single leg.
 
     The straight-line value is the raw haversine distance between coordinates.
-    The road distance applies a fixed multiplier and is an illustrative proxy,
-    not a surveyed or live route.
+    A matching OSM matrix entry is preferred; otherwise a coordinate-based
+    road-distance proxy and average speed are used.
     """
     if start is None or end is None:
         return float("inf"), float("inf"), float("inf")
@@ -295,7 +295,10 @@ def _build_costed_plan(
                 if route_matrix and (
                     _route_coordinate_key(current_point), _route_coordinate_key(point)
                 ) in route_matrix
-                else "Coordinate estimate fallback"
+                else (
+                    "Coordinate estimate fallback (no OSM path)"
+                    if route_matrix else "Coordinate estimate fallback"
+                )
             )
             chosen["estimated_visit_duration_hours"] = round(visit_hours, 1)
             chosen["travel_feasibility_status"] = "Estimated feasible"
@@ -351,6 +354,13 @@ def _build_costed_plan(
         return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": 0}
     # The return transfer counts toward the daily total time even when it is
     # an intercity leg; only the local-travel cap excludes intercity transfers.
+    group_metrics[-1]["return_leg_route_source"] = (
+        "OSM road network"
+        if route_matrix and (
+            _route_coordinate_key(final_point), _route_coordinate_key(_origin_point(origin, origin_coordinates))
+        ) in route_matrix
+        else "Coordinate estimate fallback"
+    )
     if return_km > MAX_DAILY_ROUTE_DISTANCE_KM:
         group_metrics[-1]["intercity_transfer_hours"] += return_hours
         group_metrics[-1]["intercity_transfer_distance_km"] += return_km
@@ -425,6 +435,7 @@ def _build_costed_plan(
             "route_distance_km": round(metrics["route_distance_km"]),
             "local_route_distance_km": round(metrics.get("local_route_distance_km", 0)),
             "straight_line_distance_km": round(metrics.get("straight_line_km", 0)),
+            "return_leg_route_source": metrics.get("return_leg_route_source", "Coordinate estimate fallback"),
             "overnight_stop": (
                 str(last.get("name") or last.get("destination_name") or "")
                 if day_index < len(groups) - 1 else None
