@@ -50,6 +50,36 @@ export default function AssistantPage({ onClose, onOpenPlace }) {
     [month, setMonth] = useState("ဒီဇင်ဘာ–ဖေဖော်ဝါရီ"),
     [style, setStyle] = useState("မိသားစု"),
     [busy, setBusy] = useState(false);
+  const [chatWidth, setChatWidth] = useState(320);
+  const [mapWidth, setMapWidth] = useState(350);
+  const [resizeDrag, setResizeDrag] = useState(null);
+  function beginResize(side, event) {
+    if (window.innerWidth <= 1100) return;
+    event.preventDefault();
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    setResizeDrag({
+      side,
+      startX: event.clientX,
+      startWidth: side === "chat" ? chatWidth : mapWidth,
+    });
+  }
+  function moveResize(event) {
+    if (!resizeDrag) return;
+    const delta = event.clientX - resizeDrag.startX;
+    if (resizeDrag.side === "chat") {
+      setChatWidth(Math.min(520, Math.max(260, resizeDrag.startWidth + delta)));
+    } else {
+      setMapWidth(Math.min(520, Math.max(250, resizeDrag.startWidth - delta)));
+    }
+  }
+  function keyboardResize(side, event) {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    const step = event.shiftKey ? 32 : 12;
+    const delta = event.key === "ArrowRight" ? step : -step;
+    if (side === "chat") setChatWidth((w) => Math.min(520, Math.max(260, w + delta)));
+    else setMapWidth((w) => Math.min(520, Math.max(250, w - delta)));
+  }
   const center = useMemo(() => {
     const p = places.find((x) => Number(x.latitude) && Number(x.longitude));
     return p ? [Number(p.latitude), Number(p.longitude)] : [21.17, 94.86];
@@ -121,7 +151,13 @@ export default function AssistantPage({ onClose, onOpenPlace }) {
         </b>
         <span>Myanmar destination planner</span>
       </header>
-      <div className="assistant-columns">
+      <div
+        className="assistant-columns"
+        style={{
+          "--assistant-chat-width": `${chatWidth}px`,
+          "--assistant-map-width": `${mapWidth}px`,
+        }}
+      >
         <aside className="assistant-chat-column">
           <div className="assistant-date">
             <CalendarDays /> Dates & travellers <ChevronDown />
@@ -212,6 +248,19 @@ export default function AssistantPage({ onClose, onOpenPlace }) {
             Tip: မြို့နာမည်၊ ခရီးကြာချိန်နဲ့ စိတ်ဝင်စားမှုကို ထည့်မေးပါ။
           </small>
         </aside>
+        <button
+          type="button"
+          className="assistant-resize-handle"
+          aria-label="Resize chat panel"
+          aria-orientation="vertical"
+          role="separator"
+          title="Drag to resize chat panel"
+          onPointerDown={(event) => beginResize("chat", event)}
+          onPointerMove={moveResize}
+          onPointerUp={() => setResizeDrag(null)}
+          onPointerCancel={() => setResizeDrag(null)}
+          onKeyDown={(event) => keyboardResize("chat", event)}
+        />
         <section className="assistant-results-column">
           <div className="assistant-results-head">
             <div>
@@ -295,6 +344,19 @@ export default function AssistantPage({ onClose, onOpenPlace }) {
             </div>
           )}
         </section>
+        <button
+          type="button"
+          className="assistant-resize-handle"
+          aria-label="Resize map panel"
+          aria-orientation="vertical"
+          role="separator"
+          title="Drag to resize map panel"
+          onPointerDown={(event) => beginResize("map", event)}
+          onPointerMove={moveResize}
+          onPointerUp={() => setResizeDrag(null)}
+          onPointerCancel={() => setResizeDrag(null)}
+          onKeyDown={(event) => keyboardResize("map", event)}
+        />
         <aside className="assistant-map-column">
           <div className="assistant-map-head">
             <b>Map view</b>
