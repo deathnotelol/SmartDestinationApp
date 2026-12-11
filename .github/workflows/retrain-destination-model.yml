@@ -1,8 +1,13 @@
 name: Rebuild destination recommendation model
 
+# Validation (every PR/branch) and publishing (main only) are separate jobs.
+# Only the `publish` job has write access, and it can only run on refs/heads/main.
+# The SQLite database is NEVER committed by this workflow: the CI copy is used
+# for validation and training only and is discarded with the runner.
+
 on:
   workflow_dispatch:
-  push:
+  pull_request:
     paths:
       - "data/myanmar_1000_tourist_destinations_enriched.csv"
       - "src/preprocessing.py"
@@ -10,7 +15,26 @@ on:
       - "data/geography/landmark_master_catalogue.csv"
       - "scripts/audit_five_city_landmark_priority.py"
       - "src/import_dataset.py"
-      - "src/database.py"
+      - "src/recommender.py"
+      - "src/ai_assistant.py"
+      - "src/language_mapping.py"
+      - "scripts/audit_destination_response_quality.py"
+      - "scripts/audit_destination_catalogue_quality.py"
+      - "scripts/audit_city_search.py"
+      - "ai_model/train.py"
+      - "ai_model/predict.py"
+      - "ai_model/evaluate.py"
+      - "requirements.txt"
+      - ".github/workflows/retrain-destination-model.yml"
+  push:
+    branches: [main]
+    paths:
+      - "data/myanmar_1000_tourist_destinations_enriched.csv"
+      - "src/preprocessing.py"
+      - "src/landmark_ranking.py"
+      - "data/geography/landmark_master_catalogue.csv"
+      - "scripts/audit_five_city_landmark_priority.py"
+      - "src/import_dataset.py"
       - "src/recommender.py"
       - "src/ai_assistant.py"
       - "src/language_mapping.py"
@@ -24,21 +48,24 @@ on:
       - ".github/workflows/retrain-destination-model.yml"
 
 permissions:
-  contents: write
-
-concurrency:
-  group: destination-model-rebuild
-  cancel-in-progress: false
+  contents: read
 
 jobs:
-  rebuild:
+  validate:
+    # Builds and checks the model on any ref. Read-only: cannot push anything.
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: read
+    concurrency:
+      group: destination-model-validate-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -143,57 +170,97 @@ jobs:
       - name: Evaluate recommendation embeddings
         run: python ai_model/evaluate.py --destination "Inle Lake" --top_k 5
 
+      - name: Package generated model artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Deliberately excludes database/travel_project.db.
+          tar -cf model-artifacts.tar \
+            data/processed/destination_features.npz \
+            data/processed/destination_ids.csv \
+            data/processed/preprocessing_metadata.json \
+            data/processed/destination_embeddings.npy \
+            data/processed/evaluation/evaluation_summary.json \
+            data/processed/evaluation/recommendation_results.csv \
+            models/destination_preprocessor.joblib \
+            models/feature_names.json \
+            models/destination_autoencoder.pth \
+            models/autoencoder_info.json
+
+      - name: Upload model artifacts for publishing
+        uses: actions/upload-artifact@v4
+        with:
+          name: model-artifacts
+          path: model-artifacts.tar
+          retention-days: 3
+
+  publish:
+    # Production publishing: main only, never for pull requests, and a manual run
+    # from any other branch is skipped.
+    needs: validate
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    concurrency:
+      group: destination-model-publish
+      cancel-in-progress: false
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Download model artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: model-artifacts
+
       - name: Commit rebuilt model artifacts
         shell: bash
         run: |
           set -euo pipefail
 
+          # Second guard (the job `if` is the first): never publish from another ref.
+          if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            echo "Refusing to publish model artifacts from ${GITHUB_REF}."
+            exit 1
+          fi
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          ARTIFACTS=(
-            database/travel_project.db
-            data/processed/destination_features.npz
-            data/processed/destination_ids.csv
-            data/processed/preprocessing_metadata.json
-            data/processed/destination_embeddings.npy
-            data/processed/evaluation/evaluation_summary.json
-            data/processed/evaluation/recommendation_results.csv
-            models/destination_preprocessor.joblib
-            models/feature_names.json
-            models/destination_autoencoder.pth
-            models/autoencoder_info.json
-          )
-
-          # Preserve generated artifacts outside Git before syncing the branch.
-          BACKUP_DIR="$(mktemp -d)"
-          for path in "${ARTIFACTS[@]}"; do
-            mkdir -p "$BACKUP_DIR/$(dirname "$path")"
-            cp "$path" "$BACKUP_DIR/$path"
-          done
 
           git fetch origin main
 
           # Do not publish a model trained from stale source data or code.
-          if ! git diff --quiet HEAD origin/main -- \
+          if ! git diff --quiet "${GITHUB_SHA}" origin/main -- \
             data/myanmar_1000_tourist_destinations_enriched.csv \
-            src/preprocessing.py src/import_dataset.py src/database.py \
+            src/preprocessing.py src/import_dataset.py \
             src/recommender.py src/ai_assistant.py \
             ai_model/train.py ai_model/predict.py ai_model/evaluate.py; then
             echo "Source dataset or model code changed during training; refusing to publish stale artifacts."
             exit 1
           fi
 
-          # Start from the latest main branch, then replace only generated artifacts.
-          # This avoids binary merge/rebase conflicts in SQLite and joblib files.
+          # Start from the latest main, then replace only generated model artifacts.
           git reset --hard origin/main
+          tar -xf model-artifacts.tar
+          rm -f model-artifacts.tar
 
-          for path in "${ARTIFACTS[@]}"; do
-            mkdir -p "$(dirname "$path")"
-            cp "$BACKUP_DIR/$path" "$path"
-          done
-
-          git add "${ARTIFACTS[@]}"
+          # database/travel_project.db is intentionally not in this list.
+          git add \
+            data/processed/destination_features.npz \
+            data/processed/destination_ids.csv \
+            data/processed/preprocessing_metadata.json \
+            data/processed/destination_embeddings.npy \
+            data/processed/evaluation/evaluation_summary.json \
+            data/processed/evaluation/recommendation_results.csv \
+            models/destination_preprocessor.joblib \
+            models/feature_names.json \
+            models/destination_autoencoder.pth \
+            models/autoencoder_info.json
 
           if git diff --cached --quiet; then
             echo "No model artifact changes to commit."
