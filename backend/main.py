@@ -48,7 +48,7 @@ from src.ai_assistant import (
     detect_city_scope,
 )
 from src.destination_search import search_destinations
-from src.itinerary import ORIGIN_HUBS, generate_itinerary
+from src.itinerary import ORIGIN_HUBS, build_origin_catalogue, generate_itinerary
 from src.language_mapping import normalize_query_to_english, clear_language_mapping_caches
 from src.landmark_ranking import apply_landmark_priority
 from src.recommender import (
@@ -195,7 +195,7 @@ class ChatRequest(BaseModel):
 
 class ItineraryRequest(BaseModel):
     query: str = Field(default="", max_length=500)
-    origin: str = "Yangon"
+    origin: str = Field(default="Yangon", min_length=2, max_length=200)
     days: int = Field(default=3, ge=1, le=14)
     places_per_day: int = Field(default=2, ge=1, le=5)
     max_total_budget_mmk: int = Field(default=0, ge=0)
@@ -589,14 +589,43 @@ def chat(payload: ChatRequest) -> dict[str, str]:
     return {"question": payload.question, "answer": answer, "source": source}
 
 
+@app.get("/api/itinerary/origins")
+def itinerary_origins() -> dict[str, Any]:
+    """Return all dataset localities as selectable itinerary starting points."""
+    data = _catalogue()
+    origins = build_origin_catalogue(data)
+    known_areas = {str(item["area"]).casefold() for item in origins}
+    for name, (latitude, longitude) in ORIGIN_HUBS.items():
+        if name.casefold() not in known_areas:
+            origins.append({
+                "value": name, "label": name, "area": name, "region": "",
+                "latitude": latitude, "longitude": longitude,
+                "destination_count": 0,
+                "coordinate_basis": "legacy city reference coordinate",
+            })
+    origins.sort(key=lambda item: (item["region"], item["area"], item["label"]))
+    return {
+        "count": len(origins),
+        "results": origins,
+        "coordinate_note": "Locality coordinates are approximate median proxies from destination records, not exact town-centre or attraction coordinates.",
+    }
+
+
 @app.post("/api/itinerary")
 def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optional_session)) -> dict[str, Any]:
-    if payload.origin not in ORIGIN_HUBS:
+    data = _catalogue()
+    origin_lookup = {
+        item["value"]: (item["latitude"], item["longitude"])
+        for item in build_origin_catalogue(data)
+    }
+    origin_coordinates = origin_lookup.get(payload.origin)
+    if origin_coordinates is None and payload.origin in ORIGIN_HUBS:
+        origin_coordinates = ORIGIN_HUBS[payload.origin]
+    if origin_coordinates is None:
         raise HTTPException(
             status_code=422,
-            detail=f"origin must be one of: {', '.join(ORIGIN_HUBS)}",
+            detail="Choose a starting city/township from the available dataset locations.",
         )
-    data = _catalogue()
     query = payload.query.strip()
     interests = [item.strip() for item in payload.interests if item and item.strip()]
     scoped = _filter_recommendation_candidates(data, query) if query else data
@@ -617,7 +646,7 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
         budget=payload.budget,
         season=payload.season,
         keyword=ranking_query,
-        top_n=150,
+        top_n=200,
     )
     # Optional saved destinations (soft preference only) for the signed-in account.
     preferred_ids: list[str] = []
@@ -649,6 +678,7 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
         travelers=payload.travelers,
         interests=interests,
         preferred_ids=preferred_ids,
+        origin_coordinates=origin_coordinates,
     )
     itinerary_area = detect_city_scope(query) if query else ""
     if not query:
