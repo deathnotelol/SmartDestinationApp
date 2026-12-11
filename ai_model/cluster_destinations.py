@@ -1,7 +1,7 @@
 """Cluster destinations from the existing PyTorch autoencoder embeddings.
 
 This is unsupervised learning: no user labels or synthetic preference labels are
-used. K is selected by the highest cosine silhouette score over a small range.
+used. K is selected with a cosine silhouette score and a simpler-K tie-break.
 Cluster IDs are arbitrary; inspect the saved profiles before assigning meanings.
 """
 from __future__ import annotations
@@ -194,6 +194,7 @@ def run(
     print(json.dumps({
         "selected_k": report["selected_k"],
         "silhouette_scores_by_k": report["silhouette_scores_by_k"],
+        "silhouette_interpretation": report["silhouette_interpretation"],
         "cluster_sizes": {
             str(item["cluster_id"]): item["destination_count"]
             for item in report["clusters"]
