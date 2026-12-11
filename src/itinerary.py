@@ -133,8 +133,62 @@ def _destination_key(row: Any) -> str:
     return ""
 
 
-def _origin_point(origin: str) -> Tuple[float, float]:
+def _origin_point(
+    origin: str,
+    origin_coordinates: Optional[Tuple[float, float]] = None,
+) -> Tuple[float, float]:
+    """Resolve a dataset-backed township/city origin, with legacy hub fallback."""
+    if origin_coordinates is not None:
+        return float(origin_coordinates[0]), float(origin_coordinates[1])
     return ORIGIN_HUBS.get(origin, ORIGIN_HUBS["Yangon"])
+
+
+def build_origin_catalogue(data: pd.DataFrame) -> List[Dict[str, Any]]:
+    """Build selectable origins from every valid region/township in the catalogue.
+
+    Coordinates are medians of destination coordinates within the locality. They
+    are approximate locality-centre proxies, not surveyed town-centre positions.
+    """
+    if data is None or data.empty:
+        return []
+    frame = data.copy()
+    region_col = "region" if "region" in frame.columns else "state_region"
+    area_col = "town_or_area" if "town_or_area" in frame.columns else (
+        "township" if "township" in frame.columns else None
+    )
+    if region_col not in frame.columns:
+        return []
+    if area_col is None:
+        frame["_origin_area"] = frame[region_col]
+    else:
+        frame["_origin_area"] = frame[area_col].fillna("").astype(str).str.strip()
+        frame.loc[frame["_origin_area"].eq(""), "_origin_area"] = frame[region_col]
+    frame["_origin_region"] = frame[region_col].fillna("").astype(str).str.strip()
+    frame["_lat"] = pd.to_numeric(frame.get("latitude"), errors="coerce")
+    frame["_lon"] = pd.to_numeric(frame.get("longitude"), errors="coerce")
+    frame = frame[
+        frame["_origin_region"].ne("")
+        & frame["_origin_area"].ne("")
+        & frame["_lat"].between(9, 29)
+        & frame["_lon"].between(92, 102)
+    ]
+    if frame.empty:
+        return []
+    grouped = frame.groupby(["_origin_area", "_origin_region"], sort=True)
+    origins: List[Dict[str, Any]] = []
+    for (area, region), rows in grouped:
+        label = f"{area}, {region}"
+        origins.append({
+            "value": label,
+            "label": label,
+            "area": str(area),
+            "region": str(region),
+            "latitude": float(rows["_lat"].median()),
+            "longitude": float(rows["_lon"].median()),
+            "destination_count": int(len(rows)),
+            "coordinate_basis": "median destination coordinate; approximate locality proxy",
+        })
+    return origins
 
 
 def _build_costed_plan(
@@ -144,6 +198,7 @@ def _build_costed_plan(
     origin: str,
     travelers: int = 1,
     preferred_ids: Optional[set] = None,
+    origin_coordinates: Optional[Tuple[float, float]] = None,
 ) -> Dict[str, Any]:
     """Build a sequential day-by-day route and reject plans exceeding daily time limits."""
     travelers = max(1, int(travelers))
@@ -151,7 +206,7 @@ def _build_costed_plan(
     rooms = max(1, math.ceil(travelers / 2))
     preferred_ids = set(preferred_ids or ())
     remaining = selected.to_dict("records")
-    current_point = _origin_point(origin)
+    current_point = _origin_point(origin, origin_coordinates)
     groups: List[List[Dict[str, Any]]] = []
     group_metrics: List[Dict[str, float]] = []
 
@@ -246,7 +301,7 @@ def _build_costed_plan(
     # Include the return leg in the final day. If it exceeds the day limit, reject the plan.
     final_group = groups[-1]
     final_point = _coordinates(final_group[-1])
-    return_straight_km, return_km, return_hours = _leg_metrics_full(final_point, _origin_point(origin))
+    return_straight_km, return_km, return_hours = _leg_metrics_full(final_point, _origin_point(origin, origin_coordinates))
     if not math.isfinite(return_hours):
         return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": 0}
     # A long return leg is an intercity transfer estimate. Its cost is
@@ -268,7 +323,7 @@ def _build_costed_plan(
 
     for day_index, group in enumerate(groups):
         day_key = f"Day {day_index + 1}"
-        start_point = _origin_point(origin) if day_index == 0 else _coordinates(groups[day_index - 1][-1])
+        start_point = _origin_point(origin, origin_coordinates) if day_index == 0 else _coordinates(groups[day_index - 1][-1])
         first_point = _coordinates(group[0])
         last_point = _coordinates(group[-1])
         transport = _transport_cost(start_point, first_point)
@@ -278,7 +333,7 @@ def _build_costed_plan(
                 _coordinates(previous_place), _coordinates(next_place)
             )
         if day_index == len(groups) - 1:
-            transport += _transport_cost(last_point, _origin_point(origin))
+            transport += _transport_cost(last_point, _origin_point(origin, origin_coordinates))
 
         def average_cost(column: str) -> int:
             values = [_number(row.get(column)) for row in group]
@@ -373,6 +428,7 @@ def generate_itinerary(
     travelers: int = 1,
     interests: Optional[Iterable[str]] = None,
     preferred_ids: Optional[Iterable[str]] = None,
+    origin_coordinates: Optional[Tuple[float, float]] = None,
 ) -> Dict[str, Any]:
     """Select AI-ranked destinations only when the sequential travel plan is time-feasible.
 
@@ -384,7 +440,7 @@ def generate_itinerary(
     places_per_day = max(1, min(int(places_per_day), 5))
     max_total_budget_mmk = max(0, int(max_total_budget_mmk))
     travelers = max(1, min(int(travelers), 10))
-    origin = origin if origin in ORIGIN_HUBS else "Yangon"
+    origin = str(origin or "Yangon").strip() or "Yangon"
     interest_tokens = [str(item).strip() for item in (interests or []) if str(item).strip()]
     preferred_set = {str(item).strip() for item in (preferred_ids or []) if str(item).strip()}
     empty = _empty_result(region, category, budget, origin, max_total_budget_mmk, travelers, interest_tokens)
@@ -434,20 +490,20 @@ def generate_itinerary(
     max_places = min(5, days * places_per_day)
     # Keep highly ranked AI results while also considering destinations nearest to
     # the selected origin, so changing the starting city changes the actual route.
-    origin_coords = _origin_point(origin)
+    origin_coords = _origin_point(origin, origin_coordinates)
     distance_frame = df.copy()
     distance_frame["_origin_distance_km"] = distance_frame.apply(
         lambda row: _leg_metrics(origin_coords, _coordinates(row.to_dict()))[0],
         axis=1,
     )
-    ranked_candidates = distance_frame.head(150)
+    ranked_candidates = distance_frame.head(200)
     nearby_candidates = distance_frame.sort_values(
         "_origin_distance_km", ascending=True, kind="stable"
     ).head(150)
     candidates = pd.concat([ranked_candidates, nearby_candidates]).drop_duplicates(
         subset=["name", "latitude", "longitude"] if {"name", "latitude", "longitude"}.issubset(distance_frame.columns)
         else None
-    ).head(250).copy()
+    ).head(400).copy()
     # Saved destinations get a small ordering nudge so they are considered
     # ahead of equally-ranked alternatives, without guaranteeing inclusion.
     if preferred_set:
@@ -464,7 +520,7 @@ def generate_itinerary(
         if len(selected_rows) >= max_places:
             break
         trial_rows = selected_rows + [row.to_dict()]
-        trial_plan = _build_costed_plan(pd.DataFrame(trial_rows), days, places_per_day, origin, travelers, preferred_set)
+        trial_plan = _build_costed_plan(pd.DataFrame(trial_rows), days, places_per_day, origin, travelers, preferred_set, origin_coordinates)
         if not trial_plan.get("feasible"):
             continue
         if max_total_budget_mmk > 0 and trial_plan["estimated_total_mmk"] > max_total_budget_mmk:
