@@ -371,8 +371,9 @@ def _build_costed_plan(
                 transfer_days = max(1, int(math.ceil(leg_km / MAX_DAILY_INTERCITY_DISTANCE_KM)))
                 # Keep at least one day for the requested destination. If needed,
                 # the plan transparently grows beyond the requested duration.
-                days = max(days, day_index + transfer_days + 2)
-                planning_day_limit = max(planning_day_limit, days - 1) if return_to_origin else days
+                if not return_to_origin:
+                    days = max(days, day_index + transfer_days + 1)
+                    planning_day_limit = days
                 source = "Estimated intercity transfer"
                 segment_start = current_point
                 for segment_index in range(transfer_days):
