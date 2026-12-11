@@ -32,6 +32,7 @@ on:
       - "ai_model/build_destination_graph.py"
       - "scripts/audit_destination_graph_quality.py"
       - "docs/AI_ENGINEERING_LEVEL1_ARCHITECTURE.md"
+      - "docs/PRODUCTION_RELEASE_CHECKLIST.md"
       - ".github/workflows/app-stack-ci.yml"
   pull_request:
     paths:
