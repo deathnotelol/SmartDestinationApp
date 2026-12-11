@@ -141,6 +141,8 @@ def get_road_distance_matrix(
         matrix: Dict[PairKey, RouteMetric] = {}
         for i, start in enumerate(unique):
             for j, end in enumerate(unique):
+                if i == j:
+                    continue
                 distance_m = response.distance(i, j)
                 duration_s = response.duration(i, j)
                 if distance_m is None or duration_s is None:
