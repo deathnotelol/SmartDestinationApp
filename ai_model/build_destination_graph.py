@@ -91,8 +91,10 @@ def build_destination_graph(
     for source in range(len(frame)):
         eligible = np.where(distances[source] <= max_distance_km)[0]
         eligible = eligible[eligible != source]
+        # Preserve the geographic candidate bound. A locality with no nearby
+        # candidate remains isolated instead of receiving a misleading distant edge.
         if not len(eligible):
-            eligible = np.array([i for i in range(len(frame)) if i != source])
+            continue
         order = eligible[np.argsort(score[source, eligible])[::-1][:neighbors_per_node]]
         directed.update((source, int(target)) for target in order)
 
