@@ -825,6 +825,16 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
             excluded = {str(value).strip() for value in payload.excluded_saved_ids}
             saved_requested = len(saved_ids)
             preferred_ids = [value for value in saved_ids if value not in excluded]
+    if payload.via_stop_ids:
+        wanted = {str(value).strip() for value in payload.via_stop_ids if str(value).strip()}
+        id_column = "source_destination_id" if "source_destination_id" in data.columns else "id"
+        via_rows = data[data[id_column].fillna("").astype(str).isin(wanted)].copy()
+        if len(via_rows) != len(wanted):
+            raise HTTPException(status_code=422, detail="One or more selected route stops could not be found.")
+        top_score = float(pd.to_numeric(ranked.get("match_score", pd.Series([1.0])), errors="coerce").fillna(0).max() or 1.0)
+        via_rows["match_score"] = top_score * 1.25
+        ranked = pd.concat([ranked, via_rows], ignore_index=True)
+
     result = generate_itinerary(
         ranked_df=ranked,
         days=payload.days,
