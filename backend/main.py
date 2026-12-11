@@ -841,12 +841,14 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
         found_via_ids = set()
         for _, via_row in via_rows.iterrows():
             for id_column in ("source_destination_id", "destination_id", "id"):
-                value = str(via_row.get(id_column) or "").strip()
+                raw_id = via_row.get(id_column)
+                value = "" if raw_id is None or pd.isna(raw_id) else str(raw_id).strip()
                 if value in wanted:
                     found_via_ids.add(value)
         if found_via_ids != wanted:
             raise HTTPException(status_code=422, detail="One or more selected route stops could not be found.")
-        top_score = float(pd.to_numeric(ranked.get("match_score", pd.Series([1.0])), errors="coerce").fillna(0).max() or 1.0)
+        score_values = pd.to_numeric(ranked.get("match_score", pd.Series([1.0])), errors="coerce").fillna(0)
+        top_score = max(1.0, float(score_values.max() or 0))
         via_rows["match_score"] = top_score * 1.25
         ranked = pd.concat([ranked, via_rows], ignore_index=True)
 
