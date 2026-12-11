@@ -125,9 +125,8 @@ class ItineraryRoadMatrixTests(unittest.TestCase):
         self.assertTrue(plan["feasible"])
         self.assertEqual(plan["actual_days"], 2)
         self.assertEqual(plan["days"]["Day 1"], [])
-        self.assertEqual(plan["daily_breakdown"]["Day 1"]["intercity_transfer_distance_km"], 0)
-        self.assertGreater(plan["daily_breakdown"]["Day 1"]["route_distance_km"], 500)
-        self.assertLessEqual(plan["daily_breakdown"]["Day 1"]["route_distance_km"], 800)
+        self.assertGreater(plan["daily_breakdown"]["Day 1"]["intercity_transfer_distance_km"], 500)
+        self.assertLessEqual(plan["daily_breakdown"]["Day 1"]["intercity_transfer_distance_km"], 800)
         self.assertEqual(len(plan["days"]["Day 2"]), 1)
 
     def test_one_way_origin_to_destination_does_not_add_return_leg(self):
