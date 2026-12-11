@@ -691,10 +691,32 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
         part for part in (query, normalize_query_to_english(query)) if part
     )
     scoped = _filter_recommendation_candidates(data, scope_query) if query else data
+    itinerary_area = detect_city_scope(scope_query, data) if query else ""
+    direct_destination_match = False
+    if query and not itinerary_area and len(scoped) == len(data):
+        # Do not silently replace an unrecognized destination with unrelated
+        # places from the full catalogue. Exact attraction-name searches remain
+        # valid when a user types a landmark rather than its township.
+        name_col = "destination_name" if "destination_name" in data.columns else "name"
+        if name_col in data.columns:
+            names = data[name_col].fillna("").astype(str).str.casefold()
+            direct_matches = pd.Series(False, index=data.index)
+            for term in (query.casefold(), normalize_query_to_english(query).casefold()):
+                term = term.strip()
+                if term:
+                    direct_matches |= names.str.contains(term, regex=False, na=False)
+            if direct_matches.any():
+                scoped = data.loc[direct_matches].copy()
+                direct_destination_match = True
+        if not direct_destination_match:
+            return {
+                "feasible": False, "total_places": 0, "days": {},
+                "message": "သွားလိုသည့် မြို့၊ မြို့နယ် သို့မဟုတ် နေရာအမည်ကို မတွေ့ပါ။ နေရာအမည်ကို ပြန်စစ်ပြီး ရှာပေးပါ။",
+            }
     if scoped.empty:
         return {
             "feasible": False, "total_places": 0, "days": {},
-            "message": "No destinations match the requested city/area.",
+            "message": "သွားလိုသည့်နေရာအတွက် ခရီးသွားမှတ်တမ်း မတွေ့ပါ။",
         }
     # The user's travel interests join the query text so the existing AI ranker
     # also sees them, while itinerary planning adds a smaller tag-based boost.
@@ -745,16 +767,14 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
         # treat this as a one-way trip unless a return option is added.
         return_to_origin=False,
     )
-    itinerary_area = detect_city_scope(scope_query, data) if query else ""
     if not query:
         result["scope_policy"] = "all_catalogue"
     elif itinerary_area:
         result["scope_policy"] = "strict_city_match"
+    elif direct_destination_match:
+        result["scope_policy"] = "exact_destination_match"
     else:
         result["scope_policy"] = "open_catalogue"
-        result["scope_note"] = (
-            "No specific city/area was recognised; the itinerary uses the broader catalogue."
-        )
     result["scope_area"] = itinerary_area or None
     result["season"] = payload.season
     result["include_saved_requested"] = bool(payload.include_saved)
