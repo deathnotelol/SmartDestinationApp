@@ -2,8 +2,11 @@
 # Keep this module runnable with the backend dependency set alone.
 
 import unittest
+from unittest.mock import patch
 
 import pandas as pd
+
+from backend.main import _resolve_itinerary_origin
 
 from src.itinerary import _origin_point, build_origin_catalogue
 
@@ -31,6 +34,24 @@ class ItineraryOriginCatalogueTests(unittest.TestCase):
             _origin_point("Amarapura, Mandalay Region", (21.90, 96.05)),
             (21.90, 96.05),
         )
+
+    def test_resolves_typed_english_area_name(self):
+        frame = pd.DataFrame([
+            {"region": "Yangon Region", "town_or_area": "Insein", "latitude": 16.89, "longitude": 96.12},
+        ])
+        result = _resolve_itinerary_origin(frame, "Insein")
+        self.assertIsNotNone(result)
+        self.assertEqual(result["value"], "Insein, Yangon Region")
+        self.assertAlmostEqual(result["latitude"], 16.89)
+
+    def test_resolves_myanmar_alias_to_english_area(self):
+        frame = pd.DataFrame([
+            {"region": "Yangon Region", "town_or_area": "Insein", "latitude": 16.89, "longitude": 96.12},
+        ])
+        with patch("backend.main.normalize_query_to_english", return_value="Insein Township"):
+            result = _resolve_itinerary_origin(frame, "အင်းစိန်")
+        self.assertIsNotNone(result)
+        self.assertEqual(result["area"], "Insein")
 
     def test_empty_when_coordinate_columns_are_missing(self):
         frame = pd.DataFrame([
