@@ -231,6 +231,7 @@ def _build_costed_plan(
     route_matrix: Optional[Dict[Any, Tuple[float, float]]] = None,
     fixed_order: bool = False,
     return_to_origin: bool = True,
+    return_coordinates: Optional[Tuple[float, float]] = None,
 ) -> Dict[str, Any]:
     """Build a sequential day-by-day route and reject plans exceeding daily time limits."""
     travelers = max(1, int(travelers))
@@ -244,7 +245,9 @@ def _build_costed_plan(
     outbound_arrival_key = None
 
     day_index = 0
-    while day_index < days:
+    # Reserve the final requested day for the return leg.
+    planning_day_limit = max(1, days - 1) if return_to_origin else days
+    while day_index < planning_day_limit:
         group: List[Dict[str, Any]] = []
         day_hours = 0.0
         day_travel_hours = 0.0
@@ -257,7 +260,7 @@ def _build_costed_plan(
 
         # Spread a smaller selected set across the requested days instead
         # of filling the first days and leaving later days empty.
-        days_left = max(1, days - day_index)
+        days_left = max(1, planning_day_limit - day_index)
         daily_place_limit = min(
             places_per_day,
             max(1, math.ceil(len(remaining) / days_left)),
@@ -278,6 +281,9 @@ def _build_costed_plan(
                 straight_km, leg_km, leg_hours = _leg_metrics_full(current_point, point, route_matrix)
                 visit_hours = _visit_duration(row)
                 if not math.isfinite(leg_hours):
+                    continue
+                # Keep the first substantial intercity leg on its own travel day.
+                if day_index == 0 and not groups and not group and leg_km > MAX_DAILY_ROUTE_DISTANCE_KM:
                     continue
                 # Intercity transfers are tracked separately from local sightseeing
                 # travel, but still count toward the overall daily time budget.
@@ -354,7 +360,7 @@ def _build_costed_plan(
                 if not math.isfinite(leg_hours):
                     continue
                 visit_hours = _visit_duration(row)
-                if leg_hours <= 8.0 and leg_hours + visit_hours <= DAILY_TRAVEL_LIMIT_HOURS + 0.25:
+                if leg_km <= MAX_DAILY_ROUTE_DISTANCE_KM and leg_hours <= 8.0 and leg_hours + visit_hours <= DAILY_TRAVEL_LIMIT_HOURS + 0.25:
                     continue
                 score = _number(row.get("match_score"), 0) / max_score
                 utility = (0.55 * score) + (0.45 / (1.0 + leg_hours / 2.0))
@@ -365,7 +371,9 @@ def _build_costed_plan(
                 transfer_days = max(1, int(math.ceil(leg_km / MAX_DAILY_INTERCITY_DISTANCE_KM)))
                 # Keep at least one day for the requested destination. If needed,
                 # the plan transparently grows beyond the requested duration.
-                days = max(days, day_index + transfer_days + 1)
+                if not return_to_origin:
+                    days = max(days, day_index + transfer_days + 1)
+                    planning_day_limit = days
                 source = "Estimated intercity transfer"
                 segment_start = current_point
                 for segment_index in range(transfer_days):
@@ -433,7 +441,7 @@ def _build_costed_plan(
         # solely because the return leg does not fit on the last visit day.
         final_group = groups[-1]
         final_point = _coordinates(final_group[-1])
-        home_point = _origin_point(origin, origin_coordinates)
+        home_point = return_coordinates or _origin_point(origin, origin_coordinates)
         return_straight_km, return_km, return_hours = _leg_metrics_full(final_point, home_point, route_matrix)
         if not math.isfinite(return_hours):
             return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": 0}
@@ -445,7 +453,8 @@ def _build_costed_plan(
         final_metrics = group_metrics[-1]
         return_is_intercity = return_km > MAX_DAILY_ROUTE_DISTANCE_KM
         return_fits_final_day = (
-            final_metrics["travel_hours"] + (0 if return_is_intercity else return_hours) <= MAX_DAILY_TRAVEL_HOURS
+            not return_is_intercity
+            and final_metrics["travel_hours"] + return_hours <= MAX_DAILY_TRAVEL_HOURS
             and final_metrics["travel_hours"] + final_metrics["intercity_transfer_hours"] + return_hours + final_metrics["visit_hours"] <= DAILY_TRAVEL_LIMIT_HOURS
             and (return_is_intercity or final_metrics["local_route_distance_km"] + return_km <= MAX_DAILY_ROUTE_DISTANCE_KM)
         )
@@ -503,14 +512,14 @@ def _build_costed_plan(
                     _coordinates(previous_place), _coordinates(next_place), route_matrix
                 )
             if return_to_origin and day_index == len(groups) - 1:
-                transport += _transport_cost(last_point, _origin_point(origin, origin_coordinates), route_matrix)
+                transport += _transport_cost(last_point, return_coordinates or _origin_point(origin, origin_coordinates), route_matrix)
         else:
             # Transfer-only days contain no sightseeing stop or overnight charge.
             last_point = start_point
             if metrics.get("outbound_transfer"):
                 transport = _transport_cost(metrics["transfer_from"], metrics["transfer_to"], route_matrix)
             else:
-                transport = _transport_cost(start_point, _origin_point(origin, origin_coordinates), route_matrix)
+                transport = _transport_cost(start_point, return_coordinates or _origin_point(origin, origin_coordinates), route_matrix)
 
         def average_cost(column: str) -> int:
             values = [_number(row.get(column)) for row in group]
@@ -596,6 +605,7 @@ def _optimize_selected_route(
     baseline_plan: Dict[str, Any],
     max_total_budget_mmk: int = 0,
     return_to_origin: bool = True,
+    return_coordinates: Optional[Tuple[float, float]] = None,
 ) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     """Exhaustively optimize the order of up to five already-selected stops.
 
@@ -635,6 +645,7 @@ def _optimize_selected_route(
             route_matrix,
             fixed_order=True,
             return_to_origin=return_to_origin,
+            return_coordinates=return_coordinates,
         )
         if not trial.get("feasible"):
             continue
@@ -685,6 +696,8 @@ def generate_itinerary(
     origin_coordinates: Optional[Tuple[float, float]] = None,
     use_road_routing: bool = True,
     return_to_origin: bool = True,
+    return_coordinates: Optional[Tuple[float, float]] = None,
+    required_stop_ids: Optional[Iterable[str]] = None,
 ) -> Dict[str, Any]:
     """Select AI-ranked destinations only when the sequential travel plan is time-feasible.
 
@@ -703,12 +716,18 @@ def generate_itinerary(
     if ranked_df is None or ranked_df.empty:
         return empty
 
+    original_df = ranked_df.copy()
+    required_ids = {str(value).strip() for value in (required_stop_ids or []) if str(value).strip()}
     df = ranked_df.copy()
     for column, selected_value in (("region", region), ("category", category), ("budget", budget)):
         if selected_value and selected_value != "All":
             if column not in df.columns:
                 return empty
             df = df[df[column].fillna("").astype(str).str.casefold() == str(selected_value).casefold()]
+    if required_ids:
+        required_frame = original_df[original_df.apply(lambda row: _destination_key(row) in required_ids, axis=1)]
+        if not required_frame.empty:
+            df = pd.concat([df, required_frame]).drop_duplicates(subset=["name", "latitude", "longitude"] if {"name", "latitude", "longitude"}.issubset(df.columns) else None)
     if df.empty:
         return empty
 
@@ -799,6 +818,8 @@ def generate_itinerary(
                 + 0.10 * saved_flag
             ).sort_values("_priority", ascending=False, kind="stable")
         route_points = [origin_coords]
+        if return_coordinates is not None:
+            route_points.append((float(return_coordinates[0]), float(return_coordinates[1])))
         for _, candidate in route_shortlist.iterrows():
             point = _coordinates(candidate.to_dict())
             if point is not None:
@@ -808,18 +829,41 @@ def generate_itinerary(
             route_matrix = route_provider_result.get("matrix", {})
             candidates = route_shortlist
 
+    required_ids = {str(value).strip() for value in (required_stop_ids or []) if str(value).strip()}
     selected_rows: List[Dict[str, Any]] = []
+    if required_ids:
+        required_rows = [row.to_dict() for _, row in candidates.iterrows() if _destination_key(row) in required_ids]
+        found_ids = {_destination_key(row) for row in required_rows}
+        if found_ids != required_ids or len(required_rows) != len(required_ids):
+            result = dict(empty)
+            result["required_stops_unavailable"] = sorted(required_ids - found_ids)
+            return result
+        selected_rows = required_rows
     best_plan = None
     feasible_but_over_budget = False
+    if selected_rows:
+        best_plan = _build_costed_plan(
+            pd.DataFrame(selected_rows), days, places_per_day, origin,
+            travelers, preferred_set, origin_coordinates, route_matrix,
+            return_to_origin=return_to_origin,
+            return_coordinates=return_coordinates,
+        )
+        if not best_plan.get("feasible"):
+            result = dict(empty)
+            result["required_stops_unavailable"] = sorted(required_ids)
+            return result
 
     for _, row in candidates.iterrows():
         if len(selected_rows) >= max_places:
             break
+        if _destination_key(row) in required_ids:
+            continue
         trial_rows = selected_rows + [row.to_dict()]
         trial_plan = _build_costed_plan(
             pd.DataFrame(trial_rows), days, places_per_day, origin,
             travelers, preferred_set, origin_coordinates, route_matrix,
             return_to_origin=return_to_origin,
+            return_coordinates=return_coordinates,
         )
         if not trial_plan.get("feasible"):
             continue
@@ -855,6 +899,7 @@ def generate_itinerary(
         best_plan,
         max_total_budget_mmk,
         return_to_origin,
+        return_coordinates,
     )
     total = best_plan["estimated_total_mmk"]
     used_ids = [_destination_key(row) for row in selected_rows]
