@@ -71,8 +71,11 @@ class ItineraryRoadMatrixTests(unittest.TestCase):
         slow_matrix = {
             (_route_coordinate_key(far_origin), _route_coordinate_key(far_destination)): (900.0, 18.0),
         }
+        far_row = self.selected.copy()
+        far_row.loc[0, "latitude"] = far_destination[0]
+        far_row.loc[0, "longitude"] = far_destination[1]
         plan = _build_costed_plan(
-            self.selected, 3, 1, "Yangon",
+            far_row, 3, 1, "Yangon",
             origin_coordinates=far_origin,
             route_matrix=slow_matrix,
             return_to_origin=False,
