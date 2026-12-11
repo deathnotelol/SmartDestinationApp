@@ -245,7 +245,9 @@ def _build_costed_plan(
     outbound_arrival_key = None
 
     day_index = 0
-    while day_index < days:
+    # Reserve the final requested day for the return leg.
+    planning_day_limit = max(1, days - 1) if return_to_origin else days
+    while day_index < planning_day_limit:
         group: List[Dict[str, Any]] = []
         day_hours = 0.0
         day_travel_hours = 0.0
@@ -366,7 +368,8 @@ def _build_costed_plan(
                 transfer_days = max(1, int(math.ceil(leg_km / MAX_DAILY_INTERCITY_DISTANCE_KM)))
                 # Keep at least one day for the requested destination. If needed,
                 # the plan transparently grows beyond the requested duration.
-                days = max(days, day_index + transfer_days + 1)
+                days = max(days, day_index + transfer_days + 2)
+                planning_day_limit = max(planning_day_limit, days - 1) if return_to_origin else days
                 source = "Estimated intercity transfer"
                 segment_start = current_point
                 for segment_index in range(transfer_days):
@@ -446,7 +449,8 @@ def _build_costed_plan(
         final_metrics = group_metrics[-1]
         return_is_intercity = return_km > MAX_DAILY_ROUTE_DISTANCE_KM
         return_fits_final_day = (
-            final_metrics["travel_hours"] + (0 if return_is_intercity else return_hours) <= MAX_DAILY_TRAVEL_HOURS
+            not return_is_intercity
+            and final_metrics["travel_hours"] + return_hours <= MAX_DAILY_TRAVEL_HOURS
             and final_metrics["travel_hours"] + final_metrics["intercity_transfer_hours"] + return_hours + final_metrics["visit_hours"] <= DAILY_TRAVEL_LIMIT_HOURS
             and (return_is_intercity or final_metrics["local_route_distance_km"] + return_km <= MAX_DAILY_ROUTE_DISTANCE_KM)
         )
@@ -504,14 +508,14 @@ def _build_costed_plan(
                     _coordinates(previous_place), _coordinates(next_place), route_matrix
                 )
             if return_to_origin and day_index == len(groups) - 1:
-                transport += _transport_cost(last_point, _origin_point(origin, origin_coordinates), route_matrix)
+                transport += _transport_cost(last_point, return_coordinates or _origin_point(origin, origin_coordinates), route_matrix)
         else:
             # Transfer-only days contain no sightseeing stop or overnight charge.
             last_point = start_point
             if metrics.get("outbound_transfer"):
                 transport = _transport_cost(metrics["transfer_from"], metrics["transfer_to"], route_matrix)
             else:
-                transport = _transport_cost(start_point, _origin_point(origin, origin_coordinates), route_matrix)
+                transport = _transport_cost(start_point, return_coordinates or _origin_point(origin, origin_coordinates), route_matrix)
 
         def average_cost(column: str) -> int:
             values = [_number(row.get(column)) for row in group]
