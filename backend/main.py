@@ -226,6 +226,63 @@ def _catalogue() -> pd.DataFrame:
         )
     return data
 
+def _resolve_itinerary_origin(data: pd.DataFrame, requested: str) -> Optional[dict[str, Any]]:
+    """Resolve a typed Myanmar/English locality to its dataset-backed coordinates."""
+    raw = str(requested or "").strip()
+    if not raw:
+        return None
+    normalized = normalize_query_to_english(raw).strip()
+    candidates = [raw.casefold(), normalized.casefold()]
+
+    def clean(value: str) -> str:
+        value = str(value or "").casefold().strip()
+        value = re.sub(r"\\b(township|town|city|district)\\b", "", value)
+        value = re.sub(r"[^a-z0-9\\u1000-\\u109f ]+", " ", value)
+        return " ".join(value.split())
+
+    keys = {clean(value) for value in candidates if clean(value)}
+    origins = build_origin_catalogue(data)
+    for item in origins:
+        area = clean(item.get("area", ""))
+        full = clean(item.get("value", ""))
+        if area in keys or full in keys:
+            return item
+
+    matches = []
+    for item in origins:
+        area = clean(item.get("area", ""))
+        region = clean(item.get("region", ""))
+        full = clean(item.get("value", ""))
+        if any(
+            key and (area in key or key in area or full in key or (region and region in key))
+            for key in keys
+        ):
+            score = max((len(area) for key in keys if area and (area in key or key in area)), default=0)
+            if region and any(region in key for key in keys):
+                score += 1000
+            matches.append((score, item))
+    if matches:
+        matches.sort(key=lambda pair: pair[0], reverse=True)
+        return matches[0][1]
+
+    # Also accept an exact destination/attraction name as a starting point.
+    name_col = "destination_name" if "destination_name" in data.columns else "name"
+    if name_col in data.columns:
+        names = data[name_col].fillna("").astype(str).str.strip()
+        for key in keys:
+            exact = data.loc[names.str.casefold().eq(key)]
+            if not exact.empty:
+                row = exact.iloc[0]
+                try:
+                    return {
+                        "value": raw, "label": raw, "area": raw, "region": "",
+                        "latitude": float(row["latitude"]),
+                        "longitude": float(row["longitude"]),
+                    }
+                except (KeyError, TypeError, ValueError):
+                    pass
+    return None
+
 
 @app.get("/")
 def root() -> dict[str, str]:
@@ -614,17 +671,16 @@ def itinerary_origins() -> dict[str, Any]:
 @app.post("/api/itinerary")
 def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optional_session)) -> dict[str, Any]:
     data = _catalogue()
-    origin_lookup = {
-        item["value"]: (item["latitude"], item["longitude"])
-        for item in build_origin_catalogue(data)
-    }
-    origin_coordinates = origin_lookup.get(payload.origin)
-    if origin_coordinates is None and payload.origin in ORIGIN_HUBS:
-        origin_coordinates = ORIGIN_HUBS[payload.origin]
+    resolved_origin = _resolve_itinerary_origin(data, payload.origin)
+    origin = str(resolved_origin["value"]) if resolved_origin else str(payload.origin).strip()
+    origin_coordinates = (
+        (float(resolved_origin["latitude"]), float(resolved_origin["longitude"]))
+        if resolved_origin else ORIGIN_HUBS.get(origin)
+    )
     if origin_coordinates is None:
         raise HTTPException(
             status_code=422,
-            detail="Choose a starting city/township from the available dataset locations.",
+            detail="Starting location was not found. Choose a suggested city, township, or destination.",
         )
     query = payload.query.strip()
     interests = [item.strip() for item in payload.interests if item and item.strip()]
@@ -679,7 +735,7 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
         category=payload.category,
         budget=payload.budget,
         max_total_budget_mmk=payload.max_total_budget_mmk,
-        origin=payload.origin,
+        origin=origin,
         travelers=payload.travelers,
         interests=interests,
         preferred_ids=preferred_ids,
