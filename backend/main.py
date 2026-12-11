@@ -646,7 +646,7 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
         budget=payload.budget,
         season=payload.season,
         keyword=ranking_query,
-        top_n=150,
+        top_n=200,
     )
     # Optional saved destinations (soft preference only) for the signed-in account.
     preferred_ids: list[str] = []
