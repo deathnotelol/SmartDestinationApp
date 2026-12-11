@@ -679,6 +679,9 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
         interests=interests,
         preferred_ids=preferred_ids,
         origin_coordinates=origin_coordinates,
+        # The planner form asks for a starting city and destination query;
+        # treat this as a one-way trip unless a return option is added.
+        return_to_origin=False,
     )
     itinerary_area = detect_city_scope(query) if query else ""
     if not query:
