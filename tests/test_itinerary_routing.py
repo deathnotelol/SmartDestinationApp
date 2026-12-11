@@ -129,6 +129,30 @@ class ItineraryRoadMatrixTests(unittest.TestCase):
         self.assertLessEqual(plan["daily_breakdown"]["Day 1"]["intercity_transfer_distance_km"], 800)
         self.assertEqual(len(plan["days"]["Day 2"]), 1)
 
+    def test_round_trip_reserves_a_return_day_to_a_custom_town(self):
+        return_point = (19.0, 97.0)
+        route_matrix = {
+            (_route_coordinate_key(self.origin), _route_coordinate_key(self.destination)): (700.0, 11.0),
+            (_route_coordinate_key(self.destination), _route_coordinate_key(return_point)): (500.0, 8.0),
+        }
+        selected = self.selected.copy()
+        selected.loc[0, "latitude"] = self.destination[0]
+        selected.loc[0, "longitude"] = self.destination[1]
+        plan = _build_costed_plan(
+            selected, 3, 1, "Test origin",
+            origin_coordinates=self.origin,
+            route_matrix=route_matrix,
+            return_to_origin=True,
+            return_coordinates=return_point,
+        )
+        self.assertTrue(plan["feasible"])
+        self.assertEqual(plan["actual_days"], 3)
+        self.assertEqual(plan["days"]["Day 1"], [])
+        self.assertEqual(len(plan["days"]["Day 2"]), 1)
+        self.assertEqual(plan["days"]["Day 3"], [])
+        self.assertEqual(plan["daily_breakdown"]["Day 3"]["route_distance_km"], 500.0)
+        self.assertEqual(plan["daily_breakdown"]["Day 3"]["intercity_transfer_hours"], 8.0)
+
     def test_one_way_origin_to_destination_does_not_add_return_leg(self):
         selected = self.selected.copy()
         matrix = {
