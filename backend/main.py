@@ -673,7 +673,14 @@ def itinerary_origins() -> dict[str, Any]:
 def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optional_session)) -> dict[str, Any]:
     data = _catalogue()
     resolved_origin = _resolve_itinerary_origin(data, payload.origin)
-    origin = str(resolved_origin["value"]) if resolved_origin else str(payload.origin).strip()
+    normalized_origin = normalize_query_to_english(payload.origin).strip()
+    origin = (
+        str(resolved_origin["value"]) if resolved_origin
+        else next(
+            (hub for hub in ORIGIN_HUBS if hub.casefold() == normalized_origin.casefold()),
+            str(payload.origin).strip(),
+        )
+    )
     origin_coordinates = (
         (float(resolved_origin["latitude"]), float(resolved_origin["longitude"]))
         if resolved_origin else ORIGIN_HUBS.get(origin)
