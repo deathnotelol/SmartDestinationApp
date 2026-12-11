@@ -47,8 +47,8 @@ class ItineraryRoadMatrixTests(unittest.TestCase):
         self.assertEqual(plan["days"]["Day 1"], [])
         self.assertEqual(day["intercity_transfer_hours"], 4.0)
         self.assertEqual(day["intercity_transfer_distance_km"], 300)
-        place = plan["days"]["Day 2"][0]
-        self.assertEqual(place["estimated_leg_route_source"], "OSM road network")
+        self.assertEqual(day["outbound_leg_route_source"], "Estimated intercity transfer")
+        self.assertEqual(len(plan["days"]["Day 2"]), 1)
         self.assertEqual(plan["days"]["Day 3"], [])
 
     def test_long_transfer_is_given_a_separate_travel_day(self):
