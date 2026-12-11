@@ -51,11 +51,16 @@ The median of attraction coordinates is only a locality proxy. It is not a surve
 
 ## Phase 4 — AI extensions without paid LLM APIs
 
+### Implemented
 - Continue using the existing PyTorch autoencoder embeddings for unsupervised representation learning.
-- Add K-Means clustering and report silhouette score, cluster sizes, and human-readable cluster profiles.
+- Add K-Means clustering over normalized embeddings; choose K by cosine silhouette score and save cluster assignments plus region/category profiles under `data/processed/clusters/`.
+- Run clustering and its regression tests in GitHub Actions; publish the cluster CSV and JSON report as CI artifacts.
+- Treat clusters as exploratory structure only. Cluster IDs are arbitrary and do not represent verified traveller segments.
+
+### Next
 - Build a lightweight location graph from destination similarity, locality, and verified proximity; start with graph algorithms before considering a graph neural network.
-- Add a local/pretrained language model only if it fits the Railway Free memory/CPU limits. Otherwise keep natural-language query normalization and retrieval grounded in the database; do not train a base LLM from scratch on the destination catalogue.
-- Any generated explanation must be grounded in backend-returned itinerary JSON and catalogue records. Do not let a model invent businesses, prices, opening hours, or travel schedules.
+- Keep Burmese/English query normalization and retrieval grounded in the database. A local LLM is not included in the Railway Free runtime because model memory/CPU requirements and reliability have not been established; do not train a base LLM from scratch on the destination catalogue.
+- A future optional LLM must use retrieved catalogue facts and backend-returned itinerary JSON. It must not invent businesses, prices, opening hours, safety status, or travel schedules.
 
 ## Validation checklist
 
