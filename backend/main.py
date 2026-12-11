@@ -237,8 +237,8 @@ def _resolve_itinerary_origin(data: pd.DataFrame, requested: str) -> Optional[di
 
     def clean(value: str) -> str:
         value = str(value or "").casefold().strip()
-        value = re.sub(r"\\b(township|town|city|district)\\b", "", value)
-        value = re.sub(r"[^a-z0-9\\u1000-\\u109f ]+", " ", value)
+        value = re.sub(r"\b(township|town|city|district)\b", "", value)
+        value = re.sub(r"[^a-z0-9\u1000-\u109f ]+", " ", value)
         return " ".join(value.split())
 
     keys = {clean(value) for value in candidates if clean(value)}
