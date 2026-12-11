@@ -594,9 +594,9 @@ def itinerary_origins() -> dict[str, Any]:
     """Return all dataset localities as selectable itinerary starting points."""
     data = _catalogue()
     origins = build_origin_catalogue(data)
-    known = {item["value"] for item in origins}
+    known_areas = {str(item["area"]).casefold() for item in origins}
     for name, (latitude, longitude) in ORIGIN_HUBS.items():
-        if name not in known:
+        if name.casefold() not in known_areas:
             origins.append({
                 "value": name, "label": name, "area": name, "region": "",
                 "latitude": latitude, "longitude": longitude,
