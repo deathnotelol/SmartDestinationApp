@@ -44,6 +44,7 @@ on:
       - "scripts/audit_geographic_mapping.py"
       - "scripts/smoke_test_api.py"
       - "ai_model/cluster_destinations.py"
+      - "ai_model/build_destination_graph.py"
       - "docs/AI_ENGINEERING_LEVEL1_ARCHITECTURE.md"
       - ".github/workflows/app-stack-ci.yml"
   workflow_dispatch:
