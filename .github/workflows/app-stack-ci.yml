@@ -16,7 +16,7 @@ on:
       - "data/myanmar_1000_tourist_destinations_enriched.csv"
       - "data/research/destination_source_verified_pilot.csv"
       - "scripts/audit_verified_destination_enrichment.py"
-      - "scripts/merge_verified_destination_enrichment.py ai_model/cluster_destinations.py"
+      - "scripts/merge_verified_destination_enrichment.py"
       - "scripts/audit_geographic_mapping.py"
       - "scripts/audit_landmark_catalogue.py"
       - "scripts/audit_city_search.py"
@@ -27,7 +27,6 @@ on:
       - "scripts/audit_itinerary_logic.py"
       - "scripts/audit_database.py"
       - "ai_model/evaluate.py"
-      - "ai_model/cluster_destinations.py"
       - "ai_model/cluster_destinations.py"
       - "docs/AI_ENGINEERING_LEVEL1_ARCHITECTURE.md"
       - ".github/workflows/app-stack-ci.yml"
@@ -43,6 +42,7 @@ on:
       - "data/geography/**"
       - "scripts/audit_geographic_mapping.py"
       - "scripts/smoke_test_api.py"
+      - "ai_model/cluster_destinations.py"
       - "docs/AI_ENGINEERING_LEVEL1_ARCHITECTURE.md"
       - ".github/workflows/app-stack-ci.yml"
   workflow_dispatch:
@@ -58,7 +58,7 @@ jobs:
       - name: Install backend test dependencies
         run: python -m pip install -r backend/requirements.txt httpx pytest PyYAML
       - name: Compile backend and audit scripts
-        run: python -m py_compile backend/main.py backend/personalization.py scripts/audit_personalization_ranking.py src/ai_assistant.py src/landmark_ranking.py src/recommender.py src/language_mapping.py scripts/audit_geographic_mapping.py scripts/audit_landmark_catalogue.py scripts/audit_city_search.py scripts/smoke_test_api.py scripts/audit_verified_destination_enrichment.py scripts/merge_verified_destination_enrichment.py
+        run: python -m py_compile backend/main.py backend/personalization.py scripts/audit_personalization_ranking.py src/ai_assistant.py src/landmark_ranking.py src/recommender.py src/language_mapping.py scripts/audit_geographic_mapping.py scripts/audit_landmark_catalogue.py scripts/audit_city_search.py scripts/smoke_test_api.py scripts/audit_verified_destination_enrichment.py scripts/merge_verified_destination_enrichment.py ai_model/cluster_destinations.py
       - name: Run persistence, security and workflow regression tests
         run: python -m pytest tests -q
       - name: Validate source-backed destination enrichment
