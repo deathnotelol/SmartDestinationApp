@@ -35,7 +35,7 @@ class ItineraryRoadMatrixTests(unittest.TestCase):
         self.assertEqual(distance_km, 300.0)
         self.assertEqual(duration_hours, 4.0)
 
-    def test_intercity_transfer_is_visible_and_counts_toward_daily_total(self):
+    def test_intercity_transfer_uses_separate_outbound_and_return_days(self):
         plan = _build_costed_plan(
             self.selected, 1, 1, "Test origin",
             origin_coordinates=self.origin,
@@ -43,11 +43,13 @@ class ItineraryRoadMatrixTests(unittest.TestCase):
         )
         self.assertTrue(plan["feasible"])
         day = plan["daily_breakdown"]["Day 1"]
-        self.assertEqual(day["intercity_transfer_hours"], 8.0)
-        self.assertEqual(day["intercity_transfer_distance_km"], 600)
-        self.assertEqual(day["total_time_hours"], 9.0)
-        place = plan["days"]["Day 1"][0]
+        self.assertEqual(plan["actual_days"], 3)
+        self.assertEqual(plan["days"]["Day 1"], [])
+        self.assertEqual(day["intercity_transfer_hours"], 4.0)
+        self.assertEqual(day["intercity_transfer_distance_km"], 300)
+        place = plan["days"]["Day 2"][0]
         self.assertEqual(place["estimated_leg_route_source"], "OSM road network")
+        self.assertEqual(plan["days"]["Day 3"], [])
 
     def test_long_transfer_is_given_a_separate_travel_day(self):
         slow_matrix = {
@@ -167,11 +169,13 @@ class ItineraryRoadMatrixTests(unittest.TestCase):
         )
 
         self.assertTrue(plan["feasible"])
-        self.assertEqual(plan["actual_days"], 1)
+        self.assertEqual(plan["actual_days"], 2)
+        self.assertEqual(plan["days"]["Day 1"], [])
+        self.assertEqual(len(plan["days"]["Day 2"]), 1)
         day = plan["daily_breakdown"]["Day 1"]
         self.assertEqual(day["intercity_transfer_hours"], 4.0)
         self.assertEqual(day["intercity_transfer_distance_km"], 300.0)
-        self.assertEqual(day["total_time_hours"], 5.0)
+        self.assertEqual(day["total_time_hours"], 4.0)
         self.assertEqual(day["route_distance_km"], 300.0)
 
     def test_long_outbound_transfer_gets_its_own_day(self):
