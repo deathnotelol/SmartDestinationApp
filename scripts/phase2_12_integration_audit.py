@@ -33,6 +33,9 @@ if str(ROOT) not in sys.path:
 
 from fastapi.testclient import TestClient
 
+import os
+os.environ.setdefault("ALLOW_LOCAL_IMAGE_UPLOADS", "1")  # dev-only: no GitHub storage here
+ADMIN_PASSWORD = os.environ.setdefault("SMARTDESTINATION_ADMIN_PASSWORD", "ci-admin-password-12345")
 from backend.main import app
 from src.database import DB_PATH, IMAGES_DIR
 
@@ -229,7 +232,7 @@ check("2-e2e", "saved preferences persist across login",
 # 3. Admin and image upload
 # --------------------------------------------------------------------------- #
 print("\n=== 3. Admin and image upload ===")
-admin_login = client.post("/api/admin/login", json={"username": "admin", "password": "password"})
+admin_login = client.post("/api/admin/login", json={"username": "admin", "password": ADMIN_PASSWORD})
 admin_headers = {"X-Admin-Token": admin_login.json().get("token", "")} if admin_login.status_code == 200 else {}
 check("3-admin", "default admin can sign in", admin_login.status_code == 200,
       admin_login.json().get("user", {}).get("role") if admin_login.status_code == 200 else admin_login.text)

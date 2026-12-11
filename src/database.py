@@ -7,7 +7,11 @@ from typing import Any, Dict, List, Optional
 import pandas as pd
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DB_PATH = os.path.join(BASE_DIR, "database", "travel_project.db")
+# Committed seed database shipped with the repository (read-only source).
+SEED_DB_PATH = os.path.join(BASE_DIR, "database", "travel_project.db")
+# Live database. Set DB_PATH (for example /data/travel_project.db on a Railway
+# Volume) to keep the database outside the ephemeral deploy filesystem.
+DB_PATH = os.path.abspath(os.environ.get("DB_PATH", "").strip() or SEED_DB_PATH)
 IMAGES_DIR = os.path.join(BASE_DIR, "data", "images")
 CSV_PATH = os.path.join(
     BASE_DIR,
@@ -136,8 +140,53 @@ def serialize_image_list(images: List[str]) -> str:
 
     return json.dumps(cleaned, ensure_ascii=False)
 
+def ensure_database(db_path: str = DB_PATH, seed_path: str = SEED_DB_PATH) -> str:
+    """Make sure the live database file exists, without ever overwriting it.
+
+    Returns "existing" (file already there, untouched), "seeded" (created from
+    the committed seed) or "missing" (no file and no seed to copy).
+    """
+    if os.path.exists(db_path):
+        return "existing"
+    if os.path.abspath(db_path) == os.path.abspath(seed_path) or not os.path.exists(seed_path):
+        return "missing"
+
+    directory = os.path.dirname(os.path.abspath(db_path))
+    os.makedirs(directory, exist_ok=True)
+    tmp_path = os.path.join(directory, f".seed-{os.getpid()}-{os.path.basename(db_path)}.tmp")
+    source = sqlite3.connect(f"file:{seed_path}?mode=ro", uri=True)
+    try:
+        target = sqlite3.connect(tmp_path)
+        try:
+            source.backup(target)
+        finally:
+            target.close()
+    finally:
+        source.close()
+    try:
+        # os.link fails if db_path appeared meanwhile, so a concurrent worker's
+        # database is never replaced.
+        os.link(tmp_path, db_path)
+        result = "seeded"
+    except FileExistsError:
+        result = "existing"
+    except OSError:
+        if os.path.exists(db_path):
+            result = "existing"
+        else:
+            os.rename(tmp_path, db_path)
+            tmp_path = ""
+            result = "seeded"
+    finally:
+        if tmp_path and os.path.exists(tmp_path):
+            os.remove(tmp_path)
+    return result
+
+
 def get_connection(db_path: str = DB_PATH) -> sqlite3.Connection:
     os.makedirs(os.path.dirname(db_path), exist_ok=True)
+    if db_path == DB_PATH:
+        ensure_database(db_path)
 
     conn = sqlite3.connect(
         db_path,

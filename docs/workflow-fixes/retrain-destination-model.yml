@@ -1,0 +1,270 @@
+name: Rebuild destination recommendation model
+
+# Validation (every PR/branch) and publishing (main only) are separate jobs.
+# Only the `publish` job has write access, and it can only run on refs/heads/main.
+# The SQLite database is NEVER committed by this workflow: the CI copy is used
+# for validation and training only and is discarded with the runner.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "data/myanmar_1000_tourist_destinations_enriched.csv"
+      - "src/preprocessing.py"
+      - "src/landmark_ranking.py"
+      - "data/geography/landmark_master_catalogue.csv"
+      - "scripts/audit_five_city_landmark_priority.py"
+      - "src/import_dataset.py"
+      - "src/recommender.py"
+      - "src/ai_assistant.py"
+      - "src/language_mapping.py"
+      - "scripts/audit_destination_response_quality.py"
+      - "scripts/audit_destination_catalogue_quality.py"
+      - "scripts/audit_city_search.py"
+      - "ai_model/train.py"
+      - "ai_model/predict.py"
+      - "ai_model/evaluate.py"
+      - "requirements.txt"
+      - ".github/workflows/retrain-destination-model.yml"
+  push:
+    branches: [main]
+    paths:
+      - "data/myanmar_1000_tourist_destinations_enriched.csv"
+      - "src/preprocessing.py"
+      - "src/landmark_ranking.py"
+      - "data/geography/landmark_master_catalogue.csv"
+      - "scripts/audit_five_city_landmark_priority.py"
+      - "src/import_dataset.py"
+      - "src/recommender.py"
+      - "src/ai_assistant.py"
+      - "src/language_mapping.py"
+      - "scripts/audit_destination_response_quality.py"
+      - "scripts/audit_destination_catalogue_quality.py"
+      - "scripts/audit_city_search.py"
+      - "ai_model/train.py"
+      - "ai_model/predict.py"
+      - "ai_model/evaluate.py"
+      - "requirements.txt"
+      - ".github/workflows/retrain-destination-model.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    # Builds and checks the model on any ref. Read-only: cannot push anything.
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    concurrency:
+      group: destination-model-validate-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install CPU PyTorch
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Install project requirements
+        run: python -m pip install -r requirements.txt
+
+      - name: Compile recommendation and assistant modules
+        run: python -m py_compile src/landmark_ranking.py src/preprocessing.py src/recommender.py src/ai_assistant.py src/language_mapping.py scripts/audit_destination_response_quality.py scripts/audit_destination_catalogue_quality.py scripts/audit_city_search.py
+
+      - name: Validate enriched dataset
+        run: |
+          python - <<'PY'
+          import pandas as pd
+          path = "data/myanmar_1000_tourist_destinations_enriched.csv"
+          df = pd.read_csv(path)
+          required = [
+              "destination_id", "destination_name", "experience_profile",
+              "activity_details", "visitor_fit", "planning_guidance",
+              "recommendation_text",
+          ]
+          missing = [name for name in required if name not in df.columns]
+          if missing:
+              raise SystemExit(f"Missing required columns: {missing}")
+          if len(df) < 1000:
+              raise SystemExit(f"Expected at least 1000 destinations, found {len(df)}")
+          if df["destination_id"].duplicated().any():
+              raise SystemExit("Duplicate destination IDs detected")
+          for name in required[2:]:
+              if df[name].fillna("").astype(str).str.strip().eq("").any():
+                  raise SystemExit(f"Blank enriched values found in {name}")
+          print(f"Dataset validated: {len(df)} destinations, {len(df.columns)} columns")
+          PY
+
+      - name: Audit full destination catalogue
+        run: python scripts/audit_destination_catalogue_quality.py
+
+      - name: Audit five-city landmark priority
+        run: python scripts/audit_five_city_landmark_priority.py
+
+      - name: Upload catalogue audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: destination-catalogue-quality-audit
+          path: |
+            reports/destination_catalogue_quality_audit.json
+            reports/destination_catalogue_review.csv
+            reports/five_city_landmark_priority_audit.json
+
+      - name: Import enriched CSV into SQLite
+        run: python src/import_dataset.py
+
+      - name: Verify enriched SQLite records
+        run: |
+          python - <<'PY'
+          import sqlite3
+          import pandas as pd
+          expected_total = len(pd.read_csv('data/myanmar_1000_tourist_destinations_enriched.csv'))
+          conn = sqlite3.connect('database/travel_project.db')
+          try:
+              total = conn.execute('SELECT COUNT(*) FROM destinations WHERE source_destination_id IS NOT NULL').fetchone()[0]
+              required = ['experience_profile', 'activity_details', 'visitor_fit', 'planning_guidance', 'recommendation_text']
+              columns = {row[1] for row in conn.execute('PRAGMA table_info(destinations)')}
+              missing = [name for name in required if name not in columns]
+              if missing:
+                  raise SystemExit(f'SQLite missing enriched columns: {missing}')
+              if total != expected_total:
+                  raise SystemExit(f'Expected {expected_total} imported destinations, found {total}')
+              for name in required:
+                  sql = 'SELECT COUNT(*) FROM destinations WHERE TRIM(COALESCE("' + name + '", "")) != ""'
+                  count = conn.execute(sql).fetchone()[0]
+                  if count != expected_total:
+                      raise SystemExit(f'{name}: expected {expected_total} populated values, found {count}')
+              print(f'SQLite verified: {total} destinations with all enriched fields')
+          finally:
+              conn.close()
+          PY
+
+      - name: Audit city-scoped destination search
+        run: python scripts/audit_city_search.py
+
+      - name: Audit destination response quality
+        run: python scripts/audit_destination_response_quality.py
+
+      - name: Build model features
+        run: python src/preprocessing.py
+
+      - name: Train autoencoder
+        run: python ai_model/train.py
+
+      - name: Generate destination embeddings
+        run: python ai_model/predict.py
+
+      - name: Evaluate recommendation embeddings
+        run: python ai_model/evaluate.py --destination "Inle Lake" --top_k 5
+
+      - name: Package generated model artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Deliberately excludes database/travel_project.db.
+          tar -cf model-artifacts.tar \
+            data/processed/destination_features.npz \
+            data/processed/destination_ids.csv \
+            data/processed/preprocessing_metadata.json \
+            data/processed/destination_embeddings.npy \
+            data/processed/evaluation/evaluation_summary.json \
+            data/processed/evaluation/recommendation_results.csv \
+            models/destination_preprocessor.joblib \
+            models/feature_names.json \
+            models/destination_autoencoder.pth \
+            models/autoencoder_info.json
+
+      - name: Upload model artifacts for publishing
+        uses: actions/upload-artifact@v4
+        with:
+          name: model-artifacts
+          path: model-artifacts.tar
+          retention-days: 3
+
+  publish:
+    # Production publishing: main only, never for pull requests, and a manual run
+    # from any other branch is skipped.
+    needs: validate
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    concurrency:
+      group: destination-model-publish
+      cancel-in-progress: false
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Download model artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: model-artifacts
+
+      - name: Commit rebuilt model artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # Second guard (the job `if` is the first): never publish from another ref.
+          if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            echo "Refusing to publish model artifacts from ${GITHUB_REF}."
+            exit 1
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git fetch origin main
+
+          # Do not publish a model trained from stale source data or code.
+          if ! git diff --quiet "${GITHUB_SHA}" origin/main -- \
+            data/myanmar_1000_tourist_destinations_enriched.csv \
+            src/preprocessing.py src/import_dataset.py \
+            src/recommender.py src/ai_assistant.py \
+            ai_model/train.py ai_model/predict.py ai_model/evaluate.py; then
+            echo "Source dataset or model code changed during training; refusing to publish stale artifacts."
+            exit 1
+          fi
+
+          # Start from the latest main, then replace only generated model artifacts.
+          git reset --hard origin/main
+          tar -xf model-artifacts.tar
+          rm -f model-artifacts.tar
+
+          # database/travel_project.db is intentionally not in this list.
+          git add \
+            data/processed/destination_features.npz \
+            data/processed/destination_ids.csv \
+            data/processed/preprocessing_metadata.json \
+            data/processed/destination_embeddings.npy \
+            data/processed/evaluation/evaluation_summary.json \
+            data/processed/evaluation/recommendation_results.csv \
+            models/destination_preprocessor.joblib \
+            models/feature_names.json \
+            models/destination_autoencoder.pth \
+            models/autoencoder_info.json
+
+          if git diff --cached --quiet; then
+            echo "No model artifact changes to commit."
+          else
+            git commit -m "Rebuild destination recommendation model from enriched catalogue"
+            git push origin HEAD:main
+          fi

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 import io
+import logging
 import secrets
 import sqlite3
 import hashlib
@@ -25,7 +26,13 @@ from fastapi import FastAPI, HTTPException, Query, Header, Depends, UploadFile, 
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from fastapi.staticfiles import StaticFiles
-from src.database import DB_PATH, IMAGES_DIR
+from fastapi.responses import FileResponse
+from starlette.background import BackgroundTask
+from starlette.concurrency import run_in_threadpool
+import tempfile
+from backend import github_images
+from backend import image_recovery
+from src.database import DB_PATH, IMAGES_DIR, ensure_database
 from src.database import (
     parse_image_list,
     get_all_destinations,
@@ -78,6 +85,14 @@ def _load_session_secret() -> str:
     configured = os.getenv("SMARTDESTINATION_SESSION_SECRET", "").strip()
     if configured:
         return configured
+    if os.getenv("RAILWAY_ENVIRONMENT_ID") or os.getenv("RAILWAY_ENVIRONMENT_NAME"):
+        # On Railway the container filesystem is ephemeral, so a generated file
+        # would not be stable anyway. Use a per-process secret (sessions end on
+        # restart) and say so loudly; set the variable to make sessions stable.
+        logging.getLogger("smartdestination").warning(
+            "SMARTDESTINATION_SESSION_SECRET is not set: sessions will be invalidated on every restart."
+        )
+        return secrets.token_urlsafe(48)
     try:
         if _SESSION_SECRET_FILE.exists():
             existing = _SESSION_SECRET_FILE.read_text(encoding="utf-8").strip()
@@ -126,6 +141,21 @@ origins = list(dict.fromkeys(
     ]
 ))
 os.makedirs(IMAGES_DIR, exist_ok=True)
+
+
+@app.on_event("startup")
+def _recover_image_links_on_startup() -> None:
+    """Re-link EMPTY image rows from the manifest; existing data is never overwritten."""
+    if os.getenv("SMARTDESTINATION_DISABLE_IMAGE_RECOVERY", "").strip().lower() in {"1", "true", "yes"}:
+        return
+    try:
+        ensure_database(DB_PATH)
+        if os.path.exists(DB_PATH):
+            image_recovery.recover_image_links(DB_PATH, PROJECT_ROOT)
+    except Exception:
+        logging.getLogger("smartdestination").warning("Image recovery skipped after an error.")
+
+
 app.mount("/media/images", StaticFiles(directory=IMAGES_DIR), name="destination-images")
 
 app.add_middleware(
@@ -435,6 +465,12 @@ def _require_admin(user: dict = Depends(_require_session)) -> dict:
     return user
 
 
+def _require_superadmin(user: dict = Depends(_require_session)) -> dict:
+    if user.get("role") != "superadmin":
+        raise HTTPException(status_code=403, detail="Superadmin access is required.")
+    return user
+
+
 def _require_user(user: dict = Depends(_require_session)) -> dict:
     if user.get("role") != "user":
         raise HTTPException(status_code=403, detail="A standard user account is required.")
@@ -638,6 +674,7 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
 
 def _admin_conn():
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+    ensure_database(DB_PATH)
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
@@ -812,6 +849,61 @@ def _password_matches(password: str, stored: str) -> bool:
         return False
 
 
+_DEFAULT_ADMIN_PASSWORDS = ("password", "superadmin", "admin")
+_ADMIN_BOOTSTRAPPED: set[str] = set()
+_ADMIN_PASSWORD_MIN_LENGTH = 12
+
+
+def _configured_admin_password() -> str:
+    """Bootstrap admin password from SMARTDESTINATION_ADMIN_PASSWORD (never defaulted)."""
+    value = os.getenv("SMARTDESTINATION_ADMIN_PASSWORD", "")
+    if not value:
+        return ""
+    if len(value) < _ADMIN_PASSWORD_MIN_LENGTH or value.lower() in _DEFAULT_ADMIN_PASSWORDS:
+        logging.getLogger("smartdestination").warning(
+            "SMARTDESTINATION_ADMIN_PASSWORD ignored: it must be at least %d characters and not a default.",
+            _ADMIN_PASSWORD_MIN_LENGTH,
+        )
+        return ""
+    return value
+
+
+def _secure_admin_accounts(conn: sqlite3.Connection) -> None:
+    """Once per process: no privileged account may keep a well-known default password.
+
+    * A privileged account whose password is still a known default is replaced by
+      the configured bootstrap password when its username matches, otherwise disabled.
+    * With SMARTDESTINATION_ADMIN_PASSWORD set and no such account, the bootstrap
+      superadmin is created. Real (non-default) passwords are never touched.
+    """
+    log = logging.getLogger("smartdestination")
+    configured = _configured_admin_password()
+    username = os.getenv("SMARTDESTINATION_ADMIN_USERNAME", "admin").strip() or "admin"
+    rows = conn.execute(
+        "SELECT id,username,password_hash FROM admin_users "
+        "WHERE role IN ('admin','superadmin') AND is_active=1"
+    ).fetchall()
+    for row in rows:
+        if any(_password_matches(pw, row["password_hash"]) for pw in _DEFAULT_ADMIN_PASSWORDS):
+            if configured and row["username"] == username:
+                conn.execute("UPDATE admin_users SET password_hash=? WHERE id=?",
+                             (_password_hash(configured), row["id"]))
+                log.warning("Replaced the default password of admin account '%s'.", row["username"])
+            else:
+                conn.execute("UPDATE admin_users SET is_active=0 WHERE id=?", (row["id"],))
+                log.warning("Disabled admin account '%s': it used a default password.", row["username"])
+    if configured and not conn.execute(
+        "SELECT 1 FROM admin_users WHERE username=?", (username,)
+    ).fetchone():
+        conn.execute("INSERT INTO admin_users(username,password_hash,role) VALUES(?,?,?)",
+                     (username, _password_hash(configured), "superadmin"))
+        log.warning("Created bootstrap superadmin '%s'.", username)
+    if not conn.execute(
+        "SELECT 1 FROM admin_users WHERE role IN ('admin','superadmin') AND is_active=1"
+    ).fetchone():
+        log.warning("No active admin account exists. Set SMARTDESTINATION_ADMIN_PASSWORD to create one.")
+
+
 def _init_admin_schema():
     with _admin_conn() as conn:
         conn.execute("""CREATE TABLE IF NOT EXISTS admin_users (
@@ -822,10 +914,9 @@ def _init_admin_schema():
             is_active INTEGER NOT NULL DEFAULT 1,
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         )""")
-        exists = conn.execute("SELECT id FROM admin_users WHERE username='admin'").fetchone()
-        if not exists:
-            conn.execute("INSERT INTO admin_users(username,password_hash,role) VALUES(?,?,?)",
-                         ("admin", _password_hash("password"), "superadmin"))
+        if DB_PATH not in _ADMIN_BOOTSTRAPPED:
+            _secure_admin_accounts(conn)
+            _ADMIN_BOOTSTRAPPED.add(DB_PATH)
         conn.commit()
 
 
@@ -998,69 +1089,108 @@ def admin_change_password(payload: dict[str, Any], user: dict = Depends(_require
 
 @app.post("/api/admin/images")
 async def admin_upload_images(files: list[UploadFile] = File(...), user: dict = Depends(_require_admin)) -> dict[str, Any]:
-    repo = os.getenv("GITHUB_REPOSITORY", "").strip()
-    gh_token = os.getenv("GITHUB_TOKEN", "").strip()
-    saved = []
-    allowed = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
+    """Validate, optimise and store images in GitHub (data/images/uploads/).
+
+    The response URLs are permanent raw.githubusercontent.com links; only the URL
+    is saved in SQLite. All files of one request go into a single commit.
+    """
+    local_ok = os.getenv("ALLOW_LOCAL_IMAGE_UPLOADS", "").strip().lower() in {"1", "true", "yes"}
+    if not github_images.is_configured() and not local_ok:
+        raise HTTPException(
+            status_code=503,
+            detail="Image storage is not configured. Set GITHUB_REPOSITORY and GITHUB_TOKEN on the backend.",
+        )
+    allowed = {"image/jpeg", "image/png", "image/webp"}
+    prepared: list[tuple[str, bytes]] = []
     for upload in files:
-        suffix = allowed.get(upload.content_type or "")
-        if not suffix:
+        if (upload.content_type or "") not in allowed:
             raise HTTPException(status_code=415, detail="Only JPG, PNG and WEBP images are supported.")
         content = await upload.read()
         if not content or len(content) > 5 * 1024 * 1024:
             raise HTTPException(status_code=413, detail="Each image must be under 5 MB.")
         # Never trust the browser's content type: verify the bytes are a real,
-        # displayable image before saving them to the public media directory.
+        # displayable image before storing them.
         try:
             with Image.open(io.BytesIO(content)) as probe:
                 probe.verify()
             with Image.open(io.BytesIO(content)) as probe:
-                if probe.width < 160 or probe.height < 120:
-                    raise HTTPException(status_code=422, detail="Image is too small; upload at least 160×120 pixels.")
                 if probe.format not in {"JPEG", "PNG", "WEBP"}:
                     raise HTTPException(status_code=415, detail="Only JPG, PNG and WEBP images are supported.")
+            data, ext = github_images.optimize_image(content)
         except HTTPException:
             raise
         except Exception:
             raise HTTPException(status_code=422, detail="The uploaded file is not a valid image.")
-        safe_name = secrets.token_hex(8) + suffix
-        local_path = Path(IMAGES_DIR) / safe_name
-        local_path.write_bytes(content)
-        relative = "data/images/" + safe_name
-        if repo and gh_token:
-            url = "https://api.github.com/repos/" + repo + "/contents/" + relative
-            request = urllib.request.Request(url, data=json.dumps({
-                "message": "Upload destination image " + safe_name,
-                "content": base64.b64encode(content).decode()
-            }).encode(), headers={
-                "Authorization": "Bearer " + gh_token,
-                "Accept": "application/vnd.github+json",
-                "X-GitHub-Api-Version": "2022-11-28",
-                "Content-Type": "application/json"
-            }, method="PUT")
-            last_exc = None
-            for attempt in range(4):
-                try:
-                    with urllib.request.urlopen(request, timeout=45) as response:
-                        response.read()
-                    last_exc = None
-                    break
-                except urllib.error.HTTPError as exc:
-                    last_exc = exc
-                    # 409/422/5xx/rate limits are transient on the GitHub contents API.
-                    if exc.code not in (409, 422, 429, 500, 502, 503, 504) and not (exc.code == 403 and attempt < 2):
-                        break
-                except Exception as exc:
-                    last_exc = exc
-                time.sleep(0.8 * (attempt + 1))
-            if last_exc is not None:
-                local_path.unlink(missing_ok=True)
-                raise HTTPException(status_code=502, detail="Image storage is busy, please retry: " + str(last_exc))
-            image_url = "https://raw.githubusercontent.com/" + repo + "/" + os.getenv("GITHUB_BRANCH", "main").strip() + "/" + relative
-        else:
-            image_url = "/media/images/" + safe_name
-        saved.append({"name": safe_name, "url": image_url, "path": relative})
+        prepared.append((github_images.content_name(data, ext), data))
+
+    if not github_images.is_configured():
+        # Development only (ALLOW_LOCAL_IMAGE_UPLOADS=1): ephemeral local copy.
+        saved = []
+        for name, data in prepared:
+            (Path(IMAGES_DIR) / name).write_bytes(data)
+            saved.append({"name": name, "url": "/media/images/" + name, "path": "data/images/" + name})
+        return {"images": saved}
+
+    try:
+        saved = await run_in_threadpool(github_images.upload_images, prepared)
+    except github_images.GitHubStorageError as exc:
+        raise HTTPException(status_code=502, detail="Image storage is busy, please retry: " + str(exc))
     return {"images": saved}
+
+
+@app.get("/api/admin/backup")
+def admin_backup_database(user: dict = Depends(_require_superadmin)) -> FileResponse:
+    """Download a consistent SQLite snapshot (superadmin only).
+
+    Uses SQLite's online backup API, so it is safe while the app is writing.
+    The snapshot contains account password hashes: store it privately.
+    """
+    ensure_database(DB_PATH)
+    fd, tmp_path = tempfile.mkstemp(prefix="sd-backup-", suffix=".db")
+    os.close(fd)
+    try:
+        source = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
+        try:
+            target = sqlite3.connect(tmp_path)
+            try:
+                source.backup(target)
+                check = target.execute("PRAGMA integrity_check").fetchone()
+            finally:
+                target.close()
+        finally:
+            source.close()
+        if not check or check[0] != "ok":
+            raise RuntimeError("integrity_check failed")
+    except Exception:
+        os.unlink(tmp_path)
+        raise HTTPException(status_code=500, detail="Database backup failed.")
+    filename = "travel_project_" + time.strftime("%Y%m%d_%H%M%S", time.gmtime()) + ".db"
+    return FileResponse(
+        tmp_path,
+        media_type="application/vnd.sqlite3",
+        filename=filename,
+        headers={"Cache-Control": "no-store"},
+        background=BackgroundTask(os.unlink, tmp_path),
+    )
+
+
+def _sync_image_manifest(destination_id: int) -> None:
+    """Best-effort: mirror a destination's GitHub image URLs into the manifest."""
+    if not github_images.is_configured():
+        return
+    try:
+        item = get_destination_by_id(destination_id) or {}
+        source_id = str(item.get("source_destination_id") or "").strip() or f"CUSTOM-{destination_id}"
+        github_images.sync_manifest(
+            source_id,
+            str(item.get("name") or item.get("destination_name") or ""),
+            str(item.get("state_region") or item.get("region") or ""),
+            str(item.get("town_or_area") or ""),
+            parse_image_list(item.get("image_path")),
+        )
+    except Exception:
+        # The database already holds the URLs; the manifest is a mirror.
+        pass
 
 
 @app.get("/api/destinations/{destination_id}")
@@ -1108,6 +1238,7 @@ def admin_create_destination(
         raise HTTPException(status_code=status, detail=message)
     clear_recommendation_caches()
     clear_language_mapping_caches()
+    _sync_image_manifest(new_id)
     return {"success": True, "id": new_id, "destination": get_destination_by_id(new_id)}
 
 
@@ -1130,6 +1261,7 @@ def admin_update_destination(
         raise HTTPException(status_code=422, detail="No editable fields supplied.")
     clear_recommendation_caches()
     clear_language_mapping_caches()
+    _sync_image_manifest(destination_id)
     return {"success": True, "destination": get_destination_by_id(destination_id)}
 
 

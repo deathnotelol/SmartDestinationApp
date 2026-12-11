@@ -14,12 +14,16 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 DEMO_EVENTS = ROOT / "data" / "demo" / "synthetic_user_destination_events.csv"
-DB_PATH = Path(os.getenv("SMARTDESTINATION_PERSONALIZATION_DB", ROOT / "database" / "travel_project.db"))
+from src.database import DB_PATH as _APP_DB_PATH, ensure_database  # noqa: E402
+
+DB_PATH = Path(os.getenv("SMARTDESTINATION_PERSONALIZATION_DB", _APP_DB_PATH))
 WEIGHTS = {"search": 0.7, "click": 1.0, "like": 2.5, "save": 3.0, "visited": 2.5, "rating": 1.0, "itinerary_add": 3.5, "dismiss": -2.0}
 
 
 def _conn():
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    if str(DB_PATH) == _APP_DB_PATH:
+        ensure_database(_APP_DB_PATH)
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute("""CREATE TABLE IF NOT EXISTS live_user_events (

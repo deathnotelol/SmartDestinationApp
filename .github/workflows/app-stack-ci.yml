@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - "backend/**"
+      - "src/database.py"
+      - "tests/**"
       - "scripts/audit_personalization_ranking.py"
       - "src/ai_assistant.py"
       - "src/landmark_ranking.py"
@@ -30,6 +32,8 @@ on:
   pull_request:
     paths:
       - "backend/**"
+      - "src/database.py"
+      - "tests/**"
       - "frontend/**"
       - "data/research/destination_source_verified_pilot.csv"
       - "scripts/audit_verified_destination_enrichment.py"
@@ -50,9 +54,11 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install backend test dependencies
-        run: python -m pip install -r backend/requirements.txt httpx
+        run: python -m pip install -r backend/requirements.txt httpx pytest PyYAML
       - name: Compile backend and audit scripts
         run: python -m py_compile backend/main.py backend/personalization.py scripts/audit_personalization_ranking.py src/ai_assistant.py src/landmark_ranking.py src/recommender.py src/language_mapping.py scripts/audit_geographic_mapping.py scripts/audit_landmark_catalogue.py scripts/audit_city_search.py scripts/smoke_test_api.py scripts/audit_verified_destination_enrichment.py scripts/merge_verified_destination_enrichment.py
+      - name: Run persistence, security and workflow regression tests
+        run: python -m pytest tests -q
       - name: Validate source-backed destination enrichment
         run: |
           python scripts/audit_verified_destination_enrichment.py
