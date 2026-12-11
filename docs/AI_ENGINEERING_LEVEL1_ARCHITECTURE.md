@@ -21,6 +21,7 @@ Recommend Myanmar destinations from a structured catalogue, explain why they fit
 - Similarity/ranking scores are relative ranking signals, not calibrated probabilities.
 - Destination graph edge weights combine embedding similarity, straight-line proximity, locality and category as heuristic signals; they are not probabilities or road-network links.
 - The graph builder only connects candidate pairs within its configured straight-line geographic radius (300 km by default); a destination with no nearby candidate remains isolated rather than receiving a distant edge.
+- CI compares graph neighbors with the existing embedding top-k baseline in `scripts/audit_destination_graph_quality.py`. The current artifact showed limited overlap, so graph reranking remains disabled/offline; similarity overlap is diagnostic and not a real-user relevance metric.
 - K-Means cluster IDs are arbitrary. Silhouette score is an internal geometric measure, not proof that clusters match traveller intent or tourism categories.
 - Landmark boosts are an explainable presentation heuristic from the separate pilot catalogue. Rows remain candidate_pending_verification and must not be described as independently verified or as a trained ranking model.
 - Semantic search is optional and must fall back cleanly to TF-IDF when unavailable.
