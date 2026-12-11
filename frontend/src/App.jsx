@@ -399,6 +399,9 @@ export default function App() {
           >
             Popular
           </a>
+          {(currentUser?.role === "admin" || currentUser?.role === "superadmin") && (
+            <a href="/admin" className="admin-dashboard-link">Admin Dashboard</a>
+          )}
           {currentUser?.role === "user" && (
             <a href="/saved">Saved</a>
           )}
