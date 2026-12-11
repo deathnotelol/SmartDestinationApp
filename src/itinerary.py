@@ -156,7 +156,7 @@ def build_origin_catalogue(data: pd.DataFrame) -> List[Dict[str, Any]]:
     area_col = "town_or_area" if "town_or_area" in frame.columns else (
         "township" if "township" in frame.columns else None
     )
-    if region_col not in frame.columns:
+    if region_col not in frame.columns or not {"latitude", "longitude"}.issubset(frame.columns):
         return []
     if area_col is None:
         frame["_origin_area"] = frame[region_col]
