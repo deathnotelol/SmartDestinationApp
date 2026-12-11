@@ -36,9 +36,7 @@ function MapAutoResize() {
   return null;
 }
 export default function AssistantPage({ onClose, onOpenPlace }) {
-  const [query, setQuery] = useState(
-      "ပုဂံ (Bagan) သွားမယ်၊ ၂ ရက်လောက် ဘယ်နေရာတွေ သွားသင့်လဲ။",
-    ),
+  const [query, setQuery] = useState(""),
     [messages, setMessages] = useState([
       {
         role: "assistant",
@@ -238,7 +236,7 @@ export default function AssistantPage({ onClose, onOpenPlace }) {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Ask anything or type a place..."
+              placeholder="မြို့နာမည်၊ ခရီးအစီအစဉ်ကို မေးမြန်းပါ..."
             />
             <button disabled={busy}>
               <Send />
