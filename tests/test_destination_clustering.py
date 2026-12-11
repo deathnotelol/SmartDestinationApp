@@ -30,7 +30,7 @@ class DestinationClusteringTests(unittest.TestCase):
         labels_k3 = np.array([0] * 4 + [1] * 3 + [2] * 3)
         with patch(
             "ai_model.cluster_destinations.KMeans"
-        ) as kmeans, unittest.mock.patch(
+        ) as kmeans, patch(
             "ai_model.cluster_destinations.silhouette_score",
             side_effect=[0.229, 0.230],
         ):
