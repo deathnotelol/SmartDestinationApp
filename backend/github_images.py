@@ -48,14 +48,20 @@ class GitHubStorageError(RuntimeError):
 def settings() -> tuple[str, str, str]:
     repo = os.getenv("GITHUB_REPOSITORY", "").strip()
     token = os.getenv("GITHUB_TOKEN", "").strip()
-    branch = (os.getenv("GITHUB_IMAGE_BRANCH", "").strip()
-              or os.getenv("GITHUB_BRANCH", "").strip() or "main")
+    # Fail closed: never silently fall back to the Railway deployment branch.
+    # An explicit, separate branch prevents each admin image upload from
+    # triggering a production redeploy.
+    branch = os.getenv("GITHUB_IMAGE_BRANCH", "").strip()
     return repo, token, branch
 
 
 def is_configured() -> bool:
-    repo, token, _ = settings()
-    return bool(repo and token)
+    repo, token, image_branch = settings()
+    deployment_branch = os.getenv("GITHUB_BRANCH", "main").strip() or "main"
+    return bool(
+        repo and token and image_branch
+        and image_branch != deployment_branch
+    )
 
 
 def raw_url(repo: str, branch: str, path: str) -> str:
@@ -160,8 +166,11 @@ def commit_files(files: dict[str, bytes], message: str) -> list[str]:
     Returns the paths that exist on the branch afterwards.
     """
     repo, token, branch = settings()
-    if not (repo and token):
-        raise GitHubStorageError("GitHub image storage is not configured.")
+    if not is_configured():
+        raise GitHubStorageError(
+            "GitHub image storage requires GITHUB_REPOSITORY, GITHUB_TOKEN, "
+            "and GITHUB_IMAGE_BRANCH set to a branch different from the deployment branch."
+        )
     with _commit_lock:
         head = _ensure_branch(branch)
         new = {p: b for p, b in files.items() if not _exists(p, branch)}
