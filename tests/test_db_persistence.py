@@ -16,6 +16,9 @@ from PIL import Image
 from src import database as dbmod
 
 
+ADMIN_PW = "correct-horse-battery-1"
+
+
 def _make_db(path, value):
     conn = sqlite3.connect(path)
     conn.execute("CREATE TABLE IF NOT EXISTS marker(v TEXT)")
@@ -93,6 +96,7 @@ def client(tmp_path, monkeypatch):
     live = tmp_path / "vol" / "travel_project.db"
     monkeypatch.setenv("DB_PATH", str(live))
     monkeypatch.setenv("SMARTDESTINATION_SESSION_SECRET", "test-secret")
+    monkeypatch.setenv("SMARTDESTINATION_ADMIN_PASSWORD", ADMIN_PW)
     monkeypatch.delenv("SMARTDESTINATION_PERSONALIZATION_DB", raising=False)
     for name in ("src.database", "backend.personalization", "backend.main"):
         sys.modules.pop(name, None)
@@ -103,7 +107,7 @@ def client(tmp_path, monkeypatch):
 
 
 def _login(c):
-    r = c.post("/api/admin/login", json={"username": "admin", "password": "password"})
+    r = c.post("/api/admin/login", json={"username": "admin", "password": ADMIN_PW})
     assert r.status_code == 200
     return {"X-Admin-Token": r.json()["token"]}
 

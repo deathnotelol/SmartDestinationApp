@@ -72,3 +72,17 @@ packaged or committed (it is only used inside the CI runner); `src/database.py` 
 longer triggers retraining; the stale-source guard compares the trained commit with
 `origin/main`. Consequence: if the dataset CSV changes, refresh the seed database
 deliberately in a reviewed PR rather than by the bot.
+
+## Security and recovery settings
+
+| Variable | Purpose |
+|---|---|
+| `SMARTDESTINATION_ADMIN_PASSWORD` | Bootstrap superadmin password (at least 12 characters, not a default). Without it no admin is created. |
+| `SMARTDESTINATION_ADMIN_USERNAME` | Bootstrap admin name (default `admin`). |
+| `SMARTDESTINATION_SESSION_SECRET` | Stable session signing key. Without it on Railway, sessions end on every restart. |
+| `SMARTDESTINATION_DISABLE_IMAGE_RECOVERY` | `1` turns off the startup image-link recovery. |
+
+- The committed seed database contains an `admin` superadmin whose password is the old default. On startup any admin or superadmin that still uses a known default password is given the bootstrap password (if its username matches) or disabled. Real passwords are never changed.
+- `GET /api/admin/backup` is superadmin only and contains password hashes.
+- On startup, destinations with an EMPTY `image_path` are re-linked from `data/supporting/destination_images.csv` (plus the same file on `GITHUB_IMAGE_BRANCH`). Rows that already have an image are never changed. Images not listed in the manifest (the orphan files) are never linked automatically. Caveat: an image the admin deliberately cleared is re-filled from the manifest.
+- The seed also holds 75 test accounts and 56 test events; they are not removed.

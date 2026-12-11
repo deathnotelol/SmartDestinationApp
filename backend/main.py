@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 import io
+import logging
 import secrets
 import sqlite3
 import hashlib
@@ -30,6 +31,7 @@ from starlette.background import BackgroundTask
 from starlette.concurrency import run_in_threadpool
 import tempfile
 from backend import github_images
+from backend import image_recovery
 from src.database import DB_PATH, IMAGES_DIR, ensure_database
 from src.database import (
     parse_image_list,
@@ -83,6 +85,14 @@ def _load_session_secret() -> str:
     configured = os.getenv("SMARTDESTINATION_SESSION_SECRET", "").strip()
     if configured:
         return configured
+    if os.getenv("RAILWAY_ENVIRONMENT_ID") or os.getenv("RAILWAY_ENVIRONMENT_NAME"):
+        # On Railway the container filesystem is ephemeral, so a generated file
+        # would not be stable anyway. Use a per-process secret (sessions end on
+        # restart) and say so loudly; set the variable to make sessions stable.
+        logging.getLogger("smartdestination").warning(
+            "SMARTDESTINATION_SESSION_SECRET is not set: sessions will be invalidated on every restart."
+        )
+        return secrets.token_urlsafe(48)
     try:
         if _SESSION_SECRET_FILE.exists():
             existing = _SESSION_SECRET_FILE.read_text(encoding="utf-8").strip()
@@ -131,6 +141,21 @@ origins = list(dict.fromkeys(
     ]
 ))
 os.makedirs(IMAGES_DIR, exist_ok=True)
+
+
+@app.on_event("startup")
+def _recover_image_links_on_startup() -> None:
+    """Re-link EMPTY image rows from the manifest; existing data is never overwritten."""
+    if os.getenv("SMARTDESTINATION_DISABLE_IMAGE_RECOVERY", "").strip().lower() in {"1", "true", "yes"}:
+        return
+    try:
+        ensure_database(DB_PATH)
+        if os.path.exists(DB_PATH):
+            image_recovery.recover_image_links(DB_PATH, PROJECT_ROOT)
+    except Exception:
+        logging.getLogger("smartdestination").warning("Image recovery skipped after an error.")
+
+
 app.mount("/media/images", StaticFiles(directory=IMAGES_DIR), name="destination-images")
 
 app.add_middleware(
@@ -437,6 +462,12 @@ def _require_session(x_admin_token: Optional[str] = Header(default=None)) -> dic
 def _require_admin(user: dict = Depends(_require_session)) -> dict:
     if user.get("role") not in {"admin", "superadmin"}:
         raise HTTPException(status_code=403, detail="Admin access is required.")
+    return user
+
+
+def _require_superadmin(user: dict = Depends(_require_session)) -> dict:
+    if user.get("role") != "superadmin":
+        raise HTTPException(status_code=403, detail="Superadmin access is required.")
     return user
 
 
@@ -818,6 +849,61 @@ def _password_matches(password: str, stored: str) -> bool:
         return False
 
 
+_DEFAULT_ADMIN_PASSWORDS = ("password", "superadmin", "admin")
+_ADMIN_BOOTSTRAPPED: set[str] = set()
+_ADMIN_PASSWORD_MIN_LENGTH = 12
+
+
+def _configured_admin_password() -> str:
+    """Bootstrap admin password from SMARTDESTINATION_ADMIN_PASSWORD (never defaulted)."""
+    value = os.getenv("SMARTDESTINATION_ADMIN_PASSWORD", "")
+    if not value:
+        return ""
+    if len(value) < _ADMIN_PASSWORD_MIN_LENGTH or value.lower() in _DEFAULT_ADMIN_PASSWORDS:
+        logging.getLogger("smartdestination").warning(
+            "SMARTDESTINATION_ADMIN_PASSWORD ignored: it must be at least %d characters and not a default.",
+            _ADMIN_PASSWORD_MIN_LENGTH,
+        )
+        return ""
+    return value
+
+
+def _secure_admin_accounts(conn: sqlite3.Connection) -> None:
+    """Once per process: no privileged account may keep a well-known default password.
+
+    * A privileged account whose password is still a known default is replaced by
+      the configured bootstrap password when its username matches, otherwise disabled.
+    * With SMARTDESTINATION_ADMIN_PASSWORD set and no such account, the bootstrap
+      superadmin is created. Real (non-default) passwords are never touched.
+    """
+    log = logging.getLogger("smartdestination")
+    configured = _configured_admin_password()
+    username = os.getenv("SMARTDESTINATION_ADMIN_USERNAME", "admin").strip() or "admin"
+    rows = conn.execute(
+        "SELECT id,username,password_hash FROM admin_users "
+        "WHERE role IN ('admin','superadmin') AND is_active=1"
+    ).fetchall()
+    for row in rows:
+        if any(_password_matches(pw, row["password_hash"]) for pw in _DEFAULT_ADMIN_PASSWORDS):
+            if configured and row["username"] == username:
+                conn.execute("UPDATE admin_users SET password_hash=? WHERE id=?",
+                             (_password_hash(configured), row["id"]))
+                log.warning("Replaced the default password of admin account '%s'.", row["username"])
+            else:
+                conn.execute("UPDATE admin_users SET is_active=0 WHERE id=?", (row["id"],))
+                log.warning("Disabled admin account '%s': it used a default password.", row["username"])
+    if configured and not conn.execute(
+        "SELECT 1 FROM admin_users WHERE username=?", (username,)
+    ).fetchone():
+        conn.execute("INSERT INTO admin_users(username,password_hash,role) VALUES(?,?,?)",
+                     (username, _password_hash(configured), "superadmin"))
+        log.warning("Created bootstrap superadmin '%s'.", username)
+    if not conn.execute(
+        "SELECT 1 FROM admin_users WHERE role IN ('admin','superadmin') AND is_active=1"
+    ).fetchone():
+        log.warning("No active admin account exists. Set SMARTDESTINATION_ADMIN_PASSWORD to create one.")
+
+
 def _init_admin_schema():
     with _admin_conn() as conn:
         conn.execute("""CREATE TABLE IF NOT EXISTS admin_users (
@@ -828,10 +914,9 @@ def _init_admin_schema():
             is_active INTEGER NOT NULL DEFAULT 1,
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         )""")
-        exists = conn.execute("SELECT id FROM admin_users WHERE username='admin'").fetchone()
-        if not exists:
-            conn.execute("INSERT INTO admin_users(username,password_hash,role) VALUES(?,?,?)",
-                         ("admin", _password_hash("password"), "superadmin"))
+        if DB_PATH not in _ADMIN_BOOTSTRAPPED:
+            _secure_admin_accounts(conn)
+            _ADMIN_BOOTSTRAPPED.add(DB_PATH)
         conn.commit()
 
 
@@ -1056,8 +1141,8 @@ async def admin_upload_images(files: list[UploadFile] = File(...), user: dict = 
 
 
 @app.get("/api/admin/backup")
-def admin_backup_database(user: dict = Depends(_require_admin)) -> FileResponse:
-    """Download a consistent SQLite snapshot (admin only).
+def admin_backup_database(user: dict = Depends(_require_superadmin)) -> FileResponse:
+    """Download a consistent SQLite snapshot (superadmin only).
 
     Uses SQLite's online backup API, so it is safe while the app is writing.
     The snapshot contains account password hashes: store it privately.
