@@ -470,7 +470,7 @@ def _empty_result(
         "travelers": max(1, int(travelers)), "rooms": max(1, math.ceil(max(1, int(travelers)) / 2)),
         "interests": [str(item).strip() for item in (interests or []) if str(item).strip()],
         "cost_breakdown": {},
-        "estimate_note": "Travel time and transport cost are illustrative estimates from straight-line coordinates (road multiplier and average speed). Long intercity transfer legs are costed separately from local sightseeing-day limits. They are not live road routes, traffic, ferry, flight, or timetable data. Daily local limit: 10 hours including visits, with an additional 6-hour / 250-km estimated local travel cap per day.",
+        "estimate_note": "Road-network estimates are used only when an optional OSM routing provider is configured and returns a route. Missing or unavailable road routes fall back to clearly labelled coordinate estimates. No live traffic, ferry, train, bus, flight, or timetable data is included. Intercity transfer time is counted separately from local sightseeing travel and still counts toward the daily total-time limit.",
     }
 
 
@@ -636,6 +636,13 @@ def generate_itinerary(
         result["travel_feasibility_unavailable"] = not feasible_but_over_budget
         result["budget_unavailable"] = feasible_but_over_budget
         result["preferred_ids_requested"] = len(preferred_set)
+        result["routing"] = {
+            "provider": route_provider_result.get("provider", "coordinate_estimate"),
+            "road_network_used": bool(route_matrix),
+            "message": route_provider_result.get("message", ""),
+            "cache_hit": bool(route_provider_result.get("cache_hit")),
+            "attribution": route_provider_result.get("attribution"),
+        }
         return result
 
     total = best_plan["estimated_total_mmk"]
@@ -735,6 +742,7 @@ def generate_itinerary_options(
             places_per_day=per_day,
             max_total_budget_mmk=0,
             origin=origin,
+            use_road_routing=False,
         )
         if minimum_plan.get("total_places", 0) <= 0:
             continue
@@ -753,6 +761,7 @@ def generate_itinerary_options(
                 places_per_day=per_day,
                 max_total_budget_mmk=max_total_budget_mmk,
                 origin=origin,
+                use_road_routing=False,
             )
             if affordable_plan.get("total_places", 0) > 0:
                 selected_plan = affordable_plan
