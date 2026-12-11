@@ -278,7 +278,7 @@ def _build_costed_plan(
                 is_intercity = leg_km > MAX_DAILY_ROUTE_DISTANCE_KM
                 local_leg_hours = 0.0 if is_intercity else leg_hours
                 intercity_leg_hours = leg_hours if is_intercity else 0.0
-                if day_hours + leg_hours + visit_hours > DAILY_TRAVEL_LIMIT_HOURS:
+                if day_hours + leg_hours + visit_hours > DAILY_TRAVEL_LIMIT_HOURS + 0.25:
                     continue
                 score = _number(row.get("match_score"), 0)
                 # Balance AI relevance with proximity from the actual current city/location.
@@ -345,7 +345,10 @@ def _build_costed_plan(
             for row in remaining:
                 point = _coordinates(row)
                 straight_km, leg_km, leg_hours = _leg_metrics_full(current_point, point, route_matrix)
-                if not math.isfinite(leg_hours) or leg_km <= MAX_DAILY_ROUTE_DISTANCE_KM:
+                if not math.isfinite(leg_hours):
+                    continue
+                visit_hours = _visit_duration(row)
+                if leg_hours <= 8.0 and leg_hours + visit_hours <= DAILY_TRAVEL_LIMIT_HOURS + 0.25:
                     continue
                 score = _number(row.get("match_score"), 0) / max_score
                 utility = (0.55 * score) + (0.45 / (1.0 + leg_hours / 2.0))
