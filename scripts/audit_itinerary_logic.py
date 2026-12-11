@@ -24,6 +24,7 @@ from src.itinerary import (
     DAILY_TRAVEL_LIMIT_HOURS,
     MAX_DAILY_TRAVEL_HOURS,
     MAX_DAILY_ROUTE_DISTANCE_KM,
+    MAX_DAILY_INTERCITY_DISTANCE_KM,
     generate_itinerary,
 )
 
@@ -90,7 +91,20 @@ def main() -> int:
             "cost components match itinerary total": total is None or cost_components == int(total),
             "budget ceiling is respected": total is None or int(total) <= 5_000_000,
             "daily time stays within configured limit": all(
-                float(item.get("total_time_hours") or 0) <= DAILY_TRAVEL_LIMIT_HOURS + 0.1
+                (
+                    float(item.get("total_time_hours") or 0)
+                    <= (
+                        MAX_DAILY_INTERCITY_DISTANCE_KM / 65.0 + 0.6
+                        if float(item.get("visit_hours") or 0) == 0
+                        and float(item.get("intercity_transfer_distance_km") or 0) > 0
+                        else DAILY_TRAVEL_LIMIT_HOURS + 0.1
+                    )
+                )
+                for item in daily.values()
+            ),
+            "daily intercity transfer distance stays within 800 km": all(
+                float(item.get("intercity_transfer_distance_km") or 0)
+                <= MAX_DAILY_INTERCITY_DISTANCE_KM + 1
                 for item in daily.values()
             ),
             "daily travel stays within configured limit": all(
@@ -99,7 +113,8 @@ def main() -> int:
             ),
             # The 250 km cap applies to local sightseeing travel only.
             # Intercity transfers are tracked separately and may legitimately
-            # exceed 250 km; they remain subject to the daily total-time limit.
+            # exceed the local sightseeing limit; transfer-only days may cover
+            # up to 800 km at the intercity driving estimate.
             "daily local route distance stays within configured limit": all(
                 float(item.get("local_route_distance_km", item.get("route_distance_km", 0)) or 0)
                 <= MAX_DAILY_ROUTE_DISTANCE_KM + 1

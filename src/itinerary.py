@@ -22,11 +22,13 @@ ORIGIN_HUBS = {
 ROAD_DISTANCE_FACTOR = 1.35
 ILLUSTRATIVE_TRANSPORT_RATE_MMK_PER_KM = 100
 AVERAGE_ROAD_SPEED_KMH = 55.0
+INTERCITY_ROAD_SPEED_KMH = 65.0
 LOCAL_ROAD_SPEED_KMH = 22.0
 DAILY_TRAVEL_LIMIT_HOURS = 10.0
 # Keep a single day's estimated driving burden reasonable, including the return leg.
 MAX_DAILY_TRAVEL_HOURS = 6.0
 MAX_DAILY_ROUTE_DISTANCE_KM = 250.0
+MAX_DAILY_INTERCITY_DISTANCE_KM = 800.0
 TRANSFER_BUFFER_HOURS = 0.5
 
 
@@ -85,7 +87,11 @@ def _leg_metrics_full(
     if straight_km < 1:
         return straight_km, straight_km, 0.1
     road_km = straight_km * ROAD_DISTANCE_FACTOR
-    speed = LOCAL_ROAD_SPEED_KMH if road_km <= 35 else AVERAGE_ROAD_SPEED_KMH
+    speed = (
+        LOCAL_ROAD_SPEED_KMH if road_km <= 35
+        else INTERCITY_ROAD_SPEED_KMH if road_km > MAX_DAILY_ROUTE_DISTANCE_KM
+        else AVERAGE_ROAD_SPEED_KMH
+    )
     hours = road_km / speed + TRANSFER_BUFFER_HOURS
     return straight_km, road_km, hours
 
@@ -356,11 +362,11 @@ def _build_costed_plan(
             if outbound_options:
                 outbound_options.sort(key=lambda item: (item[0], item[1]), reverse=True)
                 _, _, arrival_row, arrival_point, straight_km, leg_km, leg_hours = outbound_options[0]
-                transfer_days = max(1, int(math.ceil(leg_hours / 8.0)))
+                transfer_days = max(1, int(math.ceil(leg_km / MAX_DAILY_INTERCITY_DISTANCE_KM)))
                 # Keep at least one day for the requested destination. If needed,
                 # the plan transparently grows beyond the requested duration.
                 days = max(days, day_index + transfer_days + 1)
-                source = "Coordinate estimate for multi-day transfer"
+                source = "Estimated intercity transfer"
                 segment_start = current_point
                 for segment_index in range(transfer_days):
                     fraction = (segment_index + 1) / transfer_days
