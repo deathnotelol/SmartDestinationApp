@@ -73,11 +73,19 @@ The median of attraction coordinates is only a locality proxy. It is not a surve
 - Run deterministic graph regression tests in the app-stack CI and publish graph outputs as CI artifacts.
 - Edge weights are heuristic discovery scores, not probabilities, road-network connections, or verified traveller-preference relationships. The graph is not yet wired into public recommendations.
 
+### Phase 5 evaluation — offline comparison added
+
+- CI now runs `scripts/audit_destination_graph_quality.py` after generating the graph and baseline embedding recommendations. It reports graph degree/edge composition, overlap with baseline top-k recommendations, and catalogue provenance context.
+- First artifact review: 1,007 destinations, 3,134 undirected edges, mean degree 6.224, and no isolated nodes in the graph-builder report.
+- On 933 sources shared by graph and baseline, mean overlap with the baseline top five was 0.2096; baseline top-1 was present among graph neighbors for 0.3441 of sources. Graph edges were same-category 0.4783, compared with 0.9033 same-category baseline recommendations. This is a diagnostic comparison, not a relevance benchmark: the graph deliberately includes locality and proximity, while the baseline is embedding similarity.
+- The graph therefore remains offline. The CI audit explicitly records `DO_NOT_ENABLE` for online reranking until representative examples and real preference evidence support a safe experiment.
+- Catalogue quality context from the same artifact: 962/1,007 records had rule-based/generated enrichment, and 937 records shared repeated activity-detail templates. These limitations must be addressed or clearly disclosed before treating recommendations as fact-rich or user-personalized.
+
 ### Next phase
 
-- Review graph coverage, degree distribution and sample edges from the CI artifact.
-- If the graph is useful, add a read-only similar-destination endpoint and a bounded graph reranker behind a feature flag, with existing hybrid ranking as the fallback.
-- Compare recommendation quality against the current baseline before enabling graph reranking in the UI.
+- Review the new `destination_graph_quality_audit.json` artifact and sample both high- and low-overlap cases.
+- Keep the existing hybrid recommender as the only live ranking path for now. A read-only graph exploration endpoint may be considered separately, but must not change default ranking or itinerary selection.
+- Only propose a feature-flagged reranker after a judged evaluation set or consented real-user feedback demonstrates an improvement over the baseline.
 
 ## Validation checklist
 
