@@ -65,9 +65,9 @@ export default function AssistantPage({ onClose, onOpenPlace }) {
     if (!resizeDrag) return;
     const delta = event.clientX - resizeDrag.startX;
     if (resizeDrag.side === "chat") {
-      setChatWidth(Math.min(520, Math.max(260, resizeDrag.startWidth + delta)));
+      setChatWidth(Math.min(Math.min(520, window.innerWidth - mapWidth - 376), Math.max(260, resizeDrag.startWidth + delta)));
     } else {
-      setMapWidth(Math.min(520, Math.max(250, resizeDrag.startWidth - delta)));
+      setMapWidth(Math.min(Math.min(520, window.innerWidth - chatWidth - 376), Math.max(250, resizeDrag.startWidth - delta)));
     }
   }
   function keyboardResize(side, event) {
