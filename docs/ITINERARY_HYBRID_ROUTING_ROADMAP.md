@@ -28,6 +28,8 @@ The median of attraction coordinates is only a locality proxy. It is not a surve
 - One matrix request is made per distinct itinerary candidate set (origin plus at most 99 candidates), rather than making a request for each leg. Successful matrices are cached in-process for one hour; failed requests are briefly cached to avoid repeated retries.
 - If the key is missing, a route is unavailable, the provider is over quota, or the upstream times out, the itinerary falls back to the existing coordinate estimate. Every selected leg records whether it used the OSM road network or the coordinate fallback.
 - Intercity transfer time is now reported separately from local sightseeing travel time, but both count toward the daily total-time limit. The local 6-hour / 250-km cap applies only to local travel legs.
+- Create a project-owned free key from [JustRouting](https://justrouting.tech/) (the provider advertises no credit card requirement), then add it in Railway → backend service → Variables as `JUSTROUTING_API_KEY`. Never commit the key to GitHub or paste it into source files.
+- Optional quota setting: `JUSTROUTING_DAILY_REQUEST_LIMIT=80` (the app clamps this to at most 95 to leave a margin under the advertised 100-request free quota).
 - The API key is never stored in GitHub. It must be added as a Railway secret by the project owner before live OSM routing can be activated. Until then, production behavior remains on the coordinate fallback.
 - Region-comparison helper itineraries deliberately do not call the external matrix API, preserving the free request quota.
 
