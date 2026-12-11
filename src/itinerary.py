@@ -282,6 +282,9 @@ def _build_costed_plan(
                 visit_hours = _visit_duration(row)
                 if not math.isfinite(leg_hours):
                     continue
+                # Keep the first substantial intercity leg on its own travel day.
+                if day_index == 0 and not groups and not group and leg_km > MAX_DAILY_ROUTE_DISTANCE_KM:
+                    continue
                 # Intercity transfers are tracked separately from local sightseeing
                 # travel, but still count toward the overall daily time budget.
                 is_intercity = leg_km > MAX_DAILY_ROUTE_DISTANCE_KM
