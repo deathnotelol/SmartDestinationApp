@@ -1,0 +1,51 @@
+test_case,rank,destination_id,destination_name,category,region,budget,match_score,recommendation_method
+English family-friendly query,1,MM082,"Bodhi Tataung (1,000 Bodhi Trees)",Religious,Sagaing Region,Low,0.4023417748361826,TF-IDF
+English family-friendly query,2,MM303,Kandawgyi Karaweik Palace,Culture,Yangon Region,Medium,0.3995712732076645,TF-IDF
+English family-friendly query,3,MM069,Lumbini Garden,Nature,Kayin State,Low,0.39889955542981625,TF-IDF
+English family-friendly query,4,MM235,Naypyidaw City Park,Nature,Naypyidaw Union Territory,Medium,0.3966355349570513,TF-IDF
+English family-friendly query,5,MM062,Ngapali Beach,Beach,Rakhine State,High,0.3957447113841772,TF-IDF
+Myanmar family-friendly query,1,MM303,Kandawgyi Karaweik Palace,Culture,Yangon Region,Medium,0.6930000071525574,TF-IDF
+Myanmar family-friendly query,2,MM042,Pyin Oo Lwin National Kandawgyi Gardens,Nature,Mandalay Region,Low,0.6900000071525574,TF-IDF
+Myanmar family-friendly query,3,MM080,Naypyidaw Safari Park,Nature,Naypyidaw Union Territory,Medium,0.6870000071525574,TF-IDF
+Myanmar family-friendly query,4,MM401,Chit Thu Myaing Park,Entertainment,Kayin State,Low,0.6589999713897705,TF-IDF
+Myanmar family-friendly query,5,MM082,"Bodhi Tataung (1,000 Bodhi Trees)",Religious,Sagaing Region,Low,0.5360000107288361,TF-IDF
+Burmese lowest-cost budget request,1,MM083,Laykyun Sekkya Buddha,Religious,Sagaing Region,Low,0.2686419571340084,TF-IDF
+Burmese lowest-cost budget request,2,MM015,Shwemawdaw Pagoda,Religious,Bago Region,Low,0.2669730317890644,TF-IDF
+Burmese lowest-cost budget request,3,MM746,Myingyan Heritage Monastery,Culture,Mandalay Region,Low,0.26520342625677584,TF-IDF
+Burmese lowest-cost budget request,4,MM734,Insein Heritage Monastery,Culture,Yangon Region,Low,0.26509315393865107,TF-IDF
+Burmese lowest-cost budget request,5,MM639,Ye-U Myoma Central Market,Shopping,Sagaing Region,Low,0.2643249990791082,TF-IDF
+Burmese lowest-cost + winter request,1,MM083,Laykyun Sekkya Buddha,Religious,Sagaing Region,Low,0.2693829974681139,TF-IDF
+Burmese lowest-cost + winter request,2,MM015,Shwemawdaw Pagoda,Religious,Bago Region,Low,0.2678106260597706,TF-IDF
+Burmese lowest-cost + winter request,3,MM746,Myingyan Heritage Monastery,Culture,Mandalay Region,Low,0.26566276386380194,TF-IDF
+Burmese lowest-cost + winter request,4,MM734,Insein Heritage Monastery,Culture,Yangon Region,Low,0.2655697340518236,TF-IDF
+Burmese lowest-cost + winter request,5,MM639,Ye-U Myoma Central Market,Shopping,Sagaing Region,Low,0.2647082923352718,TF-IDF
+Budget filter: Low,1,MM1001,Kyauktawgyi Pagoda,Religious,Mandalay Region,Low,0.297918946146965,TF-IDF
+Budget filter: Low,2,MM1006,Sulamuni Pagoda (Taunggyi),Religious,Shan State,Low,0.2945554709434509,TF-IDF
+Budget filter: Low,3,MM1003,White Elephants House,Culture,Naypyidaw Union Territory,Low,0.28941729351878165,TF-IDF
+Budget filter: Low,4,MM1007,Taunggyi Myoma Tower,History,Shan State,Low,0.2872305704653263,TF-IDF
+Budget filter: Low,5,MM1005,Naypyidaw Planetarium,Education,Naypyidaw Union Territory,Low,0.2848347319662571,TF-IDF
+Region filter: Mandalay Region,1,MM022,Dhammayangyi Temple,Religious,Mandalay Region,Low,0.47105482703447343,TF-IDF
+Region filter: Mandalay Region,2,MM034,U Bein Bridge,Culture,Mandalay Region,Low,0.4418749779164791,TF-IDF
+Region filter: Mandalay Region,3,MM737,Mandalay Heritage Monastery,Culture,Mandalay Region,Low,0.434704659730196,TF-IDF
+Region filter: Mandalay Region,4,MM467,Mandalay Shwezigon Pagoda,Religious,Mandalay Region,Low,0.43291471832990647,TF-IDF
+Region filter: Mandalay Region,5,MM602,Mandalay Myoma Central Market,Shopping,Mandalay Region,Low,0.42540116542577744,TF-IDF
+Category filter: Nature,1,MM043,Pwe Kauk Falls,Nature,Mandalay Region,Low,0.6908882863521576,TF-IDF
+Category filter: Nature,2,MM042,Pyin Oo Lwin National Kandawgyi Gardens,Nature,Mandalay Region,Low,0.6703448167443276,TF-IDF
+Category filter: Nature,3,MM396,Kyone Htaw Forest Waterfall,Nature,Kayin State,Low,0.6183152000010014,TF-IDF
+Category filter: Nature,4,MM100,Indawgyi Lake,Nature,Kachin State,Medium,0.6180210734307766,TF-IDF
+Category filter: Nature,5,MM353,Green Hill Valley Elephant Camp,Nature,Shan State,High,0.6167280531078577,TF-IDF
+Winter suitability filter,1,MM229,Myeik Theindawgyi Pagoda,Religious,Tanintharyi Region,Medium,0.1797770841419697,TF-IDF
+Winter suitability filter,2,MM136,Bogale Riverfront,Nature,Ayeyarwady Region,Medium,0.17743243113160134,TF-IDF
+Winter suitability filter,3,MM278,Hpa-An Morning Market,Shopping,Kayin State,Medium,0.17704995557665826,TF-IDF
+Winter suitability filter,4,MM122,Myathalun Pagoda Riverside,Religious,Magway Region,Medium,0.17698410224914551,TF-IDF
+Winter suitability filter,5,MM222,Bilin River Viewpoint,Nature,Mon State,Medium,0.1766751503944397,TF-IDF
+Similar destinations: Inle Lake,1,MM100,Indawgyi Lake,Nature,Kachin State,Medium,1.4737442942857741,Autoencoder + TF-IDF (65/35)
+Similar destinations: Inle Lake,2,MM206,Pang Oung Lake,Nature,Shan State,Medium,1.2628570057153703,Autoencoder + TF-IDF (65/35)
+Similar destinations: Inle Lake,3,MM297,Mong Nai Lake,Nature,Shan State,Medium,1.257066414475441,Autoencoder + TF-IDF (65/35)
+Similar destinations: Inle Lake,4,MM296,Mong La Lake,Nature,Shan State,Medium,1.2274207540750504,Autoencoder + TF-IDF (65/35)
+Similar destinations: Inle Lake,5,MM365,Boutaloke Lake (Pindaya),Nature,Shan State,Low,1.1939456530809403,Autoencoder + TF-IDF (65/35)
+Similar destinations: Shwedagon Pagoda,1,MM076,Naypyidaw Uppatasanti Pagoda,Religious,Naypyidaw Union Territory,Low,1.1225012636184692,Autoencoder + TF-IDF (65/35)
+Similar destinations: Shwedagon Pagoda,2,MM004,Botahtaung Pagoda,Religious,Yangon Region,Low,1.1153801002502441,Autoencoder + TF-IDF (65/35)
+Similar destinations: Shwedagon Pagoda,3,MM031,Kuthodaw Pagoda,Religious,Mandalay Region,Low,1.1073833799362183,Autoencoder + TF-IDF (65/35)
+Similar destinations: Shwedagon Pagoda,4,MM002,Sule Pagoda,Religious,Yangon Region,Low,1.0899207334518433,Autoencoder + TF-IDF (65/35)
+Similar destinations: Shwedagon Pagoda,5,MM015,Shwemawdaw Pagoda,Religious,Bago Region,Low,1.039318311691284,Autoencoder + TF-IDF (65/35)

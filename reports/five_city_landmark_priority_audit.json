@@ -1,0 +1,57 @@
+{
+  "catalogue_records": 1007,
+  "unique_destination_ids": 1007,
+  "ranked_landmarks": 66,
+  "ranked_landmarks_by_scope": {
+    "Bagan": 15,
+    "Mandalay catchment": 20,
+    "Naypyidaw": 9,
+    "Taunggyi catchment": 3,
+    "Yangon": 19
+  },
+  "top_landmark_ids_by_scope": {
+    "Yangon": [
+      "MM001",
+      "MM002",
+      "MM004",
+      "MM003",
+      "MM109"
+    ],
+    "Mandalay catchment": [
+      "MM028",
+      "MM029",
+      "MM030",
+      "MM031",
+      "MM032"
+    ],
+    "Bagan": [
+      "MM019",
+      "MM020",
+      "MM021",
+      "MM022",
+      "MM023"
+    ],
+    "Naypyidaw": [
+      "MM076",
+      "MM1004",
+      "MM077",
+      "MM079",
+      "MM078"
+    ],
+    "Taunggyi catchment": [
+      "MM197",
+      "MM053",
+      "MM355"
+    ]
+  },
+  "top_five_marked_high_popularity": 23,
+  "model_features": [
+    "prominence_rank",
+    "prominence_score",
+    "prominence_tier",
+    "prominence_scope"
+  ],
+  "ranking_prior_source": "data/geography/landmark_master_catalogue.csv",
+  "rank_semantics": "Project editorial order based on official-source destination coverage; not an official published rank.",
+  "validation": "PASS"
+}

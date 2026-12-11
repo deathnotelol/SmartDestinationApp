@@ -477,12 +477,27 @@ def resolve_destination_name(
 
     return None
 
-def normalize_query_to_english(
-    text: str,
-    language_code: str = "my",
-    db_path: str = DB_PATH,
-) -> str:
-    result = str(text or "")
+# Alias and translation rows are shared catalogue data. Building the
+# replacement list resolves every alias against the destination table (about
+# a thousand lookups), so it is cached per database/language and reused until
+# an admin catalogue change explicitly clears it.
+_QUERY_REPLACEMENTS_CACHE: Dict[tuple, tuple] = {}
+
+
+def clear_language_mapping_caches() -> None:
+    """Drop cached alias/translation replacements after catalogue changes."""
+    _QUERY_REPLACEMENTS_CACHE.clear()
+
+
+def _query_replacements(
+    language_code: str,
+    db_path: str,
+) -> tuple:
+    cache_key = (str(db_path), str(language_code or ""))
+    cached = _QUERY_REPLACEMENTS_CACHE.get(cache_key)
+    if cached is not None:
+        return cached
+
     replacements = []
 
     aliases = get_destination_aliases(
@@ -519,12 +534,27 @@ def normalize_query_to_english(
         replacements.append((translated_value, english_value))
     replacements.extend(DEFAULT_QUERY_SYNONYMS)
 
-    # Longer terms first to avoid partial replacement.
-    for source, target in sorted(
+    # Longer terms first to avoid partial replacement. The sort is part of the
+    # cached value, not repeated on every query.
+    ordered = tuple(sorted(
         replacements,
         key=lambda item: len(item[0]),
         reverse=True,
-    ):
+    ))
+    _QUERY_REPLACEMENTS_CACHE[cache_key] = ordered
+    return ordered
+
+
+def normalize_query_to_english(
+    text: str,
+    language_code: str = "my",
+    db_path: str = DB_PATH,
+) -> str:
+    result = str(text or "")
+    replacements = _query_replacements(language_code, db_path)
+
+    # Longer terms first to avoid partial replacement.
+    for source, target in replacements:
         if source:
             result = re.sub(
                 re.escape(source),

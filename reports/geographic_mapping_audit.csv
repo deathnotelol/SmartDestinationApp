@@ -1,0 +1,1008 @@
+﻿destination_id,destination_name,state_region,town_or_area,geo_id,mapping_status,mapping_reason
+MM001,Shwedagon Pagoda,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM002,Sule Pagoda,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM003,Chaukhtatgyi Buddha Temple,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM004,Botahtaung Pagoda,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM005,Kandawgyi Lake,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM006,Inya Lake,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM007,National Museum of Myanmar,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM008,Bogyoke Aung San Market,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM009,Kyaiktiyo Pagoda (Golden Rock),Mon State,Kinpun,,unmatched,No exact pilot area alias; do not infer from region alone
+MM010,Kyaik Than Lan Pagoda,Mon State,Mawlamyine,,unmatched,No exact pilot area alias; do not infer from region alone
+MM011,Win Sein Taw Ya,Mon State,Mawlamyine area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM012,Thanbyuzayat War Cemetery,Mon State,Thanbyuzayat,,unmatched,No exact pilot area alias; do not infer from region alone
+MM013,Setse Beach,Mon State,Thanbyuzayat area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM014,Kyaikkhami Yele Pagoda,Mon State,Kyaikkhami,,unmatched,No exact pilot area alias; do not infer from region alone
+MM015,Shwemawdaw Pagoda,Bago Region,Bago,,unmatched,No exact pilot area alias; do not infer from region alone
+MM016,Kyaikpun Pagoda,Bago Region,Bago,,unmatched,No exact pilot area alias; do not infer from region alone
+MM017,Shwethalyaung Buddha,Bago Region,Bago,,unmatched,No exact pilot area alias; do not infer from region alone
+MM018,Kanbawzathadi Palace,Bago Region,Bago,,unmatched,No exact pilot area alias; do not infer from region alone
+MM019,Bagan Archaeological Zone,Mandalay Region,Bagan,MM-AREA-BAGAN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM020,Ananda Temple,Mandalay Region,Bagan,MM-AREA-BAGAN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM021,Shwezigon Pagoda,Mandalay Region,Bagan (Nyaung-U),MM-AREA-BAGAN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM022,Dhammayangyi Temple,Mandalay Region,Bagan,MM-AREA-BAGAN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM023,Thatbyinnyu Temple,Mandalay Region,Bagan,MM-AREA-BAGAN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM024,Sulamani Temple,Mandalay Region,Bagan,MM-AREA-BAGAN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM025,Htilominlo Temple,Mandalay Region,Bagan,MM-AREA-BAGAN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM026,Mount Popa,Mandalay Region,Kyaukpadaung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM027,Popa Taungkalat Monastery,Mandalay Region,Mount Popa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM028,Mandalay Palace,Mandalay Region,Mandalay,MM-CITY-MDY,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM029,Mandalay Hill,Mandalay Region,Mandalay,MM-CITY-MDY,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM030,Mahamuni Buddha Temple,Mandalay Region,Mandalay,MM-CITY-MDY,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM031,Kuthodaw Pagoda,Mandalay Region,Mandalay,MM-CITY-MDY,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM032,Shwenandaw Monastery,Mandalay Region,Mandalay,MM-CITY-MDY,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM033,Atumashi Monastery,Mandalay Region,Mandalay,MM-CITY-MDY,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM034,U Bein Bridge,Mandalay Region,Amarapura,,unmatched,No exact pilot area alias; do not infer from region alone
+MM035,Mingun Pahtodawgyi,Sagaing Region,Mingun,,unmatched,No exact pilot area alias; do not infer from region alone
+MM036,Mingun Bell,Sagaing Region,Mingun,,unmatched,No exact pilot area alias; do not infer from region alone
+MM037,Hsinbyume Pagoda,Sagaing Region,Mingun,,unmatched,No exact pilot area alias; do not infer from region alone
+MM038,Sagaing Hill,Sagaing Region,Sagaing,,unmatched,No exact pilot area alias; do not infer from region alone
+MM039,Kaunghmudaw Pagoda,Sagaing Region,Sagaing,,unmatched,No exact pilot area alias; do not infer from region alone
+MM040,Ava (Inwa) Archaeological Area,Mandalay Region,Inwa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM041,Bagaya Monastery,Mandalay Region,Inwa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM042,Pyin Oo Lwin National Kandawgyi Gardens,Mandalay Region,Pyin Oo Lwin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM043,Pwe Kauk Falls,Mandalay Region,Pyin Oo Lwin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM044,Peik Chin Myaung Cave,Mandalay Region,Pyin Oo Lwin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM045,Gokteik Viaduct,Shan State,Hsipaw area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM046,Inle Lake,Shan State,Nyaungshwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM047,Phaung Daw Oo Pagoda,Shan State,Inle Lake,,unmatched,No exact pilot area alias; do not infer from region alone
+MM048,Nga Phe Kyaung Monastery,Shan State,Inle Lake,,unmatched,No exact pilot area alias; do not infer from region alone
+MM049,Indein Pagoda Complex,Shan State,Inle Lake,,unmatched,No exact pilot area alias; do not infer from region alone
+MM050,Maing Thauk Bridge,Shan State,Inle Lake,,unmatched,No exact pilot area alias; do not infer from region alone
+MM051,Pindaya Caves,Shan State,Pindaya,,unmatched,No exact pilot area alias; do not infer from region alone
+MM052,Pindaya Shwe Oo Min Pagoda,Shan State,Pindaya,,unmatched,No exact pilot area alias; do not infer from region alone
+MM053,Kakku Pagodas,Shan State,Taunggyi area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM054,Hsipaw Shan Palace,Shan State,Hsipaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM055,Kyaing Tong Maha Myat Muni Pagoda,Shan State,Kyaing Tong,,unmatched,No exact pilot area alias; do not infer from region alone
+MM056,Loimwe Hill Station,Shan State,Kyaing Tong area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM057,Mrauk-U Archaeological Area,Rakhine State,Mrauk-U,,unmatched,No exact pilot area alias; do not infer from region alone
+MM058,Shittaung Temple,Rakhine State,Mrauk-U,,unmatched,No exact pilot area alias; do not infer from region alone
+MM059,Koe-thaung Temple,Rakhine State,Mrauk-U,,unmatched,No exact pilot area alias; do not infer from region alone
+MM060,Htukkanthein Temple,Rakhine State,Mrauk-U,,unmatched,No exact pilot area alias; do not infer from region alone
+MM061,Andaw Thein Temple,Rakhine State,Mrauk-U,,unmatched,No exact pilot area alias; do not infer from region alone
+MM062,Ngapali Beach,Rakhine State,Thandwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM063,Mount Zwegabin,Kayin State,Hpa-An,,unmatched,No exact pilot area alias; do not infer from region alone
+MM064,Kyauk Kalap Pagoda,Kayin State,Hpa-An,,unmatched,No exact pilot area alias; do not infer from region alone
+MM065,Saddan Cave,Kayin State,Hpa-An,,unmatched,No exact pilot area alias; do not infer from region alone
+MM066,Kawgun Cave,Kayin State,Hpa-An,,unmatched,No exact pilot area alias; do not infer from region alone
+MM067,Yathaypyan Cave,Kayin State,Hpa-An,,unmatched,No exact pilot area alias; do not infer from region alone
+MM068,Bayin Nyi Cave,Kayin State,Hpa-An area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM069,Lumbini Garden,Kayin State,Hpa-An,,unmatched,No exact pilot area alias; do not infer from region alone
+MM070,Thanlwin Bridge Viewpoint,Kayin State,Hpa-An,,unmatched,No exact pilot area alias; do not infer from region alone
+MM071,Kawthoung Bay,Tanintharyi Region,Kawthoung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM072,Myeik Archipelago,Tanintharyi Region,Myeik,,unmatched,No exact pilot area alias; do not infer from region alone
+MM073,Maungmagan Beach,Tanintharyi Region,Dawei,,unmatched,No exact pilot area alias; do not infer from region alone
+MM074,Dawei Peninsula,Tanintharyi Region,Dawei,,unmatched,No exact pilot area alias; do not infer from region alone
+MM075,Macleod Island,Tanintharyi Region,Myeik Archipelago,,unmatched,No exact pilot area alias; do not infer from region alone
+MM076,Naypyidaw Uppatasanti Pagoda,Naypyidaw Union Territory,Naypyidaw,MM-CITY-NPT,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM077,Naypyidaw National Landmark Garden,Naypyidaw Union Territory,Naypyidaw,MM-CITY-NPT,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM078,Naypyidaw Water Fountain Garden,Naypyidaw Union Territory,Naypyidaw,MM-CITY-NPT,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM079,Naypyidaw Zoological Gardens,Naypyidaw Union Territory,Naypyidaw,MM-CITY-NPT,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM080,Naypyidaw Safari Park,Naypyidaw Union Territory,Naypyidaw,MM-CITY-NPT,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM081,Monywa Thanboddhay Pagoda,Sagaing Region,Monywa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM082,"Bodhi Tataung (1,000 Bodhi Trees)",Sagaing Region,Monywa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM083,Laykyun Sekkya Buddha,Sagaing Region,Monywa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM084,Pho Win Taung Caves,Sagaing Region,Monywa area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM085,Shwe Ba Taung,Sagaing Region,Monywa area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM086,Bilu Island,Mon State,Mawlamyine,,unmatched,No exact pilot area alias; do not infer from region alone
+MM087,Kyaikmaraw Pagoda,Mon State,Kyaikmaraw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM088,Shwe San Daw Pagoda,Bago Region,Pyay,,unmatched,No exact pilot area alias; do not infer from region alone
+MM089,Thayekhittaya (Sri Ksetra) Archaeological Zone,Bago Region,Pyay,,unmatched,No exact pilot area alias; do not infer from region alone
+MM090,Akauk Taung,Bago Region,Pyay area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM091,Magway Myathalun Pagoda,Magway Region,Magway,,unmatched,No exact pilot area alias; do not infer from region alone
+MM092,Salay Yoke Sone Monastery,Magway Region,Salay,,unmatched,No exact pilot area alias; do not infer from region alone
+MM093,Salay Archaeological Zone,Magway Region,Salay,,unmatched,No exact pilot area alias; do not infer from region alone
+MM094,Minbu Mann Shwe Settaw Pagoda,Magway Region,Minbu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM095,Taungthaman Lake,Mandalay Region,Amarapura,,unmatched,No exact pilot area alias; do not infer from region alone
+MM096,Chaung Tha Beach,Ayeyarwady Region,Pathein area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM097,Ngwe Saung Beach,Ayeyarwady Region,Pathein area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM098,Kalaw,Shan State,Kalaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM099,Putao,Kachin State,Putao,,unmatched,No exact pilot area alias; do not infer from region alone
+MM100,Indawgyi Lake,Kachin State,Mohnyin area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM101,Maha Bandula Park,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM102,Yangon City Hall,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM103,The Secretariat,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM104,Saint Mary's Cathedral,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM105,Musmeah Yeshua Synagogue,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM106,National Races Village,Yangon Region,Thanlyin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM107,Hlawga National Park,Yangon Region,Mingaladon,,unmatched,No exact pilot area alias; do not infer from region alone
+MM108,Myanmar Gems Museum,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM109,Kaba Aye Pagoda,Yangon Region,Mayangon,,unmatched,No exact pilot area alias; do not infer from region alone
+MM110,Swe Taw Myat Pagoda,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM111,Kyauk Taw Gyi Pagoda,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM112,Yangon Circular Train Route,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM113,Kyaik Hmaw Wun Pagoda,Yangon Region,Thanlyin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM114,Yele Pagoda,Yangon Region,Kyauktan,,unmatched,No exact pilot area alias; do not infer from region alone
+MM115,Moeyungyi Wetland Wildlife Sanctuary,Bago Region,Waw Township,,unmatched,No exact pilot area alias; do not infer from region alone
+MM116,Shwesandaw Pagoda (Pyay),Bago Region,Pyay,,unmatched,No exact pilot area alias; do not infer from region alone
+MM117,Bawbawgyi Pagoda,Bago Region,Sri Ksetra,,unmatched,No exact pilot area alias; do not infer from region alone
+MM118,Beikthano Archaeological Zone,Magway Region,Taungdwingyi,,unmatched,No exact pilot area alias; do not infer from region alone
+MM119,Thayekhittaya Museum,Bago Region,Pyay,,unmatched,No exact pilot area alias; do not infer from region alone
+MM120,Shwesettaw Wildlife Sanctuary,Magway Region,Minbu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM121,Minbu Sand Pagoda,Magway Region,Minbu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM122,Myathalun Pagoda Riverside,Magway Region,Magway,,unmatched,No exact pilot area alias; do not infer from region alone
+MM123,Aunglan Riverside,Magway Region,Aunglan,,unmatched,No exact pilot area alias; do not infer from region alone
+MM124,Thayet Hot Springs,Magway Region,Thayet,,unmatched,No exact pilot area alias; do not infer from region alone
+MM125,Chauk Oil Field Heritage Area,Magway Region,Chauk,,unmatched,No exact pilot area alias; do not infer from region alone
+MM126,Pakokku Thanakha Market,Magway Region,Pakokku,,unmatched,No exact pilot area alias; do not infer from region alone
+MM127,Yesagyo Riverside,Magway Region,Yesagyo,,unmatched,No exact pilot area alias; do not infer from region alone
+MM128,Pathein Shwemokhtaw Pagoda,Ayeyarwady Region,Pathein,,unmatched,No exact pilot area alias; do not infer from region alone
+MM129,Pathein Umbrella Workshops,Ayeyarwady Region,Pathein,,unmatched,No exact pilot area alias; do not infer from region alone
+MM130,Meinmahla Kyun Wildlife Sanctuary,Ayeyarwady Region,Bogale,,unmatched,No exact pilot area alias; do not infer from region alone
+MM131,Thamihla Kyun Wildlife Sanctuary,Ayeyarwady Region,Ngaputaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM132,Lampi Marine National Park,Tanintharyi Region,Myeik Archipelago,,unmatched,No exact pilot area alias; do not infer from region alone
+MM133,Mawdin Point Pagoda,Ayeyarwady Region,Ngaputaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM134,Hainggyi Island,Ayeyarwady Region,Ngaputaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM135,Pyinsalu Beach,Ayeyarwady Region,Labutta,,unmatched,No exact pilot area alias; do not infer from region alone
+MM136,Bogale Riverfront,Ayeyarwady Region,Bogale,,unmatched,No exact pilot area alias; do not infer from region alone
+MM137,Maubin Riverfront,Ayeyarwady Region,Maubin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM138,Maha Aungmye Bonzan Monastery,Mandalay Region,Inwa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM139,Nanmyint Watch Tower,Mandalay Region,Inwa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM140,Yadana Hsemee Pagodas,Mandalay Region,Inwa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM141,Maha Gandhayon Monastery,Mandalay Region,Amarapura,,unmatched,No exact pilot area alias; do not infer from region alone
+MM142,Kyauktawgyi Pagoda (Mandalay),Mandalay Region,Mandalay,MM-CITY-MDY,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM143,Sandamuni Pagoda,Mandalay Region,Mandalay,MM-CITY-MDY,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM144,Kyauksein Pagoda,Mandalay Region,Mandalay,MM-CITY-MDY,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM145,Mandalay Marionettes Theatre,Mandalay Region,Mandalay,MM-CITY-MDY,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM146,Mandalay Gold Leaf Workshops,Mandalay Region,Mandalay,MM-CITY-MDY,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM147,Yadanabon Zoological Gardens,Mandalay Region,Mandalay,MM-CITY-MDY,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM148,Mogok Phaung Daw Oo Pagoda,Mandalay Region,Mogok,,unmatched,No exact pilot area alias; do not infer from region alone
+MM149,Mogok Twin Lakes,Mandalay Region,Mogok,,unmatched,No exact pilot area alias; do not infer from region alone
+MM150,Mogok Bernard Village,Mandalay Region,Mogok,,unmatched,No exact pilot area alias; do not infer from region alone
+MM151,Kyaukse Elephant Dance Festival Area,Mandalay Region,Kyaukse,,unmatched,No exact pilot area alias; do not infer from region alone
+MM152,Shwe Kyin Monastery,Mandalay Region,Mandalay,MM-CITY-MDY,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM153,Alaungdaw Kathapa National Park,Sagaing Region,Yinmabin area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM154,Pho Win Taung Archaeological Caves,Sagaing Region,Monywa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM155,Shwe Myin Tin Pagoda,Sagaing Region,Monywa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM156,Aung Setkya Pagoda,Sagaing Region,Monywa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM157,Kyaukka Lacquerware Village,Sagaing Region,Monywa area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM158,Monywa Thanboddhay Museum,Sagaing Region,Monywa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM159,Maha Bodhi Ta Htaung Monastery,Sagaing Region,Monywa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM160,Twin Taung Lake,Sagaing Region,Monywa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM161,Shwebo Palace Site,Sagaing Region,Shwebo,,unmatched,No exact pilot area alias; do not infer from region alone
+MM162,Shwebo Myat Muni Pagoda,Sagaing Region,Shwebo,,unmatched,No exact pilot area alias; do not infer from region alone
+MM163,Katha Colonial Town,Sagaing Region,Katha,,unmatched,No exact pilot area alias; do not infer from region alone
+MM164,Myitsone Confluence,Kachin State,Myitkyina,,unmatched,No exact pilot area alias; do not infer from region alone
+MM165,Mali Hka River,Kachin State,Putao,,unmatched,No exact pilot area alias; do not infer from region alone
+MM166,Hpakant Jade Market Area,Kachin State,Hpakant,,unmatched,No exact pilot area alias; do not infer from region alone
+MM167,Kachin Manaw Park,Kachin State,Myitkyina,,unmatched,No exact pilot area alias; do not infer from region alone
+MM168,Mogaung Old Town,Kachin State,Mogaung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM169,Hkakaborazi National Park,Kachin State,Putao,,unmatched,No exact pilot area alias; do not infer from region alone
+MM170,Hponkanrazi Wildlife Sanctuary,Kachin State,Putao area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM171,Hukaung Valley Wildlife Sanctuary,Kachin State,Tanai,,unmatched,No exact pilot area alias; do not infer from region alone
+MM172,Kumon Range Viewpoint,Kachin State,Myitkyina area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM173,Namti Hot Springs,Kachin State,Mogaung area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM174,Nat Ma Taung (Mount Victoria),Chin State,Kanpetlet,,unmatched,No exact pilot area alias; do not infer from region alone
+MM175,Reed Lake,Chin State,Tonzang area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM176,Rih Lake,Chin State,Falam area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM177,Mindat Cultural Heritage Area,Chin State,Mindat,,unmatched,No exact pilot area alias; do not infer from region alone
+MM178,Kanpetlet Hill Town,Chin State,Kanpetlet,,unmatched,No exact pilot area alias; do not infer from region alone
+MM179,Hakha Viewpoint,Chin State,Hakha,,unmatched,No exact pilot area alias; do not infer from region alone
+MM180,Tedim Town,Chin State,Tedim,,unmatched,No exact pilot area alias; do not infer from region alone
+MM181,Tio Border Viewpoint,Chin State,Tiddim area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM182,Falam Heritage Area,Chin State,Falam,,unmatched,No exact pilot area alias; do not infer from region alone
+MM183,Kalay Valley Viewpoint,Sagaing Region,Kalay,,unmatched,No exact pilot area alias; do not infer from region alone
+MM184,Mahamuni Buddha Shrine,Rakhine State,Kyauktaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM185,Lemyethna Temple,Rakhine State,Mrauk-U,,unmatched,No exact pilot area alias; do not infer from region alone
+MM186,Ratana Sanrwe Pagoda,Rakhine State,Mrauk-U,,unmatched,No exact pilot area alias; do not infer from region alone
+MM187,Dukkanthein Temple,Rakhine State,Mrauk-U,,unmatched,No exact pilot area alias; do not infer from region alone
+MM188,Sakya Manaung Pagoda,Rakhine State,Sittwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM189,Sittwe Cultural Museum,Rakhine State,Sittwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM190,Thandwe Old Town,Rakhine State,Thandwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM191,Lone Htut Island,Rakhine State,Thandwe area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM192,Ramree Island,Rakhine State,Kyaukpyu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM193,Manaung Island,Rakhine State,Manaung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM194,Kalaw Railway Station Heritage Area,Shan State,Kalaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM195,Kalaw Pine Forest,Shan State,Kalaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM196,Aythaya Vineyard,Shan State,Taunggyi,MM-CITY-TGI,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM197,Shan State Cultural Museum,Shan State,Taunggyi,MM-CITY-TGI,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM198,Shwe Phone Pwint Pagoda,Shan State,Taunggyi,MM-CITY-TGI,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM199,Mway Taw Kakku Viewpoint,Shan State,Taunggyi area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM200,Lashio Hot Springs,Shan State,Lashio,,unmatched,No exact pilot area alias; do not infer from region alone
+MM201,Lashio Central Market,Shan State,Lashio,,unmatched,No exact pilot area alias; do not infer from region alone
+MM202,Nam Hu Nwe Waterfall,Shan State,Hsipaw area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM203,Hsipaw Central Market,Shan State,Hsipaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM204,Kyaukme Tea Plantations,Shan State,Kyaukme,,unmatched,No exact pilot area alias; do not infer from region alone
+MM205,Namhsan Tea Hills,Shan State,Namhsan,,unmatched,No exact pilot area alias; do not infer from region alone
+MM206,Pang Oung Lake,Shan State,Pang Oung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM207,Loikaw Taung Kwe Pagoda,Kayah State,Loikaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM208,Seven Lakes of Loikaw,Kayah State,Loikaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM209,Lawpita Waterfall,Kayah State,Loikaw area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM210,Htee Pwint Kan Cave,Kayah State,Loikaw area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM211,Demoso Market,Kayah State,Demoso,,unmatched,No exact pilot area alias; do not infer from region alone
+MM212,Kayan Traditional Village Area,Kayah State,Loikaw area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM213,Kaw Ka Thaung Cave,Kayin State,Hpa-An,,unmatched,No exact pilot area alias; do not infer from region alone
+MM214,Waterfall Garden (Hpa-An),Kayin State,Hpa-An,,unmatched,No exact pilot area alias; do not infer from region alone
+MM215,Kyone Htaw Waterfall,Kayin State,Hpa-An area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM216,Thandaung Gyi Hill Station,Kayin State,Thandaunggyi,,unmatched,No exact pilot area alias; do not infer from region alone
+MM217,Dawkalaw Mountain,Kayin State,Hpa-An area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM218,Kyaikmaraw Township Heritage Area,Mon State,Kyaikmaraw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM219,Mudon Win Sein Taw Ya Complex,Mon State,Mudon,,unmatched,No exact pilot area alias; do not infer from region alone
+MM220,Kyaik Htee Saung Pagoda,Mon State,Thaton area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM221,Thaton Shwezayan Pagoda,Mon State,Thaton,,unmatched,No exact pilot area alias; do not infer from region alone
+MM222,Bilin River Viewpoint,Mon State,Bilin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM223,Dawei Shwe Taung Sar Pagoda,Tanintharyi Region,Dawei,,unmatched,No exact pilot area alias; do not infer from region alone
+MM224,Dawei Peninsula Paradise Beach,Tanintharyi Region,Dawei,,unmatched,No exact pilot area alias; do not infer from region alone
+MM225,Nabule Beach,Tanintharyi Region,Dawei,,unmatched,No exact pilot area alias; do not infer from region alone
+MM226,Tizit Beach,Tanintharyi Region,Dawei,,unmatched,No exact pilot area alias; do not infer from region alone
+MM227,Maungmagan Viewpoint,Tanintharyi Region,Dawei,,unmatched,No exact pilot area alias; do not infer from region alone
+MM228,Myeik Old Town,Tanintharyi Region,Myeik,,unmatched,No exact pilot area alias; do not infer from region alone
+MM229,Myeik Theindawgyi Pagoda,Tanintharyi Region,Myeik,,unmatched,No exact pilot area alias; do not infer from region alone
+MM230,Kawthaung Bayintnaung Point,Tanintharyi Region,Kawthaung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM231,Lampi Island,Tanintharyi Region,Myeik Archipelago,,unmatched,No exact pilot area alias; do not infer from region alone
+MM232,Bokpyin Coastal Area,Tanintharyi Region,Bokpyin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM233,Naypyidaw Gem Museum,Naypyidaw Union Territory,Naypyidaw,MM-CITY-NPT,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM234,Naypyidaw Myoma Market,Naypyidaw Union Territory,Naypyidaw,MM-CITY-NPT,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM235,Naypyidaw City Park,Naypyidaw Union Territory,Naypyidaw,MM-CITY-NPT,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM236,Naypyidaw National Museum,Naypyidaw Union Territory,Naypyidaw,MM-CITY-NPT,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM237,Naypyidaw Water Park,Naypyidaw Union Territory,Naypyidaw,MM-CITY-NPT,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM238,Mrauk-U Koe Thaung Museum Area,Rakhine State,Mrauk-U,,unmatched,No exact pilot area alias; do not infer from region alone
+MM239,Bago Kyaik Kha Wine Pagoda,Bago Region,Bago,,unmatched,No exact pilot area alias; do not infer from region alone
+MM240,Wethikan Bird Sanctuary,Magway Region,Minbu area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM241,Chatthin Wildlife Sanctuary,Sagaing Region,Katha area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM242,Panlaung-Pyadalin Cave Wildlife Sanctuary,Shan State,Ywangan area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM243,Natmataung National Park,Chin State,Kanpetlet,,unmatched,No exact pilot area alias; do not infer from region alone
+MM244,Popa Mountain Park,Mandalay Region,Kyaukpadaung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM245,Lawkananda Wildlife Sanctuary,Mandalay Region,Bagan,MM-AREA-BAGAN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM246,Phokyar Elephant Camp,Bago Region,Taikkyi area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM247,Minghaywun Elephant Camp,Bago Region,Bago area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM248,Alaungdaw Kathapa Shrine,Sagaing Region,Yinmabin area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM249,Kyaikhtiyo Wildlife Sanctuary,Mon State,Kyaikto,,unmatched,No exact pilot area alias; do not infer from region alone
+MM250,Hlawga Lake,Yangon Region,Mingaladon,,unmatched,No exact pilot area alias; do not infer from region alone
+MM251,Kandawgyi Nature Park,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM252,Bago Sittaung Canal Area,Bago Region,Bago,,unmatched,No exact pilot area alias; do not infer from region alone
+MM253,Pyay Ayeyarwady Riverfront,Bago Region,Pyay,,unmatched,No exact pilot area alias; do not infer from region alone
+MM254,Taungoo Kanbawzathadi-era Heritage Sites,Bago Region,Taungoo,,unmatched,No exact pilot area alias; do not infer from region alone
+MM255,Taungoo Shwesandaw Pagoda,Bago Region,Taungoo,,unmatched,No exact pilot area alias; do not infer from region alone
+MM256,Meiktila Lake,Mandalay Region,Meiktila,,unmatched,No exact pilot area alias; do not infer from region alone
+MM257,Wundwin Lacquerware Workshops,Mandalay Region,Wundwin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM258,Myingyan Riverside,Mandalay Region,Myingyan,,unmatched,No exact pilot area alias; do not infer from region alone
+MM259,Yamethin Colonial Heritage Area,Mandalay Region,Yamethin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM260,Mogok Gems Market,Mandalay Region,Mogok,,unmatched,No exact pilot area alias; do not infer from region alone
+MM261,Kyaukse Shwe Tha Lyaung Pagoda,Mandalay Region,Kyaukse,,unmatched,No exact pilot area alias; do not infer from region alone
+MM262,Shwebo Ancient City Wall,Sagaing Region,Shwebo,,unmatched,No exact pilot area alias; do not infer from region alone
+MM263,Monywa Chindwin Riverfront,Sagaing Region,Monywa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM264,Kalewa Riverfront,Sagaing Region,Kalewa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM265,Tamu Border Market,Sagaing Region,Tamu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM266,Myitkyina Manau Ground,Kachin State,Myitkyina,,unmatched,No exact pilot area alias; do not infer from region alone
+MM267,Myitkyina Ayeyarwady Riverfront,Kachin State,Myitkyina,,unmatched,No exact pilot area alias; do not infer from region alone
+MM268,Bhamo Old Town,Kachin State,Bhamo,,unmatched,No exact pilot area alias; do not infer from region alone
+MM269,Waingmaw Hot Springs,Kachin State,Waingmaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM270,Putao Trekking Gateway,Kachin State,Putao,,unmatched,No exact pilot area alias; do not infer from region alone
+MM271,Falam Mountain Viewpoint,Chin State,Falam,,unmatched,No exact pilot area alias; do not infer from region alone
+MM272,Mindat Market,Chin State,Mindat,,unmatched,No exact pilot area alias; do not infer from region alone
+MM273,Kanpetlet Orchid Trail,Chin State,Kanpetlet,,unmatched,No exact pilot area alias; do not infer from region alone
+MM274,Loikaw Cultural Museum,Kayah State,Loikaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM275,Hpruso Mountain Viewpoint,Kayah State,Hpruso,,unmatched,No exact pilot area alias; do not infer from region alone
+MM276,Dawtamagyi Village,Kayah State,Loikaw area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM277,Mawchi Mining Heritage Area,Kayah State,Mawchi,,unmatched,No exact pilot area alias; do not infer from region alone
+MM278,Hpa-An Morning Market,Kayin State,Hpa-An,,unmatched,No exact pilot area alias; do not infer from region alone
+MM279,Thanlwin River Sunset Point,Kayin State,Hpa-An,,unmatched,No exact pilot area alias; do not infer from region alone
+MM280,Thaton Cultural Heritage Area,Mon State,Thaton,,unmatched,No exact pilot area alias; do not infer from region alone
+MM281,Mawlamyine Central Market,Mon State,Mawlamyine,,unmatched,No exact pilot area alias; do not infer from region alone
+MM282,Mudon Traditional Weaving Area,Mon State,Mudon,,unmatched,No exact pilot area alias; do not infer from region alone
+MM283,Kyaikkhami Coastal Viewpoint,Mon State,Kyaikkhami,,unmatched,No exact pilot area alias; do not infer from region alone
+MM284,Pathein Riverfront,Ayeyarwady Region,Pathein,,unmatched,No exact pilot area alias; do not infer from region alone
+MM285,Chaung Tha Fishing Village,Ayeyarwady Region,Chaung Tha,,unmatched,No exact pilot area alias; do not infer from region alone
+MM286,Ngwe Saung Fishing Village,Ayeyarwady Region,Ngwe Saung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM287,Labutta Delta Landscape,Ayeyarwady Region,Labutta,,unmatched,No exact pilot area alias; do not infer from region alone
+MM288,Myeik Pearl Island Area,Tanintharyi Region,Myeik Archipelago,,unmatched,No exact pilot area alias; do not infer from region alone
+MM289,Kawthaung Maliwan Waterfall,Tanintharyi Region,Kawthaung area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM290,Dawei Old Town,Tanintharyi Region,Dawei,,unmatched,No exact pilot area alias; do not infer from region alone
+MM291,Palaw Coastal Village Area,Tanintharyi Region,Palaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM292,Tachileik Shwedagon Pagoda,Shan State,Tachileik,,unmatched,No exact pilot area alias; do not infer from region alone
+MM293,Tachileik Market,Shan State,Tachileik,,unmatched,No exact pilot area alias; do not infer from region alone
+MM294,Kyaing Tong Maha Myat Muni,Shan State,Kyaing Tong,,unmatched,No exact pilot area alias; do not infer from region alone
+MM295,Kyaing Tong Central Market,Shan State,Kyaing Tong,,unmatched,No exact pilot area alias; do not infer from region alone
+MM296,Mong La Lake,Shan State,Mong La,,unmatched,No exact pilot area alias; do not infer from region alone
+MM297,Mong Nai Lake,Shan State,Mong Nai,,unmatched,No exact pilot area alias; do not infer from region alone
+MM298,Nyaungshwe Cultural Museum,Shan State,Nyaungshwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM299,Inle Floating Gardens,Shan State,Inle Lake,,unmatched,No exact pilot area alias; do not infer from region alone
+MM300,Inle Silk Weaving Village,Shan State,Inle Lake,,unmatched,No exact pilot area alias; do not infer from region alone
+MM301,Taukkyan War Cemetery,Yangon Region,Mingaladon,,unmatched,No exact pilot area alias; do not infer from region alone
+MM302,Bogyoke Aung San Museum,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM303,Kandawgyi Karaweik Palace,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM304,Yangon Chinatown (19th Street),Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM305,Nga Htat Gyi Buddha Temple,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM306,Maha Wizaya Pagoda,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM307,People's Park and Square,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM308,Dala Township Ferry & Village,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM309,Twante Pottery Village,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM310,Junction City Shopping Mall,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM311,Yangon Central Railway Station,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM312,Pansodan Street Colonial Quarter,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM313,Kyauktan Ye Le Pagoda Island,Yangon Region,Kyauktan,,unmatched,No exact pilot area alias; do not infer from region alone
+MM314,Thanlyin Kyaik Khauk Pagoda,Yangon Region,Thanlyin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM315,Portuguese Church Ruins (Thanlyin),Yangon Region,Thanlyin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM316,Mahamuni Museum & Galleries,Mandalay Region,Mandalay,MM-CITY-MDY,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM317,Zegyo Market,Mandalay Region,Mandalay,MM-CITY-MDY,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM318,Jade Market (Mandalay),Mandalay Region,Mandalay,MM-CITY-MDY,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM319,Sutaungpyei Pagoda (Mandalay Hill),Mandalay Region,Mandalay,MM-CITY-MDY,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM320,Ein Daw Yar Pagoda,Mandalay Region,Mandalay,MM-CITY-MDY,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM321,Shwe In Bin Monastery,Mandalay Region,Mandalay,MM-CITY-MDY,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM322,Kyaung Taw Yar Shwe Kyaung,Mandalay Region,Amarapura,,unmatched,No exact pilot area alias; do not infer from region alone
+MM323,Amarapura Silk Weaving Workshops,Mandalay Region,Amarapura,,unmatched,No exact pilot area alias; do not infer from region alone
+MM324,Yadana Sinme Pagoda Complex,Mandalay Region,Inwa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM325,Lawkananda Pagoda (Bagan),Mandalay Region,Bagan,MM-AREA-BAGAN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM326,Manuha Temple,Mandalay Region,Bagan,MM-AREA-BAGAN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM327,Nanpaya Temple,Mandalay Region,Bagan,MM-AREA-BAGAN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM328,Gubyaukgyi Temple (Myinkaba),Mandalay Region,Bagan,MM-AREA-BAGAN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM329,Mingalazedi Pagoda,Mandalay Region,Bagan,MM-AREA-BAGAN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM330,Dhammayazika Pagoda,Mandalay Region,Bagan,MM-AREA-BAGAN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM331,Bagan Archaeological Museum,Mandalay Region,Bagan,MM-AREA-BAGAN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM332,Nyaung-U Mani Sithu Market,Mandalay Region,Bagan (Nyaung-U),MM-AREA-BAGAN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM333,Myinkaba Lacquerware Workshops,Mandalay Region,Bagan,MM-AREA-BAGAN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM334,Mount Popa Viewpoint Resort Area,Mandalay Region,Mount Popa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM335,Anisakan Falls (Dat Taw Gyaint),Mandalay Region,Pyin Oo Lwin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM336,Purcell Tower (Pyin Oo Lwin),Mandalay Region,Pyin Oo Lwin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM337,Pyin Oo Lwin Central Market,Mandalay Region,Pyin Oo Lwin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM338,Governor's House (Pyin Oo Lwin),Mandalay Region,Pyin Oo Lwin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM339,December Gardens (Pyin Oo Lwin),Mandalay Region,Pyin Oo Lwin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM340,Mogok Viewpoint & Ruby Mines,Mandalay Region,Mogok,,unmatched,No exact pilot area alias; do not infer from region alone
+MM341,Red Mountain Estate Vineyards,Shan State,Nyaungshwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM342,Nyaungshwe Mingalar Market,Shan State,Nyaungshwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM343,Yadana Man Aung Pagoda (Nyaungshwe),Shan State,Nyaungshwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM344,Shwe Yan Pyay Monastery,Shan State,Nyaungshwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM345,Inpawkhon Lotus & Silk Weaving,Shan State,Inle Lake,,unmatched,No exact pilot area alias; do not infer from region alone
+MM346,Ywama Silverware & Floating Market,Shan State,Inle Lake,,unmatched,No exact pilot area alias; do not infer from region alone
+MM347,Nampan Cheroot & Boat Workshops,Shan State,Inle Lake,,unmatched,No exact pilot area alias; do not infer from region alone
+MM348,Sagar (Samkar) Sunken Stupas,Shan State,Inle Lake,,unmatched,No exact pilot area alias; do not infer from region alone
+MM349,Kalaw Myoma Market,Shan State,Kalaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM350,Thein Taung Pagoda (Kalaw),Shan State,Kalaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM351,Hnee Pagoda (Bamboo Buddha),Shan State,Kalaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM352,Shwe U Min Cave Pagoda (Kalaw),Shan State,Kalaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM353,Green Hill Valley Elephant Camp,Shan State,Kalaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM354,Sulamani Pagoda (Taunggyi),Shan State,Taunggyi,MM-CITY-TGI,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM355,Taunggyi Myoma Market,Shan State,Taunggyi,MM-CITY-TGI,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM356,Taunggyi Tazaungdaing Balloon Ground,Shan State,Taunggyi,MM-CITY-TGI,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM357,Bawgyo Pagoda (Hsipaw),Shan State,Hsipaw area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM358,Little Bagan (Hsipaw),Shan State,Hsipaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM359,Dokhtawady River Sunset Point,Shan State,Hsipaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM360,Naung Tong Lake (Kyaing Tong),Shan State,Kyaing Tong,,unmatched,No exact pilot area alias; do not infer from region alone
+MM361,Standing Buddha (Kyaing Tong),Shan State,Kyaing Tong,,unmatched,No exact pilot area alias; do not infer from region alone
+MM362,Kyaing Tong Lacquerware Workshops,Shan State,Kyaing Tong,,unmatched,No exact pilot area alias; do not infer from region alone
+MM363,Wat Zom Kham Pagoda,Shan State,Kyaing Tong,,unmatched,No exact pilot area alias; do not infer from region alone
+MM364,Pindaya Traditional Umbrella Workshop,Shan State,Pindaya,,unmatched,No exact pilot area alias; do not infer from region alone
+MM365,Boutaloke Lake (Pindaya),Shan State,Pindaya,,unmatched,No exact pilot area alias; do not infer from region alone
+MM366,Soon U Ponya Shin Pagoda,Sagaing Region,Sagaing,,unmatched,No exact pilot area alias; do not infer from region alone
+MM367,U Min Thonze Pagoda (30 Caves),Sagaing Region,Sagaing,,unmatched,No exact pilot area alias; do not infer from region alone
+MM368,Sitagu International Buddhist Academy,Sagaing Region,Sagaing,,unmatched,No exact pilot area alias; do not infer from region alone
+MM369,Ywahtaung Silverware Village,Sagaing Region,Sagaing,,unmatched,No exact pilot area alias; do not infer from region alone
+MM370,Settawya Pagoda (Mingun),Sagaing Region,Mingun,,unmatched,No exact pilot area alias; do not infer from region alone
+MM371,Myatheindan Pagoda Walkway,Sagaing Region,Mingun,,unmatched,No exact pilot area alias; do not infer from region alone
+MM372,Kyaukka Shweguni Pagoda,Sagaing Region,Monywa area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM373,Monywa Night Market,Sagaing Region,Monywa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM374,Alaungdaw Kathapa Forest Trail,Sagaing Region,Yinmabin area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM375,Hanlin Pyu Ancient City,Sagaing Region,Shwebo,,unmatched,No exact pilot area alias; do not infer from region alone
+MM376,Shwegugale Pagoda,Bago Region,Bago,,unmatched,No exact pilot area alias; do not infer from region alone
+MM377,Mahazedi Pagoda,Bago Region,Bago,,unmatched,No exact pilot area alias; do not infer from region alone
+MM378,Hintha Gon Pagoda,Bago Region,Bago,,unmatched,No exact pilot area alias; do not infer from region alone
+MM379,Kalyani Ordination Hall,Bago Region,Bago,,unmatched,No exact pilot area alias; do not infer from region alone
+MM380,Bago Myoma Market,Bago Region,Bago,,unmatched,No exact pilot area alias; do not infer from region alone
+MM381,Sein Tha Lyaung Reclining Buddha,Bago Region,Bago,,unmatched,No exact pilot area alias; do not infer from region alone
+MM382,Payagyi Pyu Stupa,Bago Region,Sri Ksetra,,unmatched,No exact pilot area alias; do not infer from region alone
+MM383,Payama Pyu Stupa,Bago Region,Sri Ksetra,,unmatched,No exact pilot area alias; do not infer from region alone
+MM384,Shwedaung Shwemyetman Pagoda,Bago Region,Pyay area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM385,Taungoo Myasigon Pagoda,Bago Region,Taungoo,,unmatched,No exact pilot area alias; do not infer from region alone
+MM386,Mawlamyine Strand Road,Mon State,Mawlamyine,,unmatched,No exact pilot area alias; do not infer from region alone
+MM387,Seindon Mibaya Kyaung,Mon State,Mawlamyine,,unmatched,No exact pilot area alias; do not infer from region alone
+MM388,U Zina Pagoda,Mon State,Mawlamyine,,unmatched,No exact pilot area alias; do not infer from region alone
+MM389,Mahamuni Pagoda (Mawlamyine),Mon State,Mawlamyine,,unmatched,No exact pilot area alias; do not infer from region alone
+MM390,Mon Cultural Museum,Mon State,Mawlamyine,,unmatched,No exact pilot area alias; do not infer from region alone
+MM391,Gaungse Kyun (Shampoo Island),Mon State,Mawlamyine,,unmatched,No exact pilot area alias; do not infer from region alone
+MM392,Ywa Lut Pipe & Walking Stick Village,Mon State,Mawlamyine,,unmatched,No exact pilot area alias; do not infer from region alone
+MM393,Mudon Slate & Rubber Workshops,Mon State,Mudon,,unmatched,No exact pilot area alias; do not infer from region alone
+MM394,Kyaikto Night Market,Mon State,Kyaikto,,unmatched,No exact pilot area alias; do not infer from region alone
+MM395,Kinpun Base Camp Village,Mon State,Kinpun,,unmatched,No exact pilot area alias; do not infer from region alone
+MM396,Kyone Htaw Forest Waterfall,Kayin State,Hpa-An area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM397,Kyaung Rak Cave (Hpa-An),Kayin State,Hpa-An,,unmatched,No exact pilot area alias; do not infer from region alone
+MM398,Linno Cave (Bat Cave),Kayin State,Hpa-An,,unmatched,No exact pilot area alias; do not infer from region alone
+MM399,Taung Wine Mountain,Kayin State,Hpa-An,,unmatched,No exact pilot area alias; do not infer from region alone
+MM400,Shwe Yin Myaw Pagoda,Kayin State,Hpa-An,,unmatched,No exact pilot area alias; do not infer from region alone
+MM401,Chit Thu Myaing Park,Kayin State,Hpa-An area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM402,Kan Thar Yar Lake (Hpa-An),Kayin State,Hpa-An,,unmatched,No exact pilot area alias; do not infer from region alone
+MM403,Kayin State Cultural Museum,Kayin State,Hpa-An,,unmatched,No exact pilot area alias; do not infer from region alone
+MM404,Mrauk-U Royal Palace Ruins,Rakhine State,Mrauk-U,,unmatched,No exact pilot area alias; do not infer from region alone
+MM405,Ratanabon Pagoda,Rakhine State,Mrauk-U,,unmatched,No exact pilot area alias; do not infer from region alone
+MM406,Sakya Man Aung Pagoda (Mrauk-U),Rakhine State,Mrauk-U,,unmatched,No exact pilot area alias; do not infer from region alone
+MM407,Laymyethna Pagoda,Rakhine State,Mrauk-U,,unmatched,No exact pilot area alias; do not infer from region alone
+MM408,Discovery Hill (Haridaung),Rakhine State,Mrauk-U,,unmatched,No exact pilot area alias; do not infer from region alone
+MM409,Ngapali Fishing Village (Jate Taw),Rakhine State,Thandwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM410,Nandaw Pagoda (Thandwe),Rakhine State,Thandwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM411,Sittwe Point & Lighthouse,Rakhine State,Sittwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM412,Sittwe Central Fish Market,Rakhine State,Sittwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM413,Chaung Tha White Sand Island (Thae Phyu Kyun),Ayeyarwady Region,Chaung Tha,,unmatched,No exact pilot area alias; do not infer from region alone
+MM414,Kyauk Maung Nama (Twin Rocks),Ayeyarwady Region,Chaung Tha,,unmatched,No exact pilot area alias; do not infer from region alone
+MM415,Ngwe Saung Lovers Island,Ayeyarwady Region,Ngwe Saung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM416,Ngwe Saung Elephant Camp,Ayeyarwady Region,Ngwe Saung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM417,Pathein Night Market,Ayeyarwady Region,Pathein,,unmatched,No exact pilot area alias; do not infer from region alone
+MM418,Tagaung Min Pagoda (Pathein),Ayeyarwady Region,Pathein,,unmatched,No exact pilot area alias; do not infer from region alone
+MM419,Dawei Central Market,Tanintharyi Region,Dawei,,unmatched,No exact pilot area alias; do not infer from region alone
+MM420,Shin Mokhti Pagoda,Tanintharyi Region,Dawei,,unmatched,No exact pilot area alias; do not infer from region alone
+MM421,Myaw Yit Pagoda (Dawei),Tanintharyi Region,Dawei,,unmatched,No exact pilot area alias; do not infer from region alone
+MM422,Grandfather Beach (Po Po Kyauk),Tanintharyi Region,Dawei,,unmatched,No exact pilot area alias; do not infer from region alone
+MM423,San Maria Bay,Tanintharyi Region,Dawei,,unmatched,No exact pilot area alias; do not infer from region alone
+MM424,Myeik Seafood Night Market,Tanintharyi Region,Myeik,,unmatched,No exact pilot area alias; do not infer from region alone
+MM425,Pahtaw Pahtet Island,Tanintharyi Region,Myeik,,unmatched,No exact pilot area alias; do not infer from region alone
+MM426,Nyaung Oo Phee Island,Tanintharyi Region,Myeik Archipelago,,unmatched,No exact pilot area alias; do not infer from region alone
+MM427,Cocks Comb Island (Emerald Heart),Tanintharyi Region,Myeik Archipelago,,unmatched,No exact pilot area alias; do not infer from region alone
+MM428,Victoria Point (Kawthaung),Tanintharyi Region,Kawthaung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM429,Naypyidaw Pagoda Museum,Naypyidaw Union Territory,Naypyidaw,MM-CITY-NPT,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM430,White Elephant House (Naypyidaw),Naypyidaw Union Territory,Naypyidaw,MM-CITY-NPT,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM431,Naypyidaw Herbal Garden,Naypyidaw Union Territory,Naypyidaw,MM-CITY-NPT,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM432,Junction Centre Naypyidaw,Naypyidaw Union Territory,Naypyidaw,MM-CITY-NPT,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM433,Ngalaik Lake Resort & Dam,Naypyidaw Union Territory,Naypyidaw,MM-CITY-NPT,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM434,Nagayon Pagoda (Salay),Magway Region,Salay,,unmatched,No exact pilot area alias; do not infer from region alone
+MM435,Man Paya Lacquer Buddha,Magway Region,Salay,,unmatched,No exact pilot area alias; do not infer from region alone
+MM436,Shinbin Maha Laba Man Paya,Magway Region,Salay,,unmatched,No exact pilot area alias; do not infer from region alone
+MM437,Magway Riverfront Promenade,Magway Region,Magway,,unmatched,No exact pilot area alias; do not infer from region alone
+MM438,Naga Pwet Taung (Mud Volcanoes),Magway Region,Minbu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM439,Lower Shwe Settaw Pagoda,Magway Region,Minbu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM440,Upper Shwe Settaw Pagoda,Magway Region,Minbu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM441,Myitkyina Central Market,Kachin State,Myitkyina,,unmatched,No exact pilot area alias; do not infer from region alone
+MM442,Hsu Taung Pye Pagoda (Myitkyina),Kachin State,Myitkyina,,unmatched,No exact pilot area alias; do not infer from region alone
+MM443,Jaw Bum Hill Viewpoint,Kachin State,Myitkyina,,unmatched,No exact pilot area alias; do not infer from region alone
+MM444,Shwe Myintzu Pagoda (Indawgyi),Kachin State,Mohnyin area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM445,Putao Mulashidi Suspension Bridge,Kachin State,Putao,,unmatched,No exact pilot area alias; do not infer from region alone
+MM446,Kaungmulon Pagoda (Putao),Kachin State,Putao,,unmatched,No exact pilot area alias; do not infer from region alone
+MM447,Kanpetlet Traditional Chin Villages,Chin State,Kanpetlet,,unmatched,No exact pilot area alias; do not infer from region alone
+MM448,Mindat Old Town & Traditional Houses,Chin State,Mindat,,unmatched,No exact pilot area alias; do not infer from region alone
+MM449,Bongtila Waterfall,Chin State,Hakha,,unmatched,No exact pilot area alias; do not infer from region alone
+MM450,Mount Rung Viewpoint,Chin State,Hakha,,unmatched,No exact pilot area alias; do not infer from region alone
+MM451,Kennedy Peak (Len Nupa),Chin State,Tedim,,unmatched,No exact pilot area alias; do not infer from region alone
+MM452,Panpet Kayan Villages,Kayah State,Demoso,,unmatched,No exact pilot area alias; do not infer from region alone
+MM453,Kyet Cave (Bat Cave Loikaw),Kayah State,Loikaw area,,unmatched,No exact pilot area alias; do not infer from region alone
+MM454,Kayah State Cultural Festival Ground,Kayah State,Loikaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM455,Htee Pwint Kan (Umbrella Pond),Kayah State,Demoso,,unmatched,No exact pilot area alias; do not infer from region alone
+MM456,Thiri Mingalar Market (Loikaw),Kayah State,Loikaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM457,Yangon Shwezigon Pagoda,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM458,Thanlyin Shwezigon Pagoda,Yangon Region,Thanlyin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM459,Kyauktan Shwezigon Pagoda,Yangon Region,Kyauktan,,unmatched,No exact pilot area alias; do not infer from region alone
+MM460,Twante Shwezigon Pagoda,Yangon Region,Twante,,unmatched,No exact pilot area alias; do not infer from region alone
+MM461,Hlegu Shwezigon Pagoda,Yangon Region,Hlegu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM462,Taikkyi Shwezigon Pagoda,Yangon Region,Taikkyi,,unmatched,No exact pilot area alias; do not infer from region alone
+MM463,Hmawbi Shwezigon Pagoda,Yangon Region,Hmawbi,,unmatched,No exact pilot area alias; do not infer from region alone
+MM464,Insein Shwezigon Pagoda,Yangon Region,Insein,,unmatched,No exact pilot area alias; do not infer from region alone
+MM465,Mingaladon Shwezigon Pagoda,Yangon Region,Mingaladon,,unmatched,No exact pilot area alias; do not infer from region alone
+MM466,Dala Shwezigon Pagoda,Yangon Region,Dala,,unmatched,No exact pilot area alias; do not infer from region alone
+MM467,Mandalay Shwezigon Pagoda,Mandalay Region,Mandalay,MM-CITY-MDY,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM468,Amarapura Shwezigon Pagoda,Mandalay Region,Amarapura,,unmatched,No exact pilot area alias; do not infer from region alone
+MM469,Inwa Shwezigon Pagoda,Mandalay Region,Inwa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM470,Pyin Oo Lwin Shwezigon Pagoda,Mandalay Region,Pyin Oo Lwin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM471,Bagan Shwezigon Pagoda,Mandalay Region,Bagan,MM-AREA-BAGAN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM472,Kyaukpadaung Shwezigon Pagoda,Mandalay Region,Kyaukpadaung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM473,Mogok Shwezigon Pagoda,Mandalay Region,Mogok,,unmatched,No exact pilot area alias; do not infer from region alone
+MM474,Kyaukse Shwezigon Pagoda,Mandalay Region,Kyaukse,,unmatched,No exact pilot area alias; do not infer from region alone
+MM475,Meiktila Shwezigon Pagoda,Mandalay Region,Meiktila,,unmatched,No exact pilot area alias; do not infer from region alone
+MM476,Myingyan Shwezigon Pagoda,Mandalay Region,Myingyan,,unmatched,No exact pilot area alias; do not infer from region alone
+MM477,Yamethin Shwezigon Pagoda,Mandalay Region,Yamethin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM478,Pyawbwe Shwezigon Pagoda,Mandalay Region,Pyawbwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM479,Nyaung-U Shwezigon Pagoda,Mandalay Region,Nyaung-U,,unmatched,No exact pilot area alias; do not infer from region alone
+MM480,Taunggyi Shwezigon Pagoda,Shan State,Taunggyi,MM-CITY-TGI,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM481,Nyaungshwe Shwezigon Pagoda,Shan State,Nyaungshwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM482,Inle Lake Shwezigon Pagoda,Shan State,Inle Lake,,unmatched,No exact pilot area alias; do not infer from region alone
+MM483,Kalaw Shwezigon Pagoda,Shan State,Kalaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM484,Pindaya Shwezigon Pagoda,Shan State,Pindaya,,unmatched,No exact pilot area alias; do not infer from region alone
+MM485,Aungban Shwezigon Pagoda,Shan State,Aungban,,unmatched,No exact pilot area alias; do not infer from region alone
+MM486,Hsipaw Shwezigon Pagoda,Shan State,Hsipaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM487,Kyaukme Shwezigon Pagoda,Shan State,Kyaukme,,unmatched,No exact pilot area alias; do not infer from region alone
+MM488,Lashio Shwezigon Pagoda,Shan State,Lashio,,unmatched,No exact pilot area alias; do not infer from region alone
+MM489,Muse Shwezigon Pagoda,Shan State,Muse,,unmatched,No exact pilot area alias; do not infer from region alone
+MM490,Kyaing Tong Shwezigon Pagoda,Shan State,Kyaing Tong,,unmatched,No exact pilot area alias; do not infer from region alone
+MM491,Tachileik Shwezigon Pagoda,Shan State,Tachileik,,unmatched,No exact pilot area alias; do not infer from region alone
+MM492,Loilem Shwezigon Pagoda,Shan State,Loilem,,unmatched,No exact pilot area alias; do not infer from region alone
+MM493,Namhsan Shwezigon Pagoda,Shan State,Namhsan,,unmatched,No exact pilot area alias; do not infer from region alone
+MM494,Ywangan Shwezigon Pagoda,Shan State,Ywangan,,unmatched,No exact pilot area alias; do not infer from region alone
+MM495,Sagaing Shwezigon Pagoda,Sagaing Region,Sagaing,,unmatched,No exact pilot area alias; do not infer from region alone
+MM496,Mingun Shwezigon Pagoda,Sagaing Region,Mingun,,unmatched,No exact pilot area alias; do not infer from region alone
+MM497,Monywa Shwezigon Pagoda,Sagaing Region,Monywa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM498,Shwebo Shwezigon Pagoda,Sagaing Region,Shwebo,,unmatched,No exact pilot area alias; do not infer from region alone
+MM499,Katha Shwezigon Pagoda,Sagaing Region,Katha,,unmatched,No exact pilot area alias; do not infer from region alone
+MM500,Kalay Shwezigon Pagoda,Sagaing Region,Kalay,,unmatched,No exact pilot area alias; do not infer from region alone
+MM501,Kalewa Shwezigon Pagoda,Sagaing Region,Kalewa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM502,Tamu Shwezigon Pagoda,Sagaing Region,Tamu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM503,Kanbalu Shwezigon Pagoda,Sagaing Region,Kanbalu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM504,Ye-U Shwezigon Pagoda,Sagaing Region,Ye-U,,unmatched,No exact pilot area alias; do not infer from region alone
+MM505,Yinmabin Shwezigon Pagoda,Sagaing Region,Yinmabin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM506,Bago Shwezigon Pagoda,Bago Region,Bago,,unmatched,No exact pilot area alias; do not infer from region alone
+MM507,Pyay Shwezigon Pagoda,Bago Region,Pyay,,unmatched,No exact pilot area alias; do not infer from region alone
+MM508,Taungoo Shwezigon Pagoda,Bago Region,Taungoo,,unmatched,No exact pilot area alias; do not infer from region alone
+MM509,Nyaunglebin Shwezigon Pagoda,Bago Region,Nyaunglebin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM510,Pyu Shwezigon Pagoda,Bago Region,Pyu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM511,Thayarwaddy Shwezigon Pagoda,Bago Region,Thayarwaddy,,unmatched,No exact pilot area alias; do not infer from region alone
+MM512,Letpadan Shwezigon Pagoda,Bago Region,Letpadan,,unmatched,No exact pilot area alias; do not infer from region alone
+MM513,Gyobingauk Shwezigon Pagoda,Bago Region,Gyobingauk,,unmatched,No exact pilot area alias; do not infer from region alone
+MM514,Shwedaung Shwezigon Pagoda,Bago Region,Shwedaung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM515,Waw Shwezigon Pagoda,Bago Region,Waw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM516,Mawlamyine Shwezigon Pagoda,Mon State,Mawlamyine,,unmatched,No exact pilot area alias; do not infer from region alone
+MM517,Kyaikto Shwezigon Pagoda,Mon State,Kyaikto,,unmatched,No exact pilot area alias; do not infer from region alone
+MM518,Kinpun Shwezigon Pagoda,Mon State,Kinpun,,unmatched,No exact pilot area alias; do not infer from region alone
+MM519,Thaton Shwezigon Pagoda,Mon State,Thaton,,unmatched,No exact pilot area alias; do not infer from region alone
+MM520,Mudon Shwezigon Pagoda,Mon State,Mudon,,unmatched,No exact pilot area alias; do not infer from region alone
+MM521,Thanbyuzayat Shwezigon Pagoda,Mon State,Thanbyuzayat,,unmatched,No exact pilot area alias; do not infer from region alone
+MM522,Kyaikkhami Shwezigon Pagoda,Mon State,Kyaikkhami,,unmatched,No exact pilot area alias; do not infer from region alone
+MM523,Kyaikmaraw Shwezigon Pagoda,Mon State,Kyaikmaraw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM524,Ye Shwezigon Pagoda,Mon State,Ye,,unmatched,No exact pilot area alias; do not infer from region alone
+MM525,Bilin Shwezigon Pagoda,Mon State,Bilin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM526,Hpa-An Shwezigon Pagoda,Kayin State,Hpa-An,,unmatched,No exact pilot area alias; do not infer from region alone
+MM527,Myawaddy Shwezigon Pagoda,Kayin State,Myawaddy,,unmatched,No exact pilot area alias; do not infer from region alone
+MM528,Kawkareik Shwezigon Pagoda,Kayin State,Kawkareik,,unmatched,No exact pilot area alias; do not infer from region alone
+MM529,Thandaunggyi Shwezigon Pagoda,Kayin State,Thandaunggyi,,unmatched,No exact pilot area alias; do not infer from region alone
+MM530,Hlaingbwe Shwezigon Pagoda,Kayin State,Hlaingbwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM531,Kyainseikgyi Shwezigon Pagoda,Kayin State,Kyainseikgyi,,unmatched,No exact pilot area alias; do not infer from region alone
+MM532,Sittwe Shwezigon Pagoda,Rakhine State,Sittwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM533,Mrauk-U Shwezigon Pagoda,Rakhine State,Mrauk-U,,unmatched,No exact pilot area alias; do not infer from region alone
+MM534,Thandwe Shwezigon Pagoda,Rakhine State,Thandwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM535,Kyaukpyu Shwezigon Pagoda,Rakhine State,Kyaukpyu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM536,Taungup Shwezigon Pagoda,Rakhine State,Taungup,,unmatched,No exact pilot area alias; do not infer from region alone
+MM537,Gwa Shwezigon Pagoda,Rakhine State,Gwa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM538,Kyauktaw Shwezigon Pagoda,Rakhine State,Kyauktaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM539,Minbya Shwezigon Pagoda,Rakhine State,Minbya,,unmatched,No exact pilot area alias; do not infer from region alone
+MM540,Manaung Shwezigon Pagoda,Rakhine State,Manaung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM541,Pathein Shwezigon Pagoda,Ayeyarwady Region,Pathein,,unmatched,No exact pilot area alias; do not infer from region alone
+MM542,Chaung Tha Shwezigon Pagoda,Ayeyarwady Region,Chaung Tha,,unmatched,No exact pilot area alias; do not infer from region alone
+MM543,Ngwe Saung Shwezigon Pagoda,Ayeyarwady Region,Ngwe Saung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM544,Myaungmya Shwezigon Pagoda,Ayeyarwady Region,Myaungmya,,unmatched,No exact pilot area alias; do not infer from region alone
+MM545,Bogale Shwezigon Pagoda,Ayeyarwady Region,Bogale,,unmatched,No exact pilot area alias; do not infer from region alone
+MM546,Maubin Shwezigon Pagoda,Ayeyarwady Region,Maubin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM547,Hinthada Shwezigon Pagoda,Ayeyarwady Region,Hinthada,,unmatched,No exact pilot area alias; do not infer from region alone
+MM548,Pyapon Shwezigon Pagoda,Ayeyarwady Region,Pyapon,,unmatched,No exact pilot area alias; do not infer from region alone
+MM549,Labutta Shwezigon Pagoda,Ayeyarwady Region,Labutta,,unmatched,No exact pilot area alias; do not infer from region alone
+MM550,Ngaputaw Shwezigon Pagoda,Ayeyarwady Region,Ngaputaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM551,Dawei Shwezigon Pagoda,Tanintharyi Region,Dawei,,unmatched,No exact pilot area alias; do not infer from region alone
+MM552,Myeik Shwezigon Pagoda,Tanintharyi Region,Myeik,,unmatched,No exact pilot area alias; do not infer from region alone
+MM553,Kawthoung Shwezigon Pagoda,Tanintharyi Region,Kawthoung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM554,Bokpyin Shwezigon Pagoda,Tanintharyi Region,Bokpyin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM555,Palaw Shwezigon Pagoda,Tanintharyi Region,Palaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM556,Thayetchaung Shwezigon Pagoda,Tanintharyi Region,Thayetchaung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM557,Yebyu Shwezigon Pagoda,Tanintharyi Region,Yebyu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM558,Naypyidaw Shwezigon Pagoda,Naypyidaw Union Territory,Naypyidaw,MM-CITY-NPT,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM559,Pyinmana Shwezigon Pagoda,Naypyidaw Union Territory,Pyinmana,,unmatched,No exact pilot area alias; do not infer from region alone
+MM560,Lewe Shwezigon Pagoda,Naypyidaw Union Territory,Lewe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM561,Tatkon Shwezigon Pagoda,Naypyidaw Union Territory,Tatkon,,unmatched,No exact pilot area alias; do not infer from region alone
+MM562,Magway Shwezigon Pagoda,Magway Region,Magway,,unmatched,No exact pilot area alias; do not infer from region alone
+MM563,Minbu Shwezigon Pagoda,Magway Region,Minbu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM564,Salay Shwezigon Pagoda,Magway Region,Salay,,unmatched,No exact pilot area alias; do not infer from region alone
+MM565,Pakokku Shwezigon Pagoda,Magway Region,Pakokku,,unmatched,No exact pilot area alias; do not infer from region alone
+MM566,Chauk Shwezigon Pagoda,Magway Region,Chauk,,unmatched,No exact pilot area alias; do not infer from region alone
+MM567,Yenangyaung Shwezigon Pagoda,Magway Region,Yenangyaung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM568,Taungdwingyi Shwezigon Pagoda,Magway Region,Taungdwingyi,,unmatched,No exact pilot area alias; do not infer from region alone
+MM569,Aunglan Shwezigon Pagoda,Magway Region,Aunglan,,unmatched,No exact pilot area alias; do not infer from region alone
+MM570,Thayet Shwezigon Pagoda,Magway Region,Thayet,,unmatched,No exact pilot area alias; do not infer from region alone
+MM571,Gangaw Shwezigon Pagoda,Magway Region,Gangaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM572,Myitkyina Shwezigon Pagoda,Kachin State,Myitkyina,,unmatched,No exact pilot area alias; do not infer from region alone
+MM573,Putao Shwezigon Pagoda,Kachin State,Putao,,unmatched,No exact pilot area alias; do not infer from region alone
+MM574,Bhamo Shwezigon Pagoda,Kachin State,Bhamo,,unmatched,No exact pilot area alias; do not infer from region alone
+MM575,Mohnyin Shwezigon Pagoda,Kachin State,Mohnyin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM576,Mogaung Shwezigon Pagoda,Kachin State,Mogaung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM577,Hpakant Shwezigon Pagoda,Kachin State,Hpakant,,unmatched,No exact pilot area alias; do not infer from region alone
+MM578,Waingmaw Shwezigon Pagoda,Kachin State,Waingmaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM579,Tanai Shwezigon Pagoda,Kachin State,Tanai,,unmatched,No exact pilot area alias; do not infer from region alone
+MM580,Hakha Shwezigon Pagoda,Chin State,Hakha,,unmatched,No exact pilot area alias; do not infer from region alone
+MM581,Falam Shwezigon Pagoda,Chin State,Falam,,unmatched,No exact pilot area alias; do not infer from region alone
+MM582,Mindat Shwezigon Pagoda,Chin State,Mindat,,unmatched,No exact pilot area alias; do not infer from region alone
+MM583,Kanpetlet Shwezigon Pagoda,Chin State,Kanpetlet,,unmatched,No exact pilot area alias; do not infer from region alone
+MM584,Tedim Shwezigon Pagoda,Chin State,Tedim,,unmatched,No exact pilot area alias; do not infer from region alone
+MM585,Matupi Shwezigon Pagoda,Chin State,Matupi,,unmatched,No exact pilot area alias; do not infer from region alone
+MM586,Tonzang Shwezigon Pagoda,Chin State,Tonzang,,unmatched,No exact pilot area alias; do not infer from region alone
+MM587,Loikaw Shwezigon Pagoda,Kayah State,Loikaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM588,Demoso Shwezigon Pagoda,Kayah State,Demoso,,unmatched,No exact pilot area alias; do not infer from region alone
+MM589,Hpruso Shwezigon Pagoda,Kayah State,Hpruso,,unmatched,No exact pilot area alias; do not infer from region alone
+MM590,Bawlakhe Shwezigon Pagoda,Kayah State,Bawlakhe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM591,Shadaw Shwezigon Pagoda,Kayah State,Shadaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM592,Yangon Myoma Central Market,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM593,Thanlyin Myoma Central Market,Yangon Region,Thanlyin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM594,Kyauktan Myoma Central Market,Yangon Region,Kyauktan,,unmatched,No exact pilot area alias; do not infer from region alone
+MM595,Twante Myoma Central Market,Yangon Region,Twante,,unmatched,No exact pilot area alias; do not infer from region alone
+MM596,Hlegu Myoma Central Market,Yangon Region,Hlegu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM597,Taikkyi Myoma Central Market,Yangon Region,Taikkyi,,unmatched,No exact pilot area alias; do not infer from region alone
+MM598,Hmawbi Myoma Central Market,Yangon Region,Hmawbi,,unmatched,No exact pilot area alias; do not infer from region alone
+MM599,Insein Myoma Central Market,Yangon Region,Insein,,unmatched,No exact pilot area alias; do not infer from region alone
+MM600,Mingaladon Myoma Central Market,Yangon Region,Mingaladon,,unmatched,No exact pilot area alias; do not infer from region alone
+MM601,Dala Myoma Central Market,Yangon Region,Dala,,unmatched,No exact pilot area alias; do not infer from region alone
+MM602,Mandalay Myoma Central Market,Mandalay Region,Mandalay,MM-CITY-MDY,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM603,Amarapura Myoma Central Market,Mandalay Region,Amarapura,,unmatched,No exact pilot area alias; do not infer from region alone
+MM604,Inwa Myoma Central Market,Mandalay Region,Inwa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM605,Pyin Oo Lwin Myoma Central Market,Mandalay Region,Pyin Oo Lwin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM606,Bagan Myoma Central Market,Mandalay Region,Bagan,MM-AREA-BAGAN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM607,Kyaukpadaung Myoma Central Market,Mandalay Region,Kyaukpadaung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM608,Mogok Myoma Central Market,Mandalay Region,Mogok,,unmatched,No exact pilot area alias; do not infer from region alone
+MM609,Kyaukse Myoma Central Market,Mandalay Region,Kyaukse,,unmatched,No exact pilot area alias; do not infer from region alone
+MM610,Meiktila Myoma Central Market,Mandalay Region,Meiktila,,unmatched,No exact pilot area alias; do not infer from region alone
+MM611,Myingyan Myoma Central Market,Mandalay Region,Myingyan,,unmatched,No exact pilot area alias; do not infer from region alone
+MM612,Yamethin Myoma Central Market,Mandalay Region,Yamethin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM613,Pyawbwe Myoma Central Market,Mandalay Region,Pyawbwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM614,Nyaung-U Myoma Central Market,Mandalay Region,Nyaung-U,,unmatched,No exact pilot area alias; do not infer from region alone
+MM615,Taunggyi Myoma Central Market,Shan State,Taunggyi,MM-CITY-TGI,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM616,Nyaungshwe Myoma Central Market,Shan State,Nyaungshwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM617,Inle Lake Myoma Central Market,Shan State,Inle Lake,,unmatched,No exact pilot area alias; do not infer from region alone
+MM618,Kalaw Myoma Central Market,Shan State,Kalaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM619,Pindaya Myoma Central Market,Shan State,Pindaya,,unmatched,No exact pilot area alias; do not infer from region alone
+MM620,Aungban Myoma Central Market,Shan State,Aungban,,unmatched,No exact pilot area alias; do not infer from region alone
+MM621,Hsipaw Myoma Central Market,Shan State,Hsipaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM622,Kyaukme Myoma Central Market,Shan State,Kyaukme,,unmatched,No exact pilot area alias; do not infer from region alone
+MM623,Lashio Myoma Central Market,Shan State,Lashio,,unmatched,No exact pilot area alias; do not infer from region alone
+MM624,Muse Myoma Central Market,Shan State,Muse,,unmatched,No exact pilot area alias; do not infer from region alone
+MM625,Kyaing Tong Myoma Central Market,Shan State,Kyaing Tong,,unmatched,No exact pilot area alias; do not infer from region alone
+MM626,Tachileik Myoma Central Market,Shan State,Tachileik,,unmatched,No exact pilot area alias; do not infer from region alone
+MM627,Loilem Myoma Central Market,Shan State,Loilem,,unmatched,No exact pilot area alias; do not infer from region alone
+MM628,Namhsan Myoma Central Market,Shan State,Namhsan,,unmatched,No exact pilot area alias; do not infer from region alone
+MM629,Ywangan Myoma Central Market,Shan State,Ywangan,,unmatched,No exact pilot area alias; do not infer from region alone
+MM630,Sagaing Myoma Central Market,Sagaing Region,Sagaing,,unmatched,No exact pilot area alias; do not infer from region alone
+MM631,Mingun Myoma Central Market,Sagaing Region,Mingun,,unmatched,No exact pilot area alias; do not infer from region alone
+MM632,Monywa Myoma Central Market,Sagaing Region,Monywa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM633,Shwebo Myoma Central Market,Sagaing Region,Shwebo,,unmatched,No exact pilot area alias; do not infer from region alone
+MM634,Katha Myoma Central Market,Sagaing Region,Katha,,unmatched,No exact pilot area alias; do not infer from region alone
+MM635,Kalay Myoma Central Market,Sagaing Region,Kalay,,unmatched,No exact pilot area alias; do not infer from region alone
+MM636,Kalewa Myoma Central Market,Sagaing Region,Kalewa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM637,Tamu Myoma Central Market,Sagaing Region,Tamu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM638,Kanbalu Myoma Central Market,Sagaing Region,Kanbalu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM639,Ye-U Myoma Central Market,Sagaing Region,Ye-U,,unmatched,No exact pilot area alias; do not infer from region alone
+MM640,Yinmabin Myoma Central Market,Sagaing Region,Yinmabin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM641,Bago Myoma Central Market,Bago Region,Bago,,unmatched,No exact pilot area alias; do not infer from region alone
+MM642,Pyay Myoma Central Market,Bago Region,Pyay,,unmatched,No exact pilot area alias; do not infer from region alone
+MM643,Taungoo Myoma Central Market,Bago Region,Taungoo,,unmatched,No exact pilot area alias; do not infer from region alone
+MM644,Nyaunglebin Myoma Central Market,Bago Region,Nyaunglebin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM645,Pyu Myoma Central Market,Bago Region,Pyu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM646,Thayarwaddy Myoma Central Market,Bago Region,Thayarwaddy,,unmatched,No exact pilot area alias; do not infer from region alone
+MM647,Letpadan Myoma Central Market,Bago Region,Letpadan,,unmatched,No exact pilot area alias; do not infer from region alone
+MM648,Gyobingauk Myoma Central Market,Bago Region,Gyobingauk,,unmatched,No exact pilot area alias; do not infer from region alone
+MM649,Shwedaung Myoma Central Market,Bago Region,Shwedaung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM650,Waw Myoma Central Market,Bago Region,Waw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM651,Mawlamyine Myoma Central Market,Mon State,Mawlamyine,,unmatched,No exact pilot area alias; do not infer from region alone
+MM652,Kyaikto Myoma Central Market,Mon State,Kyaikto,,unmatched,No exact pilot area alias; do not infer from region alone
+MM653,Kinpun Myoma Central Market,Mon State,Kinpun,,unmatched,No exact pilot area alias; do not infer from region alone
+MM654,Thaton Myoma Central Market,Mon State,Thaton,,unmatched,No exact pilot area alias; do not infer from region alone
+MM655,Mudon Myoma Central Market,Mon State,Mudon,,unmatched,No exact pilot area alias; do not infer from region alone
+MM656,Thanbyuzayat Myoma Central Market,Mon State,Thanbyuzayat,,unmatched,No exact pilot area alias; do not infer from region alone
+MM657,Kyaikkhami Myoma Central Market,Mon State,Kyaikkhami,,unmatched,No exact pilot area alias; do not infer from region alone
+MM658,Kyaikmaraw Myoma Central Market,Mon State,Kyaikmaraw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM659,Ye Myoma Central Market,Mon State,Ye,,unmatched,No exact pilot area alias; do not infer from region alone
+MM660,Bilin Myoma Central Market,Mon State,Bilin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM661,Hpa-An Myoma Central Market,Kayin State,Hpa-An,,unmatched,No exact pilot area alias; do not infer from region alone
+MM662,Myawaddy Myoma Central Market,Kayin State,Myawaddy,,unmatched,No exact pilot area alias; do not infer from region alone
+MM663,Kawkareik Myoma Central Market,Kayin State,Kawkareik,,unmatched,No exact pilot area alias; do not infer from region alone
+MM664,Thandaunggyi Myoma Central Market,Kayin State,Thandaunggyi,,unmatched,No exact pilot area alias; do not infer from region alone
+MM665,Hlaingbwe Myoma Central Market,Kayin State,Hlaingbwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM666,Kyainseikgyi Myoma Central Market,Kayin State,Kyainseikgyi,,unmatched,No exact pilot area alias; do not infer from region alone
+MM667,Sittwe Myoma Central Market,Rakhine State,Sittwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM668,Mrauk-U Myoma Central Market,Rakhine State,Mrauk-U,,unmatched,No exact pilot area alias; do not infer from region alone
+MM669,Thandwe Myoma Central Market,Rakhine State,Thandwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM670,Kyaukpyu Myoma Central Market,Rakhine State,Kyaukpyu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM671,Taungup Myoma Central Market,Rakhine State,Taungup,,unmatched,No exact pilot area alias; do not infer from region alone
+MM672,Gwa Myoma Central Market,Rakhine State,Gwa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM673,Kyauktaw Myoma Central Market,Rakhine State,Kyauktaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM674,Minbya Myoma Central Market,Rakhine State,Minbya,,unmatched,No exact pilot area alias; do not infer from region alone
+MM675,Manaung Myoma Central Market,Rakhine State,Manaung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM676,Pathein Myoma Central Market,Ayeyarwady Region,Pathein,,unmatched,No exact pilot area alias; do not infer from region alone
+MM677,Chaung Tha Myoma Central Market,Ayeyarwady Region,Chaung Tha,,unmatched,No exact pilot area alias; do not infer from region alone
+MM678,Ngwe Saung Myoma Central Market,Ayeyarwady Region,Ngwe Saung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM679,Myaungmya Myoma Central Market,Ayeyarwady Region,Myaungmya,,unmatched,No exact pilot area alias; do not infer from region alone
+MM680,Bogale Myoma Central Market,Ayeyarwady Region,Bogale,,unmatched,No exact pilot area alias; do not infer from region alone
+MM681,Maubin Myoma Central Market,Ayeyarwady Region,Maubin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM682,Hinthada Myoma Central Market,Ayeyarwady Region,Hinthada,,unmatched,No exact pilot area alias; do not infer from region alone
+MM683,Pyapon Myoma Central Market,Ayeyarwady Region,Pyapon,,unmatched,No exact pilot area alias; do not infer from region alone
+MM684,Labutta Myoma Central Market,Ayeyarwady Region,Labutta,,unmatched,No exact pilot area alias; do not infer from region alone
+MM685,Ngaputaw Myoma Central Market,Ayeyarwady Region,Ngaputaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM686,Dawei Myoma Central Market,Tanintharyi Region,Dawei,,unmatched,No exact pilot area alias; do not infer from region alone
+MM687,Myeik Myoma Central Market,Tanintharyi Region,Myeik,,unmatched,No exact pilot area alias; do not infer from region alone
+MM688,Kawthoung Myoma Central Market,Tanintharyi Region,Kawthoung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM689,Bokpyin Myoma Central Market,Tanintharyi Region,Bokpyin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM690,Palaw Myoma Central Market,Tanintharyi Region,Palaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM691,Thayetchaung Myoma Central Market,Tanintharyi Region,Thayetchaung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM692,Yebyu Myoma Central Market,Tanintharyi Region,Yebyu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM693,Naypyidaw Myoma Central Market,Naypyidaw Union Territory,Naypyidaw,MM-CITY-NPT,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM694,Pyinmana Myoma Central Market,Naypyidaw Union Territory,Pyinmana,,unmatched,No exact pilot area alias; do not infer from region alone
+MM695,Lewe Myoma Central Market,Naypyidaw Union Territory,Lewe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM696,Tatkon Myoma Central Market,Naypyidaw Union Territory,Tatkon,,unmatched,No exact pilot area alias; do not infer from region alone
+MM697,Magway Myoma Central Market,Magway Region,Magway,,unmatched,No exact pilot area alias; do not infer from region alone
+MM698,Minbu Myoma Central Market,Magway Region,Minbu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM699,Salay Myoma Central Market,Magway Region,Salay,,unmatched,No exact pilot area alias; do not infer from region alone
+MM700,Pakokku Myoma Central Market,Magway Region,Pakokku,,unmatched,No exact pilot area alias; do not infer from region alone
+MM701,Chauk Myoma Central Market,Magway Region,Chauk,,unmatched,No exact pilot area alias; do not infer from region alone
+MM702,Yenangyaung Myoma Central Market,Magway Region,Yenangyaung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM703,Taungdwingyi Myoma Central Market,Magway Region,Taungdwingyi,,unmatched,No exact pilot area alias; do not infer from region alone
+MM704,Aunglan Myoma Central Market,Magway Region,Aunglan,,unmatched,No exact pilot area alias; do not infer from region alone
+MM705,Thayet Myoma Central Market,Magway Region,Thayet,,unmatched,No exact pilot area alias; do not infer from region alone
+MM706,Gangaw Myoma Central Market,Magway Region,Gangaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM707,Myitkyina Myoma Central Market,Kachin State,Myitkyina,,unmatched,No exact pilot area alias; do not infer from region alone
+MM708,Putao Myoma Central Market,Kachin State,Putao,,unmatched,No exact pilot area alias; do not infer from region alone
+MM709,Bhamo Myoma Central Market,Kachin State,Bhamo,,unmatched,No exact pilot area alias; do not infer from region alone
+MM710,Mohnyin Myoma Central Market,Kachin State,Mohnyin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM711,Mogaung Myoma Central Market,Kachin State,Mogaung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM712,Hpakant Myoma Central Market,Kachin State,Hpakant,,unmatched,No exact pilot area alias; do not infer from region alone
+MM713,Waingmaw Myoma Central Market,Kachin State,Waingmaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM714,Tanai Myoma Central Market,Kachin State,Tanai,,unmatched,No exact pilot area alias; do not infer from region alone
+MM715,Hakha Myoma Central Market,Chin State,Hakha,,unmatched,No exact pilot area alias; do not infer from region alone
+MM716,Falam Myoma Central Market,Chin State,Falam,,unmatched,No exact pilot area alias; do not infer from region alone
+MM717,Mindat Myoma Central Market,Chin State,Mindat,,unmatched,No exact pilot area alias; do not infer from region alone
+MM718,Kanpetlet Myoma Central Market,Chin State,Kanpetlet,,unmatched,No exact pilot area alias; do not infer from region alone
+MM719,Tedim Myoma Central Market,Chin State,Tedim,,unmatched,No exact pilot area alias; do not infer from region alone
+MM720,Matupi Myoma Central Market,Chin State,Matupi,,unmatched,No exact pilot area alias; do not infer from region alone
+MM721,Tonzang Myoma Central Market,Chin State,Tonzang,,unmatched,No exact pilot area alias; do not infer from region alone
+MM722,Loikaw Myoma Central Market,Kayah State,Loikaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM723,Demoso Myoma Central Market,Kayah State,Demoso,,unmatched,No exact pilot area alias; do not infer from region alone
+MM724,Hpruso Myoma Central Market,Kayah State,Hpruso,,unmatched,No exact pilot area alias; do not infer from region alone
+MM725,Bawlakhe Myoma Central Market,Kayah State,Bawlakhe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM726,Shadaw Myoma Central Market,Kayah State,Shadaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM727,Yangon Heritage Monastery,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM728,Thanlyin Heritage Monastery,Yangon Region,Thanlyin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM729,Kyauktan Heritage Monastery,Yangon Region,Kyauktan,,unmatched,No exact pilot area alias; do not infer from region alone
+MM730,Twante Heritage Monastery,Yangon Region,Twante,,unmatched,No exact pilot area alias; do not infer from region alone
+MM731,Hlegu Heritage Monastery,Yangon Region,Hlegu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM732,Taikkyi Heritage Monastery,Yangon Region,Taikkyi,,unmatched,No exact pilot area alias; do not infer from region alone
+MM733,Hmawbi Heritage Monastery,Yangon Region,Hmawbi,,unmatched,No exact pilot area alias; do not infer from region alone
+MM734,Insein Heritage Monastery,Yangon Region,Insein,,unmatched,No exact pilot area alias; do not infer from region alone
+MM735,Mingaladon Heritage Monastery,Yangon Region,Mingaladon,,unmatched,No exact pilot area alias; do not infer from region alone
+MM736,Dala Heritage Monastery,Yangon Region,Dala,,unmatched,No exact pilot area alias; do not infer from region alone
+MM737,Mandalay Heritage Monastery,Mandalay Region,Mandalay,MM-CITY-MDY,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM738,Amarapura Heritage Monastery,Mandalay Region,Amarapura,,unmatched,No exact pilot area alias; do not infer from region alone
+MM739,Inwa Heritage Monastery,Mandalay Region,Inwa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM740,Pyin Oo Lwin Heritage Monastery,Mandalay Region,Pyin Oo Lwin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM741,Bagan Heritage Monastery,Mandalay Region,Bagan,MM-AREA-BAGAN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM742,Kyaukpadaung Heritage Monastery,Mandalay Region,Kyaukpadaung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM743,Mogok Heritage Monastery,Mandalay Region,Mogok,,unmatched,No exact pilot area alias; do not infer from region alone
+MM744,Kyaukse Heritage Monastery,Mandalay Region,Kyaukse,,unmatched,No exact pilot area alias; do not infer from region alone
+MM745,Meiktila Heritage Monastery,Mandalay Region,Meiktila,,unmatched,No exact pilot area alias; do not infer from region alone
+MM746,Myingyan Heritage Monastery,Mandalay Region,Myingyan,,unmatched,No exact pilot area alias; do not infer from region alone
+MM747,Yamethin Heritage Monastery,Mandalay Region,Yamethin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM748,Pyawbwe Heritage Monastery,Mandalay Region,Pyawbwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM749,Nyaung-U Heritage Monastery,Mandalay Region,Nyaung-U,,unmatched,No exact pilot area alias; do not infer from region alone
+MM750,Taunggyi Heritage Monastery,Shan State,Taunggyi,MM-CITY-TGI,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM751,Nyaungshwe Heritage Monastery,Shan State,Nyaungshwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM752,Inle Lake Heritage Monastery,Shan State,Inle Lake,,unmatched,No exact pilot area alias; do not infer from region alone
+MM753,Kalaw Heritage Monastery,Shan State,Kalaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM754,Pindaya Heritage Monastery,Shan State,Pindaya,,unmatched,No exact pilot area alias; do not infer from region alone
+MM755,Aungban Heritage Monastery,Shan State,Aungban,,unmatched,No exact pilot area alias; do not infer from region alone
+MM756,Hsipaw Heritage Monastery,Shan State,Hsipaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM757,Kyaukme Heritage Monastery,Shan State,Kyaukme,,unmatched,No exact pilot area alias; do not infer from region alone
+MM758,Lashio Heritage Monastery,Shan State,Lashio,,unmatched,No exact pilot area alias; do not infer from region alone
+MM759,Muse Heritage Monastery,Shan State,Muse,,unmatched,No exact pilot area alias; do not infer from region alone
+MM760,Kyaing Tong Heritage Monastery,Shan State,Kyaing Tong,,unmatched,No exact pilot area alias; do not infer from region alone
+MM761,Tachileik Heritage Monastery,Shan State,Tachileik,,unmatched,No exact pilot area alias; do not infer from region alone
+MM762,Loilem Heritage Monastery,Shan State,Loilem,,unmatched,No exact pilot area alias; do not infer from region alone
+MM763,Namhsan Heritage Monastery,Shan State,Namhsan,,unmatched,No exact pilot area alias; do not infer from region alone
+MM764,Ywangan Heritage Monastery,Shan State,Ywangan,,unmatched,No exact pilot area alias; do not infer from region alone
+MM765,Sagaing Heritage Monastery,Sagaing Region,Sagaing,,unmatched,No exact pilot area alias; do not infer from region alone
+MM766,Mingun Heritage Monastery,Sagaing Region,Mingun,,unmatched,No exact pilot area alias; do not infer from region alone
+MM767,Monywa Heritage Monastery,Sagaing Region,Monywa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM768,Shwebo Heritage Monastery,Sagaing Region,Shwebo,,unmatched,No exact pilot area alias; do not infer from region alone
+MM769,Katha Heritage Monastery,Sagaing Region,Katha,,unmatched,No exact pilot area alias; do not infer from region alone
+MM770,Kalay Heritage Monastery,Sagaing Region,Kalay,,unmatched,No exact pilot area alias; do not infer from region alone
+MM771,Kalewa Heritage Monastery,Sagaing Region,Kalewa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM772,Tamu Heritage Monastery,Sagaing Region,Tamu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM773,Kanbalu Heritage Monastery,Sagaing Region,Kanbalu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM774,Ye-U Heritage Monastery,Sagaing Region,Ye-U,,unmatched,No exact pilot area alias; do not infer from region alone
+MM775,Yinmabin Heritage Monastery,Sagaing Region,Yinmabin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM776,Bago Heritage Monastery,Bago Region,Bago,,unmatched,No exact pilot area alias; do not infer from region alone
+MM777,Pyay Heritage Monastery,Bago Region,Pyay,,unmatched,No exact pilot area alias; do not infer from region alone
+MM778,Taungoo Heritage Monastery,Bago Region,Taungoo,,unmatched,No exact pilot area alias; do not infer from region alone
+MM779,Nyaunglebin Heritage Monastery,Bago Region,Nyaunglebin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM780,Pyu Heritage Monastery,Bago Region,Pyu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM781,Thayarwaddy Heritage Monastery,Bago Region,Thayarwaddy,,unmatched,No exact pilot area alias; do not infer from region alone
+MM782,Letpadan Heritage Monastery,Bago Region,Letpadan,,unmatched,No exact pilot area alias; do not infer from region alone
+MM783,Gyobingauk Heritage Monastery,Bago Region,Gyobingauk,,unmatched,No exact pilot area alias; do not infer from region alone
+MM784,Shwedaung Heritage Monastery,Bago Region,Shwedaung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM785,Waw Heritage Monastery,Bago Region,Waw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM786,Mawlamyine Heritage Monastery,Mon State,Mawlamyine,,unmatched,No exact pilot area alias; do not infer from region alone
+MM787,Kyaikto Heritage Monastery,Mon State,Kyaikto,,unmatched,No exact pilot area alias; do not infer from region alone
+MM788,Kinpun Heritage Monastery,Mon State,Kinpun,,unmatched,No exact pilot area alias; do not infer from region alone
+MM789,Thaton Heritage Monastery,Mon State,Thaton,,unmatched,No exact pilot area alias; do not infer from region alone
+MM790,Mudon Heritage Monastery,Mon State,Mudon,,unmatched,No exact pilot area alias; do not infer from region alone
+MM791,Thanbyuzayat Heritage Monastery,Mon State,Thanbyuzayat,,unmatched,No exact pilot area alias; do not infer from region alone
+MM792,Kyaikkhami Heritage Monastery,Mon State,Kyaikkhami,,unmatched,No exact pilot area alias; do not infer from region alone
+MM793,Kyaikmaraw Heritage Monastery,Mon State,Kyaikmaraw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM794,Ye Heritage Monastery,Mon State,Ye,,unmatched,No exact pilot area alias; do not infer from region alone
+MM795,Bilin Heritage Monastery,Mon State,Bilin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM796,Hpa-An Heritage Monastery,Kayin State,Hpa-An,,unmatched,No exact pilot area alias; do not infer from region alone
+MM797,Myawaddy Heritage Monastery,Kayin State,Myawaddy,,unmatched,No exact pilot area alias; do not infer from region alone
+MM798,Kawkareik Heritage Monastery,Kayin State,Kawkareik,,unmatched,No exact pilot area alias; do not infer from region alone
+MM799,Thandaunggyi Heritage Monastery,Kayin State,Thandaunggyi,,unmatched,No exact pilot area alias; do not infer from region alone
+MM800,Hlaingbwe Heritage Monastery,Kayin State,Hlaingbwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM801,Kyainseikgyi Heritage Monastery,Kayin State,Kyainseikgyi,,unmatched,No exact pilot area alias; do not infer from region alone
+MM802,Sittwe Heritage Monastery,Rakhine State,Sittwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM803,Mrauk-U Heritage Monastery,Rakhine State,Mrauk-U,,unmatched,No exact pilot area alias; do not infer from region alone
+MM804,Thandwe Heritage Monastery,Rakhine State,Thandwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM805,Kyaukpyu Heritage Monastery,Rakhine State,Kyaukpyu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM806,Taungup Heritage Monastery,Rakhine State,Taungup,,unmatched,No exact pilot area alias; do not infer from region alone
+MM807,Gwa Heritage Monastery,Rakhine State,Gwa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM808,Kyauktaw Heritage Monastery,Rakhine State,Kyauktaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM809,Minbya Heritage Monastery,Rakhine State,Minbya,,unmatched,No exact pilot area alias; do not infer from region alone
+MM810,Manaung Heritage Monastery,Rakhine State,Manaung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM811,Pathein Heritage Monastery,Ayeyarwady Region,Pathein,,unmatched,No exact pilot area alias; do not infer from region alone
+MM812,Chaung Tha Heritage Monastery,Ayeyarwady Region,Chaung Tha,,unmatched,No exact pilot area alias; do not infer from region alone
+MM813,Ngwe Saung Heritage Monastery,Ayeyarwady Region,Ngwe Saung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM814,Myaungmya Heritage Monastery,Ayeyarwady Region,Myaungmya,,unmatched,No exact pilot area alias; do not infer from region alone
+MM815,Bogale Heritage Monastery,Ayeyarwady Region,Bogale,,unmatched,No exact pilot area alias; do not infer from region alone
+MM816,Maubin Heritage Monastery,Ayeyarwady Region,Maubin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM817,Hinthada Heritage Monastery,Ayeyarwady Region,Hinthada,,unmatched,No exact pilot area alias; do not infer from region alone
+MM818,Pyapon Heritage Monastery,Ayeyarwady Region,Pyapon,,unmatched,No exact pilot area alias; do not infer from region alone
+MM819,Labutta Heritage Monastery,Ayeyarwady Region,Labutta,,unmatched,No exact pilot area alias; do not infer from region alone
+MM820,Ngaputaw Heritage Monastery,Ayeyarwady Region,Ngaputaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM821,Dawei Heritage Monastery,Tanintharyi Region,Dawei,,unmatched,No exact pilot area alias; do not infer from region alone
+MM822,Myeik Heritage Monastery,Tanintharyi Region,Myeik,,unmatched,No exact pilot area alias; do not infer from region alone
+MM823,Kawthoung Heritage Monastery,Tanintharyi Region,Kawthoung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM824,Bokpyin Heritage Monastery,Tanintharyi Region,Bokpyin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM825,Palaw Heritage Monastery,Tanintharyi Region,Palaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM826,Thayetchaung Heritage Monastery,Tanintharyi Region,Thayetchaung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM827,Yebyu Heritage Monastery,Tanintharyi Region,Yebyu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM828,Naypyidaw Heritage Monastery,Naypyidaw Union Territory,Naypyidaw,MM-CITY-NPT,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM829,Pyinmana Heritage Monastery,Naypyidaw Union Territory,Pyinmana,,unmatched,No exact pilot area alias; do not infer from region alone
+MM830,Lewe Heritage Monastery,Naypyidaw Union Territory,Lewe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM831,Tatkon Heritage Monastery,Naypyidaw Union Territory,Tatkon,,unmatched,No exact pilot area alias; do not infer from region alone
+MM832,Magway Heritage Monastery,Magway Region,Magway,,unmatched,No exact pilot area alias; do not infer from region alone
+MM833,Minbu Heritage Monastery,Magway Region,Minbu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM834,Salay Heritage Monastery,Magway Region,Salay,,unmatched,No exact pilot area alias; do not infer from region alone
+MM835,Pakokku Heritage Monastery,Magway Region,Pakokku,,unmatched,No exact pilot area alias; do not infer from region alone
+MM836,Chauk Heritage Monastery,Magway Region,Chauk,,unmatched,No exact pilot area alias; do not infer from region alone
+MM837,Yenangyaung Heritage Monastery,Magway Region,Yenangyaung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM838,Taungdwingyi Heritage Monastery,Magway Region,Taungdwingyi,,unmatched,No exact pilot area alias; do not infer from region alone
+MM839,Aunglan Heritage Monastery,Magway Region,Aunglan,,unmatched,No exact pilot area alias; do not infer from region alone
+MM840,Thayet Heritage Monastery,Magway Region,Thayet,,unmatched,No exact pilot area alias; do not infer from region alone
+MM841,Gangaw Heritage Monastery,Magway Region,Gangaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM842,Myitkyina Heritage Monastery,Kachin State,Myitkyina,,unmatched,No exact pilot area alias; do not infer from region alone
+MM843,Putao Heritage Monastery,Kachin State,Putao,,unmatched,No exact pilot area alias; do not infer from region alone
+MM844,Bhamo Heritage Monastery,Kachin State,Bhamo,,unmatched,No exact pilot area alias; do not infer from region alone
+MM845,Mohnyin Heritage Monastery,Kachin State,Mohnyin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM846,Mogaung Heritage Monastery,Kachin State,Mogaung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM847,Hpakant Heritage Monastery,Kachin State,Hpakant,,unmatched,No exact pilot area alias; do not infer from region alone
+MM848,Waingmaw Heritage Monastery,Kachin State,Waingmaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM849,Tanai Heritage Monastery,Kachin State,Tanai,,unmatched,No exact pilot area alias; do not infer from region alone
+MM850,Hakha Heritage Monastery,Chin State,Hakha,,unmatched,No exact pilot area alias; do not infer from region alone
+MM851,Falam Heritage Monastery,Chin State,Falam,,unmatched,No exact pilot area alias; do not infer from region alone
+MM852,Mindat Heritage Monastery,Chin State,Mindat,,unmatched,No exact pilot area alias; do not infer from region alone
+MM853,Kanpetlet Heritage Monastery,Chin State,Kanpetlet,,unmatched,No exact pilot area alias; do not infer from region alone
+MM854,Tedim Heritage Monastery,Chin State,Tedim,,unmatched,No exact pilot area alias; do not infer from region alone
+MM855,Matupi Heritage Monastery,Chin State,Matupi,,unmatched,No exact pilot area alias; do not infer from region alone
+MM856,Tonzang Heritage Monastery,Chin State,Tonzang,,unmatched,No exact pilot area alias; do not infer from region alone
+MM857,Loikaw Heritage Monastery,Kayah State,Loikaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM858,Demoso Heritage Monastery,Kayah State,Demoso,,unmatched,No exact pilot area alias; do not infer from region alone
+MM859,Hpruso Heritage Monastery,Kayah State,Hpruso,,unmatched,No exact pilot area alias; do not infer from region alone
+MM860,Bawlakhe Heritage Monastery,Kayah State,Bawlakhe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM861,Shadaw Heritage Monastery,Kayah State,Shadaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM862,Yangon Hilltop Viewpoint,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM863,Thanlyin Hilltop Viewpoint,Yangon Region,Thanlyin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM864,Kyauktan Hilltop Viewpoint,Yangon Region,Kyauktan,,unmatched,No exact pilot area alias; do not infer from region alone
+MM865,Twante Hilltop Viewpoint,Yangon Region,Twante,,unmatched,No exact pilot area alias; do not infer from region alone
+MM866,Hlegu Hilltop Viewpoint,Yangon Region,Hlegu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM867,Taikkyi Hilltop Viewpoint,Yangon Region,Taikkyi,,unmatched,No exact pilot area alias; do not infer from region alone
+MM868,Hmawbi Hilltop Viewpoint,Yangon Region,Hmawbi,,unmatched,No exact pilot area alias; do not infer from region alone
+MM869,Insein Hilltop Viewpoint,Yangon Region,Insein,,unmatched,No exact pilot area alias; do not infer from region alone
+MM870,Mingaladon Hilltop Viewpoint,Yangon Region,Mingaladon,,unmatched,No exact pilot area alias; do not infer from region alone
+MM871,Dala Hilltop Viewpoint,Yangon Region,Dala,,unmatched,No exact pilot area alias; do not infer from region alone
+MM872,Mandalay Hilltop Viewpoint,Mandalay Region,Mandalay,MM-CITY-MDY,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM873,Amarapura Hilltop Viewpoint,Mandalay Region,Amarapura,,unmatched,No exact pilot area alias; do not infer from region alone
+MM874,Inwa Hilltop Viewpoint,Mandalay Region,Inwa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM875,Pyin Oo Lwin Hilltop Viewpoint,Mandalay Region,Pyin Oo Lwin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM876,Bagan Hilltop Viewpoint,Mandalay Region,Bagan,MM-AREA-BAGAN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM877,Kyaukpadaung Hilltop Viewpoint,Mandalay Region,Kyaukpadaung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM878,Mogok Hilltop Viewpoint,Mandalay Region,Mogok,,unmatched,No exact pilot area alias; do not infer from region alone
+MM879,Kyaukse Hilltop Viewpoint,Mandalay Region,Kyaukse,,unmatched,No exact pilot area alias; do not infer from region alone
+MM880,Meiktila Hilltop Viewpoint,Mandalay Region,Meiktila,,unmatched,No exact pilot area alias; do not infer from region alone
+MM881,Myingyan Hilltop Viewpoint,Mandalay Region,Myingyan,,unmatched,No exact pilot area alias; do not infer from region alone
+MM882,Yamethin Hilltop Viewpoint,Mandalay Region,Yamethin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM883,Pyawbwe Hilltop Viewpoint,Mandalay Region,Pyawbwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM884,Nyaung-U Hilltop Viewpoint,Mandalay Region,Nyaung-U,,unmatched,No exact pilot area alias; do not infer from region alone
+MM885,Taunggyi Hilltop Viewpoint,Shan State,Taunggyi,MM-CITY-TGI,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM886,Nyaungshwe Hilltop Viewpoint,Shan State,Nyaungshwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM887,Inle Lake Hilltop Viewpoint,Shan State,Inle Lake,,unmatched,No exact pilot area alias; do not infer from region alone
+MM888,Kalaw Hilltop Viewpoint,Shan State,Kalaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM889,Pindaya Hilltop Viewpoint,Shan State,Pindaya,,unmatched,No exact pilot area alias; do not infer from region alone
+MM890,Aungban Hilltop Viewpoint,Shan State,Aungban,,unmatched,No exact pilot area alias; do not infer from region alone
+MM891,Hsipaw Hilltop Viewpoint,Shan State,Hsipaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM892,Kyaukme Hilltop Viewpoint,Shan State,Kyaukme,,unmatched,No exact pilot area alias; do not infer from region alone
+MM893,Lashio Hilltop Viewpoint,Shan State,Lashio,,unmatched,No exact pilot area alias; do not infer from region alone
+MM894,Muse Hilltop Viewpoint,Shan State,Muse,,unmatched,No exact pilot area alias; do not infer from region alone
+MM895,Kyaing Tong Hilltop Viewpoint,Shan State,Kyaing Tong,,unmatched,No exact pilot area alias; do not infer from region alone
+MM896,Tachileik Hilltop Viewpoint,Shan State,Tachileik,,unmatched,No exact pilot area alias; do not infer from region alone
+MM897,Loilem Hilltop Viewpoint,Shan State,Loilem,,unmatched,No exact pilot area alias; do not infer from region alone
+MM898,Namhsan Hilltop Viewpoint,Shan State,Namhsan,,unmatched,No exact pilot area alias; do not infer from region alone
+MM899,Ywangan Hilltop Viewpoint,Shan State,Ywangan,,unmatched,No exact pilot area alias; do not infer from region alone
+MM900,Sagaing Hilltop Viewpoint,Sagaing Region,Sagaing,,unmatched,No exact pilot area alias; do not infer from region alone
+MM901,Mingun Hilltop Viewpoint,Sagaing Region,Mingun,,unmatched,No exact pilot area alias; do not infer from region alone
+MM902,Monywa Hilltop Viewpoint,Sagaing Region,Monywa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM903,Shwebo Hilltop Viewpoint,Sagaing Region,Shwebo,,unmatched,No exact pilot area alias; do not infer from region alone
+MM904,Katha Hilltop Viewpoint,Sagaing Region,Katha,,unmatched,No exact pilot area alias; do not infer from region alone
+MM905,Kalay Hilltop Viewpoint,Sagaing Region,Kalay,,unmatched,No exact pilot area alias; do not infer from region alone
+MM906,Kalewa Hilltop Viewpoint,Sagaing Region,Kalewa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM907,Tamu Hilltop Viewpoint,Sagaing Region,Tamu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM908,Kanbalu Hilltop Viewpoint,Sagaing Region,Kanbalu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM909,Ye-U Hilltop Viewpoint,Sagaing Region,Ye-U,,unmatched,No exact pilot area alias; do not infer from region alone
+MM910,Yinmabin Hilltop Viewpoint,Sagaing Region,Yinmabin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM911,Bago Hilltop Viewpoint,Bago Region,Bago,,unmatched,No exact pilot area alias; do not infer from region alone
+MM912,Pyay Hilltop Viewpoint,Bago Region,Pyay,,unmatched,No exact pilot area alias; do not infer from region alone
+MM913,Taungoo Hilltop Viewpoint,Bago Region,Taungoo,,unmatched,No exact pilot area alias; do not infer from region alone
+MM914,Nyaunglebin Hilltop Viewpoint,Bago Region,Nyaunglebin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM915,Pyu Hilltop Viewpoint,Bago Region,Pyu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM916,Thayarwaddy Hilltop Viewpoint,Bago Region,Thayarwaddy,,unmatched,No exact pilot area alias; do not infer from region alone
+MM917,Letpadan Hilltop Viewpoint,Bago Region,Letpadan,,unmatched,No exact pilot area alias; do not infer from region alone
+MM918,Gyobingauk Hilltop Viewpoint,Bago Region,Gyobingauk,,unmatched,No exact pilot area alias; do not infer from region alone
+MM919,Shwedaung Hilltop Viewpoint,Bago Region,Shwedaung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM920,Waw Hilltop Viewpoint,Bago Region,Waw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM921,Mawlamyine Hilltop Viewpoint,Mon State,Mawlamyine,,unmatched,No exact pilot area alias; do not infer from region alone
+MM922,Kyaikto Hilltop Viewpoint,Mon State,Kyaikto,,unmatched,No exact pilot area alias; do not infer from region alone
+MM923,Kinpun Hilltop Viewpoint,Mon State,Kinpun,,unmatched,No exact pilot area alias; do not infer from region alone
+MM924,Thaton Hilltop Viewpoint,Mon State,Thaton,,unmatched,No exact pilot area alias; do not infer from region alone
+MM925,Mudon Hilltop Viewpoint,Mon State,Mudon,,unmatched,No exact pilot area alias; do not infer from region alone
+MM926,Thanbyuzayat Hilltop Viewpoint,Mon State,Thanbyuzayat,,unmatched,No exact pilot area alias; do not infer from region alone
+MM927,Kyaikkhami Hilltop Viewpoint,Mon State,Kyaikkhami,,unmatched,No exact pilot area alias; do not infer from region alone
+MM928,Kyaikmaraw Hilltop Viewpoint,Mon State,Kyaikmaraw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM929,Ye Hilltop Viewpoint,Mon State,Ye,,unmatched,No exact pilot area alias; do not infer from region alone
+MM930,Bilin Hilltop Viewpoint,Mon State,Bilin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM931,Hpa-An Hilltop Viewpoint,Kayin State,Hpa-An,,unmatched,No exact pilot area alias; do not infer from region alone
+MM932,Myawaddy Hilltop Viewpoint,Kayin State,Myawaddy,,unmatched,No exact pilot area alias; do not infer from region alone
+MM933,Kawkareik Hilltop Viewpoint,Kayin State,Kawkareik,,unmatched,No exact pilot area alias; do not infer from region alone
+MM934,Thandaunggyi Hilltop Viewpoint,Kayin State,Thandaunggyi,,unmatched,No exact pilot area alias; do not infer from region alone
+MM935,Hlaingbwe Hilltop Viewpoint,Kayin State,Hlaingbwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM936,Kyainseikgyi Hilltop Viewpoint,Kayin State,Kyainseikgyi,,unmatched,No exact pilot area alias; do not infer from region alone
+MM937,Sittwe Hilltop Viewpoint,Rakhine State,Sittwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM938,Mrauk-U Hilltop Viewpoint,Rakhine State,Mrauk-U,,unmatched,No exact pilot area alias; do not infer from region alone
+MM939,Thandwe Hilltop Viewpoint,Rakhine State,Thandwe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM940,Kyaukpyu Hilltop Viewpoint,Rakhine State,Kyaukpyu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM941,Taungup Hilltop Viewpoint,Rakhine State,Taungup,,unmatched,No exact pilot area alias; do not infer from region alone
+MM942,Gwa Hilltop Viewpoint,Rakhine State,Gwa,,unmatched,No exact pilot area alias; do not infer from region alone
+MM943,Kyauktaw Hilltop Viewpoint,Rakhine State,Kyauktaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM944,Minbya Hilltop Viewpoint,Rakhine State,Minbya,,unmatched,No exact pilot area alias; do not infer from region alone
+MM945,Manaung Hilltop Viewpoint,Rakhine State,Manaung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM946,Pathein Hilltop Viewpoint,Ayeyarwady Region,Pathein,,unmatched,No exact pilot area alias; do not infer from region alone
+MM947,Chaung Tha Hilltop Viewpoint,Ayeyarwady Region,Chaung Tha,,unmatched,No exact pilot area alias; do not infer from region alone
+MM948,Ngwe Saung Hilltop Viewpoint,Ayeyarwady Region,Ngwe Saung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM949,Myaungmya Hilltop Viewpoint,Ayeyarwady Region,Myaungmya,,unmatched,No exact pilot area alias; do not infer from region alone
+MM950,Bogale Hilltop Viewpoint,Ayeyarwady Region,Bogale,,unmatched,No exact pilot area alias; do not infer from region alone
+MM951,Maubin Hilltop Viewpoint,Ayeyarwady Region,Maubin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM952,Hinthada Hilltop Viewpoint,Ayeyarwady Region,Hinthada,,unmatched,No exact pilot area alias; do not infer from region alone
+MM953,Pyapon Hilltop Viewpoint,Ayeyarwady Region,Pyapon,,unmatched,No exact pilot area alias; do not infer from region alone
+MM954,Labutta Hilltop Viewpoint,Ayeyarwady Region,Labutta,,unmatched,No exact pilot area alias; do not infer from region alone
+MM955,Ngaputaw Hilltop Viewpoint,Ayeyarwady Region,Ngaputaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM956,Dawei Hilltop Viewpoint,Tanintharyi Region,Dawei,,unmatched,No exact pilot area alias; do not infer from region alone
+MM957,Myeik Hilltop Viewpoint,Tanintharyi Region,Myeik,,unmatched,No exact pilot area alias; do not infer from region alone
+MM958,Kawthoung Hilltop Viewpoint,Tanintharyi Region,Kawthoung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM959,Bokpyin Hilltop Viewpoint,Tanintharyi Region,Bokpyin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM960,Palaw Hilltop Viewpoint,Tanintharyi Region,Palaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM961,Thayetchaung Hilltop Viewpoint,Tanintharyi Region,Thayetchaung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM962,Yebyu Hilltop Viewpoint,Tanintharyi Region,Yebyu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM963,Naypyidaw Hilltop Viewpoint,Naypyidaw Union Territory,Naypyidaw,MM-CITY-NPT,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM964,Pyinmana Hilltop Viewpoint,Naypyidaw Union Territory,Pyinmana,,unmatched,No exact pilot area alias; do not infer from region alone
+MM965,Lewe Hilltop Viewpoint,Naypyidaw Union Territory,Lewe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM966,Tatkon Hilltop Viewpoint,Naypyidaw Union Territory,Tatkon,,unmatched,No exact pilot area alias; do not infer from region alone
+MM967,Magway Hilltop Viewpoint,Magway Region,Magway,,unmatched,No exact pilot area alias; do not infer from region alone
+MM968,Minbu Hilltop Viewpoint,Magway Region,Minbu,,unmatched,No exact pilot area alias; do not infer from region alone
+MM969,Salay Hilltop Viewpoint,Magway Region,Salay,,unmatched,No exact pilot area alias; do not infer from region alone
+MM970,Pakokku Hilltop Viewpoint,Magway Region,Pakokku,,unmatched,No exact pilot area alias; do not infer from region alone
+MM971,Chauk Hilltop Viewpoint,Magway Region,Chauk,,unmatched,No exact pilot area alias; do not infer from region alone
+MM972,Yenangyaung Hilltop Viewpoint,Magway Region,Yenangyaung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM973,Taungdwingyi Hilltop Viewpoint,Magway Region,Taungdwingyi,,unmatched,No exact pilot area alias; do not infer from region alone
+MM974,Aunglan Hilltop Viewpoint,Magway Region,Aunglan,,unmatched,No exact pilot area alias; do not infer from region alone
+MM975,Thayet Hilltop Viewpoint,Magway Region,Thayet,,unmatched,No exact pilot area alias; do not infer from region alone
+MM976,Gangaw Hilltop Viewpoint,Magway Region,Gangaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM977,Myitkyina Hilltop Viewpoint,Kachin State,Myitkyina,,unmatched,No exact pilot area alias; do not infer from region alone
+MM978,Putao Hilltop Viewpoint,Kachin State,Putao,,unmatched,No exact pilot area alias; do not infer from region alone
+MM979,Bhamo Hilltop Viewpoint,Kachin State,Bhamo,,unmatched,No exact pilot area alias; do not infer from region alone
+MM980,Mohnyin Hilltop Viewpoint,Kachin State,Mohnyin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM981,Mogaung Hilltop Viewpoint,Kachin State,Mogaung,,unmatched,No exact pilot area alias; do not infer from region alone
+MM982,Hpakant Hilltop Viewpoint,Kachin State,Hpakant,,unmatched,No exact pilot area alias; do not infer from region alone
+MM983,Waingmaw Hilltop Viewpoint,Kachin State,Waingmaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM984,Tanai Hilltop Viewpoint,Kachin State,Tanai,,unmatched,No exact pilot area alias; do not infer from region alone
+MM985,Hakha Hilltop Viewpoint,Chin State,Hakha,,unmatched,No exact pilot area alias; do not infer from region alone
+MM986,Falam Hilltop Viewpoint,Chin State,Falam,,unmatched,No exact pilot area alias; do not infer from region alone
+MM987,Mindat Hilltop Viewpoint,Chin State,Mindat,,unmatched,No exact pilot area alias; do not infer from region alone
+MM988,Kanpetlet Hilltop Viewpoint,Chin State,Kanpetlet,,unmatched,No exact pilot area alias; do not infer from region alone
+MM989,Tedim Hilltop Viewpoint,Chin State,Tedim,,unmatched,No exact pilot area alias; do not infer from region alone
+MM990,Matupi Hilltop Viewpoint,Chin State,Matupi,,unmatched,No exact pilot area alias; do not infer from region alone
+MM991,Tonzang Hilltop Viewpoint,Chin State,Tonzang,,unmatched,No exact pilot area alias; do not infer from region alone
+MM992,Loikaw Hilltop Viewpoint,Kayah State,Loikaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM993,Demoso Hilltop Viewpoint,Kayah State,Demoso,,unmatched,No exact pilot area alias; do not infer from region alone
+MM994,Hpruso Hilltop Viewpoint,Kayah State,Hpruso,,unmatched,No exact pilot area alias; do not infer from region alone
+MM995,Bawlakhe Hilltop Viewpoint,Kayah State,Bawlakhe,,unmatched,No exact pilot area alias; do not infer from region alone
+MM996,Shadaw Hilltop Viewpoint,Kayah State,Shadaw,,unmatched,No exact pilot area alias; do not infer from region alone
+MM997,Yangon Riverside Promenade,Yangon Region,Yangon,MM-CITY-YGN,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM998,Thanlyin Riverside Promenade,Yangon Region,Thanlyin,,unmatched,No exact pilot area alias; do not infer from region alone
+MM999,Kyauktan Riverside Promenade,Yangon Region,Kyauktan,,unmatched,No exact pilot area alias; do not infer from region alone
+MM1000,Twante Riverside Promenade,Yangon Region,Twante,,unmatched,No exact pilot area alias; do not infer from region alone
+MM1001,Kyauktawgyi Pagoda,Mandalay Region,Mandalay,MM-CITY-MDY,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM1002,Thatta Thattaha Maha Bawdi Pagoda,Naypyidaw Union Territory,Naypyidaw,MM-CITY-NPT,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM1003,White Elephants House,Naypyidaw Union Territory,Naypyidaw,MM-CITY-NPT,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM1004,National Museum (Naypyidaw),Naypyidaw Union Territory,Naypyidaw,MM-CITY-NPT,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM1005,Naypyidaw Planetarium,Naypyidaw Union Territory,Naypyidaw,MM-CITY-NPT,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM1006,Sulamuni Pagoda (Taunggyi),Shan State,Taunggyi,MM-CITY-TGI,matched_pilot_area,Exact town_or_area alias and expected state_region agree
+MM1007,Taunggyi Myoma Tower,Shan State,Taunggyi,MM-CITY-TGI,matched_pilot_area,Exact town_or_area alias and expected state_region agree

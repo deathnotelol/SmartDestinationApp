@@ -1,0 +1,556 @@
+{
+  "generated_by": "scripts/phase2_12_integration_audit.py",
+  "passed": 74,
+  "failed": 0,
+  "informational": 4,
+  "checks": [
+    {
+      "section": "1-arch",
+      "check": "service root responds",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "1-arch",
+      "check": "health ok",
+      "status": "PASS",
+      "detail": "ok"
+    },
+    {
+      "section": "1-arch",
+      "check": "health destination_count >= 1000",
+      "status": "PASS",
+      "detail": "1007"
+    },
+    {
+      "section": "1-arch",
+      "check": "model-info exposes engine description",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "1-arch",
+      "check": "model-info declares ranking score is relative",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "1-arch",
+      "check": "catalogue loads a substantial deduplicated set",
+      "status": "PASS",
+      "detail": "872"
+    },
+    {
+      "section": "1-arch",
+      "check": "catalogue rows are unique by destination name",
+      "status": "PASS",
+      "detail": "872 unique / 872 rows"
+    },
+    {
+      "section": "1-arch",
+      "check": "catalogue exposes 60+ columns",
+      "status": "PASS",
+      "detail": "68"
+    },
+    {
+      "section": "1-arch",
+      "check": "real identifier source_destination_id populated on every row",
+      "status": "PASS",
+      "detail": "872 of 872"
+    },
+    {
+      "section": "1-arch",
+      "check": "image manifest present with HTTP image URLs",
+      "status": "PASS",
+      "detail": "1007 rows / 65 http"
+    },
+    {
+      "section": "1-arch",
+      "check": "catalogue rows carry HTTP image paths after manifest overlay",
+      "status": "PASS",
+      "detail": "60"
+    },
+    {
+      "section": "1-arch",
+      "check": "local image assets exist on disk",
+      "status": "PASS",
+      "detail": "521"
+    },
+    {
+      "section": "1-arch",
+      "check": "static /media/images serves a local asset",
+      "status": "PASS",
+      "detail": "022f99107e4e9f40.jpg"
+    },
+    {
+      "section": "1-arch",
+      "check": "database backup file exists",
+      "status": "PASS",
+      "detail": "['travel_project.db.backup_20261206_232646']"
+    },
+    {
+      "section": "1-arch",
+      "check": "database file present",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "2-e2e",
+      "check": "register returns a user session",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "2-e2e",
+      "check": "registered account is a standard user",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "2-e2e",
+      "check": "search returns ranked results",
+      "status": "PASS",
+      "detail": "8"
+    },
+    {
+      "section": "2-e2e",
+      "check": "search reports strict city scope",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "2-e2e",
+      "check": "destination detail endpoint returns the row",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "2-e2e",
+      "check": "like records an active preference",
+      "status": "PASS",
+      "detail": "Your preference was updated."
+    },
+    {
+      "section": "2-e2e",
+      "check": "save records an active preference",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "2-e2e",
+      "check": "summary reflects like+save on the account",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "2-e2e",
+      "check": "saved list returns the saved destination",
+      "status": "PASS",
+      "detail": "['MM029']"
+    },
+    {
+      "section": "2-e2e",
+      "check": "personalized recommendations return a profile",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "2-e2e",
+      "check": "personalized profile uses account history",
+      "status": "PASS",
+      "detail": "authenticated_user_history"
+    },
+    {
+      "section": "2-e2e",
+      "check": "already-seen destination is excluded from fresh discoveries",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "2-e2e",
+      "check": "itinerary builds for a signed-in user",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "2-e2e",
+      "check": "itinerary echoes scope policy",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "2-e2e",
+      "check": "re-login succeeds after logout",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "section": "2-e2e",
+      "check": "saved preferences persist across login",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "3-admin",
+      "check": "default admin can sign in",
+      "status": "PASS",
+      "detail": "superadmin"
+    },
+    {
+      "section": "3-admin",
+      "check": "admin verify returns the admin identity",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "3-admin",
+      "check": "admin can list accounts",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "3-admin",
+      "check": "account list never exposes password hashes",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "3-admin",
+      "check": "guest cannot list accounts",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "3-admin",
+      "check": "standard user cannot list accounts",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "3-admin",
+      "check": "standard user cannot verify as admin",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "3-admin",
+      "check": "tampered token is rejected",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "3-admin",
+      "check": "guest cannot upload images",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "3-admin",
+      "check": "standard user cannot upload images",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "3-admin",
+      "check": "admin upload stores the file on disk",
+      "status": "PASS",
+      "detail": "d55abb516bcc2c6a.png"
+    },
+    {
+      "section": "3-admin",
+      "check": "uploaded image is served back by the static mount",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "3-admin",
+      "check": "unsupported file type rejected (415)",
+      "status": "PASS",
+      "detail": "415"
+    },
+    {
+      "section": "3-admin",
+      "check": "oversized image rejected (413)",
+      "status": "PASS",
+      "detail": "413"
+    },
+    {
+      "section": "3-admin",
+      "check": "public image upload",
+      "status": "INFO",
+      "detail": "Not implemented: the only image endpoint is admin-authenticated (/api/admin/images). No public/anonymous upload route exists."
+    },
+    {
+      "section": "3-admin",
+      "check": "moderation / approval workflow",
+      "status": "INFO",
+      "detail": "Not implemented: uploaded images become live immediately; there is no pending/approve/reject state."
+    },
+    {
+      "section": "4-api",
+      "check": "register rejects short password (422)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "4-api",
+      "check": "register rejects duplicate username (409)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "4-api",
+      "check": "login rejects wrong password (401)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "4-api",
+      "check": "recommendations rejects too-short query (422)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "4-api",
+      "check": "itinerary rejects out-of-range days (422)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "4-api",
+      "check": "itinerary rejects unknown origin (422)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "4-api",
+      "check": "personalization rejects invalid event type (422)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "4-api",
+      "check": "chat rejects too-short question (422)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "4-api",
+      "check": "unknown destination detail returns 404",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "4-api",
+      "check": "unrecognized query handled without error",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "section": "4-api",
+      "check": "non-numeric destination id is rejected (422)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "4-api",
+      "check": "detail ids match catalogue identifiers (DB consistency)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "4-api",
+      "check": "second account does not see the first account's interactions",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "4-api",
+      "check": "second account's saved list is empty",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "4-api",
+      "check": "analytics reports live and synthetic separately",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "4-api",
+      "check": "analytics disclaimer present",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "5-sec",
+      "check": "guest blocked from all personalization writes (401)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "5-sec",
+      "check": "guest blocked from saved list (401)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "5-sec",
+      "check": "guest blocked from personalized recommendations (401)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "5-sec",
+      "check": "user cannot reach admin destination CRUD (403)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "5-sec",
+      "check": "password hashing is salted (no plaintext storage)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "5-sec",
+      "check": "password verification round-trips",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "5-sec",
+      "check": "session secret source",
+      "status": "INFO",
+      "detail": "SMARTDESTINATION_SESSION_SECRET is not set; this local demo uses a persisted, git-ignored HMAC secret file so signed sessions survive backend restarts. Set the environment variable for deployment or multi-worker use."
+    },
+    {
+      "section": "5-sec",
+      "check": "backend/.env.example holds only placeholder secrets",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "section": "5-sec",
+      "check": "CORS",
+      "status": "INFO",
+      "detail": "exact origin allowlist only; no regex/wildcard Vercel matching"
+    },
+    {
+      "section": "7-edge",
+      "check": "infeasible budget returns a feasibility flag, not an error",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "section": "7-edge",
+      "check": "unrecognized city itinerary returns a valid, non-error response",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "section": "7-edge",
+      "check": "itinerary reports travellers and rooms",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "7-edge",
+      "check": "itinerary discloses cost basis",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "7-edge",
+      "check": "itinerary discloses distance basis",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "section": "7-edge",
+      "check": "excluded saved destination is honoured",
+      "status": "PASS",
+      "detail": ""
+    }
+  ],
+  "findings": [
+    {
+      "severity": "HIGH",
+      "area": "Authentication",
+      "finding": "The admin console is seeded with a fixed default superadmin credential (admin/password) in _init_admin_schema(). Anyone with the source can log into /admin on a fresh database.",
+      "recommendation": "Require the very first admin password to be set from an environment variable (or force a change on first login) and never ship a hardcoded default credential."
+    },
+    {
+      "severity": "MEDIUM",
+      "area": "Feature gap",
+      "finding": "Phase 2.12 asks for public image upload plus a moderation/approval workflow; neither exists. Image upload is admin-only and immediately live with no review state.",
+      "recommendation": "If these are required, add a public upload endpoint that stores submissions as pending and an admin approval step before an image is attached to a destination."
+    },
+    {
+      "severity": "MEDIUM",
+      "area": "Deployment readiness",
+      "finding": "SMARTDESTINATION_SESSION_SECRET is unset locally. A persisted local secret file keeps demo sessions valid across restarts, but a deployed or multi-worker environment should set the environment variable explicitly.",
+      "recommendation": "Set SMARTDESTINATION_SESSION_SECRET in Railway/Vercel (or the deployment host) and keep the local file git-ignored."
+    },
+    {
+      "severity": "MEDIUM",
+      "area": "Performance",
+      "finding": "GET /api/destinations?limit=2000 took 2.474s in-process. Whole-catalogue TF-IDF ranking is recomputed on every call because the vectorizer/embeddings are not cached between requests.",
+      "recommendation": "Cache the fitted catalogue matrix and reuse it across requests (the catalogue changes rarely); only refit after an admin catalogue change."
+    },
+    {
+      "severity": "MEDIUM",
+      "area": "Performance",
+      "finding": "GET /api/destinations?limit=2000 (2nd) took 4.564s in-process. Whole-catalogue TF-IDF ranking is recomputed on every call because the vectorizer/embeddings are not cached between requests.",
+      "recommendation": "Cache the fitted catalogue matrix and reuse it across requests (the catalogue changes rarely); only refit after an admin catalogue change."
+    },
+    {
+      "severity": "MEDIUM",
+      "area": "Performance",
+      "finding": "POST /api/recommendations took 3.506s in-process. Whole-catalogue TF-IDF ranking is recomputed on every call because the vectorizer/embeddings are not cached between requests.",
+      "recommendation": "Cache the fitted catalogue matrix and reuse it across requests (the catalogue changes rarely); only refit after an admin catalogue change."
+    },
+    {
+      "severity": "MEDIUM",
+      "area": "Performance",
+      "finding": "POST /api/personalization/recommendations took 5.925s in-process. Whole-catalogue TF-IDF ranking is recomputed on every call because the vectorizer/embeddings are not cached between requests.",
+      "recommendation": "Cache the fitted catalogue matrix and reuse it across requests (the catalogue changes rarely); only refit after an admin catalogue change."
+    },
+    {
+      "severity": "LOW",
+      "area": "Performance",
+      "finding": "The home page requests /api/destinations?limit=2000 (full-catalogue ranking) on every load and search ranks again. The TF-IDF index and prepared catalogue are now cached, but each request still computes cosine scores and diversity selection across the full catalogue.",
+      "recommendation": "Let the client reuse the first ranked response until the catalogue changes, or add a short-lived full-catalogue ranking cache invalidated by admin catalogue changes."
+    }
+  ],
+  "performance": [
+    {
+      "call": "GET /",
+      "seconds": 0.067
+    },
+    {
+      "call": "GET /api/health",
+      "seconds": 0.689
+    },
+    {
+      "call": "GET /api/destinations?limit=2000",
+      "seconds": 2.474
+    },
+    {
+      "call": "GET /api/destinations?limit=2000 (2nd)",
+      "seconds": 4.564
+    },
+    {
+      "call": "POST /api/recommendations",
+      "seconds": 3.506
+    },
+    {
+      "call": "POST /api/personalization/recommendations",
+      "seconds": 5.925
+    },
+    {
+      "call": "POST /api/itinerary",
+      "seconds": 0.711
+    }
+  ]
+}

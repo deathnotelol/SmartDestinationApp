@@ -1,0 +1,54 @@
+{
+  "dataset_rows": 1007,
+  "top_k": 5,
+  "passed_cases": 10,
+  "failed_cases": 0,
+  "cases": [
+    {
+      "name": "English family-friendly query",
+      "status": "PASS"
+    },
+    {
+      "name": "Myanmar family-friendly query",
+      "status": "PASS"
+    },
+    {
+      "name": "Burmese lowest-cost budget request",
+      "status": "PASS"
+    },
+    {
+      "name": "Burmese lowest-cost + winter request",
+      "status": "PASS"
+    },
+    {
+      "name": "Budget filter: Low",
+      "status": "PASS"
+    },
+    {
+      "name": "Region filter: Mandalay Region",
+      "status": "PASS"
+    },
+    {
+      "name": "Category filter: Nature",
+      "status": "PASS"
+    },
+    {
+      "name": "Winter suitability filter",
+      "status": "PASS"
+    },
+    {
+      "name": "Similar destinations: Inle Lake",
+      "status": "PASS"
+    },
+    {
+      "name": "Similar destinations: Shwedagon Pagoda",
+      "status": "PASS"
+    }
+  ],
+  "report_csv": "reports\\recommendation_quality_audit.csv",
+  "limitations": [
+    "This audit checks hard-filter correctness and ranking structure, not human-judged semantic relevance.",
+    "Burmese and English results should be reviewed by a person before claiming equivalent relevance.",
+    "The dataset does not contain observed user clicks or travel-preference ground truth."
+  ]
+}

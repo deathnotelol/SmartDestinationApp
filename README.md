@@ -17,7 +17,7 @@ AI Engineering Level 1 project for Myanmar travel discovery and itinerary planni
 
 The ranking score is not a probability. The autoencoder is unsupervised and is not trained on user-preference labels.
 
-## React application features\n- Destination discovery homepage with popular destination cards and category filters.\n- Destination detail views using the existing SQLite destination catalogue and image manifest.\n- AI travel assistant panel and itinerary preferences.\n- Admin CRUD for destination records in the same SQLite database. Set `SMARTDESTINATION_ADMIN_TOKEN` before starting the API to enable the admin console; keep this token private and use a strong value.\n\n## Quick start
+## React application features\n- Destination discovery homepage with popular destination cards and category filters.\n- Destination detail views using the existing SQLite destination catalogue and image manifest.\n- AI travel assistant panel and itinerary preferences.\n- Admin CRUD for destination records in the same SQLite database. Sign in at `/admin` with an administrator account; change the seeded demo password before any public deployment.\n\n## Quick start
 
 ### Backend
 From the repository root:
@@ -28,7 +28,7 @@ python src/import_dataset.py
 uvicorn backend.main:app --reload --port 8000
 ```
 
-API docs: http://localhost:8000/docs\n\nTo enable admin CRUD for local development, set a private token before starting the backend:\n\n```bash\nexport SMARTDESTINATION_ADMIN_TOKEN='replace-with-a-long-random-secret'\nuvicorn backend.main:app --reload --port 8000\n```
+API docs: http://localhost:8000/docs\n\nAdmin console access uses the signed-in account system. Open `/admin` and sign in with an administrator account; change the seeded demo password before any public deployment.
 
 ### React frontend
 In another terminal:
@@ -79,7 +79,7 @@ The React admin dashboard is a separate route: `/admin`. It uses the same SQLite
 - Initial login: `admin` / `password` (created once in the `admin_users` table).
 - Change the initial password immediately from **Admin users → Change my password**.
 - Passwords are stored as PBKDF2-HMAC-SHA256 hashes, not plaintext.
-- Admin sessions expire after 8 hours. Set `SMARTDESTINATION_SESSION_SECRET` to a long random secret in the backend environment.
+- Admin sessions expire after 7 days. Set `SMARTDESTINATION_SESSION_SECRET` to a long random secret in the backend environment. When it is unset locally, the backend persists a generated secret to a git-ignored file so a normal restart does not sign everyone out; deployed and multi-worker environments must set the environment variable.
 - Admin users can be created, edited, disabled and deleted. Usernames must be unique; passwords must be at least 8 characters.
 
 ### Multiple destination image upload

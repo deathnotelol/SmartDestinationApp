@@ -1,0 +1,45 @@
+{
+  "generated_at": "2026-12-11 10:10:53",
+  "manifest_blocked_rows": 165,
+  "downloaded": 162,
+  "failed": 1,
+  "duplicates_avoided": 2,
+  "contact_sheets": [
+    "C:\\Users\\sawna\\OneDrive\\Desktop\\SmartDestinationApp\\reports\\manifest_review_sheets_2026-12-11\\m_01.jpg",
+    "C:\\Users\\sawna\\OneDrive\\Desktop\\SmartDestinationApp\\reports\\manifest_review_sheets_2026-12-11\\m_02.jpg",
+    "C:\\Users\\sawna\\OneDrive\\Desktop\\SmartDestinationApp\\reports\\manifest_review_sheets_2026-12-11\\m_03.jpg",
+    "C:\\Users\\sawna\\OneDrive\\Desktop\\SmartDestinationApp\\reports\\manifest_review_sheets_2026-12-11\\m_04.jpg",
+    "C:\\Users\\sawna\\OneDrive\\Desktop\\SmartDestinationApp\\reports\\manifest_review_sheets_2026-12-11\\m_05.jpg",
+    "C:\\Users\\sawna\\OneDrive\\Desktop\\SmartDestinationApp\\reports\\manifest_review_sheets_2026-12-11\\m_06.jpg",
+    "C:\\Users\\sawna\\OneDrive\\Desktop\\SmartDestinationApp\\reports\\manifest_review_sheets_2026-12-11\\m_07.jpg",
+    "C:\\Users\\sawna\\OneDrive\\Desktop\\SmartDestinationApp\\reports\\manifest_review_sheets_2026-12-11\\m_08.jpg",
+    "C:\\Users\\sawna\\OneDrive\\Desktop\\SmartDestinationApp\\reports\\manifest_review_sheets_2026-12-11\\m_09.jpg"
+  ],
+  "failures": [
+    {
+      "destination_id": "MM013",
+      "destination_name": "Setse Beach",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Setse.JPG/1280px-Setse.JPG",
+      "error": "ValueError: image too small (1280x245)"
+    }
+  ],
+  "duplicates": [
+    {
+      "destination_id": "MM415",
+      "destination_name": "Ngwe Saung Lovers Island",
+      "reason": "duplicate within the download batch",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Ngwe_Saung_Beach_from_Lovers_island.jpg/1280px-Ngwe_Saung_Beach_from_Lovers_island.jpg"
+    },
+    {
+      "destination_id": "MM479",
+      "destination_name": "Nyaung-U Shwezigon Pagoda",
+      "reason": "duplicate within the download batch",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Nyaung-U%2C_Bagan%2C_Myanmar%2C_Inner_courts_of_Shwezigon_Pagoda.jpg/1280px-Nyaung-U%2C_Bagan%2C_Myanmar%2C_Inner_courts_of_Shwezigon_Pagoda.jpg"
+    }
+  ],
+  "by_status": {
+    "candidate_selected": 142,
+    "commons_geotagged_photo": 16,
+    "commons_remote_verified": 4
+  }
+}

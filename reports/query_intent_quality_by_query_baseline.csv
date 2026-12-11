@@ -1,0 +1,34 @@
+query,language,specified_constraints,returned_count,matched_metadata,unknown_names,duplicate_count,duplicate_rate,region_accuracy,city_accuracy,category_accuracy,budget_accuracy,season_accuracy,precision_at_k,ndcg_at_k,top_names
+မန္တလေးက နာမည်ကြီးတဲ့နေရာတွေ ပြပေးပါ။,my,2,5,5,0,0,0.0,1.0,1.0,,,,1.0,1.0,Mandalay Palace | Mandalay Hill | Mahamuni Buddha Temple | Kuthodaw Pagoda | Shwenandaw Monastery
+ပုဂံမှာ ဘုရားတွေ ဘယ်နေရာတွေရှိလဲ။,my,2,5,5,0,0,0.0,,1.0,1.0,,,1.0,1.0,Dhammayangyi Temple | Thatbyinnyu Temple | Htilominlo Temple | Sulamani Temple | Lawkananda Pagoda (Bagan)
+ရှမ်းပြည်နယ်မှာ သဘာဝရှုခင်းလှတဲ့နေရာတွေ ပြပေးပါ။,my,2,5,5,0,0,0.0,1.0,,1.0,,,1.0,1.0,Mong Nai Lake | Pang Oung Lake | Mong La Lake | Pindaya Caves | Panlaung-Pyadalin Cave Wildlife Sanctuary
+ရန်ကုန်မှာ စျေးသက်သာတဲ့ နေရာတွေ ပြပါ,my,3,5,5,0,0,0.0,1.0,1.0,,1.0,,1.0,1.0,Chaukhtatgyi Buddha Temple | National Museum of Myanmar | Inya Lake | Shwedagon Pagoda | Yangon Chinatown (19th Street)
+ကချင်ပြည်နယ်မှာ ဘာတွေရှိလဲ,my,1,5,5,0,0,0.0,1.0,,,,,1.0,1.0,Indawgyi Lake | Waingmaw Hot Springs | Kachin Manaw Park | Mogaung Old Town | Hpakant Jade Market Area
+ရခိုင်ပြည်နယ်မှာ ကမ်းခြေတွေ ပြပါ,my,2,1,1,0,0,0.0,1.0,,1.0,,,0.2,1.0,Ngapali Beach
+မော်လမြိုင်မှာ ဘုရားတွေ ရှိလား,my,2,5,5,0,0,0.0,,0.8,1.0,,,0.8,0.9026211001048622,U Zina Pagoda | Mahamuni Pagoda (Mawlamyine) | Kyaik Than Lan Pagoda | Win Sein Taw Ya | Gaungse Kyun (Shampoo Island)
+စစ်ကိုင်းတိုင်းမှာ သမိုင်းဝင်နေရာတွေ ပြပါ,my,2,5,5,0,0,0.0,1.0,,1.0,,,1.0,1.0,Mingun Pahtodawgyi | Pho Win Taung Caves | Katha Colonial Town | Shwebo Ancient City Wall | Shwebo Palace Site
+ရှမ်းပြည်နယ်မှာ ယဉ်ကျေးမှုနေရာတွေ ပြပါ,my,2,5,5,0,0,0.0,1.0,,1.0,,,1.0,1.0,Maing Thauk Bridge | Inpawkhon Lotus & Silk Weaving | Ywama Silverware & Floating Market | Nga Phe Kyaung Monastery | Inle Floating Gardens
+ကယားပြည်နယ်မှာ သဘာဝနေရာတွေ ပြပါ,my,2,5,5,0,0,0.0,1.0,,1.0,,,1.0,1.0,Htee Pwint Kan Cave | Lawpita Waterfall | Hpruso Mountain Viewpoint | Seven Lakes of Loikaw | Htee Pwint Kan (Umbrella Pond)
+နေပြည်တော်မှာ နေရာတွေ ပြပါ,my,2,5,5,0,0,0.0,1.0,1.0,,,,1.0,1.0,Naypyidaw Safari Park | Ngalaik Lake Resort & Dam | Naypyidaw Uppatasanti Pagoda | Thatta Thattaha Maha Bawdi Pagoda | White Elephants House
+ပြင်ဦးလွင်မှာ အနားယူရမယ့်နေရာတွေ ပြပါ,my,1,5,5,0,0,0.0,,1.0,,,,1.0,1.0,Pwe Kauk Falls | Pyin Oo Lwin National Kandawgyi Gardens | Governor's House (Pyin Oo Lwin) | Purcell Tower (Pyin Oo Lwin) | Pyin Oo Lwin Central Market
+မွန်ပြည်နယ်မှာ ရေတံခွန်တွေ ပြပါ,my,2,5,5,0,0,0.0,1.0,,0.4,,,0.4,0.6469101885239719,Bilin River Viewpoint | Kyaiktiyo Pagoda (Golden Rock) | Kinpun Base Camp Village | U Zina Pagoda | Mawlamyine Strand Road
+တနင်္သာရီတိုင်းမှာ ကမ်းခြေတွေ ပြပါ,my,2,5,5,0,0,0.0,1.0,,1.0,,,1.0,1.0,Tizit Beach | Maungmagan Beach | Dawei Peninsula Paradise Beach | Nabule Beach | Grandfather Beach (Po Po Kyauk)
+ချင်းပြည်နယ်မှာ သဘာဝနေရာတွေ ရှိလား,my,2,5,5,0,0,0.0,1.0,,1.0,,,1.0,1.0,Falam Mountain Viewpoint | Rih Lake | Natmataung National Park | Reed Lake | Mount Rung Viewpoint
+Yangon cultural places recommend,en,3,5,5,0,0,0.0,1.0,1.0,0.4,,,0.4,0.6004486743709427,Chaukhtatgyi Buddha Temple | Inya Lake | Kandawgyi Karaweik Palace | Shwedagon Pagoda | Dala Township Ferry & Village
+Mandalay historical sites,en,3,5,5,0,0,0.0,1.0,1.0,0.0,,,0.0,0.4285714285714286,Mandalay Hill | Shwenandaw Monastery | Sutaungpyei Pagoda (Mandalay Hill) | Kyauktawgyi Pagoda (Mandalay) | Mahamuni Museum & Galleries
+Beaches in Myanmar,en,1,5,5,0,0,0.0,,,1.0,,,1.0,1.0,Tizit Beach | Maungmagan Beach | Dawei Peninsula Paradise Beach | Nabule Beach | Chaung Tha Beach
+nature destinations in Shan State,en,2,5,5,0,0,0.0,1.0,,1.0,,,1.0,1.0,Mong Nai Lake | Pang Oung Lake | Mong La Lake | Pindaya Caves | Panlaung-Pyadalin Cave Wildlife Sanctuary
+religious sites in Bagan,en,2,5,5,0,0,0.0,,1.0,1.0,,,1.0,1.0,Lawkananda Pagoda (Bagan) | Thatbyinnyu Temple | Htilominlo Temple | Sulamani Temple | Dhammayangyi Temple
+shopping places in Yangon,en,3,2,2,0,0,0.0,1.0,1.0,1.0,,,0.4,1.0,Junction City Shopping Mall | Bogyoke Aung San Market
+affordable places in Mandalay,en,3,5,5,0,0,0.0,1.0,1.0,,1.0,,1.0,1.0,Kyauktawgyi Pagoda | Mahamuni Museum & Galleries | Kuthodaw Pagoda | Shwe In Bin Monastery | Mandalay Hill
+adventure destinations in Kachin State,en,2,1,1,0,0,0.0,1.0,,1.0,,,0.2,1.0,Putao Trekking Gateway
+family friendly places in Mandalay,en,2,5,5,0,0,0.0,1.0,1.0,,,,1.0,1.0,Yadanabon Zoological Gardens | Mahamuni Museum & Galleries | Sandamuni Pagoda | Kyauksein Pagoda | Shwe In Bin Monastery
+wildlife and nature in Rakhine State,en,2,5,5,0,0,0.0,1.0,,1.0,,,1.0,1.0,Sittwe Point & Lighthouse | Manaung Island | Ramree Island | Lone Htut Island | Discovery Hill (Haridaung)
+historical places in Bago Region,en,2,5,5,0,0,0.0,1.0,,0.4,,,0.4,0.5181822849033655,Shwemawdaw Pagoda | Shwethalyaung Buddha | Bago Sittaung Canal Area | Kanbawzathadi Palace | Bawbawgyi Pagoda
+cultural places in Mandalay,en,3,5,5,0,0,0.0,1.0,1.0,0.4,,,0.4,0.7058448886378986,Mandalay Gold Leaf Workshops | Kyauktawgyi Pagoda | Sandamuni Pagoda | Mahamuni Museum & Galleries | Jade Market (Mandalay)
+cheap destinations in Yangon,en,3,5,5,0,0,0.0,1.0,1.0,,1.0,,1.0,1.0,Shwedagon Pagoda | Nga Htat Gyi Buddha Temple | Dala Township Ferry & Village | Yangon Central Railway Station | Yangon Riverside Promenade
+beaches in Tanintharyi,en,2,5,5,0,0,0.0,1.0,,1.0,,,1.0,1.0,Tizit Beach | Maungmagan Beach | Dawei Peninsula Paradise Beach | Nabule Beach | Grandfather Beach (Po Po Kyauk)
+top attractions in Naypyidaw,en,2,5,5,0,0,0.0,1.0,1.0,,,,1.0,1.0,Naypyidaw Uppatasanti Pagoda | Naypyidaw National Landmark Garden | Naypyidaw Zoological Gardens | National Museum (Naypyidaw) | Naypyidaw Water Fountain Garden
+nature in Kayah State,en,2,5,5,0,0,0.0,1.0,,1.0,,,1.0,1.0,Htee Pwint Kan Cave | Lawpita Waterfall | Hpruso Mountain Viewpoint | Seven Lakes of Loikaw | Htee Pwint Kan (Umbrella Pond)
+food and drink places in Yangon,en,3,1,1,0,0,0.0,1.0,1.0,1.0,,,0.2,1.0,Yangon Chinatown (19th Street)
+winter travel destinations in Shan State,en,2,5,5,0,0,0.0,1.0,,,,1.0,1.0,1.0,Mong Nai Lake | Pang Oung Lake | Shwe Phone Pwint Pagoda | Tachileik Shwedagon Pagoda | Tachileik Market

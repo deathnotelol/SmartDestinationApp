@@ -117,23 +117,74 @@ def _find_destination(
 
     return None
 
+# City/area aliases shared by destination filtering and scope reporting.
+# Each rule pairs the user-facing aliases with the exact ``town_or_area``
+# pattern used for a hard city scope, plus the display label.
+AREA_SCOPE_RULES = [
+    # Support formal names and common Myanmar query endings (က/မှာ/ရှိ).
+    (("မန္တလေးမြို့ပေါ်", "မန္တလေးမြို့", "မန္တလေးမှာ", "မန္တလေးက", "မန္တလေးရှိ", "မန္တလေး", "mandalay city", "in mandalay city", "mandalay"), r"^mandalay$", "Mandalay"),
+    (("နေပြည်တော်မြို့", "နေပြည်တော်မှာ", "နေပြည်တော်က", "နေပြည်တော်ရှိ", "နေပြည်တော်", "naypyidaw city", "nay pyi taw city", "naypyidaw", "nay pyi taw"), r"^naypyidaw$", "Naypyidaw"),
+    (("တောင်ကြီးမြို့", "တောင်ကြီးမှာ", "တောင်ကြီးက", "တောင်ကြီးရှိ", "တောင်ကြီး", "taunggyi city", "taunggyi"), r"^taunggyi$", "Taunggyi"),
+    (("ရန်ကုန်မြို့ပေါ်", "ရန်ကုန်မြို့", "ရန်ကုန်မှာ", "ရန်ကုန်က", "ရန်ကုန်ရှိ", "ရန်ကုန်", "yangon city", "in yangon", "yangon"), r"^yangon$", "Yangon"),
+    (("ပုဂံမြို့", "ပုဂံမှာ", "ပုဂံက", "ပုဂံရှိ", "ပုဂံ", "bagan", "nyaung-u"), r"^(?:bagan(?: \(nyaung-u\))?|nyaung-u)$", "Bagan"),
+    (("ပြင်ဦးလွင်မှာ", "ပြင်ဦးလွင်က", "ပြင်ဦးလွင်", "pyin oo lwin"), r"^pyin oo lwin$", "Pyin Oo Lwin"),
+    (("အမရပူရမှာ", "အမရပူရက", "အမရပူရ", "amarapura"), r"^amarapura$", "Amarapura"),
+    (("အင်းဝမှာ", "အင်းဝက", "အင်းဝ", "inwa", "ava"), r"^(?:inwa|ava)$", "Inwa"),
+    (("မိုးကုတ်မှာ", "မိုးကုတ်က", "မိုးကုတ်", "mogok"), r"^mogok$", "Mogok"),
+    (("မော်လမြိုင်မှာ", "မော်လမြိုင်က", "မော်လမြိုင်", "mawlamyine"), r"^mawlamyine(?: area)?$", "Mawlamyine"),
+    (("ဘားအံမှာ", "ဘားအံက", "ဘားအံ", "hpa-an"), r"^hpa-an(?: area)?$", "Hpa-An"),
+]
+
+# A request for an entire state/region must not be narrowed to its capital
+# city merely because the city name is part of the region name.
+REGION_SCOPE_PHRASES = (
+    "mandalay region", "မန္တလေးတိုင်း",
+    "yangon region", "ရန်ကုန်တိုင်း",
+    "shan state", "ရှမ်းပြည်နယ်",
+    "kachin state", "ကချင်ပြည်နယ်",
+    "kayin state", "ကရင်ပြည်နယ်",
+    "mon state", "မွန်ပြည်နယ်",
+    "rakhine state", "ရခိုင်ပြည်နယ်",
+    "bago region", "ပဲခူးတိုင်း",
+    "sagaing region", "စစ်ကိုင်းတိုင်း",
+    "magway region", "မကွေးတိုင်း",
+    "ayeyarwady region", "ဧရာဝတီတိုင်း",
+    "tanintharyi region", "တနင်္သာရီတိုင်း",
+)
+
+
+def _has_explicit_region_scope(question: str) -> bool:
+    q = _clean_text(question)
+    return any(term in q for term in REGION_SCOPE_PHRASES)
+
+
 def _detect_requested_area(question: str) -> str:
     """Return a display label when the user explicitly names a city/area."""
     q = _clean_text(question)
-    aliases = [
-        (("မန္တလေးမြို့ပေါ်", "မန္တလေးမြို့", "မန္တလေးမှာ", "မန္တလေးက", "မန္တလေးရှိ", "မန္တလေး", "mandalay city", "in mandalay city", "mandalay"), "Mandalay"),
-        (("နေပြည်တော်မြို့", "နေပြည်တော်မှာ", "နေပြည်တော်က", "နေပြည်တော်ရှိ", "နေပြည်တော်", "naypyidaw city", "nay pyi taw city", "naypyidaw", "nay pyi taw"), "Naypyidaw"),
-        (("တောင်ကြီးမြို့", "တောင်ကြီးမှာ", "တောင်ကြီးက", "တောင်ကြီးရှိ", "တောင်ကြီး", "taunggyi city", "taunggyi"), "Taunggyi"),
-        (("ရန်ကုန်မြို့ပေါ်", "ရန်ကုန်မြို့", "ရန်ကုန်မှာ", "ရန်ကုန်က", "ရန်ကုန်ရှိ", "ရန်ကုန်", "yangon city", "in yangon", "yangon"), "Yangon"),
-        (("ပုဂံမြို့", "ပုဂံမှာ", "ပုဂံက", "ပုဂံရှိ", "ပုဂံ", "bagan", "nyaung-u"), "Bagan"),
-        (("ပြင်ဦးလွင်မှာ", "ပြင်ဦးလွင်က", "ပြင်ဦးလွင်", "pyin oo lwin"), "Pyin Oo Lwin"),
-        (("အမရပူရမှာ", "အမရပူရက", "အမရပူရ", "amarapura"), "Amarapura"),
-        (("အင်းဝမှာ", "အင်းဝက", "အင်းဝ", "inwa", "ava"), "Inwa"),
-        (("မိုးကုတ်မှာ", "မိုးကုတ်က", "မိုးကုတ်", "mogok"), "Mogok"),
-        (("မော်လမြိုင်မှာ", "မော်လမြိုင်က", "မော်လမြိုင်", "mawlamyine"), "Mawlamyine"),
-        (("ဘားအံမှာ", "ဘားအံက", "ဘားအံ", "hpa-an"), "Hpa-An"),
-    ]
-    for terms, label in sorted(aliases, key=lambda item: max(map(len, item[0])), reverse=True):
+    for terms, _pattern, label in sorted(
+        AREA_SCOPE_RULES,
+        key=lambda item: max(map(len, item[0])),
+        reverse=True,
+    ):
+        if any(term.casefold() in q for term in terms):
+            return label
+    return ""
+
+
+def detect_city_scope(question: str) -> str:
+    """Return the recognized city label only when a hard city scope applies.
+
+    Mirrors :func:`_filter_recommendation_candidates`: an explicit region/state
+    request is not narrowed to its capital, so it returns an empty string.
+    """
+    q = _clean_text(question)
+    if _has_explicit_region_scope(q):
+        return ""
+    for terms, _pattern, label in sorted(
+        AREA_SCOPE_RULES,
+        key=lambda item: max(map(len, item[0])),
+        reverse=True,
+    ):
         if any(term.casefold() in q for term in terms):
             return label
     return ""
@@ -272,21 +323,6 @@ def _filter_recommendation_candidates(
 
     # City/area aliases map to the actual town_or_area values in the dataset.
     # These checks use the original Myanmar text as well as translated English.
-    area_aliases = [
-        # Support formal names and common Myanmar query endings (က/မှာ/ရှိ).
-        (("မန္တလေးမြို့ပေါ်", "မန္တလေးမြို့", "မန္တလေးမှာ", "မန္တလေးက", "မန္တလေးရှိ", "မန္တလေး", "mandalay city", "in mandalay city", "mandalay"), r"^mandalay$"),
-        (("နေပြည်တော်မြို့", "နေပြည်တော်မှာ", "နေပြည်တော်က", "နေပြည်တော်ရှိ", "နေပြည်တော်", "naypyidaw city", "nay pyi taw city", "naypyidaw", "nay pyi taw"), r"^naypyidaw$"),
-        (("တောင်ကြီးမြို့", "တောင်ကြီးမှာ", "တောင်ကြီးက", "တောင်ကြီးရှိ", "တောင်ကြီး", "taunggyi city", "taunggyi"), r"^taunggyi$"),
-        (("ရန်ကုန်မြို့ပေါ်", "ရန်ကုန်မြို့", "ရန်ကုန်မှာ", "ရန်ကုန်က", "ရန်ကုန်ရှိ", "ရန်ကုန်", "yangon city", "in yangon", "yangon"), r"^yangon$"),
-        (("ပုဂံမြို့", "ပုဂံမှာ", "ပုဂံက", "ပုဂံရှိ", "ပုဂံ", "bagan", "nyaung-u"), r"^(?:bagan(?: \(nyaung-u\))?|nyaung-u)$"),
-        (("ပြင်ဦးလွင်မှာ", "ပြင်ဦးလွင်က", "ပြင်ဦးလွင်", "pyin oo lwin"), r"^pyin oo lwin$"),
-        (("အမရပူရမှာ", "အမရပူရက", "အမရပူရ", "amarapura"), r"^amarapura$"),
-        (("အင်းဝမှာ", "အင်းဝက", "အင်းဝ", "inwa", "ava"), r"^(?:inwa|ava)$"),
-        (("မိုးကုတ်မှာ", "မိုးကုတ်က", "မိုးကုတ်", "mogok"), r"^mogok$"),
-        (("မော်လမြိုင်မှာ", "မော်လမြိုင်က", "မော်လမြိုင်", "mawlamyine"), r"^mawlamyine(?: area)?$"),
-        (("ဘားအံမှာ", "ဘားအံက", "ဘားအံ", "hpa-an"), r"^hpa-an(?: area)?$"),
-    ]
-
     area_column = "town_or_area" if "town_or_area" in candidates.columns else None
     destination_names = (
         candidates[name_column].fillna("").astype(str).str.strip()
@@ -301,23 +337,13 @@ def _filter_recommendation_candidates(
 
     # A request for an entire state/region must not be narrowed to its
     # capital city merely because the city name is part of the region name.
-    region_scope_phrases = (
-        "mandalay region", "မန္တလေးတိုင်း",
-        "yangon region", "ရန်ကုန်တိုင်း",
-        "shan state", "ရှမ်းပြည်နယ်",
-        "kachin state", "ကချင်ပြည်နယ်",
-        "kayin state", "ကရင်ပြည်နယ်",
-        "mon state", "မွန်ပြည်နယ်",
-        "rakhine state", "ရခိုင်ပြည်နယ်",
-        "bago region", "ပဲခူးတိုင်း",
-        "sagaing region", "စစ်ကိုင်းတိုင်း",
-        "magway region", "မကွေးတိုင်း",
-        "ayeyarwady region", "ဧရာဝတီတိုင်း",
-        "tanintharyi region", "တနင်္သာရီတိုင်း",
-    )
-    has_explicit_region_scope = any(term in q for term in region_scope_phrases)
+    has_explicit_region_scope = _has_explicit_region_scope(q)
 
-    for aliases, pattern in sorted(area_aliases, key=lambda item: max(map(len, item[0])), reverse=True):
+    for aliases, pattern, _label in sorted(
+        AREA_SCOPE_RULES,
+        key=lambda item: max(map(len, item[0])),
+        reverse=True,
+    ):
         if not has_explicit_region_scope and any(alias.casefold() in q for alias in aliases):
             area_mask = areas.str.fullmatch(pattern, case=False, na=False)
             # Never fall back to the whole catalogue when a city is named.
@@ -369,6 +395,24 @@ def _diversify_by_area(results: pd.DataFrame, top_n: int = 5) -> pd.DataFrame:
     return ordered.loc[selected_indices].head(top_n).reset_index(drop=True)
 
 
+def _term_present(text: str, term: str) -> bool:
+    """Match an alias without false substrings.
+
+    ASCII single words/phrases are matched on word boundaries so that "sea"
+    does not match "season" and "hill" does not match "chill". Myanmar text
+    has no word boundaries and is matched as a plain substring.
+    """
+    term = str(term or "").casefold()
+    if not term:
+        return False
+    if re.fullmatch(r"[a-z0-9][a-z0-9 '\-]*", term):
+        return re.search(
+            rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])",
+            text,
+        ) is not None
+    return term in text
+
+
 def _detect_category(df: pd.DataFrame, question: str) -> str:
     """Category ကို English / Myanmar keyword ဖြင့် ခွဲခြားသည်။"""
 
@@ -382,30 +426,59 @@ def _detect_category(df: pd.DataFrame, question: str) -> str:
         .tolist()
     )
 
+    # Alias values must match the real category labels used by the dataset
+    # (Culture / History / Shopping / Adventure / Food and drink). More
+    # specific entertainment wording is checked before the broader nature
+    # aliases so that "water park" is not treated as outdoor nature.
     category_aliases = {
-        "Nature": [
-            "nature", "natural", "သဘာဝ",
-        ],
-        "Beach": [
-            "beach", "sea", "island", "ကမ်းခြေ", "ပင်လယ်",
+        "Entertainment": [
+            "entertainment", "water park", "amusement park", "theme park",
+            "karaoke", "nightlife", "ကစားကွင်း", "ရေပန်းဥယျာဉ်",
         ],
         "Religious": [
-            "religious", "pagoda", "temple", "ဘုရား", "စေတီ",
+            "religious", "religion", "pagoda", "temple", "monastery",
+            "stupa", "pilgrimage", "buddha",
+            "ဘုရား", "စေတီ", "ဘုရားဖူး", "ဘာသာရေး",
         ],
-        "Historical": [
-            "historical", "history", "သမိုင်းဝင်",
+        "Beach": [
+            "beach", "seaside", "seashore", "coast", "coastal", "island",
+            "ကမ်းခြေ", "ပင်လယ်", "ကျွန်း",
         ],
-        "Cultural": [
-            "cultural", "culture", "ယဉ်ကျေးမှု",
+        "Nature": [
+            "nature", "natural", "scenic", "wildlife", "forest", "lake",
+            "waterfall", "mountain", "cave", "river", "trekking", "hiking",
+            "national park", "botanical garden", "hot spring",
+            # Avoid the bare "တော" / "တောင်" forms: they occur inside place
+            # names such as "နေပြည်တော်" (Naypyidaw) and "တောင်ကြီး"
+            # (Taunggyi), which wrongly forced a Nature category.
+            "သဘာဝ", "ရေကန်", "ရေတံခွန်", "သစ်တော", "တောင်တန်း", "တောအုပ်",
         ],
-        "Entertainment": [
-            "entertainment", "water park", "amusement park",
-            "theme park", "ကစားကွင်း", "ရေပန်းဥယျာဉ်",
+        "Culture": [
+            "culture", "cultural", "heritage", "tradition", "traditional",
+            "ethnic", "craft", "village",
+            "ယဉ်ကျေးမှု", "ရိုးရာ",
+        ],
+        "History": [
+            "history", "historical", "historic", "ancient",
+            "archaeological", "colonial", "ruins", "palace", "fort",
+            "သမိုင်း", "သမိုင်းဝင်", "ရှေးဟောင်း",
+        ],
+        "Shopping": [
+            "shopping", "market", "bazaar", "souvenir", "mall",
+            "ဈေး", "ဆိုင်", "ဈေးဝယ်",
+        ],
+        "Adventure": [
+            "adventure", "adventurous", "extreme",
+            "စွန့်စားခန်း",
+        ],
+        "Food and drink": [
+            "food", "cuisine", "dining", "culinary", "restaurant", "foodie",
+            "အစားအသောက်", "အစားအစာ",
         ],
     }
 
     for category, aliases in category_aliases.items():
-        if _contains_any(q, aliases):
+        if any(_term_present(q, alias) for alias in aliases):
             match = next(
                 (
                     c for c in categories
@@ -428,8 +501,15 @@ def _detect_budget(question: str) -> str:
 
     if _contains_any(q, [
         "low budget",
+        "low cost",
+        "low-cost",
         "cheap",
         "budget friendly",
+        "budget-friendly",
+        "on a budget",
+        "under my budget",
+        "within my budget",
+        "in my budget",
         "affordable",
         "စျေးသက်သာ",
         "ဈေးသက်သာ",
@@ -816,6 +896,149 @@ def _get_recommendation_method(
     return default
 
 
+def _merge_unique(
+    primary: pd.DataFrame,
+    secondary: pd.DataFrame,
+    top_n: int,
+) -> pd.DataFrame:
+    """Combine two ranked frames, keeping the first occurrence of each place."""
+    frames = [
+        frame for frame in (primary, secondary)
+        if frame is not None and not frame.empty
+    ]
+    if not frames:
+        return pd.DataFrame()
+    if len(frames) == 1:
+        return frames[0].head(top_n).reset_index(drop=True)
+
+    combined = pd.concat(frames, ignore_index=True)
+    for key in ("destination_id", "source_destination_id", "name"):
+        if key in combined.columns:
+            values = (
+                combined[key].fillna("").astype(str).str.strip().str.casefold()
+            )
+            if values.ne("").all():
+                combined = combined.loc[~values.duplicated(keep="first")]
+                break
+    return combined.head(top_n).reset_index(drop=True)
+
+
+def _rank_with_fallback(
+    df: pd.DataFrame,
+    *,
+    region: str,
+    category: str,
+    budget: str,
+    season: str,
+    family_intent: bool,
+    keyword: str,
+    top_n: int = 5,
+    broaden_df: Optional[pd.DataFrame] = None,
+) -> Tuple[pd.DataFrame, Dict[str, object]]:
+    """
+    Rank destinations, then recover from an empty result with same-area matches.
+
+    Geographic scope stays a hard requirement: the requested city/region is
+    never widened while an exact-area result exists. Category, budget and
+    season are soft preferences that are relaxed only when the strict search
+    returns nothing (season, then budget, then category, so the core category
+    intent survives longest). Relaxation stops as soon as any same-area result
+    appears, so the list is never padded with off-intent places. Every
+    relaxation is reported back so the response can explain the fallback
+    instead of presenting it as an exact match.
+    """
+    current = {"category": category, "budget": budget, "season": season}
+    info: Dict[str, object] = {
+        "fallback": False,
+        "relaxed": [],
+        "widened_area": False,
+    }
+
+    results = rank_destinations(
+        df=df, region=region, category=category, budget=budget,
+        season=season, family_friendly=family_intent, keyword=keyword,
+        top_n=top_n,
+    )
+    if results is None:
+        results = pd.DataFrame()
+
+    for field in ("season", "budget", "category"):
+        if not results.empty:
+            break
+        if current[field] == "All":
+            continue
+        current[field] = "All"
+        extra = rank_destinations(
+            df=df, region=region, category=current["category"],
+            budget=current["budget"], season=current["season"],
+            family_friendly=family_intent, keyword=keyword, top_n=top_n,
+        )
+        if extra is None or extra.empty:
+            continue
+        results = _merge_unique(results, extra, top_n)
+        info["fallback"] = True
+        info["relaxed"] = list(info["relaxed"]) + [field]
+
+    # Only when the precise area returns nothing at all do we widen to the
+    # surrounding region, and the response says so.
+    if results.empty and broaden_df is not None and not broaden_df.empty:
+        widened = rank_destinations(
+            df=broaden_df, region=region, category=category, budget=budget,
+            season=season, family_friendly=family_intent, keyword=keyword,
+            top_n=top_n,
+        )
+        if widened is not None and not widened.empty:
+            results = widened
+            info["fallback"] = True
+            info["widened_area"] = True
+
+    return results, info
+
+
+_FALLBACK_LABELS_MY = {
+    "category": "အမျိုးအစား", "budget": "ခရီးစရိတ်", "season": "ရာသီ",
+}
+_FALLBACK_LABELS_EN = {
+    "category": "category", "budget": "budget", "season": "season",
+}
+
+
+def _fallback_note(info: Dict[str, object], language: str) -> str:
+    """Explain, in the user's language, when results had to be broadened."""
+    if not info or not info.get("fallback"):
+        return ""
+
+    if info.get("widened_area"):
+        if language == "my":
+            return (
+                "\n\n*(တောင်းဆိုထားသော ဒေသအတွင်း ကိုက်ညီသည့်နေရာ မတွေ့သဖြင့် "
+                "ပတ်ဝန်းကျင်ရှိ အနီးစပ်ဆုံးနေရာများကို ပြသထားပါသည်။)*"
+            )
+        return (
+            "\n\n*(No destination matched inside the requested area, so the "
+            "closest destinations from the surrounding region are shown instead.)*"
+        )
+
+    fields = [
+        field for field in (info.get("relaxed") or [])
+        if field in _FALLBACK_LABELS_EN
+    ]
+    if not fields:
+        return ""
+
+    if language == "my":
+        labels = ", ".join(_FALLBACK_LABELS_MY[field] for field in fields)
+        return (
+            f"\n\n*(တောင်းဆိုထားသော {labels} အတွက် ကိုက်ညီသည့်နေရာ အနည်းငယ်သာရှိသဖြင့် "
+            "တူညီသောဒေသအတွင်းမှ အခြားနေရာများကို ဖြည့်စွက်ပြသထားပါသည်။)*"
+        )
+    labels = ", ".join(_FALLBACK_LABELS_EN[field] for field in fields)
+    return (
+        f"\n\n*(Few exact matches for the requested {labels}; additional "
+        "destinations from the same area are included to complete the list.)*"
+    )
+
+
 # ---------------------------------------------------------
 # MAIN ASSISTANT
 # ---------------------------------------------------------
@@ -910,6 +1133,9 @@ def ask_about_destination(
     # query may expand a city name into its parent region (e.g. "Mandalay
     # Region"), which must not override a more precise city-level request.
     recommendation_df = _filter_recommendation_candidates(df, cleaned_q)
+    # When a city/area narrowed the catalogue, the full frame is kept as a
+    # region-level fallback that is only used if the precise area is empty.
+    broaden_df = df if len(recommendation_df) < len(df) else None
     requested_area = _detect_requested_area(cleaned_q)
 
     mentioned_place = _find_destination(df, normalized_q)
@@ -981,8 +1207,8 @@ def ask_about_destination(
         # A reference destination is optional. When users describe a travel
         # style, region, category, season or budget, rank the whole catalogue
         # from that query instead of forcing a clarification question.
-        results = rank_destinations(
-            df=recommendation_df,
+        results, fallback_info = _rank_with_fallback(
+            recommendation_df,
             category=category,
             region=region,
             budget=budget,
@@ -990,11 +1216,13 @@ def ask_about_destination(
             family_friendly=family_intent,
             keyword=filter_query,
             top_n=5,
+            broaden_df=broaden_df,
         )
         if language == "my":
             intro = "**သင့်မေးခွန်းနဲ့ ကိုက်ညီတဲ့ ခရီးသွားနေရာများ** ကို AI model က ရွေးချယ်ပေးထားပါတယ်။"
         else:
             intro = "Here are destinations ranked by how well they match your travel request."
+        intro += _fallback_note(fallback_info, language)
         return (
             _format_recommendations(results, intro, language),
             f"AI Recommendation Model ({_get_recommendation_method(results)})",
@@ -1041,15 +1269,16 @@ def ask_about_destination(
         or family_intent
         or list_intent
     ):
-        results = rank_destinations(
-            df=recommendation_df,
+        results, fallback_info = _rank_with_fallback(
+            recommendation_df,
             category=category,
             region=region,
             budget=budget,
             season=season,
-            family_friendly=family_intent,
+            family_intent=family_intent,
             keyword=filter_query,
             top_n=50 if popular_intent else 5,
+            broaden_df=broaden_df,
         )
         if popular_intent:
             results = apply_landmark_priority(results, famous_intent=True)
@@ -1073,13 +1302,21 @@ def ask_about_destination(
             "သင့်တော်သော" if language == "my" else "matching"
         )
 
+        # Report the number actually returned rather than a fixed "5" so a
+        # thin result set (for example one History site in Mandalay) is not
+        # described as a full list of five.
+        result_count = 0 if results is None else len(results)
         if language == "my":
             intro = (
                 f"**{description}** အတွက် destination "
-                "အကြံပြုချက် ၅ ခုကို ရှာပေးထားပါတယ်။"
+                f"အကြံပြုချက် {result_count} ခုကို ရှာပေးထားပါတယ်။"
             )
         else:
-            intro = f"Here are 5 destinations matching **{description}**."
+            intro = (
+                f"Here are {result_count} destinations matching **{description}**."
+            )
+
+        intro += _fallback_note(fallback_info, language)
 
         return (
             _format_recommendations(results, intro, language),
@@ -1093,20 +1330,22 @@ def ask_about_destination(
 
     # 5. General travel-query fallback: use the complete query as a TF-IDF
     # signal so open-ended travel requests still receive model-ranked results.
-    results = rank_destinations(
-                df=recommendation_df,
+    results, fallback_info = _rank_with_fallback(
+        recommendation_df,
         category=category,
         region=region,
         budget=budget,
         season=season,
-        family_friendly=family_intent,
+        family_intent=family_intent,
         keyword=filter_query,
         top_n=5,
+        broaden_df=broaden_df,
     )
     if language == "my":
         intro = "သင့်မေးခွန်းကို အခြေခံပြီး Dataset ထဲမှ သင့်တော်နိုင်တဲ့ ခရီးသွားနေရာများကို AI model က အဆင့်သတ်မှတ်ရွေးချယ်ပေးထားပါတယ်။"
     else:
         intro = "The AI recommendation model ranked these destinations against your travel question."
+    intro += _fallback_note(fallback_info, language)
     return (
         _format_recommendations(results, intro, language),
         f"AI Recommendation Model ({_get_recommendation_method(results)})",

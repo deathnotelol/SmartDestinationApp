@@ -1,0 +1,78 @@
+{
+  "total_records": 1007,
+  "column_count": 51,
+  "unique_destination_ids": 1007,
+  "region_distribution": {
+    "Mandalay Region": 123,
+    "Shan State": 123,
+    "Yangon Region": 83,
+    "Sagaing Region": 82,
+    "Mon State": 68,
+    "Bago Region": 68,
+    "Rakhine State": 62,
+    "Magway Region": 61,
+    "Ayeyarwady Region": 61,
+    "Tanintharyi Region": 58,
+    "Kachin State": 55,
+    "Kayin State": 47,
+    "Chin State": 46,
+    "Naypyidaw Union Territory": 35,
+    "Kayah State": 35
+  },
+  "category_distribution": {
+    "Nature": 285,
+    "Religious": 257,
+    "Culture": 219,
+    "Shopping": 162,
+    "History": 58,
+    "Beach": 12,
+    "Food and drink": 7,
+    "Adventure": 4,
+    "Entertainment": 2,
+    "Education": 1
+  },
+  "popularity_distribution": {
+    "Medium": 916,
+    "High": 85,
+    "Low": 6
+  },
+  "source_group_distribution": {
+    "expanded_regional_catalog": 544,
+    "additional_curated_seed": 197,
+    "expanded_curated_real": 154,
+    "previous_100_dataset": 81,
+    "source_verified_research_pilot": 25,
+    "curated_major_city_supplement": 6
+  },
+  "data_confidence_distribution": {
+    "Enriched with regional & site-level baseline attributes": 797,
+    "Approximate township/locality-center proxy; attraction-level location not verified": 165,
+    "Source-backed description; coordinates and dynamic operational details may remain unverified": 25,
+    "Official tourism/government source checked (descriptive content); operational details unverified": 14,
+    "Moderate for place identity; approximate city-centre coordinates": 6
+  },
+  "mandalay_region_records": 123,
+  "blank_required_fields": {
+    "destination_name": 0,
+    "state_region": 0,
+    "town_or_area": 0,
+    "category": 0,
+    "description": 0,
+    "activity_details": 0,
+    "data_confidence": 0,
+    "source_group": 0
+  },
+  "invalid_coordinates": 0,
+  "outside_myanmar_coordinate_bounds": 0,
+  "approximate_coordinate_proxy_records": 165,
+  "records_with_unverified_data_confidence": 968,
+  "rule_based_or_generated_enrichment_records": 962,
+  "source_backed_descriptive_records": 39,
+  "generic_experience_profile_records": 962,
+  "repeated_activity_template_records": 937,
+  "repeated_activity_template_count": 5,
+  "generated_name_pattern_review_records": 540,
+  "activity_detail_unique_values": 57,
+  "experience_profile_unique_values": 1007,
+  "interpretation": "Counts identify records needing review. They do not independently establish whether a destination exists or whether a fact is correct."
+}

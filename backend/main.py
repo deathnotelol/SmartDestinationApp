@@ -6,6 +6,7 @@ Run from the repository root:
 from __future__ import annotations
 
 import os
+import io
 import secrets
 import sqlite3
 import hashlib
@@ -19,21 +20,89 @@ from pathlib import Path
 from typing import Any, Optional
 
 import pandas as pd
+from PIL import Image
 from fastapi import FastAPI, HTTPException, Query, Header, Depends, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from fastapi.staticfiles import StaticFiles
 from src.database import DB_PATH, IMAGES_DIR
+from src.database import (
+    parse_image_list,
+    get_all_destinations,
+    get_destination_by_id,
+    create_destination,
+    update_destination,
+    delete_destination,
+)
 
-from src.ai_assistant import _filter_recommendation_candidates, ask_about_destination
-from src.database import (get_all_destinations, get_destination_by_id, create_destination, update_destination, delete_destination)
+from src.ai_assistant import (
+    _filter_recommendation_candidates,
+    ask_about_destination,
+    detect_city_scope,
+)
+from src.destination_search import search_destinations
 from src.itinerary import ORIGIN_HUBS, generate_itinerary
-from src.language_mapping import normalize_query_to_english
+from src.language_mapping import normalize_query_to_english, clear_language_mapping_caches
 from src.landmark_ranking import apply_landmark_priority
-from src.recommender import rank_destinations
-from backend.personalization import record_event, personalize_catalogue, user_events, interaction_analytics
+from src.recommender import (
+    clear_recommendation_caches,
+    count_unique_public_destinations,
+    rank_destinations,
+)
+from backend.personalization import (
+    personalize_catalogue,
+    user_events,
+    interaction_analytics,
+    record_event,
+    toggle_event,
+    reset_user,
+    seen_destination_ids,
+    saved_destinations,
+    TOGGLE_EVENT_TYPES,
+)
 
-_SESSION_SECRET = os.getenv("SMARTDESTINATION_SESSION_SECRET") or secrets.token_urlsafe(32)
+_SESSION_SECRET_FILE = Path(__file__).resolve().parents[1] / ".smartdestination_session_secret"
+_SESSION_TTL_SECONDS = 8 * 60 * 60
+_ADMIN_SESSION_TTL_SECONDS = 7 * 24 * 60 * 60
+
+
+def _load_session_secret() -> str:
+    """Return a stable HMAC secret across backend restarts.
+
+    Production should set ``SMARTDESTINATION_SESSION_SECRET``. For the local
+    demo, a generated secret is persisted to a local, git-ignored file so a
+    normal backend reload/restart does not invalidate every signed-in session.
+    This keeps the existing stateless signed-token design; no session database
+    or server-side session store is introduced.
+    """
+    configured = os.getenv("SMARTDESTINATION_SESSION_SECRET", "").strip()
+    if configured:
+        return configured
+    try:
+        if _SESSION_SECRET_FILE.exists():
+            existing = _SESSION_SECRET_FILE.read_text(encoding="utf-8").strip()
+            if existing:
+                return existing
+        generated = secrets.token_urlsafe(48)
+        try:
+            descriptor = os.open(
+                _SESSION_SECRET_FILE,
+                os.O_CREAT | os.O_EXCL | os.O_WRONLY,
+                0o600,
+            )
+        except FileExistsError:
+            existing = _SESSION_SECRET_FILE.read_text(encoding="utf-8").strip()
+            return existing or generated
+        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+            handle.write(generated)
+        return generated
+    except OSError:
+        # Last-resort process-local secret. The env var remains the supported
+        # production path when the filesystem is not writable.
+        return secrets.token_urlsafe(32)
+
+
+_SESSION_SECRET = _load_session_secret()
 
 app = FastAPI(
     title="Smart Destination & Itinerary Recommender API",
@@ -41,9 +110,9 @@ app = FastAPI(
     description="Myanmar destination search, hybrid AI recommendations and itinerary planning.",
 )
 
-# Keep the deployed Vercel frontend allowed even when Railway has a
-# SMARTDESTINATION_CORS_ORIGINS variable configured. Extra origins can be
-# supplied through that environment variable (comma-separated).
+# Exact production frontend origin plus the local Vite development origins.
+# Extra origins can be supplied through SMARTDESTINATION_CORS_ORIGINS
+# (comma-separated) without enabling broad wildcard/regex matching.
 origins = list(dict.fromkeys(
     [
         "https://smart-destination-app.vercel.app",
@@ -62,7 +131,6 @@ app.mount("/media/images", StaticFiles(directory=IMAGES_DIR), name="destination-
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
-    allow_origin_regex=r"https://smart-destination[a-z0-9-]*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -104,6 +172,11 @@ class ItineraryRequest(BaseModel):
     region: str = "All"
     category: str = "All"
     budget: str = "All"
+    season: str = "All"
+    travelers: int = Field(default=1, ge=1, le=10)
+    interests: list[str] = Field(default_factory=list)
+    include_saved: bool = False
+    excluded_saved_ids: list[str] = Field(default_factory=list)
 
 
 def _records(frame: Optional[pd.DataFrame]) -> list[dict[str, Any]]:
@@ -132,9 +205,18 @@ def root() -> dict[str, str]:
 @app.get("/api/health")
 def health() -> dict[str, Any]:
     data = get_all_destinations()
+    record_count = 0 if data is None else int(len(data))
+    unique_count = count_unique_public_destinations(data)
     return {
         "status": "ok" if data is not None and not data.empty else "degraded",
-        "destination_count": 0 if data is None else int(len(data)),
+        # Raw SQLite rows, including generated township template records.
+        "destination_count": record_count,
+        # Distinct destinations the public catalogue can actually show.
+        "unique_destination_count": unique_count,
+        "destination_count_note": (
+            "destination_count counts database records; unique_destination_count "
+            "counts distinct public destinations returned by /api/destinations."
+        ),
         "recommendation_engine": "TF-IDF + Autoencoder embeddings when artifacts are available",
         "semantic_model": "optional multilingual SentenceTransformer",
     }
@@ -164,6 +246,8 @@ def destinations(
     limit: int = Query(default=20, ge=1, le=2000),
 ) -> dict[str, Any]:
     data = _catalogue()
+    record_total = int(len(data))
+    unique_total = count_unique_public_destinations(data)
     if q.strip():
         fields = [
             c for c in (
@@ -186,7 +270,12 @@ def destinations(
             top_n=limit,
         )
         if ranked is not None and not ranked.empty:
-            return {"count": int(len(ranked)), "results": _records(ranked)}
+            return {
+                "count": int(len(ranked)),
+                "total_records": record_total,
+                "unique_destination_count": unique_total,
+                "results": _records(ranked),
+            }
     except Exception:
         # Keep discovery available if optional model artifacts are unavailable.
         pass
@@ -202,18 +291,81 @@ def destinations(
     data["_review_rank"] = reviews
     results = data.sort_values(["_popularity_rank", "_rating_rank", "_review_rank"], ascending=[True, False, False]).head(limit)
     results = results.drop(columns=["_popularity_rank", "_rating_rank", "_review_rank"], errors="ignore")
-    return {"count": int(len(results)), "results": _records(results)}
+    return {
+        "count": int(len(results)),
+        "total_records": record_total,
+        "unique_destination_count": unique_total,
+        "results": _records(results),
+    }
 
 
 @app.post("/api/recommendations")
 def recommendations(payload: RecommendationRequest) -> dict[str, Any]:
     data = _catalogue()
     # Enforce named city/area scope before scoring. No nearby-city fallback.
+    # Only report a strict city scope when a known city/area was recognised;
+    # an unrecognised query is a clearly-labelled open catalogue search.
+    area_scope = detect_city_scope(payload.query)
+
+    # Bilingual, tiered destination search: exact names/aliases first, then
+    # partial names, township/region matches, and finally semantic relevance.
+    try:
+        search = search_destinations(
+            payload.query,
+            limit=payload.limit,
+            category=payload.category,
+            region=payload.region,
+            budget=payload.budget,
+            season=payload.season,
+            family_friendly=payload.family_friendly,
+        )
+    except Exception:
+        search = None
+
+    if search is not None:
+        results = _records(pd.DataFrame(search.get("results", [])))
+        raw_policy = search.get("scope_policy", "open_catalogue")
+        scope_kind = search.get("scope_kind") or ""
+        if raw_policy == "strict_place_match":
+            scope_policy = (
+                "strict_region_match" if scope_kind == "region" else "strict_city_match"
+            )
+        else:
+            scope_policy = raw_policy
+        scope_area = area_scope or search.get("scope") or None
+        if scope_policy.startswith("strict"):
+            scope_note = None
+        elif scope_policy == "unknown_place":
+            scope_note = (
+                "No destination matched that place name; no unrelated results were returned."
+            )
+        else:
+            scope_note = (
+                "No specific city/area was recognised; results are ranked across the full catalogue."
+            )
+        return {
+            "query": payload.query,
+            "count": len(results),
+            "scope_policy": scope_policy,
+            "scope_area": scope_area,
+            "scope_note": scope_note,
+            "recommendation_method": "Bilingual Tiered Search (exact > alias > partial > area > semantic)",
+            "match_summary": search.get("match_summary", {}),
+            "results": results,
+        }
+
+    # Defensive fallback to the original hybrid pipeline.
+    scope_policy = "strict_city_match" if area_scope else "open_catalogue"
+    scope_note = None if area_scope else (
+        "No specific city/area was recognised; results are ranked across the full catalogue."
+    )
     scoped = _filter_recommendation_candidates(data, payload.query)
     if scoped.empty:
         return {
             "query": payload.query, "count": 0, "results": [],
-            "scope_policy": "strict_city_match",
+            "scope_policy": scope_policy,
+            "scope_area": area_scope or None,
+            "scope_note": scope_note,
         }
     ranking_query = normalize_query_to_english(payload.query)
     famous_intent = any(term in payload.query.casefold() for term in (
@@ -243,7 +395,9 @@ def recommendations(payload: RecommendationRequest) -> dict[str, Any]:
     return {
         "query": payload.query,
         "count": int(len(ranked)),
-        "scope_policy": "strict_city_match",
+        "scope_policy": scope_policy,
+        "scope_area": area_scope or None,
+        "scope_note": scope_note,
         "recommendation_method": method,
         "results": _records(ranked),
     }
@@ -291,15 +445,41 @@ def _account_user_id(user: dict) -> str:
     return "account_" + str(user["id"])
 
 
+def _optional_session(x_admin_token: Optional[str] = Header(default=None)) -> Optional[dict]:
+    """Return the signed-in account, or None when no valid token is supplied.
+
+    Used by endpoints that work for guests but can read account data (for
+    example saved destinations) when a user happens to be signed in.
+    """
+    if not x_admin_token:
+        return None
+    try:
+        return _require_session(x_admin_token)
+    except HTTPException:
+        return None
+
+
 
 @app.post("/api/personalization/event")
 def personalization_event(payload: InteractionRequest, user: dict = Depends(_require_user)) -> dict[str, Any]:
+    # The interaction always belongs to the authenticated account: the optional
+    # user_id in the payload is deliberately ignored, never trusted.
     user_id = _account_user_id(user)
     try:
+        if payload.event_type in TOGGLE_EVENT_TYPES:
+            # Like/Unlike, Save/Unsave and Not-Interested toggles remove the
+            # previous state instead of stacking duplicates.
+            result = toggle_event(user_id, payload.destination_id, payload.event_type, payload.rating)
+            return {
+                "success": True,
+                "event": result,
+                "active": bool(result.get("active")),
+                "message": "Your preference was updated.",
+            }
         event = record_event(user_id, payload.destination_id, payload.event_type, payload.rating)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    return {"success": True, "event": event, "message": "Your interaction has been saved to your account."}
+    return {"success": True, "event": event, "active": True, "message": "Your interaction has been saved to your account."}
 
 
 @app.get("/api/personalization/summary")
@@ -322,6 +502,26 @@ def personalization_my_summary(user: dict = Depends(_require_user)) -> dict[str,
     return {"user_id": user_id, "destinations": summary}
 
 
+@app.get("/api/personalization/saved")
+def personalization_saved(user: dict = Depends(_require_user)) -> dict[str, Any]:
+    # Only the signed-in account's own saves are returned.
+    user_id = _account_user_id(user)
+    data = _catalogue()
+    saved = saved_destinations(data, user_id)
+    return {"user_id": user_id, "count": int(len(saved)), "results": _records(saved)}
+
+
+@app.post("/api/personalization/reset")
+def personalization_reset(payload: PersonalizationRequest, user: dict = Depends(_require_user)) -> dict[str, Any]:
+    # Clears the signed-in account's own personalization history.
+    user_id = _account_user_id(user)
+    try:
+        result = reset_user(user_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"success": True, "deleted": int(result.get("deleted", 0)), "message": "Personalization history cleared."}
+
+
 @app.get("/api/personalization/profile")
 def personalization_my_profile(user: dict = Depends(_require_user)) -> dict[str, Any]:
     user_id = _account_user_id(user)
@@ -338,7 +538,10 @@ def personalization_my_profile(user: dict = Depends(_require_user)) -> dict[str,
 def personalized_recommendations(payload: PersonalizationRequest, user: dict = Depends(_require_user)) -> dict[str, Any]:
     data = _catalogue()
     user_id = _account_user_id(user)
-    ranked, profile = personalize_catalogue(data, user_id, limit=payload.limit)
+    # Liked/saved destinations are excluded from fresh discovery suggestions
+    # (they remain on the Saved Destinations page for revisiting).
+    exclude_ids = seen_destination_ids(user_id)
+    ranked, profile = personalize_catalogue(data, user_id, limit=payload.limit, exclude_ids=exclude_ids)
     profile["account_username"] = user["username"]
     profile["mode"] = "authenticated_user_history"
     return {"results": _records(ranked), "personalization": profile}
@@ -351,7 +554,7 @@ def chat(payload: ChatRequest) -> dict[str, str]:
 
 
 @app.post("/api/itinerary")
-def itinerary(payload: ItineraryRequest) -> dict[str, Any]:
+def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optional_session)) -> dict[str, Any]:
     if payload.origin not in ORIGIN_HUBS:
         raise HTTPException(
             status_code=422,
@@ -359,21 +562,45 @@ def itinerary(payload: ItineraryRequest) -> dict[str, Any]:
         )
     data = _catalogue()
     query = payload.query.strip()
+    interests = [item.strip() for item in payload.interests if item and item.strip()]
     scoped = _filter_recommendation_candidates(data, query) if query else data
     if scoped.empty:
         return {
             "feasible": False, "total_places": 0, "days": {},
             "message": "No destinations match the requested city/area.",
         }
-    ranking_query = normalize_query_to_english(query) if query else ""
+    # The user's travel interests join the query text so the existing AI ranker
+    # also sees them, while itinerary planning adds a smaller tag-based boost.
+    keyword_parts = [normalize_query_to_english(query)] if query else []
+    keyword_parts.extend(interests)
+    ranking_query = " ".join(part for part in keyword_parts if part)
     ranked = rank_destinations(
         df=scoped,
         category=payload.category,
         region=payload.region,
         budget=payload.budget,
+        season=payload.season,
         keyword=ranking_query,
         top_n=150,
     )
+    # Optional saved destinations (soft preference only) for the signed-in account.
+    preferred_ids: list[str] = []
+    saved_requested = 0
+    if payload.include_saved and user and user.get("role") == "user":
+        saved = saved_destinations(data, _account_user_id(user))
+        if not saved.empty:
+            # Resolve ids the same way the app does (source_destination_id first).
+            def _row_id(row: dict) -> str:
+                for column in ("source_destination_id", "destination_id", "id"):
+                    value = row.get(column)
+                    if value is not None and str(value).strip() not in ("", "nan", "none", "None"):
+                        return str(value).strip()
+                return ""
+            saved_ids = [_row_id(row) for row in saved.to_dict("records")]
+            saved_ids = [value for value in saved_ids if value]
+            excluded = {str(value).strip() for value in payload.excluded_saved_ids}
+            saved_requested = len(saved_ids)
+            preferred_ids = [value for value in saved_ids if value not in excluded]
     result = generate_itinerary(
         ranked_df=ranked,
         days=payload.days,
@@ -383,8 +610,25 @@ def itinerary(payload: ItineraryRequest) -> dict[str, Any]:
         budget=payload.budget,
         max_total_budget_mmk=payload.max_total_budget_mmk,
         origin=payload.origin,
+        travelers=payload.travelers,
+        interests=interests,
+        preferred_ids=preferred_ids,
     )
-    result["scope_policy"] = "strict_city_match" if query else "all_catalogue"
+    itinerary_area = detect_city_scope(query) if query else ""
+    if not query:
+        result["scope_policy"] = "all_catalogue"
+    elif itinerary_area:
+        result["scope_policy"] = "strict_city_match"
+    else:
+        result["scope_policy"] = "open_catalogue"
+        result["scope_note"] = (
+            "No specific city/area was recognised; the itinerary uses the broader catalogue."
+        )
+    result["scope_area"] = itinerary_area or None
+    result["season"] = payload.season
+    result["include_saved_requested"] = bool(payload.include_saved)
+    result["saved_destinations_available"] = saved_requested
+    result["saved_destinations_preferred"] = len(preferred_ids)
     return result
 
 
@@ -397,6 +641,160 @@ def _admin_conn():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+
+def _admin_text(value: Any) -> str:
+    if value is None:
+        return ""
+    text = str(value).strip()
+    return "" if text.lower() in {"nan", "none", "null"} else text
+
+
+def _admin_destination_payload(payload: dict[str, Any], *, creating: bool) -> dict[str, Any]:
+    """Validate the admin form and align legacy/enriched field names.
+
+    Create requests must supply the fields the admin workflow promises to
+    validate. Update requests validate any field that is actually supplied so
+    partial edits (for example image-only changes) remain possible.
+    """
+    data = dict(payload)
+    name = _admin_text(payload.get("name") or payload.get("destination_name"))
+    region = _admin_text(payload.get("region") or payload.get("state_region"))
+    township = _admin_text(payload.get("town_or_area") or payload.get("township"))
+
+    if creating or any(key in payload for key in ("name", "destination_name")):
+        if not name:
+            raise HTTPException(status_code=422, detail="Destination name is required.")
+        if len(name) > 200:
+            raise HTTPException(status_code=422, detail="Destination name must be 200 characters or fewer.")
+        data["name"] = name
+        data["destination_name"] = name
+
+    if creating or any(key in payload for key in ("region", "state_region")):
+        if not region:
+            raise HTTPException(status_code=422, detail="State / region is required.")
+        data["region"] = region
+        data["state_region"] = region
+
+    if creating or any(key in payload for key in ("town_or_area", "township")):
+        if not township:
+            raise HTTPException(status_code=422, detail="Township / area is required.")
+        data["town_or_area"] = township
+
+    if creating or any(key in payload for key in ("latitude", "longitude")):
+        raw_lat = payload.get("latitude")
+        raw_lon = payload.get("longitude")
+        if raw_lat in (None, "") or raw_lon in (None, ""):
+            raise HTTPException(status_code=422, detail="Latitude and longitude are required.")
+        try:
+            latitude = float(raw_lat)
+            longitude = float(raw_lon)
+        except (TypeError, ValueError):
+            raise HTTPException(status_code=422, detail="Latitude and longitude must be numbers.")
+        if not (9 <= latitude <= 29) or not (92 <= longitude <= 102):
+            raise HTTPException(
+                status_code=422,
+                detail="Coordinates must be inside Myanmar (latitude 9–29, longitude 92–102).",
+            )
+        data["latitude"] = latitude
+        data["longitude"] = longitude
+
+    if payload.get("recommended_days") not in (None, ""):
+        try:
+            days = int(float(payload["recommended_days"]))
+        except (TypeError, ValueError):
+            raise HTTPException(status_code=422, detail="Recommended days must be a number.")
+        if days < 1 or days > 60:
+            raise HTTPException(status_code=422, detail="Recommended days must be between 1 and 60.")
+        data["recommended_days"] = days
+
+    source_id = _admin_text(payload.get("source_destination_id"))
+    if source_id:
+        data["source_destination_id"] = source_id
+    else:
+        data.pop("source_destination_id", None)
+    return data
+
+
+def _resolve_local_image_path(value: Any) -> Optional[Path]:
+    """Return an existing file under data/images, or None for remote/unsafe paths."""
+    raw = _admin_text(value)
+    if not raw or raw.startswith(("http://", "https://", "data:image/")):
+        return None
+    normalized = raw.replace("\\", "/")
+    if normalized.startswith("/media/images/"):
+        normalized = "data/images/" + normalized.split("/media/images/", 1)[1]
+    elif normalized.startswith("media/images/"):
+        normalized = "data/" + normalized
+    candidate = Path(normalized)
+    if not candidate.is_absolute():
+        candidate = PROJECT_ROOT / candidate
+    try:
+        resolved = candidate.resolve()
+        resolved.relative_to(Path(IMAGES_DIR).resolve())
+    except (OSError, ValueError):
+        return None
+    return resolved if resolved.is_file() else None
+
+
+def _image_status(image_value: Any) -> str:
+    images = parse_image_list(image_value)
+    if not images:
+        return "missing"
+    blocked = False
+    for image in images:
+        text = str(image).strip()
+        if text.startswith(("http://", "https://", "data:image/")):
+            if "thumb.wikimedia.org/" in text or "commons.wikimedia.org/" in text:
+                blocked = True
+                continue
+            return "external"
+        if _resolve_local_image_path(image):
+            return "local"
+    return "blocked" if blocked else "broken_local"
+
+
+def _referenced_image_paths() -> set[str]:
+    """Collect every local image path still referenced by the DB or manifest."""
+    referenced: set[str] = set()
+    with _admin_conn() as conn:
+        rows = conn.execute("SELECT image_path FROM destinations").fetchall()
+    for row in rows:
+        for image in parse_image_list(row["image_path"]):
+            path = _resolve_local_image_path(image)
+            if path:
+                referenced.add(str(path))
+    manifest_path = PROJECT_ROOT / "data" / "supporting" / "destination_images.csv"
+    if manifest_path.exists():
+        try:
+            manifest = pd.read_csv(manifest_path, encoding="utf-8-sig")
+            for image in manifest.get("image_path", pd.Series(dtype=str)).fillna(""):
+                path = _resolve_local_image_path(image)
+                if path:
+                    referenced.add(str(path))
+        except Exception:
+            pass
+    return referenced
+
+
+def _remove_destination_images(image_value: Any) -> list[str]:
+    """Delete local files that belonged only to a just-deleted destination."""
+    referenced = _referenced_image_paths()
+    removed: list[str] = []
+    for image in parse_image_list(image_value):
+        path = _resolve_local_image_path(image)
+        if not path or str(path) in referenced:
+            continue
+        try:
+            path.unlink()
+            removed.append(path.name)
+        except OSError:
+            pass
+    return removed
+
 
 
 def _password_hash(password: str, salt: Optional[bytes] = None) -> str:
@@ -431,10 +829,11 @@ def _init_admin_schema():
         conn.commit()
 
 
-def _session_token(user_id: int, username: str) -> str:
+def _session_token(user_id: int, username: str, role: str = "user") -> str:
     secret = _SESSION_SECRET
+    ttl = _ADMIN_SESSION_TTL_SECONDS if role in {"admin", "superadmin"} else _SESSION_TTL_SECONDS
     payload = base64.urlsafe_b64encode(json.dumps({
-        "uid": user_id, "sub": username, "exp": int(time.time()) + 8 * 60 * 60
+        "uid": user_id, "sub": username, "exp": int(time.time()) + ttl
     }).encode()).decode().rstrip("=")
     signature = hmac.new(secret.encode(), payload.encode(), hashlib.sha256).hexdigest()
     return payload + "." + signature
@@ -480,7 +879,7 @@ def account_login(payload: dict[str, Any]) -> dict[str, Any]:
     if not row or not _password_matches(password, row["password_hash"]):
         raise HTTPException(status_code=401, detail="Username or password is incorrect.")
     return {
-        "token": _session_token(row["id"], row["username"]),
+        "token": _session_token(row["id"], row["username"], row["role"]),
         "user": {"id": row["id"], "username": row["username"], "role": row["role"]},
     }
 
@@ -501,7 +900,7 @@ def admin_login(payload: dict[str, Any]) -> dict[str, Any]:
         raise HTTPException(status_code=401, detail="Username or password is incorrect.")
     if row["role"] not in {"admin", "superadmin"}:
         raise HTTPException(status_code=403, detail="This account is not an administrator.")
-    return {"token": _session_token(row["id"], row["username"]),
+    return {"token": _session_token(row["id"], row["username"], row["role"]),
             "user": {"id": row["id"], "username": row["username"], "role": row["role"]}}
 
 
@@ -610,6 +1009,20 @@ async def admin_upload_images(files: list[UploadFile] = File(...), user: dict = 
         content = await upload.read()
         if not content or len(content) > 5 * 1024 * 1024:
             raise HTTPException(status_code=413, detail="Each image must be under 5 MB.")
+        # Never trust the browser's content type: verify the bytes are a real,
+        # displayable image before saving them to the public media directory.
+        try:
+            with Image.open(io.BytesIO(content)) as probe:
+                probe.verify()
+            with Image.open(io.BytesIO(content)) as probe:
+                if probe.width < 160 or probe.height < 120:
+                    raise HTTPException(status_code=422, detail="Image is too small; upload at least 160×120 pixels.")
+                if probe.format not in {"JPEG", "PNG", "WEBP"}:
+                    raise HTTPException(status_code=415, detail="Only JPG, PNG and WEBP images are supported.")
+        except HTTPException:
+            raise
+        except Exception:
+            raise HTTPException(status_code=422, detail="The uploaded file is not a valid image.")
         safe_name = secrets.token_hex(8) + suffix
         local_path = Path(IMAGES_DIR) / safe_name
         local_path.write_bytes(content)
@@ -652,16 +1065,37 @@ def admin_status() -> dict[str, bool]:
     return {"enabled": True}
 
 
+@app.get("/api/admin/destinations")
+def admin_list_destinations(user: dict = Depends(_require_admin)) -> dict[str, Any]:
+    """Return every catalogue row, including admin-created custom records.
+
+    The public endpoint is deliberately ranked and deduplicated; the admin
+    table must not hide a record just because it lacks popularity data.
+    """
+    data = get_all_destinations()
+    if "id" in data.columns:
+        data = data.sort_values("id", ascending=False)
+    if "image_path" in data.columns:
+        data["image_status"] = data["image_path"].map(_image_status)
+    else:
+        data["image_status"] = "missing"
+    return {"count": int(len(data)), "results": _records(data)}
+
+
 @app.post("/api/admin/destinations")
 def admin_create_destination(
     payload: dict[str, Any],
     _: dict = Depends(_require_admin),
 ) -> dict[str, Any]:
-    if not str(payload.get("name") or payload.get("destination_name") or "").strip():
-        raise HTTPException(status_code=422, detail="Destination name is required.")
-    data = dict(payload)
-    data["name"] = str(data.get("name") or data.get("destination_name")).strip()
-    new_id = create_destination(data)
+    data = _admin_destination_payload(payload, creating=True)
+    try:
+        new_id = create_destination(data)
+    except ValueError as exc:
+        message = str(exc)
+        status = 409 if "already" in message.lower() else 422
+        raise HTTPException(status_code=status, detail=message)
+    clear_recommendation_caches()
+    clear_language_mapping_caches()
     return {"success": True, "id": new_id, "destination": get_destination_by_id(new_id)}
 
 
@@ -673,9 +1107,38 @@ def admin_update_destination(
 ) -> dict[str, Any]:
     if not get_destination_by_id(destination_id):
         raise HTTPException(status_code=404, detail="Destination not found.")
-    if not update_destination(destination_id, payload):
+    data = _admin_destination_payload(payload, creating=False)
+    try:
+        updated = update_destination(destination_id, data)
+    except ValueError as exc:
+        message = str(exc)
+        status = 409 if "already" in message.lower() else 422
+        raise HTTPException(status_code=status, detail=message)
+    if not updated:
         raise HTTPException(status_code=422, detail="No editable fields supplied.")
+    clear_recommendation_caches()
+    clear_language_mapping_caches()
     return {"success": True, "destination": get_destination_by_id(destination_id)}
+
+
+def _remove_manifest_entries(keys: set[str]) -> None:
+    """Remove stale image-manifest rows for a deleted destination only."""
+    manifest_path = PROJECT_ROOT / "data" / "supporting" / "destination_images.csv"
+    if not manifest_path.exists() or not keys:
+        return
+    try:
+        manifest = pd.read_csv(manifest_path, encoding="utf-8-sig")
+        if "destination_id" not in manifest.columns:
+            return
+        keep = ~manifest["destination_id"].astype("string").str.strip().isin(keys)
+        if bool(keep.all()):
+            return
+        temp_path = manifest_path.with_suffix(".csv.tmp")
+        manifest.loc[keep].to_csv(temp_path, index=False, encoding="utf-8-sig")
+        os.replace(temp_path, manifest_path)
+    except Exception:
+        # A stale manifest row is harmless; never block the actual deletion.
+        pass
 
 
 @app.delete("/api/admin/destinations/{destination_id}")
@@ -683,9 +1146,26 @@ def admin_delete_destination(
     destination_id: int,
     _: dict = Depends(_require_admin),
 ) -> dict[str, Any]:
+    existing = get_destination_by_id(destination_id)
+    if not existing:
+        raise HTTPException(status_code=404, detail="Destination not found.")
+    image_value = existing.get("image_path", "")
     if not delete_destination(destination_id):
         raise HTTPException(status_code=404, detail="Destination not found.")
-    return {"success": True, "deleted_id": destination_id}
+
+    manifest_keys = {str(existing.get("source_destination_id") or "").strip()}
+    manifest_keys.add(f"CUSTOM-{destination_id}")
+    manifest_keys.discard("")
+    _remove_manifest_entries(manifest_keys)
+    removed_files = _remove_destination_images(image_value)
+
+    clear_recommendation_caches()
+    clear_language_mapping_caches()
+    return {
+        "success": True,
+        "deleted_id": destination_id,
+        "removed_local_images": removed_files,
+    }
 
 
 @app.get("/api/admin/interaction-analytics")

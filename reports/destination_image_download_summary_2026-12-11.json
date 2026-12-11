@@ -1,0 +1,298 @@
+{
+  "generated_at": "2026-12-11 09:51:08",
+  "total_destinations": 1007,
+  "missing_destinations": 758,
+  "missing_with_name_match_candidate": 87,
+  "downloaded": 79,
+  "failed": 11,
+  "duplicates_avoided": 33,
+  "contact_sheets": [
+    "C:\\Users\\sawna\\OneDrive\\Desktop\\SmartDestinationApp\\reports\\image_contact_sheets_2026-12-11\\sheet_01.jpg",
+    "C:\\Users\\sawna\\OneDrive\\Desktop\\SmartDestinationApp\\reports\\image_contact_sheets_2026-12-11\\sheet_02.jpg",
+    "C:\\Users\\sawna\\OneDrive\\Desktop\\SmartDestinationApp\\reports\\image_contact_sheets_2026-12-11\\sheet_03.jpg",
+    "C:\\Users\\sawna\\OneDrive\\Desktop\\SmartDestinationApp\\reports\\image_contact_sheets_2026-12-11\\sheet_04.jpg",
+    "C:\\Users\\sawna\\OneDrive\\Desktop\\SmartDestinationApp\\reports\\image_contact_sheets_2026-12-11\\sheet_05.jpg",
+    "C:\\Users\\sawna\\OneDrive\\Desktop\\SmartDestinationApp\\reports\\image_contact_sheets_2026-12-11\\sheet_06.jpg",
+    "C:\\Users\\sawna\\OneDrive\\Desktop\\SmartDestinationApp\\reports\\image_contact_sheets_2026-12-11\\sheet_07.jpg"
+  ],
+  "staging_dir": "C:\\Users\\sawna\\OneDrive\\Desktop\\SmartDestinationApp\\data\\images\\_review_2026-12-11",
+  "failures": [
+    {
+      "destination_id": "MM083",
+      "destination_name": "Laykyun Sekkya Buddha",
+      "commons_file_title": "Laykyun Setkyar Buddha Statue Monywa, Myanmar (Second Tallest Buddha Statue in World)",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/6/62/Laykyun_Setkyar_Buddha_Statue_Monywa%2C_Myanmar_%28Second_Tallest_Buddha_Statue_in_World%29.JPG",
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    },
+    {
+      "destination_id": "MM123",
+      "destination_name": "Aunglan Riverside",
+      "commons_file_title": "Aunglan tsp, Magwe, Myanmar",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Aunglan_tsp%2C_Magwe%2C_Myanmar.svg",
+      "error": "UnidentifiedImageError: cannot identify image file <_io.BytesIO object at 0x00000209C0FD3E70>"
+    },
+    {
+      "destination_id": "MM127",
+      "destination_name": "Yesagyo Riverside",
+      "commons_file_title": "Yesagyo tsp, Magwe, Myanmar",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Yesagyo_tsp%2C_Magwe%2C_Myanmar.svg",
+      "error": "UnidentifiedImageError: cannot identify image file <_io.BytesIO object at 0x00000209C0FD33D0>"
+    },
+    {
+      "destination_id": "MM136",
+      "destination_name": "Bogale Riverfront",
+      "commons_file_title": "Bogale tsp, Ayeyarwady, Myanmar",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/8/83/Bogale_tsp%2C_Ayeyarwady%2C_Myanmar.svg",
+      "error": "UnidentifiedImageError: cannot identify image file <_io.BytesIO object at 0x00000209C0FD38D0>"
+    },
+    {
+      "destination_id": "MM447",
+      "destination_name": "Kanpetlet Traditional Chin Villages",
+      "commons_file_title": "Kanpetlet tsp, Chin, Myanmar",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Kanpetlet_tsp%2C_Chin%2C_Myanmar.svg",
+      "error": "UnidentifiedImageError: cannot identify image file <_io.BytesIO object at 0x00000209C1092B60>"
+    },
+    {
+      "destination_id": "MM304",
+      "destination_name": "Yangon Chinatown (19th Street)",
+      "commons_file_title": "19th Street Chinatown,Yangon",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/19th_Street_Chinatown%2CYangon.png",
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    },
+    {
+      "destination_id": "MM262",
+      "destination_name": "Shwebo Ancient City Wall",
+      "commons_file_title": "Ancient City Wall, Rome",
+      "download_url": "https://live.staticflickr.com/55/144187444_317b4d346b.jpg",
+      "error": "ValueError: image too small (334x500)"
+    },
+    {
+      "destination_id": "MM273",
+      "destination_name": "Kanpetlet Orchid Trail",
+      "commons_file_title": "Cattleya schilleriana ('Orchid Trail' × 'Superior')",
+      "download_url": "https://ids.si.edu/ids/deliveryService",
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    },
+    {
+      "destination_id": "MM283",
+      "destination_name": "Kyaikkhami Coastal Viewpoint",
+      "commons_file_title": "Plaque at coastal viewpoint - geograph.org.uk - 1019471",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/a/af/Plaque_at_coastal_viewpoint_-_geograph.org.uk_-_1019471.jpg",
+      "error": "ValueError: image too small (480x640)"
+    },
+    {
+      "destination_id": "MM431",
+      "destination_name": "Naypyidaw Herbal Garden",
+      "commons_file_title": "herbal-garden",
+      "download_url": "https://live.staticflickr.com/5047/13945845126_df8c519403.jpg",
+      "error": "ValueError: image too small (337x500)"
+    },
+    {
+      "destination_id": "MM431",
+      "destination_name": "Naypyidaw Herbal Garden",
+      "commons_file_title": "Watkhungtaphao Herbal Garden, zoom",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Watkhungtaphao_Herbal_Garden%2C_zoom.jpg",
+      "error": "ValueError: image too small (350x444)"
+    }
+  ],
+  "duplicates": [
+    {
+      "destination_id": "MM127",
+      "destination_name": "Yesagyo Riverside",
+      "commons_file_title": "Travelling by CityCat to Riverside-1=",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM218",
+      "destination_name": "Kyaikmaraw Township Heritage Area",
+      "commons_file_title": "Kyaikmaraw Township, Myanmar",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM360",
+      "destination_name": "Naung Tong Lake (Kyaing Tong)",
+      "commons_file_title": "An Embraer 190 of Myanmar National Airline at Kyaing Tong Airport",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM362",
+      "destination_name": "Kyaing Tong Lacquerware Workshops",
+      "commons_file_title": "An Embraer 190 of Myanmar National Airline at Kyaing Tong Airport",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM294",
+      "destination_name": "Kyaing Tong Maha Myat Muni",
+      "commons_file_title": "An Embraer 190 of Myanmar National Airline at Kyaing Tong Airport",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM280",
+      "destination_name": "Thaton Cultural Heritage Area",
+      "commons_file_title": "Entrance Gate to the Cultural Heritage Area of Mlangi",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM190",
+      "destination_name": "Thandwe Old Town",
+      "commons_file_title": "Old Town Square, Prague, The Czech Republic",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM228",
+      "destination_name": "Myeik Old Town",
+      "commons_file_title": "Old Town Square, Prague, The Czech Republic",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM228",
+      "destination_name": "Myeik Old Town",
+      "commons_file_title": "Old town of Avanos",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM268",
+      "destination_name": "Bhamo Old Town",
+      "commons_file_title": "Old Town Square, Prague, The Czech Republic",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM268",
+      "destination_name": "Bhamo Old Town",
+      "commons_file_title": "Old town of Avanos",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM268",
+      "destination_name": "Bhamo Old Town",
+      "commons_file_title": "Dubrovnik Old Town",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM268",
+      "destination_name": "Bhamo Old Town",
+      "commons_file_title": "Dubrovnik Old Town",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM269",
+      "destination_name": "Waingmaw Hot Springs",
+      "commons_file_title": "Mammoth Hot Springs Campground",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM269",
+      "destination_name": "Waingmaw Hot Springs",
+      "commons_file_title": "Mammoth Hot Springs Campground",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM269",
+      "destination_name": "Waingmaw Hot Springs",
+      "commons_file_title": "Mammoth Hot Springs Campground",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM269",
+      "destination_name": "Waingmaw Hot Springs",
+      "commons_file_title": "Mammoth Hot Springs Campground",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM269",
+      "destination_name": "Waingmaw Hot Springs",
+      "commons_file_title": "Mammoth Hot Springs Campground",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM269",
+      "destination_name": "Waingmaw Hot Springs",
+      "commons_file_title": "Mammoth Hot Springs Campground",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM269",
+      "destination_name": "Waingmaw Hot Springs",
+      "commons_file_title": "Mammoth Hot Springs Campground",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM269",
+      "destination_name": "Waingmaw Hot Springs",
+      "commons_file_title": "Mammoth Hot Springs Campground",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM275",
+      "destination_name": "Hpruso Mountain Viewpoint",
+      "commons_file_title": "Cypress Mountain Viewpoint",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM290",
+      "destination_name": "Dawei Old Town",
+      "commons_file_title": "Old Town Square, Prague, The Czech Republic",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM290",
+      "destination_name": "Dawei Old Town",
+      "commons_file_title": "Old town of Avanos",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM290",
+      "destination_name": "Dawei Old Town",
+      "commons_file_title": "Dubrovnik Old Town",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM290",
+      "destination_name": "Dawei Old Town",
+      "commons_file_title": "Dubrovnik Old Town",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM290",
+      "destination_name": "Dawei Old Town",
+      "commons_file_title": "Old Town Square-2",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM394",
+      "destination_name": "Kyaikto Night Market",
+      "commons_file_title": "Grilled Fish and Nam Prik Pla Tu - Stall - Night Market, Kad Suan Kaew",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM419",
+      "destination_name": "Dawei Central Market",
+      "commons_file_title": "Central market Valencia",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM417",
+      "destination_name": "Pathein Night Market",
+      "commons_file_title": "Grilled Fish and Nam Prik Pla Tu - Stall - Night Market, Kad Suan Kaew",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM417",
+      "destination_name": "Pathein Night Market",
+      "commons_file_title": "Grilled Fish and Nam Prik Pla Tu THB55 + THB15 - Night Market, Kad Suan Kaew",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM441",
+      "destination_name": "Myitkyina Central Market",
+      "commons_file_title": "Central market Valencia",
+      "reason": "same source image already used for another destination"
+    },
+    {
+      "destination_id": "MM441",
+      "destination_name": "Myitkyina Central Market",
+      "commons_file_title": "Mauritius - Port Louis (Central Market)",
+      "reason": "same source image already used for another destination"
+    }
+  ]
+}

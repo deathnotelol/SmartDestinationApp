@@ -1,0 +1,55 @@
+{
+  "catalogue_records": 1007,
+  "catalogue_unique_ids": 1007,
+  "research_pilot_records": 26,
+  "source_backed_records": 25,
+  "pending_review_records": 1,
+  "source_backed_destination_ids": [
+    "MM001",
+    "MM002",
+    "MM003",
+    "MM004",
+    "MM005",
+    "MM029",
+    "MM030",
+    "MM031",
+    "MM020",
+    "MM022",
+    "MM024",
+    "MM076",
+    "MM1004",
+    "MM197",
+    "MM028",
+    "MM032",
+    "MM033",
+    "MM331",
+    "MM006",
+    "MM007",
+    "MM008",
+    "MM019",
+    "MM142",
+    "MM152",
+    "MM317"
+  ],
+  "pending_destination_ids": [
+    "MM1006"
+  ],
+  "pilot_records_by_location": {
+    "Yangon": 8,
+    "Mandalay": 6,
+    "Bagan": 4,
+    "Naypyidaw": 1,
+    "unspecified": 1,
+    "Ottarathiri Township, Naypyidaw": 1,
+    "Thit Taw Ward, Taunggyi, Southern Shan State": 1,
+    "Mandalay city": 3,
+    "Ancient City of Bagan, south of Gawdawpalin Temple": 1
+  },
+  "unknown_catalogue_ids": [],
+  "validation": "PASS",
+  "limitations": [
+    "This audit validates structure, identity links and provenance fields, not the truth of every claim.",
+    "Coordinates are not updated by the overlay unless a future record explicitly supplies independently verified attraction-level coordinates.",
+    "Dynamic fees, opening hours, access and safety are not inferred from general descriptions."
+  ]
+}

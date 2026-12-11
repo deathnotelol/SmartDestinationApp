@@ -1,0 +1,15 @@
+{
+  "total_records": 1007,
+  "matched_pilot_area": 114,
+  "unmatched": 893,
+  "region_area_mismatch": 0,
+  "pilot_areas": [
+    "MM-AREA-BAGAN",
+    "MM-CITY-MDY",
+    "MM-CITY-NPT",
+    "MM-CITY-TGI",
+    "MM-CITY-YGN"
+  ],
+  "mapping_policy": "Exact town_or_area alias + expected state_region; no township or PCode inference",
+  "source_dataset_modified": false
+}

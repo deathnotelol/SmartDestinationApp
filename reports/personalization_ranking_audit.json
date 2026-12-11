@@ -1,0 +1,63 @@
+{
+  "status": "PASS",
+  "user_a": {
+    "top_ids": [
+      "MM001",
+      "MM002",
+      "MM003",
+      "MM006",
+      "MM004"
+    ],
+    "top_categories": [
+      "Nature",
+      "Nature"
+    ],
+    "preferences": {
+      "category": [
+        "nature"
+      ],
+      "state_region": [
+        "shan state"
+      ],
+      "travel_style_tags": [
+        "culture",
+        "relaxation"
+      ],
+      "activity_tags": [
+        "photography",
+        "boating"
+      ]
+    }
+  },
+  "user_b": {
+    "top_ids": [
+      "MM004",
+      "MM005",
+      "MM001",
+      "MM002",
+      "MM006"
+    ],
+    "top_categories": [
+      "Religious",
+      "Religious"
+    ],
+    "preferences": {
+      "category": [
+        "religious"
+      ],
+      "state_region": [
+        "yangon region"
+      ],
+      "travel_style_tags": [
+        "spiritual",
+        "culture"
+      ],
+      "activity_tags": [
+        "architecture",
+        "pilgrimage"
+      ]
+    }
+  },
+  "rankings_are_distinct": true,
+  "note": "Deterministic synthetic unit fixture; not real-user performance evidence."
+}

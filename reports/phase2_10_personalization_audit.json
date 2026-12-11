@@ -1,0 +1,196 @@
+{
+  "passed": 38,
+  "total": 38,
+  "checks": [
+    {
+      "check": "guest cannot record interaction",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "guest cannot read saved list",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "guest cannot read summary",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "guest cannot read recommendations",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "invalid token rejected",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "user token cannot reach admin endpoint",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "new user starts with no learned profile",
+      "status": "PASS",
+      "detail": "seed_count=0"
+    },
+    {
+      "check": "new user recommendations are non-empty",
+      "status": "PASS",
+      "detail": "10 results"
+    },
+    {
+      "check": "new user has no learned township prefs",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "first like activates",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "second like deactivates (unlike)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "third like reactivates",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "like count persists as 1 (no duplicates)",
+      "status": "PASS",
+      "detail": "{'like': 1, 'save': 0, 'visited': 0, 'rating': 0, 'rating_value': None}"
+    },
+    {
+      "check": "liked seed excluded from fresh recommendations",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "profile learns preferred township",
+      "status": "PASS",
+      "detail": "['yangon']"
+    },
+    {
+      "check": "profile learns preferred region",
+      "status": "PASS",
+      "detail": "['yangon region']"
+    },
+    {
+      "check": "same-town/region share rises above catalogue baseline",
+      "status": "PASS",
+      "detail": "top20=0.90 vs baseline=0.08"
+    },
+    {
+      "check": "same-township reason surfaced",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "same-region reason surfaced",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "similar-category-in-other-region reason surfaced",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "account B learns its own township",
+      "status": "PASS",
+      "detail": "['sagaing']"
+    },
+    {
+      "check": "account B learns Religious interest",
+      "status": "PASS",
+      "detail": "['religious']"
+    },
+    {
+      "check": "account B top results favour Religious destinations",
+      "status": "PASS",
+      "detail": "0.80"
+    },
+    {
+      "check": "save activates",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "saved list contains the saved destination",
+      "status": "PASS",
+      "detail": "1 saved"
+    },
+    {
+      "check": "unsave deactivates",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "saved list removes the unsaved destination",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "not-interested activates",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "not-interested toggles off",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "account ids differ",
+      "status": "PASS",
+      "detail": "account_62 vs account_63"
+    },
+    {
+      "check": "account A summary keyed to an account id",
+      "status": "PASS",
+      "detail": "account_62"
+    },
+    {
+      "check": "account B never sees A's liked seed",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "account A never sees B's liked seed",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "no cross-account leak via headers",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "interactions persist across login sessions",
+      "status": "PASS",
+      "detail": "1 destinations after re-login"
+    },
+    {
+      "check": "reset reports deleted interactions",
+      "status": "PASS",
+      "detail": "deleted=1"
+    },
+    {
+      "check": "summary empty after reset",
+      "status": "PASS",
+      "detail": "{}"
+    },
+    {
+      "check": "recommendations revert to an empty profile after reset",
+      "status": "PASS",
+      "detail": "seed_count=0"
+    }
+  ]
+}

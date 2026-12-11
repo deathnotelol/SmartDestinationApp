@@ -1,0 +1,1008 @@
+﻿internal_id,destination_id,destination_name,state_region,town_or_area,resolved_image_path,status,sources
+3,MM001,Shwedagon Pagoda,Yangon Region,Yangon,data/images/MM001/shwedagon_pagoda_bfce0e0ec2.jpg,local_file,local_file
+4,MM002,Sule Pagoda,Yangon Region,Yangon,data/images/MM002.jpg,local_file,local_file
+5,MM003,Chaukhtatgyi Buddha Temple,Yangon Region,Yangon,data/images/MM003/chaukhtatgyi_buddha_temple_896c9273f0.jpg,local_file,local_file
+6,MM004,Botahtaung Pagoda,Yangon Region,Yangon,data/images/MM004/botahtaung_pagoda_98b6e5bf77.jpg,local_file,local_file
+7,MM005,Kandawgyi Lake,Yangon Region,Yangon,data/images/MM005/kandawgyi_lake_fdc09e69cf.jpg,local_file,local_file
+8,MM006,Inya Lake,Yangon Region,Yangon,data/images/MM006/inya_lake_9572a867a6.jpg,local_file,local_file
+9,MM007,National Museum of Myanmar,Yangon Region,Yangon,data/images/MM007/national_museum_of_myanmar_fa8965c765.webp,local_file,local_file
+10,MM008,Bogyoke Aung San Market,Yangon Region,Yangon,data/images/MM008.jpg,local_file,local_file
+11,MM009,Kyaiktiyo Pagoda (Golden Rock),Mon State,Kinpun,data/images/MM009.jpg,local_file,local_file
+12,MM010,Kyaik Than Lan Pagoda,Mon State,Mawlamyine,data/images/MM010/kyaik_than_lan_pagoda_20e1160ba7.png,local_file,local_file
+13,MM011,Win Sein Taw Ya,Mon State,Mawlamyine area,data/images/MM011.jpg,local_file,local_file
+14,MM012,Thanbyuzayat War Cemetery,Mon State,Thanbyuzayat,data/images/MM012.jpg,local_file,local_file
+15,MM013,Setse Beach,Mon State,Thanbyuzayat area,https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Setse.JPG/1280px-Setse.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail,blocked_thumb,blocked_thumb
+16,MM014,Kyaikkhami Yele Pagoda,Mon State,Kyaikkhami,data/images/MM014.jpg,local_file,local_file
+17,MM015,Shwemawdaw Pagoda,Bago Region,Bago,https://upload.wikimedia.org/wikipedia/commons/c/cf/04_Bago_pagoda_Shwemawdaw_%2840%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled,external_http,external_http
+18,MM016,Kyaikpun Pagoda,Bago Region,Bago,data/images/MM016/kyaikpun_pagoda_241a9a0d99.jpg,local_file,local_file
+19,MM017,Shwethalyaung Buddha,Bago Region,Bago,data/images/MM017/shwethalyaung_buddha_9d5d4cfc93.jpg,local_file,local_file
+20,MM018,Kanbawzathadi Palace,Bago Region,Bago,data/images/MM018/kanbawzathadi_palace_582064acef.jpg,local_file,local_file
+21,MM019,Bagan Archaeological Zone,Mandalay Region,Bagan,data/images/MM019.jpg,local_file,local_file
+22,MM020,Ananda Temple,Mandalay Region,Bagan,data/images/MM020/ananda_temple_0bd9afd1ac.jpg,local_file,local_file
+23,MM021,Shwezigon Pagoda,Mandalay Region,Bagan (Nyaung-U),"data/images/MM021/shwezigon_pagoda_b69b4bdec8.jpg,data/images/MM021/shwezigon_pagoda_66de670b0a.jpg,data/images/MM021/shwezigon_pagoda_96963ff001.jpg,data/images/MM021/shwezigon_pagoda_e9bfc369a0.jpg,data/images/MM021/shwezigon_pagoda_6048d30172.jpg",local_file,local_file;local_file;local_file;local_file;local_file
+24,MM022,Dhammayangyi Temple,Mandalay Region,Bagan,data/images/MM022/dhammayangyi_temple_90c1855669.jpg,local_file,local_file
+25,MM023,Thatbyinnyu Temple,Mandalay Region,Bagan,data/images/MM023.jpg,local_file,local_file
+26,MM024,Sulamani Temple,Mandalay Region,Bagan,data/images/MM024.jpg,local_file,local_file
+27,MM025,Htilominlo Temple,Mandalay Region,Bagan,data/images/MM025.jpg,local_file,local_file
+28,MM026,Mount Popa,Mandalay Region,Kyaukpadaung,data/images/MM026.jpg,local_file,local_file
+29,MM027,Popa Taungkalat Monastery,Mandalay Region,Mount Popa,data/images/MM027.jpg,local_file,local_file
+30,MM028,Mandalay Palace,Mandalay Region,Mandalay,data/images/MM028.jpg,local_file,local_file
+31,MM029,Mandalay Hill,Mandalay Region,Mandalay,data/images/MM029.jpg,local_file,local_file
+32,MM030,Mahamuni Buddha Temple,Mandalay Region,Mandalay,data/images/MM030.jpg,local_file,local_file
+33,MM031,Kuthodaw Pagoda,Mandalay Region,Mandalay,data/images/MM031.jpg,local_file,local_file
+34,MM032,Shwenandaw Monastery,Mandalay Region,Mandalay,data/images/MM032.jpg,local_file,local_file
+35,MM033,Atumashi Monastery,Mandalay Region,Mandalay,data/images/MM033.jpg,local_file,local_file
+36,MM034,U Bein Bridge,Mandalay Region,Amarapura,data/images/MM034.jpg,local_file,local_file
+37,MM035,Mingun Pahtodawgyi,Sagaing Region,Mingun,data/images/MM035/mingun_pahtodawgyi_5bbc0431c9.jpg,local_file,local_file
+38,MM036,Mingun Bell,Sagaing Region,Mingun,data/images/MM036.jpg,local_file,local_file
+39,MM037,Hsinbyume Pagoda,Sagaing Region,Mingun,data/images/MM037/hsinbyume_pagoda_eaeff07425.jpg,local_file,local_file
+40,MM038,Sagaing Hill,Sagaing Region,Sagaing,data/images/MM038/sagaing_hill_edc9427bda.jpg,local_file,local_file
+41,MM039,Kaunghmudaw Pagoda,Sagaing Region,Sagaing,data/images/MM039/kaunghmudaw_pagoda_4a8402d1f0.jpg,local_file,local_file
+42,MM040,Ava (Inwa) Archaeological Area,Mandalay Region,Inwa,data/images/MM040.jpg,local_file,local_file
+43,MM041,Bagaya Monastery,Mandalay Region,Inwa,data/images/MM041.jpg,local_file,local_file
+44,MM042,Pyin Oo Lwin National Kandawgyi Gardens,Mandalay Region,Pyin Oo Lwin,https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Elderly_Woman_-_National_Kandawgyi_Gardens_-_Pyin_Oo_Lwin_-_Myanmar_%28Burma%29_%2812028485783%29.jpg/1280px-Elderly_Woman_-_National_Kandawgyi_Gardens_-_Pyin_Oo_Lwin_-_Myanmar_%28Burma%29_%2812028485783%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail,blocked_thumb,blocked_thumb
+45,MM043,Pwe Kauk Falls,Mandalay Region,Pyin Oo Lwin,data/images/MM043.jpg,local_file,local_file
+46,MM044,Peik Chin Myaung Cave,Mandalay Region,Pyin Oo Lwin,data/images/MM044.jpg,local_file,local_file
+47,MM045,Gokteik Viaduct,Shan State,Hsipaw area,data/images/MM045/gokteik_viaduct_1a8a85e46b.jpg,local_file,local_file
+48,MM046,Inle Lake,Shan State,Nyaungshwe,data/images/MM046/inle_lake_ab57ee6084.webp,local_file,local_file
+49,MM047,Phaung Daw Oo Pagoda,Shan State,Inle Lake,data/images/MM047/phaung_daw_oo_pagoda_185e876305.jpg,local_file,local_file
+50,MM048,Nga Phe Kyaung Monastery,Shan State,Inle Lake,data/images/MM048/nga_phe_kyaung_monastery_6b23c91631.jpg,local_file,local_file
+51,MM049,Indein Pagoda Complex,Shan State,Inle Lake,data/images/MM049.jpg,local_file,local_file
+52,MM050,Maing Thauk Bridge,Shan State,Inle Lake,data/images/MM050.jpg,local_file,local_file
+53,MM051,Pindaya Caves,Shan State,Pindaya,data/images/MM051.jpg,local_file,local_file
+54,MM052,Pindaya Shwe Oo Min Pagoda,Shan State,Pindaya,"data/images/MM052/pindaya_shwe_oo_min_pagoda_a7ce3d47f4.jpg,data/images/MM052/pindaya_shwe_oo_min_pagoda_1989d29002.jpg,data/images/MM052/pindaya_shwe_oo_min_pagoda_6c00a51f37.jpg",local_file,local_file;local_file;local_file
+55,MM053,Kakku Pagodas,Shan State,Taunggyi area,data/images/MM053.jpg,local_file,local_file
+56,MM054,Hsipaw Shan Palace,Shan State,Hsipaw,data/images/MM054.jpg,local_file,local_file
+57,MM055,Kyaing Tong Maha Myat Muni Pagoda,Shan State,Kyaing Tong,"data/images/MM055/kyaing_tong_maha_myat_muni_pagoda_a78a8354ba.jpg,data/images/MM055/kyaing_tong_maha_myat_muni_pagoda_7b3c3ff3a0.webp",local_file,local_file;local_file
+58,MM056,Loimwe Hill Station,Shan State,Kyaing Tong area,"data/images/MM056/loimwe_hill_station_4134db71a7.webp,data/images/MM056/loimwe_hill_station_44cc1338cf.jpg,data/images/MM056/loimwe_hill_station_59d4f38f36.jpg",local_file,local_file;local_file;local_file
+59,MM057,Mrauk-U Archaeological Area,Rakhine State,Mrauk-U,https://upload.wikimedia.org/wikipedia/commons/5/54/In_archaeological_area_of_Syracuse%2C_12M1978.jpg,external_http,external_http
+60,MM058,Shittaung Temple,Rakhine State,Mrauk-U,data/images/MM058.jpg,local_file,local_file
+61,MM059,Koe-thaung Temple,Rakhine State,Mrauk-U,data/images/MM059.jpg,local_file,local_file
+62,MM060,Htukkanthein Temple,Rakhine State,Mrauk-U,https://upload.wikimedia.org/wikipedia/commons/5/5c/HtukKanThein.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled,external_http,external_http
+63,MM061,Andaw Thein Temple,Rakhine State,Mrauk-U,https://upload.wikimedia.org/wikipedia/commons/7/79/AndawThein.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled,external_http,external_http
+64,MM062,Ngapali Beach,Rakhine State,Thandwe,data/images/MM062.jpg,local_file,local_file
+65,MM063,Mount Zwegabin,Kayin State,Hpa-An,data/images/MM063.jpg,local_file,local_file
+66,MM064,Kyauk Kalap Pagoda,Kayin State,Hpa-An,data/images/MM064.jpg,local_file,local_file
+67,MM065,Saddan Cave,Kayin State,Hpa-An,data/images/MM065.jpg,local_file,local_file
+68,MM066,Kawgun Cave,Kayin State,Hpa-An,data/images/MM066.jpg,local_file,local_file
+69,MM067,Yathaypyan Cave,Kayin State,Hpa-An,data/images/MM067.jpg,local_file,local_file
+70,MM068,Bayin Nyi Cave,Kayin State,Hpa-An area,https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Hpa-An%2C_Myanmar_%28Burma%29_-_panoramio_%28169%29.jpg/1280px-Hpa-An%2C_Myanmar_%28Burma%29_-_panoramio_%28169%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail,blocked_thumb,blocked_thumb
+71,MM069,Lumbini Garden,Kayin State,Hpa-An,data/images/MM069.jpg,local_file,local_file
+72,MM070,Thanlwin Bridge Viewpoint,Kayin State,Hpa-An,data/images/MM070.jpg,local_file,local_file
+73,MM071,Kawthoung Bay,Tanintharyi Region,Kawthoung,https://upload.wikimedia.org/wikipedia/commons/0/00/Zay_Ln%2C_Kawthoung%2C_Myanmar_%28Burma%29_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled,external_http,external_http
+74,MM072,Myeik Archipelago,Tanintharyi Region,Myeik,https://upload.wikimedia.org/wikipedia/commons/4/40/Unnamed_Road%2C_Myeik%2C_Myanmar_%28Burma%29_-_panoramio_%282%29.jpg,external_http,external_http
+75,MM073,Maungmagan Beach,Tanintharyi Region,Dawei,data/images/MM073.jpg,local_file,local_file
+76,MM074,Dawei Peninsula,Tanintharyi Region,Dawei,data/images/MM074.jpg,local_file,local_file
+77,MM075,Macleod Island,Tanintharyi Region,Myeik Archipelago,data/images/MM075/macleod_island_3ec1be3073.jpg,local_file,local_file
+78,MM076,Naypyidaw Uppatasanti Pagoda,Naypyidaw Union Territory,Naypyidaw,data/images/MM076.jpg,local_file,local_file
+79,MM077,Naypyidaw National Landmark Garden,Naypyidaw Union Territory,Naypyidaw,https://upload.wikimedia.org/wikipedia/commons/e/e6/OakParTaThanNi_Pagoda.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled,external_http,external_http
+80,MM078,Naypyidaw Water Fountain Garden,Naypyidaw Union Territory,Naypyidaw,data/images/MM078.jpg,local_file,local_file
+81,MM079,Naypyidaw Zoological Gardens,Naypyidaw Union Territory,Naypyidaw,https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Oattara_Thiri%2C_Myanmar_%28Burma%29_-_panoramio.jpg/1280px-Oattara_Thiri%2C_Myanmar_%28Burma%29_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail,blocked_thumb,blocked_thumb
+82,MM080,Naypyidaw Safari Park,Naypyidaw Union Territory,Naypyidaw,https://upload.wikimedia.org/wikipedia/commons/8/89/Naypyidaw_Safari_Park.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled,external_http,external_http
+83,MM081,Monywa Thanboddhay Pagoda,Sagaing Region,Monywa,data/images/MM081.jpg,local_file,local_file
+84,MM082,"Bodhi Tataung (1,000 Bodhi Trees)",Sagaing Region,Monywa,data/images/MM082/bodhi_tataung_1_000_bodhi_trees_b1c061df0c.jpg,local_file,local_file
+85,MM083,Laykyun Sekkya Buddha,Sagaing Region,Monywa,data/images/MM083/laykyun_sekkya_buddha_8b36875a22.jpg,local_file,local_file
+86,MM084,Pho Win Taung Caves,Sagaing Region,Monywa area,data/images/MM084.jpg,local_file,local_file
+87,MM085,Shwe Ba Taung,Sagaing Region,Monywa area,,no_image,
+88,MM086,Bilu Island,Mon State,Mawlamyine,data/images/MM086.jpg,local_file,local_file
+89,MM087,Kyaikmaraw Pagoda,Mon State,Kyaikmaraw,data/images/MM087/kyaikmaraw_pagoda_d663aeab7b.jpg,local_file,local_file
+90,MM088,Shwe San Daw Pagoda,Bago Region,Pyay,data/images/MM088.jpg,local_file,local_file
+91,MM089,Thayekhittaya (Sri Ksetra) Archaeological Zone,Bago Region,Pyay,data/images/MM089.jpg,local_file,local_file
+92,MM090,Akauk Taung,Bago Region,Pyay area,data/images/MM090.jpg,local_file,local_file
+93,MM091,Magway Myathalun Pagoda,Magway Region,Magway,data/images/MM091.jpg,local_file,local_file
+94,MM092,Salay Yoke Sone Monastery,Magway Region,Salay,,no_image,
+95,MM093,Salay Archaeological Zone,Magway Region,Salay,https://upload.wikimedia.org/wikipedia/commons/1/10/Chan_Chan_Archaeological_Zone-110903.jpg,external_http,external_http
+96,MM094,Minbu Mann Shwe Settaw Pagoda,Magway Region,Minbu,,no_image,
+97,MM095,Taungthaman Lake,Mandalay Region,Amarapura,data/images/MM095/taungthaman_lake_b2c02bd726.jpg,local_file,local_file
+98,MM096,Chaung Tha Beach,Ayeyarwady Region,Pathein area,data/images/MM096.jpg,local_file,local_file
+99,MM097,Ngwe Saung Beach,Ayeyarwady Region,Pathein area,data/images/MM097.jpg,local_file,local_file
+100,MM098,Kalaw,Shan State,Kalaw,https://upload.wikimedia.org/wikipedia/commons/3/3d/Generalsvillakalaw.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled,external_http,external_http
+101,MM099,Putao,Kachin State,Putao,data/images/MM099.jpg,local_file,local_file
+102,MM100,Indawgyi Lake,Kachin State,Mohnyin area,data/images/MM100/indawgyi_lake_b7092bee90.jpg,local_file,local_file
+103,MM101,Maha Bandula Park,Yangon Region,Yangon,data/images/MM101.jpg,local_file,local_file
+104,MM102,Yangon City Hall,Yangon Region,Yangon,data/images/MM102.jpg,local_file,local_file
+105,MM103,The Secretariat,Yangon Region,Yangon,https://commons.wikimedia.org/w/resources/assets/file-type-icons/fileicon-ogg.png,blocked_thumb,blocked_thumb
+106,MM104,Saint Mary's Cathedral,Yangon Region,Yangon,https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Saint_Mary%27s_cathedral_in_Austin_-_inside_2.jpg/1280px-Saint_Mary%27s_cathedral_in_Austin_-_inside_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail,blocked_thumb,blocked_thumb
+107,MM105,Musmeah Yeshua Synagogue,Yangon Region,Yangon,data/images/MM105.jpg,local_file,local_file
+108,MM106,National Races Village,Yangon Region,Thanlyin,data/images/MM106/national_races_village_c92dfe7e8e.jpg,local_file,local_file
+109,MM107,Hlawga National Park,Yangon Region,Mingaladon,data/images/MM107.jpg,local_file,local_file
+110,MM108,Myanmar Gems Museum,Yangon Region,Yangon,https://upload.wikimedia.org/wikipedia/commons/5/52/Gems_Museum_Naypyitaw_001.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled,external_http,external_http
+111,MM109,Kaba Aye Pagoda,Yangon Region,Mayangon,data/images/MM109.jpg,local_file,local_file
+112,MM110,Swe Taw Myat Pagoda,Yangon Region,Yangon,,no_image,
+113,MM111,Kyauk Taw Gyi Pagoda,Yangon Region,Yangon,https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Miss_Grand_International_2018_Contestants_Visiting_Kyauk_Taw_Gyi_Pagoda%2C_Yangon.webm/1280px-Miss_Grand_International_2018_Contestants_Visiting_Kyauk_Taw_Gyi_Pagoda%2C_Yangon.webm.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo,blocked_thumb,blocked_thumb
+114,MM112,Yangon Circular Train Route,Yangon Region,Yangon,data/images/MM112/yangon_circular_train_route_f556c06648.jpg,local_file,local_file
+115,MM113,Kyaik Hmaw Wun Pagoda,Yangon Region,Thanlyin,,no_image,
+116,MM114,Yele Pagoda,Yangon Region,Kyauktan,data/images/MM114/yele_pagoda_747d986bb5.jpg,local_file,local_file
+117,MM115,Moeyungyi Wetland Wildlife Sanctuary,Bago Region,Waw Township,,no_image,
+118,MM116,Shwesandaw Pagoda (Pyay),Bago Region,Pyay,https://upload.wikimedia.org/wikipedia/commons/2/25/20160810_Shwe_San_Daw_Pagoda_Pyay_Myanmar_9518_DxO.jpg,external_http,external_http
+119,MM117,Bawbawgyi Pagoda,Bago Region,Sri Ksetra,data/images/MM117.jpg,local_file,local_file
+120,MM118,Beikthano Archaeological Zone,Magway Region,Taungdwingyi,,no_image,
+121,MM119,Thayekhittaya Museum,Bago Region,Pyay,,no_image,
+122,MM120,Shwesettaw Wildlife Sanctuary,Magway Region,Minbu,data/images/MM120.jpg,local_file,local_file
+123,MM121,Minbu Sand Pagoda,Magway Region,Minbu,https://upload.wikimedia.org/wikipedia/commons/5/50/2016_Songkran_sand-pagoda_IMG_4322.jpg,external_http,external_http
+124,MM122,Myathalun Pagoda Riverside,Magway Region,Magway,,no_image,
+125,MM123,Aunglan Riverside,Magway Region,Aunglan,,no_image,
+126,MM124,Thayet Hot Springs,Magway Region,Thayet,,no_image,
+127,MM125,Chauk Oil Field Heritage Area,Magway Region,Chauk,,no_image,
+128,MM126,Pakokku Thanakha Market,Magway Region,Pakokku,,no_image,
+129,MM127,Yesagyo Riverside,Magway Region,Yesagyo,,no_image,
+130,MM128,Pathein Shwemokhtaw Pagoda,Ayeyarwady Region,Pathein,https://upload.wikimedia.org/wikipedia/commons/7/7c/Shwemokhtaw_Pagoda.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled,external_http,external_http
+131,MM129,Pathein Umbrella Workshops,Ayeyarwady Region,Pathein,,no_image,
+132,MM130,Meinmahla Kyun Wildlife Sanctuary,Ayeyarwady Region,Bogale,data/images/MM130.jpg,local_file,local_file
+133,MM131,Thamihla Kyun Wildlife Sanctuary,Ayeyarwady Region,Ngaputaw,,no_image,
+134,MM132,Lampi Marine National Park,Tanintharyi Region,Myeik Archipelago,data/images/MM132/lampi_island_river_cbbf252f35.jpg,local_file,local_file
+135,MM133,Mawdin Point Pagoda,Ayeyarwady Region,Ngaputaw,,no_image,
+136,MM134,Hainggyi Island,Ayeyarwady Region,Ngaputaw,,no_image,
+137,MM135,Pyinsalu Beach,Ayeyarwady Region,Labutta,,no_image,
+138,MM136,Bogale Riverfront,Ayeyarwady Region,Bogale,,no_image,
+139,MM137,Maubin Riverfront,Ayeyarwady Region,Maubin,data/images/MM137.jpg,local_file,local_file
+140,MM138,Maha Aungmye Bonzan Monastery,Mandalay Region,Inwa,data/images/MM138.jpg,local_file,local_file
+141,MM139,Nanmyint Watch Tower,Mandalay Region,Inwa,,no_image,
+142,MM140,Yadana Hsemee Pagodas,Mandalay Region,Inwa,data/images/MM140.jpg,local_file,local_file
+143,MM141,Maha Gandhayon Monastery,Mandalay Region,Amarapura,data/images/MM141/maha_gandhayon_monastery_8dec9dfeaf.jpg,local_file,local_file
+144,MM142,Kyauktawgyi Pagoda (Mandalay),Mandalay Region,Mandalay,https://live.staticflickr.com/65535/51895238491_1e5c6f5583_b.jpg,external_http,external_http
+145,MM143,Sandamuni Pagoda,Mandalay Region,Mandalay,https://live.staticflickr.com/65535/51900081645_448ed663be_b.jpg,external_http,external_http
+146,MM144,Kyauksein Pagoda,Mandalay Region,Mandalay,https://upload.wikimedia.org/wikipedia/commons/6/66/Kyauksein_Jade_Pagoda_Amarapura_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled,external_http,external_http
+147,MM145,Mandalay Marionettes Theatre,Mandalay Region,Mandalay,data/images/MM145/mandalay_marionettes_theatre_a4109d2bf1.jpg,local_file,local_file
+148,MM146,Mandalay Gold Leaf Workshops,Mandalay Region,Mandalay,data/images/MM146.jpg,local_file,local_file
+149,MM147,Yadanabon Zoological Gardens,Mandalay Region,Mandalay,data/images/MM147.jpg,local_file,local_file
+150,MM148,Mogok Phaung Daw Oo Pagoda,Mandalay Region,Mogok,data/images/MM148.jpg,local_file,local_file
+151,MM149,Mogok Twin Lakes,Mandalay Region,Mogok,,no_image,
+152,MM150,Mogok Bernard Village,Mandalay Region,Mogok,,no_image,
+153,MM151,Kyaukse Elephant Dance Festival Area,Mandalay Region,Kyaukse,,no_image,
+154,MM152,Shwe Kyin Monastery,Mandalay Region,Mandalay,data/images/MM152.jpg,local_file,local_file
+155,MM153,Alaungdaw Kathapa National Park,Sagaing Region,Yinmabin area,data/images/MM153/alaungdaw_kathapa_9e846a981c.jpg,local_file,local_file
+156,MM154,Pho Win Taung Archaeological Caves,Sagaing Region,Monywa,,no_image,
+157,MM155,Shwe Myin Tin Pagoda,Sagaing Region,Monywa,,no_image,
+158,MM156,Aung Setkya Pagoda,Sagaing Region,Monywa,data/images/MM156.jpg,local_file,local_file
+159,MM157,Kyaukka Lacquerware Village,Sagaing Region,Monywa area,,no_image,
+160,MM158,Monywa Thanboddhay Museum,Sagaing Region,Monywa,,no_image,
+161,MM159,Maha Bodhi Ta Htaung Monastery,Sagaing Region,Monywa,,no_image,
+162,MM160,Twin Taung Lake,Sagaing Region,Monywa,https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Aerial_view_of_lower_Chindwin_River_and_Twin_Taung_%281980%29.JPG/1280px-Aerial_view_of_lower_Chindwin_River_and_Twin_Taung_%281980%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail,blocked_thumb,blocked_thumb
+163,MM161,Shwebo Palace Site,Sagaing Region,Shwebo,,no_image,
+164,MM162,Shwebo Myat Muni Pagoda,Sagaing Region,Shwebo,,no_image,
+165,MM163,Katha Colonial Town,Sagaing Region,Katha,,no_image,
+166,MM164,Myitsone Confluence,Kachin State,Myitkyina,data/images/MM164/myitsone_confluence_bbc5e7731f.jpg,local_file,local_file
+167,MM165,Mali Hka River,Kachin State,Putao,data/images/MM165.jpg,local_file,local_file
+168,MM166,Hpakant Jade Market Area,Kachin State,Hpakant,,no_image,
+169,MM167,Kachin Manaw Park,Kachin State,Myitkyina,data/images/MM167.jpg,local_file,local_file
+170,MM168,Mogaung Old Town,Kachin State,Mogaung,,no_image,
+171,MM169,Hkakaborazi National Park,Kachin State,Putao,,no_image,
+172,MM170,Hponkanrazi Wildlife Sanctuary,Kachin State,Putao area,,no_image,
+173,MM171,Hukaung Valley Wildlife Sanctuary,Kachin State,Tanai,data/images/MM171.jpg,local_file,local_file
+174,MM172,Kumon Range Viewpoint,Kachin State,Myitkyina area,,no_image,
+175,MM173,Namti Hot Springs,Kachin State,Mogaung area,,no_image,
+176,MM174,Nat Ma Taung (Mount Victoria),Chin State,Kanpetlet,https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Nat_Ma_Taung%2C_Mount_Victoria_between_the_trees.JPG/1280px-Nat_Ma_Taung%2C_Mount_Victoria_between_the_trees.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail,blocked_thumb,blocked_thumb
+177,MM175,Reed Lake,Chin State,Tonzang area,data/images/MM175.jpg,local_file,local_file
+178,MM176,Rih Lake,Chin State,Falam area,data/images/MM176.jpg,local_file,local_file
+179,MM177,Mindat Cultural Heritage Area,Chin State,Mindat,,no_image,
+180,MM178,Kanpetlet Hill Town,Chin State,Kanpetlet,https://live.staticflickr.com/65535/47670773121_2b6ba7f8d7_b.jpg,external_http,external_http
+181,MM179,Hakha Viewpoint,Chin State,Hakha,data/images/MM179.jpg,local_file,local_file
+182,MM180,Tedim Town,Chin State,Tedim,data/images/MM180.jpg,local_file,local_file
+183,MM181,Tio Border Viewpoint,Chin State,Tiddim area,,no_image,
+184,MM182,Falam Heritage Area,Chin State,Falam,,no_image,
+185,MM183,Kalay Valley Viewpoint,Sagaing Region,Kalay,,no_image,
+186,MM184,Mahamuni Buddha Shrine,Rakhine State,Kyauktaw,data/images/MM184.jpg,local_file,local_file
+187,MM185,Lemyethna Temple,Rakhine State,Mrauk-U,data/images/MM185.jpg,local_file,local_file
+188,MM186,Ratana Sanrwe Pagoda,Rakhine State,Mrauk-U,,no_image,
+189,MM187,Dukkanthein Temple,Rakhine State,Mrauk-U,data/images/MM187.jpg,local_file,local_file
+190,MM188,Sakya Manaung Pagoda,Rakhine State,Sittwe,data/images/MM188.jpg,local_file,local_file
+191,MM189,Sittwe Cultural Museum,Rakhine State,Sittwe,https://upload.wikimedia.org/wikipedia/commons/c/c6/Large_mutton_fat_jade_displayed_in_Hotan_Cultural_Museum_lobby.jpg,external_http,external_http
+192,MM190,Thandwe Old Town,Rakhine State,Thandwe,,no_image,
+193,MM191,Lone Htut Island,Rakhine State,Thandwe area,,no_image,
+194,MM192,Ramree Island,Rakhine State,Kyaukpyu,data/images/MM192.jpg,local_file,local_file
+195,MM193,Manaung Island,Rakhine State,Manaung,data/images/MM193.jpg,local_file,local_file
+196,MM194,Kalaw Railway Station Heritage Area,Shan State,Kalaw,"data/images/MM194/kalaw_railway_station_heritage_area_7b2775109d.jpg,data/images/MM194/kalaw_railway_station_heritage_area_76c47213e5.jpg",local_file,local_file;local_file
+197,MM195,Kalaw Pine Forest,Shan State,Kalaw,"data/images/MM195/kalaw_pine_forest_a6966c5ed2.jpg,data/images/MM195/kalaw_pine_forest_8ef3c94f3c.jpg,data/images/MM195/kalaw_pine_forest_ca8b3f7c16.jpg",local_file,local_file;local_file;local_file
+198,MM196,Aythaya Vineyard,Shan State,Taunggyi,"data/images/MM196/aythaya_vineyard_4b67db8d8f.webp,data/images/MM196/aythaya_vineyard_850b579178.webp",local_file,local_file;local_file
+199,MM197,Shan State Cultural Museum,Shan State,Taunggyi,"data/images/MM197/shan_state_cultural_museum_4e9a510287.webp,data/images/MM197/shan_state_cultural_museum_6ddb57a2d0.webp,data/images/MM197/shan_state_cultural_museum_e615bf88fa.webp",local_file,local_file;local_file;local_file
+200,MM198,Shwe Phone Pwint Pagoda,Shan State,Taunggyi,https://live.staticflickr.com/65535/51272722545_e87ef1cf6c_b.jpg,external_http,external_http
+201,MM199,Mway Taw Kakku Viewpoint,Shan State,Taunggyi area,"data/images/MM199/mway_taw_kakku_viewpoint_8d4aec00c5.jpg,data/images/MM199/mway_taw_kakku_viewpoint_c55430ad65.jpg,data/images/MM199/mway_taw_kakku_viewpoint_8983e6518b.jpg",local_file,local_file;local_file;local_file
+202,MM200,Lashio Hot Springs,Shan State,Lashio,"data/images/MM200/lashio_hot_springs_6bae61059c.jpg,data/images/MM200/lashio_hot_springs_4d7200688f.jpg",local_file,local_file;local_file
+203,MM201,Lashio Central Market,Shan State,Lashio,data/images/MM201/lashio_central_market_534da28c88.jpg,local_file,local_file
+204,MM202,Nam Hu Nwe Waterfall,Shan State,Hsipaw area,"data/images/MM202/nam_hu_nwe_waterfall_9a3c05cbd6.webp,data/images/MM202/nam_hu_nwe_waterfall_f481ce5e5d.webp",local_file,local_file;local_file
+205,MM203,Hsipaw Central Market,Shan State,Hsipaw,"data/images/MM203/hsipaw_central_market_1b57ac3652.jpg,data/images/MM203/hsipaw_central_market_2c6cd16c37.jpg",local_file,local_file;local_file
+206,MM204,Kyaukme Tea Plantations,Shan State,Kyaukme,"data/images/MM204/kyaukme_tea_plantations_0f43392bed.jpg,data/images/MM204/kyaukme_tea_plantations_0ddfb124f1.jpeg",local_file,local_file;local_file
+207,MM205,Namhsan Tea Hills,Shan State,Namhsan,"data/images/MM205/namhsan_tea_hills_12bddbad81.jpg,data/images/MM205/namhsan_tea_hills_71515b7a60.jpg",local_file,local_file;local_file
+208,MM206,Pang Oung Lake,Shan State,Pang Oung,"data/images/MM206/pang_oung_lake_54fdd17a50.jpg,data/images/MM206/pang_oung_lake_cef625277c.jpg",local_file,local_file;local_file
+209,MM207,Loikaw Taung Kwe Pagoda,Kayah State,Loikaw,data/images/MM207.jpg,local_file,local_file
+210,MM208,Seven Lakes of Loikaw,Kayah State,Loikaw,,no_image,
+211,MM209,Lawpita Waterfall,Kayah State,Loikaw area,data/images/MM209.jpg,local_file,local_file
+212,MM210,Htee Pwint Kan Cave,Kayah State,Loikaw area,,no_image,
+213,MM211,Demoso Market,Kayah State,Demoso,https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Ngwe_Taung_of_Demoso.jpg/1280px-Ngwe_Taung_of_Demoso.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail,blocked_thumb,blocked_thumb
+214,MM212,Kayan Traditional Village Area,Kayah State,Loikaw area,https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Ngwe_Taung_of_Demoso.jpg/1280px-Ngwe_Taung_of_Demoso.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail,blocked_thumb,blocked_thumb
+215,MM213,Kaw Ka Thaung Cave,Kayin State,Hpa-An,data/images/MM213.jpg,local_file,local_file
+216,MM214,Waterfall Garden (Hpa-An),Kayin State,Hpa-An,https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Kan_Thar_Yar_Lake_Hpa-An_02.jpg/1280px-Kan_Thar_Yar_Lake_Hpa-An_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail,blocked_thumb,blocked_thumb
+217,MM215,Kyone Htaw Waterfall,Kayin State,Hpa-An area,data/images/MM215.jpg,local_file,local_file
+218,MM216,Thandaung Gyi Hill Station,Kayin State,Thandaunggyi,https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Unnamed2_-_panoramio_%285046%29.jpg/1280px-Unnamed2_-_panoramio_%285046%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail,blocked_thumb,blocked_thumb
+219,MM217,Dawkalaw Mountain,Kayin State,Hpa-An area,https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Hpa-An%2C_Myanmar_%28Burma%29_-_panoramio_%28168%29.jpg/1280px-Hpa-An%2C_Myanmar_%28Burma%29_-_panoramio_%28168%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail,blocked_thumb,blocked_thumb
+220,MM218,Kyaikmaraw Township Heritage Area,Mon State,Kyaikmaraw,,no_image,
+221,MM219,Mudon Win Sein Taw Ya Complex,Mon State,Mudon,,no_image,
+222,MM220,Kyaik Htee Saung Pagoda,Mon State,Thaton area,https://upload.wikimedia.org/wikipedia/commons/b/b2/Kyaik-Htee-Saung-Pagoda.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled,external_http,external_http
+223,MM221,Thaton Shwezayan Pagoda,Mon State,Thaton,,no_image,
+224,MM222,Bilin River Viewpoint,Mon State,Bilin,,no_image,
+225,MM223,Dawei Shwe Taung Sar Pagoda,Tanintharyi Region,Dawei,,no_image,
+226,MM224,Dawei Peninsula Paradise Beach,Tanintharyi Region,Dawei,,no_image,
+227,MM225,Nabule Beach,Tanintharyi Region,Dawei,,no_image,
+228,MM226,Tizit Beach,Tanintharyi Region,Dawei,,no_image,
+229,MM227,Maungmagan Viewpoint,Tanintharyi Region,Dawei,,no_image,
+230,MM228,Myeik Old Town,Tanintharyi Region,Myeik,,no_image,
+231,MM229,Myeik Theindawgyi Pagoda,Tanintharyi Region,Myeik,https://upload.wikimedia.org/wikipedia/commons/c/c8/Theindawgyi_pagoda.jpeg,external_http,external_http
+232,MM230,Kawthaung Bayintnaung Point,Tanintharyi Region,Kawthaung,,no_image,
+233,MM231,Lampi Island,Tanintharyi Region,Myeik Archipelago,https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Vallisaaren_lampi_-_Marit_Henriksson.jpg/1280px-Vallisaaren_lampi_-_Marit_Henriksson.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail,blocked_thumb,blocked_thumb
+234,MM232,Bokpyin Coastal Area,Tanintharyi Region,Bokpyin,,no_image,
+235,MM233,Naypyidaw Gem Museum,Naypyidaw Union Territory,Naypyidaw,data/images/MM233/naypyidaw_gem_museum_dfdfaa4d13.jpg,local_file,local_file
+236,MM234,Naypyidaw Myoma Market,Naypyidaw Union Territory,Naypyidaw,data/images/MM234.jpg,local_file,local_file
+237,MM235,Naypyidaw City Park,Naypyidaw Union Territory,Naypyidaw,,no_image,
+238,MM236,Naypyidaw National Museum,Naypyidaw Union Territory,Naypyidaw,data/images/MM236.jpg,local_file,local_file
+239,MM237,Naypyidaw Water Park,Naypyidaw Union Territory,Naypyidaw,https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Naypyidaw_--_Water_Fountain_Garden.JPG/1280px-Naypyidaw_--_Water_Fountain_Garden.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail,blocked_thumb,blocked_thumb
+240,MM238,Mrauk-U Koe Thaung Museum Area,Rakhine State,Mrauk-U,,no_image,
+241,MM239,Bago Kyaik Kha Wine Pagoda,Bago Region,Bago,,no_image,
+242,MM240,Wethikan Bird Sanctuary,Magway Region,Minbu area,,no_image,
+243,MM241,Chatthin Wildlife Sanctuary,Sagaing Region,Katha area,,no_image,
+244,MM242,Panlaung-Pyadalin Cave Wildlife Sanctuary,Shan State,Ywangan area,"data/images/MM242/panlaung-pyadalin_cave_wildlife_sanctuary_2e1f482d9a.webp,data/images/MM242/panlaung-pyadalin_cave_wildlife_sanctuary_4ed0c4e4c9.webp",local_file,local_file;local_file
+245,MM243,Natmataung National Park,Chin State,Kanpetlet,,no_image,
+246,MM244,Popa Mountain Park,Mandalay Region,Kyaukpadaung,,no_image,
+247,MM245,Lawkananda Wildlife Sanctuary,Mandalay Region,Bagan,data/images/MM245.jpg,local_file,local_file
+248,MM246,Phokyar Elephant Camp,Bago Region,Taikkyi area,,no_image,
+249,MM247,Minghaywun Elephant Camp,Bago Region,Bago area,,no_image,
+250,MM248,Alaungdaw Kathapa Shrine,Sagaing Region,Yinmabin area,,no_image,
+251,MM249,Kyaikhtiyo Wildlife Sanctuary,Mon State,Kyaikto,,no_image,
+252,MM250,Hlawga Lake,Yangon Region,Mingaladon,,no_image,
+253,MM251,Kandawgyi Nature Park,Yangon Region,Yangon,data/images/MM251.jpg,local_file,local_file
+254,MM252,Bago Sittaung Canal Area,Bago Region,Bago,,no_image,
+255,MM253,Pyay Ayeyarwady Riverfront,Bago Region,Pyay,,no_image,
+256,MM254,Taungoo Kanbawzathadi-era Heritage Sites,Bago Region,Taungoo,,no_image,
+257,MM255,Taungoo Shwesandaw Pagoda,Bago Region,Taungoo,,no_image,
+258,MM256,Meiktila Lake,Mandalay Region,Meiktila,data/images/MM256.jpg,local_file,local_file
+259,MM257,Wundwin Lacquerware Workshops,Mandalay Region,Wundwin,,no_image,
+260,MM258,Myingyan Riverside,Mandalay Region,Myingyan,,no_image,
+261,MM259,Yamethin Colonial Heritage Area,Mandalay Region,Yamethin,,no_image,
+262,MM260,Mogok Gems Market,Mandalay Region,Mogok,,no_image,
+263,MM261,Kyaukse Shwe Tha Lyaung Pagoda,Mandalay Region,Kyaukse,data/images/MM261.jpg,local_file,local_file
+264,MM262,Shwebo Ancient City Wall,Sagaing Region,Shwebo,,no_image,
+265,MM263,Monywa Chindwin Riverfront,Sagaing Region,Monywa,,no_image,
+266,MM264,Kalewa Riverfront,Sagaing Region,Kalewa,,no_image,
+267,MM265,Tamu Border Market,Sagaing Region,Tamu,https://upload.wikimedia.org/wikipedia/commons/8/84/Tajik-Afghan_cross_border_market_Khorugh.jpg,external_http,external_http
+268,MM266,Myitkyina Manau Ground,Kachin State,Myitkyina,,no_image,
+269,MM267,Myitkyina Ayeyarwady Riverfront,Kachin State,Myitkyina,,no_image,
+270,MM268,Bhamo Old Town,Kachin State,Bhamo,,no_image,
+271,MM269,Waingmaw Hot Springs,Kachin State,Waingmaw,,no_image,
+272,MM270,Putao Trekking Gateway,Kachin State,Putao,,no_image,
+273,MM271,Falam Mountain Viewpoint,Chin State,Falam,,no_image,
+274,MM272,Mindat Market,Chin State,Mindat,https://upload.wikimedia.org/wikipedia/commons/f/fe/Mindat%2C_Myanmar%2C_road_IMG_0638.jpg,external_http,external_http
+275,MM273,Kanpetlet Orchid Trail,Chin State,Kanpetlet,,no_image,
+276,MM274,Loikaw Cultural Museum,Kayah State,Loikaw,data/images/MM274.jpg,local_file,local_file
+277,MM275,Hpruso Mountain Viewpoint,Kayah State,Hpruso,,no_image,
+278,MM276,Dawtamagyi Village,Kayah State,Loikaw area,,no_image,
+279,MM277,Mawchi Mining Heritage Area,Kayah State,Mawchi,,no_image,
+280,MM278,Hpa-An Morning Market,Kayin State,Hpa-An,,no_image,
+281,MM279,Thanlwin River Sunset Point,Kayin State,Hpa-An,,no_image,
+282,MM280,Thaton Cultural Heritage Area,Mon State,Thaton,,no_image,
+283,MM281,Mawlamyine Central Market,Mon State,Mawlamyine,,no_image,
+284,MM282,Mudon Traditional Weaving Area,Mon State,Mudon,,no_image,
+285,MM283,Kyaikkhami Coastal Viewpoint,Mon State,Kyaikkhami,,no_image,
+286,MM284,Pathein Riverfront,Ayeyarwady Region,Pathein,https://upload.wikimedia.org/wikipedia/commons/a/af/Pathein%2C_Myanmar_%28Burma%29_-_panoramio_%284%29.jpg,external_http,external_http
+287,MM285,Chaung Tha Fishing Village,Ayeyarwady Region,Chaung Tha,data/images/MM285.jpg,local_file,local_file
+288,MM286,Ngwe Saung Fishing Village,Ayeyarwady Region,Ngwe Saung,data/images/MM286.jpg,local_file,local_file
+289,MM287,Labutta Delta Landscape,Ayeyarwady Region,Labutta,,no_image,
+290,MM288,Myeik Pearl Island Area,Tanintharyi Region,Myeik Archipelago,,no_image,
+291,MM289,Kawthaung Maliwan Waterfall,Tanintharyi Region,Kawthaung area,,no_image,
+292,MM290,Dawei Old Town,Tanintharyi Region,Dawei,,no_image,
+293,MM291,Palaw Coastal Village Area,Tanintharyi Region,Palaw,,no_image,
+294,MM292,Tachileik Shwedagon Pagoda,Shan State,Tachileik,data/images/MM292.jpg,local_file,local_file
+295,MM293,Tachileik Market,Shan State,Tachileik,data/images/MM293.jpg,local_file,local_file
+296,MM294,Kyaing Tong Maha Myat Muni,Shan State,Kyaing Tong,,no_image,
+297,MM295,Kyaing Tong Central Market,Shan State,Kyaing Tong,data/images/MM295.jpg,local_file,local_file
+298,MM296,Mong La Lake,Shan State,Mong La,https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Oxbow_Lake_Palmetto_State_Park_Texas_2023.jpg/1280px-Oxbow_Lake_Palmetto_State_Park_Texas_2023.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail,blocked_thumb,blocked_thumb
+299,MM297,Mong Nai Lake,Shan State,Mong Nai,,no_image,
+300,MM298,Nyaungshwe Cultural Museum,Shan State,Nyaungshwe,https://upload.wikimedia.org/wikipedia/commons/e/e0/Cultural_Museum_%2844127698842%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled,external_http,external_http
+301,MM299,Inle Floating Gardens,Shan State,Inle Lake,data/images/MM299.jpg,local_file,local_file
+302,MM300,Inle Silk Weaving Village,Shan State,Inle Lake,,no_image,
+303,MM301,Taukkyan War Cemetery,Yangon Region,Mingaladon,data/images/MM301.jpg,local_file,local_file
+304,MM302,Bogyoke Aung San Museum,Yangon Region,Yangon,https://upload.wikimedia.org/wikipedia/commons/0/0d/Bogyoke_Aung_San_Museum.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled,external_http,external_http
+305,MM303,Kandawgyi Karaweik Palace,Yangon Region,Yangon,data/images/MM303/kandawgyi_karaweik_palace_a7ff685cb3.jpg,local_file,local_file
+306,MM304,Yangon Chinatown (19th Street),Yangon Region,Yangon,data/images/MM304/yangon_chinatown_19th_street_213f446699.jpg,local_file,local_file
+307,MM305,Nga Htat Gyi Buddha Temple,Yangon Region,Yangon,data/images/MM305.jpg,local_file,local_file
+308,MM306,Maha Wizaya Pagoda,Yangon Region,Yangon,data/images/MM306.jpg,local_file,local_file
+309,MM307,People's Park and Square,Yangon Region,Yangon,https://upload.wikimedia.org/wikipedia/commons/6/6a/People%27s_Square_and_Park.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled,external_http,external_http
+310,MM308,Dala Township Ferry & Village,Yangon Region,Yangon,,no_image,
+311,MM309,Twante Pottery Village,Yangon Region,Yangon,,no_image,
+312,MM310,Junction City Shopping Mall,Yangon Region,Yangon,https://upload.wikimedia.org/wikipedia/commons/1/1b/%22Boitumelo_junction_shopping_mall_at_Dr_phakathi_drive_in_Thabong%22.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled,external_http,external_http
+313,MM311,Yangon Central Railway Station,Yangon Region,Yangon,data/images/MM311.jpg,local_file,local_file
+314,MM312,Pansodan Street Colonial Quarter,Yangon Region,Yangon,,no_image,
+315,MM313,Kyauktan Ye Le Pagoda Island,Yangon Region,Kyauktan,,no_image,
+316,MM314,Thanlyin Kyaik Khauk Pagoda,Yangon Region,Thanlyin,data/images/MM314.jpg,local_file,local_file
+317,MM315,Portuguese Church Ruins (Thanlyin),Yangon Region,Thanlyin,,no_image,
+318,MM316,Mahamuni Museum & Galleries,Mandalay Region,Mandalay,,no_image,
+319,MM317,Zegyo Market,Mandalay Region,Mandalay,data/images/MM317.jpg,local_file,local_file
+320,MM318,Jade Market (Mandalay),Mandalay Region,Mandalay,data/images/MM318.jpg,local_file,local_file
+321,MM319,Sutaungpyei Pagoda (Mandalay Hill),Mandalay Region,Mandalay,data/images/MM319.jpg,local_file,local_file
+322,MM320,Ein Daw Yar Pagoda,Mandalay Region,Mandalay,data/images/MM320.jpg,local_file,local_file
+323,MM321,Shwe In Bin Monastery,Mandalay Region,Mandalay,data/images/MM321.jpg,local_file,local_file
+324,MM322,Kyaung Taw Yar Shwe Kyaung,Mandalay Region,Amarapura,,no_image,
+325,MM323,Amarapura Silk Weaving Workshops,Mandalay Region,Amarapura,,no_image,
+326,MM324,Yadana Sinme Pagoda Complex,Mandalay Region,Inwa,,no_image,
+327,MM325,Lawkananda Pagoda (Bagan),Mandalay Region,Bagan,data/images/MM325.jpg,local_file,local_file
+328,MM326,Manuha Temple,Mandalay Region,Bagan,https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Concrete_food_donation_plate_at_Manuha_Temple.jpeg/1280px-Concrete_food_donation_plate_at_Manuha_Temple.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail,blocked_thumb,blocked_thumb
+329,MM327,Nanpaya Temple,Mandalay Region,Bagan,data/images/MM327.jpg,local_file,local_file
+330,MM328,Gubyaukgyi Temple (Myinkaba),Mandalay Region,Bagan,data/images/MM328.jpg,local_file,local_file
+331,MM329,Mingalazedi Pagoda,Mandalay Region,Bagan,data/images/MM329.jpg,local_file,local_file
+332,MM330,Dhammayazika Pagoda,Mandalay Region,Bagan,data/images/MM330.jpg,local_file,local_file
+333,MM331,Bagan Archaeological Museum,Mandalay Region,Bagan,data/images/MM331.jpg,local_file,local_file
+334,MM332,Nyaung-U Mani Sithu Market,Mandalay Region,Bagan (Nyaung-U),https://upload.wikimedia.org/wikipedia/commons/f/f9/Mani_Sithu_Market_%2841753285090%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled,external_http,external_http
+335,MM333,Myinkaba Lacquerware Workshops,Mandalay Region,Bagan,,no_image,
+336,MM334,Mount Popa Viewpoint Resort Area,Mandalay Region,Mount Popa,https://upload.wikimedia.org/wikipedia/commons/b/b9/20160802_-_Rhesus_macaque_-_Mount_Popa%2C_Myanmar_-_7037.jpg,external_http,external_http
+337,MM335,Anisakan Falls (Dat Taw Gyaint),Mandalay Region,Pyin Oo Lwin,,no_image,
+338,MM336,Purcell Tower (Pyin Oo Lwin),Mandalay Region,Pyin Oo Lwin,data/images/MM336.jpg,local_file,local_file
+339,MM337,Pyin Oo Lwin Central Market,Mandalay Region,Pyin Oo Lwin,"[""/media/images/caa248494bb8dc38.jpg""]",local_file,local_file
+340,MM338,Governor's House (Pyin Oo Lwin),Mandalay Region,Pyin Oo Lwin,data/images/MM338.jpg,local_file,local_file
+341,MM339,December Gardens (Pyin Oo Lwin),Mandalay Region,Pyin Oo Lwin,data/images/MM339.jpg,local_file,local_file
+342,MM340,Mogok Viewpoint & Ruby Mines,Mandalay Region,Mogok,,no_image,
+343,MM341,Red Mountain Estate Vineyards,Shan State,Nyaungshwe,data/images/MM341.jpg,local_file,local_file
+344,MM342,Nyaungshwe Mingalar Market,Shan State,Nyaungshwe,https://upload.wikimedia.org/wikipedia/commons/4/42/Mingalar_Fish_Market_%2843435284184%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled,external_http,external_http
+345,MM343,Yadana Man Aung Pagoda (Nyaungshwe),Shan State,Nyaungshwe,,no_image,
+346,MM344,Shwe Yan Pyay Monastery,Shan State,Nyaungshwe,data/images/MM344.jpg,local_file,local_file
+347,MM345,Inpawkhon Lotus & Silk Weaving,Shan State,Inle Lake,,no_image,
+348,MM346,Ywama Silverware & Floating Market,Shan State,Inle Lake,,no_image,
+349,MM347,Nampan Cheroot & Boat Workshops,Shan State,Inle Lake,,no_image,
+350,MM348,Sagar (Samkar) Sunken Stupas,Shan State,Inle Lake,,no_image,
+351,MM349,Kalaw Myoma Market,Shan State,Kalaw,https://upload.wikimedia.org/wikipedia/commons/c/cd/DSC00842_Burma_Shan_State_Kalaw_village_Market_%284678513287%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled,external_http,external_http
+352,MM350,Thein Taung Pagoda (Kalaw),Shan State,Kalaw,,no_image,
+353,MM351,Hnee Pagoda (Bamboo Buddha),Shan State,Kalaw,https://upload.wikimedia.org/wikipedia/commons/8/82/Bamboo_Buddha_%2844060329981%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled,external_http,external_http
+354,MM352,Shwe U Min Cave Pagoda (Kalaw),Shan State,Kalaw,,no_image,
+355,MM353,Green Hill Valley Elephant Camp,Shan State,Kalaw,data/images/MM353.jpg,local_file,local_file
+356,MM354,Sulamani Pagoda (Taunggyi),Shan State,Taunggyi,data/images/MM354.jpg,local_file,local_file
+357,MM355,Taunggyi Myoma Market,Shan State,Taunggyi,,no_image,
+358,MM356,Taunggyi Tazaungdaing Balloon Ground,Shan State,Taunggyi,,no_image,
+359,MM357,Bawgyo Pagoda (Hsipaw),Shan State,Hsipaw area,data/images/MM357.jpg,local_file,local_file
+360,MM358,Little Bagan (Hsipaw),Shan State,Hsipaw,data/images/MM358.jpg,local_file,local_file
+361,MM359,Dokhtawady River Sunset Point,Shan State,Hsipaw,,no_image,
+362,MM360,Naung Tong Lake (Kyaing Tong),Shan State,Kyaing Tong,,no_image,
+363,MM361,Standing Buddha (Kyaing Tong),Shan State,Kyaing Tong,,no_image,
+364,MM362,Kyaing Tong Lacquerware Workshops,Shan State,Kyaing Tong,,no_image,
+365,MM363,Wat Zom Kham Pagoda,Shan State,Kyaing Tong,,no_image,
+366,MM364,Pindaya Traditional Umbrella Workshop,Shan State,Pindaya,,no_image,
+367,MM365,Boutaloke Lake (Pindaya),Shan State,Pindaya,,no_image,
+368,MM366,Soon U Ponya Shin Pagoda,Sagaing Region,Sagaing,"[""/media/images/259336648c24418b.jpg""]",local_file,local_file
+369,MM367,U Min Thonze Pagoda (30 Caves),Sagaing Region,Sagaing,data/images/MM367/u_min_thonze_pagoda_30_caves_609ab53e0f.jpg,local_file,local_file
+370,MM368,Sitagu International Buddhist Academy,Sagaing Region,Sagaing,data/images/MM368.jpg,local_file,local_file
+371,MM369,Ywahtaung Silverware Village,Sagaing Region,Sagaing,,no_image,
+372,MM370,Settawya Pagoda (Mingun),Sagaing Region,Mingun,data/images/MM370/settawya_pagoda_mingun_660e73ea34.jpg,local_file,local_file
+373,MM371,Myatheindan Pagoda Walkway,Sagaing Region,Mingun,,no_image,
+374,MM372,Kyaukka Shweguni Pagoda,Sagaing Region,Monywa area,,no_image,
+375,MM373,Monywa Night Market,Sagaing Region,Monywa,,no_image,
+376,MM374,Alaungdaw Kathapa Forest Trail,Sagaing Region,Yinmabin area,,no_image,
+377,MM375,Hanlin Pyu Ancient City,Sagaing Region,Shwebo,https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Graveyard_at_Hanlin%2C_Pyu_ancient_city.jpg/1280px-Graveyard_at_Hanlin%2C_Pyu_ancient_city.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail,blocked_thumb,blocked_thumb
+378,MM376,Shwegugale Pagoda,Bago Region,Bago,,no_image,
+379,MM377,Mahazedi Pagoda,Bago Region,Bago,data/images/MM377.jpg,local_file,local_file
+380,MM378,Hintha Gon Pagoda,Bago Region,Bago,data/images/MM378/hintha_gon_pagoda_03c1035b8d.jpg,local_file,local_file
+381,MM379,Kalyani Ordination Hall,Bago Region,Bago,data/images/MM379/kalyani_ordination_hall_8a9d04295c.jpg,local_file,local_file
+382,MM380,Bago Myoma Market,Bago Region,Bago,data/images/MM380.jpg,local_file,local_file
+383,MM381,Sein Tha Lyaung Reclining Buddha,Bago Region,Bago,,no_image,
+384,MM382,Payagyi Pyu Stupa,Bago Region,Sri Ksetra,,no_image,
+385,MM383,Payama Pyu Stupa,Bago Region,Sri Ksetra,data/images/MM383.jpg,local_file,local_file
+386,MM384,Shwedaung Shwemyetman Pagoda,Bago Region,Pyay area,"[""/media/images/2adf888038752fe5.jpg""]",local_file,local_file
+387,MM385,Taungoo Myasigon Pagoda,Bago Region,Taungoo,data/images/MM385/taungoo_myasigon_pagoda_3f0d832261.jpg,local_file,local_file
+388,MM386,Mawlamyine Strand Road,Mon State,Mawlamyine,data/images/MM386.jpg,local_file,local_file
+389,MM387,Seindon Mibaya Kyaung,Mon State,Mawlamyine,,no_image,
+390,MM388,U Zina Pagoda,Mon State,Mawlamyine,data/images/MM388.jpg,local_file,local_file
+391,MM389,Mahamuni Pagoda (Mawlamyine),Mon State,Mawlamyine,,no_image,
+392,MM390,Mon Cultural Museum,Mon State,Mawlamyine,,no_image,
+393,MM391,Gaungse Kyun (Shampoo Island),Mon State,Mawlamyine,,no_image,
+394,MM392,Ywa Lut Pipe & Walking Stick Village,Mon State,Mawlamyine,,no_image,
+395,MM393,Mudon Slate & Rubber Workshops,Mon State,Mudon,,no_image,
+396,MM394,Kyaikto Night Market,Mon State,Kyaikto,,no_image,
+397,MM395,Kinpun Base Camp Village,Mon State,Kinpun,data/images/MM395.jpg,local_file,local_file
+398,MM396,Kyone Htaw Forest Waterfall,Kayin State,Hpa-An area,,no_image,
+399,MM397,Kyaung Rak Cave (Hpa-An),Kayin State,Hpa-An,,no_image,
+400,MM398,Linno Cave (Bat Cave),Kayin State,Hpa-An,data/images/MM398/linno_cave_bat_cave_3f57dcd42d.jpg,local_file,local_file
+401,MM399,Taung Wine Mountain,Kayin State,Hpa-An,data/images/MM399.jpg,local_file,local_file
+402,MM400,Shwe Yin Myaw Pagoda,Kayin State,Hpa-An,data/images/MM400.jpg,local_file,local_file
+403,MM401,Chit Thu Myaing Park,Kayin State,Hpa-An area,,no_image,
+404,MM402,Kan Thar Yar Lake (Hpa-An),Kayin State,Hpa-An,data/images/MM402.jpg,local_file,local_file
+405,MM403,Kayin State Cultural Museum,Kayin State,Hpa-An,data/images/MM403.jpg,local_file,local_file
+406,MM404,Mrauk-U Royal Palace Ruins,Rakhine State,Mrauk-U,,no_image,
+407,MM405,Ratanabon Pagoda,Rakhine State,Mrauk-U,data/images/MM405.jpg,local_file,local_file
+408,MM406,Sakya Man Aung Pagoda (Mrauk-U),Rakhine State,Mrauk-U,data/images/MM406.jpg,local_file,local_file
+409,MM407,Laymyethna Pagoda,Rakhine State,Mrauk-U,data/images/MM407.jpg,local_file,local_file
+410,MM408,Discovery Hill (Haridaung),Rakhine State,Mrauk-U,,no_image,
+411,MM409,Ngapali Fishing Village (Jate Taw),Rakhine State,Thandwe,,no_image,
+412,MM410,Nandaw Pagoda (Thandwe),Rakhine State,Thandwe,data/images/MM410.jpg,local_file,local_file
+413,MM411,Sittwe Point & Lighthouse,Rakhine State,Sittwe,,no_image,
+414,MM412,Sittwe Central Fish Market,Rakhine State,Sittwe,,no_image,
+415,MM413,Chaung Tha White Sand Island (Thae Phyu Kyun),Ayeyarwady Region,Chaung Tha,,no_image,
+416,MM414,Kyauk Maung Nama (Twin Rocks),Ayeyarwady Region,Chaung Tha,,no_image,
+417,MM415,Ngwe Saung Lovers Island,Ayeyarwady Region,Ngwe Saung,https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Ngwe_Saung_Beach_from_Lovers_island.jpg/1280px-Ngwe_Saung_Beach_from_Lovers_island.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail,blocked_thumb,blocked_thumb
+418,MM416,Ngwe Saung Elephant Camp,Ayeyarwady Region,Ngwe Saung,data/images/MM416.jpg,local_file,local_file
+419,MM417,Pathein Night Market,Ayeyarwady Region,Pathein,,no_image,
+420,MM418,Tagaung Min Pagoda (Pathein),Ayeyarwady Region,Pathein,,no_image,
+421,MM419,Dawei Central Market,Tanintharyi Region,Dawei,,no_image,
+422,MM420,Shin Mokhti Pagoda,Tanintharyi Region,Dawei,,no_image,
+423,MM421,Myaw Yit Pagoda (Dawei),Tanintharyi Region,Dawei,data/images/MM421.jpg,local_file,local_file
+424,MM422,Grandfather Beach (Po Po Kyauk),Tanintharyi Region,Dawei,,no_image,
+425,MM423,San Maria Bay,Tanintharyi Region,Dawei,,no_image,
+426,MM424,Myeik Seafood Night Market,Tanintharyi Region,Myeik,"[""/media/images/6432b4be80a8f6aa.jpg""]",local_file,local_file
+427,MM425,Pahtaw Pahtet Island,Tanintharyi Region,Myeik,data/images/MM425.jpg,local_file,local_file
+428,MM426,Nyaung Oo Phee Island,Tanintharyi Region,Myeik Archipelago,data/images/MM426/nyaung_oo_phee_island_5a71df2a10.jpg,local_file,local_file
+429,MM427,Cocks Comb Island (Emerald Heart),Tanintharyi Region,Myeik Archipelago,,no_image,
+430,MM428,Victoria Point (Kawthaung),Tanintharyi Region,Kawthaung,,no_image,
+431,MM429,Naypyidaw Pagoda Museum,Naypyidaw Union Territory,Naypyidaw,,no_image,
+432,MM430,White Elephant House (Naypyidaw),Naypyidaw Union Territory,Naypyidaw,,no_image,
+433,MM431,Naypyidaw Herbal Garden,Naypyidaw Union Territory,Naypyidaw,,no_image,
+434,MM432,Junction Centre Naypyidaw,Naypyidaw Union Territory,Naypyidaw,data/images/MM432.jpg,local_file,local_file
+435,MM433,Ngalaik Lake Resort & Dam,Naypyidaw Union Territory,Naypyidaw,,no_image,
+436,MM434,Nagayon Pagoda (Salay),Magway Region,Salay,,no_image,
+437,MM435,Man Paya Lacquer Buddha,Magway Region,Salay,,no_image,
+438,MM436,Shinbin Maha Laba Man Paya,Magway Region,Salay,,no_image,
+439,MM437,Magway Riverfront Promenade,Magway Region,Magway,,no_image,
+440,MM438,Naga Pwet Taung (Mud Volcanoes),Magway Region,Minbu,,no_image,
+441,MM439,Lower Shwe Settaw Pagoda,Magway Region,Minbu,,no_image,
+442,MM440,Upper Shwe Settaw Pagoda,Magway Region,Minbu,,no_image,
+443,MM441,Myitkyina Central Market,Kachin State,Myitkyina,,no_image,
+444,MM442,Hsu Taung Pye Pagoda (Myitkyina),Kachin State,Myitkyina,,no_image,
+445,MM443,Jaw Bum Hill Viewpoint,Kachin State,Myitkyina,,no_image,
+446,MM444,Shwe Myintzu Pagoda (Indawgyi),Kachin State,Mohnyin area,,no_image,
+447,MM445,Putao Mulashidi Suspension Bridge,Kachin State,Putao,,no_image,
+448,MM446,Kaungmulon Pagoda (Putao),Kachin State,Putao,,no_image,
+449,MM447,Kanpetlet Traditional Chin Villages,Chin State,Kanpetlet,,no_image,
+450,MM448,Mindat Old Town & Traditional Houses,Chin State,Mindat,,no_image,
+451,MM449,Bongtila Waterfall,Chin State,Hakha,,no_image,
+452,MM450,Mount Rung Viewpoint,Chin State,Hakha,,no_image,
+453,MM451,Kennedy Peak (Len Nupa),Chin State,Tedim,,no_image,
+454,MM452,Panpet Kayan Villages,Kayah State,Demoso,"[""/media/images/a6fb65b693eb2816.jpg""]",local_file,local_file
+455,MM453,Kyet Cave (Bat Cave Loikaw),Kayah State,Loikaw area,,no_image,
+456,MM454,Kayah State Cultural Festival Ground,Kayah State,Loikaw,,no_image,
+457,MM455,Htee Pwint Kan (Umbrella Pond),Kayah State,Demoso,,no_image,
+458,MM456,Thiri Mingalar Market (Loikaw),Kayah State,Loikaw,,no_image,
+459,MM457,Yangon Shwezigon Pagoda,Yangon Region,Yangon,,no_image,
+460,MM458,Thanlyin Shwezigon Pagoda,Yangon Region,Thanlyin,,no_image,
+461,MM459,Kyauktan Shwezigon Pagoda,Yangon Region,Kyauktan,,no_image,
+462,MM460,Twante Shwezigon Pagoda,Yangon Region,Twante,,no_image,
+463,MM461,Hlegu Shwezigon Pagoda,Yangon Region,Hlegu,,no_image,
+464,MM462,Taikkyi Shwezigon Pagoda,Yangon Region,Taikkyi,,no_image,
+465,MM463,Hmawbi Shwezigon Pagoda,Yangon Region,Hmawbi,,no_image,
+466,MM464,Insein Shwezigon Pagoda,Yangon Region,Insein,,no_image,
+467,MM465,Mingaladon Shwezigon Pagoda,Yangon Region,Mingaladon,,no_image,
+468,MM466,Dala Shwezigon Pagoda,Yangon Region,Dala,,no_image,
+469,MM467,Mandalay Shwezigon Pagoda,Mandalay Region,Mandalay,data/images/MM467.jpg,local_file,local_file
+470,MM468,Amarapura Shwezigon Pagoda,Mandalay Region,Amarapura,,no_image,
+471,MM469,Inwa Shwezigon Pagoda,Mandalay Region,Inwa,data/images/MM469.jpg,local_file,local_file
+472,MM470,Pyin Oo Lwin Shwezigon Pagoda,Mandalay Region,Pyin Oo Lwin,,no_image,
+473,MM471,Bagan Shwezigon Pagoda,Mandalay Region,Bagan,https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Nyaung-U%2C_Bagan%2C_Myanmar%2C_Inner_courts_of_Shwezigon_Pagoda.jpg/1280px-Nyaung-U%2C_Bagan%2C_Myanmar%2C_Inner_courts_of_Shwezigon_Pagoda.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail,blocked_thumb,blocked_thumb
+474,MM472,Kyaukpadaung Shwezigon Pagoda,Mandalay Region,Kyaukpadaung,,no_image,
+475,MM473,Mogok Shwezigon Pagoda,Mandalay Region,Mogok,,no_image,
+476,MM474,Kyaukse Shwezigon Pagoda,Mandalay Region,Kyaukse,,no_image,
+477,MM475,Meiktila Shwezigon Pagoda,Mandalay Region,Meiktila,,no_image,
+478,MM476,Myingyan Shwezigon Pagoda,Mandalay Region,Myingyan,,no_image,
+479,MM477,Yamethin Shwezigon Pagoda,Mandalay Region,Yamethin,,no_image,
+480,MM478,Pyawbwe Shwezigon Pagoda,Mandalay Region,Pyawbwe,,no_image,
+481,MM479,Nyaung-U Shwezigon Pagoda,Mandalay Region,Nyaung-U,https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Nyaung-U%2C_Bagan%2C_Myanmar%2C_Inner_courts_of_Shwezigon_Pagoda.jpg/1280px-Nyaung-U%2C_Bagan%2C_Myanmar%2C_Inner_courts_of_Shwezigon_Pagoda.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail,blocked_thumb,blocked_thumb
+482,MM480,Taunggyi Shwezigon Pagoda,Shan State,Taunggyi,,no_image,
+483,MM481,Nyaungshwe Shwezigon Pagoda,Shan State,Nyaungshwe,,no_image,
+484,MM482,Inle Lake Shwezigon Pagoda,Shan State,Inle Lake,,no_image,
+485,MM483,Kalaw Shwezigon Pagoda,Shan State,Kalaw,,no_image,
+486,MM484,Pindaya Shwezigon Pagoda,Shan State,Pindaya,,no_image,
+487,MM485,Aungban Shwezigon Pagoda,Shan State,Aungban,,no_image,
+488,MM486,Hsipaw Shwezigon Pagoda,Shan State,Hsipaw,,no_image,
+489,MM487,Kyaukme Shwezigon Pagoda,Shan State,Kyaukme,,no_image,
+490,MM488,Lashio Shwezigon Pagoda,Shan State,Lashio,,no_image,
+491,MM489,Muse Shwezigon Pagoda,Shan State,Muse,,no_image,
+492,MM490,Kyaing Tong Shwezigon Pagoda,Shan State,Kyaing Tong,,no_image,
+493,MM491,Tachileik Shwezigon Pagoda,Shan State,Tachileik,,no_image,
+494,MM492,Loilem Shwezigon Pagoda,Shan State,Loilem,,no_image,
+495,MM493,Namhsan Shwezigon Pagoda,Shan State,Namhsan,,no_image,
+496,MM494,Ywangan Shwezigon Pagoda,Shan State,Ywangan,,no_image,
+497,MM495,Sagaing Shwezigon Pagoda,Sagaing Region,Sagaing,,no_image,
+498,MM496,Mingun Shwezigon Pagoda,Sagaing Region,Mingun,,no_image,
+499,MM497,Monywa Shwezigon Pagoda,Sagaing Region,Monywa,,no_image,
+500,MM498,Shwebo Shwezigon Pagoda,Sagaing Region,Shwebo,,no_image,
+501,MM499,Katha Shwezigon Pagoda,Sagaing Region,Katha,,no_image,
+502,MM500,Kalay Shwezigon Pagoda,Sagaing Region,Kalay,,no_image,
+503,MM501,Kalewa Shwezigon Pagoda,Sagaing Region,Kalewa,,no_image,
+504,MM502,Tamu Shwezigon Pagoda,Sagaing Region,Tamu,,no_image,
+505,MM503,Kanbalu Shwezigon Pagoda,Sagaing Region,Kanbalu,,no_image,
+506,MM504,Ye-U Shwezigon Pagoda,Sagaing Region,Ye-U,,no_image,
+507,MM505,Yinmabin Shwezigon Pagoda,Sagaing Region,Yinmabin,,no_image,
+508,MM506,Bago Shwezigon Pagoda,Bago Region,Bago,,no_image,
+509,MM507,Pyay Shwezigon Pagoda,Bago Region,Pyay,,no_image,
+510,MM508,Taungoo Shwezigon Pagoda,Bago Region,Taungoo,,no_image,
+511,MM509,Nyaunglebin Shwezigon Pagoda,Bago Region,Nyaunglebin,,no_image,
+512,MM510,Pyu Shwezigon Pagoda,Bago Region,Pyu,,no_image,
+513,MM511,Thayarwaddy Shwezigon Pagoda,Bago Region,Thayarwaddy,,no_image,
+514,MM512,Letpadan Shwezigon Pagoda,Bago Region,Letpadan,,no_image,
+515,MM513,Gyobingauk Shwezigon Pagoda,Bago Region,Gyobingauk,,no_image,
+516,MM514,Shwedaung Shwezigon Pagoda,Bago Region,Shwedaung,,no_image,
+517,MM515,Waw Shwezigon Pagoda,Bago Region,Waw,,no_image,
+518,MM516,Mawlamyine Shwezigon Pagoda,Mon State,Mawlamyine,,no_image,
+519,MM517,Kyaikto Shwezigon Pagoda,Mon State,Kyaikto,,no_image,
+520,MM518,Kinpun Shwezigon Pagoda,Mon State,Kinpun,,no_image,
+521,MM519,Thaton Shwezigon Pagoda,Mon State,Thaton,,no_image,
+522,MM520,Mudon Shwezigon Pagoda,Mon State,Mudon,,no_image,
+523,MM521,Thanbyuzayat Shwezigon Pagoda,Mon State,Thanbyuzayat,,no_image,
+524,MM522,Kyaikkhami Shwezigon Pagoda,Mon State,Kyaikkhami,,no_image,
+525,MM523,Kyaikmaraw Shwezigon Pagoda,Mon State,Kyaikmaraw,,no_image,
+526,MM524,Ye Shwezigon Pagoda,Mon State,Ye,data/images/MM524.jpg,local_file,local_file
+527,MM525,Bilin Shwezigon Pagoda,Mon State,Bilin,,no_image,
+528,MM526,Hpa-An Shwezigon Pagoda,Kayin State,Hpa-An,,no_image,
+529,MM527,Myawaddy Shwezigon Pagoda,Kayin State,Myawaddy,,no_image,
+530,MM528,Kawkareik Shwezigon Pagoda,Kayin State,Kawkareik,,no_image,
+531,MM529,Thandaunggyi Shwezigon Pagoda,Kayin State,Thandaunggyi,,no_image,
+532,MM530,Hlaingbwe Shwezigon Pagoda,Kayin State,Hlaingbwe,,no_image,
+533,MM531,Kyainseikgyi Shwezigon Pagoda,Kayin State,Kyainseikgyi,,no_image,
+534,MM532,Sittwe Shwezigon Pagoda,Rakhine State,Sittwe,,no_image,
+535,MM533,Mrauk-U Shwezigon Pagoda,Rakhine State,Mrauk-U,,no_image,
+536,MM534,Thandwe Shwezigon Pagoda,Rakhine State,Thandwe,,no_image,
+537,MM535,Kyaukpyu Shwezigon Pagoda,Rakhine State,Kyaukpyu,,no_image,
+538,MM536,Taungup Shwezigon Pagoda,Rakhine State,Taungup,,no_image,
+539,MM537,Gwa Shwezigon Pagoda,Rakhine State,Gwa,,no_image,
+540,MM538,Kyauktaw Shwezigon Pagoda,Rakhine State,Kyauktaw,,no_image,
+541,MM539,Minbya Shwezigon Pagoda,Rakhine State,Minbya,,no_image,
+542,MM540,Manaung Shwezigon Pagoda,Rakhine State,Manaung,,no_image,
+543,MM541,Pathein Shwezigon Pagoda,Ayeyarwady Region,Pathein,,no_image,
+544,MM542,Chaung Tha Shwezigon Pagoda,Ayeyarwady Region,Chaung Tha,,no_image,
+545,MM543,Ngwe Saung Shwezigon Pagoda,Ayeyarwady Region,Ngwe Saung,,no_image,
+546,MM544,Myaungmya Shwezigon Pagoda,Ayeyarwady Region,Myaungmya,,no_image,
+547,MM545,Bogale Shwezigon Pagoda,Ayeyarwady Region,Bogale,,no_image,
+548,MM546,Maubin Shwezigon Pagoda,Ayeyarwady Region,Maubin,,no_image,
+549,MM547,Hinthada Shwezigon Pagoda,Ayeyarwady Region,Hinthada,,no_image,
+550,MM548,Pyapon Shwezigon Pagoda,Ayeyarwady Region,Pyapon,,no_image,
+551,MM549,Labutta Shwezigon Pagoda,Ayeyarwady Region,Labutta,,no_image,
+552,MM550,Ngaputaw Shwezigon Pagoda,Ayeyarwady Region,Ngaputaw,,no_image,
+553,MM551,Dawei Shwezigon Pagoda,Tanintharyi Region,Dawei,,no_image,
+554,MM552,Myeik Shwezigon Pagoda,Tanintharyi Region,Myeik,,no_image,
+555,MM553,Kawthoung Shwezigon Pagoda,Tanintharyi Region,Kawthoung,,no_image,
+556,MM554,Bokpyin Shwezigon Pagoda,Tanintharyi Region,Bokpyin,,no_image,
+557,MM555,Palaw Shwezigon Pagoda,Tanintharyi Region,Palaw,,no_image,
+558,MM556,Thayetchaung Shwezigon Pagoda,Tanintharyi Region,Thayetchaung,,no_image,
+559,MM557,Yebyu Shwezigon Pagoda,Tanintharyi Region,Yebyu,,no_image,
+560,MM558,Naypyidaw Shwezigon Pagoda,Naypyidaw Union Territory,Naypyidaw,,no_image,
+561,MM559,Pyinmana Shwezigon Pagoda,Naypyidaw Union Territory,Pyinmana,,no_image,
+562,MM560,Lewe Shwezigon Pagoda,Naypyidaw Union Territory,Lewe,,no_image,
+563,MM561,Tatkon Shwezigon Pagoda,Naypyidaw Union Territory,Tatkon,,no_image,
+564,MM562,Magway Shwezigon Pagoda,Magway Region,Magway,,no_image,
+565,MM563,Minbu Shwezigon Pagoda,Magway Region,Minbu,,no_image,
+566,MM564,Salay Shwezigon Pagoda,Magway Region,Salay,,no_image,
+567,MM565,Pakokku Shwezigon Pagoda,Magway Region,Pakokku,,no_image,
+568,MM566,Chauk Shwezigon Pagoda,Magway Region,Chauk,,no_image,
+569,MM567,Yenangyaung Shwezigon Pagoda,Magway Region,Yenangyaung,,no_image,
+570,MM568,Taungdwingyi Shwezigon Pagoda,Magway Region,Taungdwingyi,,no_image,
+571,MM569,Aunglan Shwezigon Pagoda,Magway Region,Aunglan,,no_image,
+572,MM570,Thayet Shwezigon Pagoda,Magway Region,Thayet,,no_image,
+573,MM571,Gangaw Shwezigon Pagoda,Magway Region,Gangaw,,no_image,
+574,MM572,Myitkyina Shwezigon Pagoda,Kachin State,Myitkyina,,no_image,
+575,MM573,Putao Shwezigon Pagoda,Kachin State,Putao,https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Mulashidi_River.jpg/1280px-Mulashidi_River.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail,blocked_thumb,blocked_thumb
+576,MM574,Bhamo Shwezigon Pagoda,Kachin State,Bhamo,https://upload.wikimedia.org/wikipedia/commons/0/08/Gubranglazum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled,external_http,external_http
+577,MM575,Mohnyin Shwezigon Pagoda,Kachin State,Mohnyin,data/images/MM575.jpg,local_file,local_file
+578,MM576,Mogaung Shwezigon Pagoda,Kachin State,Mogaung,https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/ISS022-E-50810_-_View_of_Earth.jpg/1280px-ISS022-E-50810_-_View_of_Earth.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail,blocked_thumb,blocked_thumb
+579,MM577,Hpakant Shwezigon Pagoda,Kachin State,Hpakant,,no_image,
+580,MM578,Waingmaw Shwezigon Pagoda,Kachin State,Waingmaw,,no_image,
+581,MM579,Tanai Shwezigon Pagoda,Kachin State,Tanai,,no_image,
+582,MM580,Hakha Shwezigon Pagoda,Chin State,Hakha,,no_image,
+583,MM581,Falam Shwezigon Pagoda,Chin State,Falam,,no_image,
+584,MM582,Mindat Shwezigon Pagoda,Chin State,Mindat,,no_image,
+585,MM583,Kanpetlet Shwezigon Pagoda,Chin State,Kanpetlet,,no_image,
+586,MM584,Tedim Shwezigon Pagoda,Chin State,Tedim,,no_image,
+587,MM585,Matupi Shwezigon Pagoda,Chin State,Matupi,,no_image,
+588,MM586,Tonzang Shwezigon Pagoda,Chin State,Tonzang,,no_image,
+589,MM587,Loikaw Shwezigon Pagoda,Kayah State,Loikaw,,no_image,
+590,MM588,Demoso Shwezigon Pagoda,Kayah State,Demoso,,no_image,
+591,MM589,Hpruso Shwezigon Pagoda,Kayah State,Hpruso,,no_image,
+592,MM590,Bawlakhe Shwezigon Pagoda,Kayah State,Bawlakhe,,no_image,
+593,MM591,Shadaw Shwezigon Pagoda,Kayah State,Shadaw,,no_image,
+594,MM592,Yangon Myoma Central Market,Yangon Region,Yangon,,no_image,
+595,MM593,Thanlyin Myoma Central Market,Yangon Region,Thanlyin,,no_image,
+596,MM594,Kyauktan Myoma Central Market,Yangon Region,Kyauktan,,no_image,
+597,MM595,Twante Myoma Central Market,Yangon Region,Twante,,no_image,
+598,MM596,Hlegu Myoma Central Market,Yangon Region,Hlegu,,no_image,
+599,MM597,Taikkyi Myoma Central Market,Yangon Region,Taikkyi,,no_image,
+600,MM598,Hmawbi Myoma Central Market,Yangon Region,Hmawbi,,no_image,
+601,MM599,Insein Myoma Central Market,Yangon Region,Insein,,no_image,
+602,MM600,Mingaladon Myoma Central Market,Yangon Region,Mingaladon,,no_image,
+603,MM601,Dala Myoma Central Market,Yangon Region,Dala,,no_image,
+604,MM602,Mandalay Myoma Central Market,Mandalay Region,Mandalay,,no_image,
+605,MM603,Amarapura Myoma Central Market,Mandalay Region,Amarapura,,no_image,
+606,MM604,Inwa Myoma Central Market,Mandalay Region,Inwa,,no_image,
+607,MM605,Pyin Oo Lwin Myoma Central Market,Mandalay Region,Pyin Oo Lwin,,no_image,
+608,MM606,Bagan Myoma Central Market,Mandalay Region,Bagan,,no_image,
+609,MM607,Kyaukpadaung Myoma Central Market,Mandalay Region,Kyaukpadaung,,no_image,
+610,MM608,Mogok Myoma Central Market,Mandalay Region,Mogok,,no_image,
+611,MM609,Kyaukse Myoma Central Market,Mandalay Region,Kyaukse,,no_image,
+612,MM610,Meiktila Myoma Central Market,Mandalay Region,Meiktila,,no_image,
+613,MM611,Myingyan Myoma Central Market,Mandalay Region,Myingyan,,no_image,
+614,MM612,Yamethin Myoma Central Market,Mandalay Region,Yamethin,,no_image,
+615,MM613,Pyawbwe Myoma Central Market,Mandalay Region,Pyawbwe,,no_image,
+616,MM614,Nyaung-U Myoma Central Market,Mandalay Region,Nyaung-U,,no_image,
+617,MM615,Taunggyi Myoma Central Market,Shan State,Taunggyi,,no_image,
+618,MM616,Nyaungshwe Myoma Central Market,Shan State,Nyaungshwe,,no_image,
+619,MM617,Inle Lake Myoma Central Market,Shan State,Inle Lake,,no_image,
+620,MM618,Kalaw Myoma Central Market,Shan State,Kalaw,,no_image,
+621,MM619,Pindaya Myoma Central Market,Shan State,Pindaya,,no_image,
+622,MM620,Aungban Myoma Central Market,Shan State,Aungban,,no_image,
+623,MM621,Hsipaw Myoma Central Market,Shan State,Hsipaw,,no_image,
+624,MM622,Kyaukme Myoma Central Market,Shan State,Kyaukme,,no_image,
+625,MM623,Lashio Myoma Central Market,Shan State,Lashio,,no_image,
+626,MM624,Muse Myoma Central Market,Shan State,Muse,,no_image,
+627,MM625,Kyaing Tong Myoma Central Market,Shan State,Kyaing Tong,,no_image,
+628,MM626,Tachileik Myoma Central Market,Shan State,Tachileik,,no_image,
+629,MM627,Loilem Myoma Central Market,Shan State,Loilem,,no_image,
+630,MM628,Namhsan Myoma Central Market,Shan State,Namhsan,,no_image,
+631,MM629,Ywangan Myoma Central Market,Shan State,Ywangan,,no_image,
+632,MM630,Sagaing Myoma Central Market,Sagaing Region,Sagaing,,no_image,
+633,MM631,Mingun Myoma Central Market,Sagaing Region,Mingun,,no_image,
+634,MM632,Monywa Myoma Central Market,Sagaing Region,Monywa,,no_image,
+635,MM633,Shwebo Myoma Central Market,Sagaing Region,Shwebo,"[""/media/images/a740e42dd6a4ba7b.jpg""]",local_file,local_file
+636,MM634,Katha Myoma Central Market,Sagaing Region,Katha,,no_image,
+637,MM635,Kalay Myoma Central Market,Sagaing Region,Kalay,,no_image,
+638,MM636,Kalewa Myoma Central Market,Sagaing Region,Kalewa,,no_image,
+639,MM637,Tamu Myoma Central Market,Sagaing Region,Tamu,,no_image,
+640,MM638,Kanbalu Myoma Central Market,Sagaing Region,Kanbalu,,no_image,
+641,MM639,Ye-U Myoma Central Market,Sagaing Region,Ye-U,,no_image,
+642,MM640,Yinmabin Myoma Central Market,Sagaing Region,Yinmabin,,no_image,
+643,MM641,Bago Myoma Central Market,Bago Region,Bago,,no_image,
+644,MM642,Pyay Myoma Central Market,Bago Region,Pyay,,no_image,
+645,MM643,Taungoo Myoma Central Market,Bago Region,Taungoo,,no_image,
+646,MM644,Nyaunglebin Myoma Central Market,Bago Region,Nyaunglebin,,no_image,
+647,MM645,Pyu Myoma Central Market,Bago Region,Pyu,,no_image,
+648,MM646,Thayarwaddy Myoma Central Market,Bago Region,Thayarwaddy,,no_image,
+649,MM647,Letpadan Myoma Central Market,Bago Region,Letpadan,,no_image,
+650,MM648,Gyobingauk Myoma Central Market,Bago Region,Gyobingauk,,no_image,
+651,MM649,Shwedaung Myoma Central Market,Bago Region,Shwedaung,,no_image,
+652,MM650,Waw Myoma Central Market,Bago Region,Waw,,no_image,
+653,MM651,Mawlamyine Myoma Central Market,Mon State,Mawlamyine,,no_image,
+654,MM652,Kyaikto Myoma Central Market,Mon State,Kyaikto,,no_image,
+655,MM653,Kinpun Myoma Central Market,Mon State,Kinpun,,no_image,
+656,MM654,Thaton Myoma Central Market,Mon State,Thaton,,no_image,
+657,MM655,Mudon Myoma Central Market,Mon State,Mudon,,no_image,
+658,MM656,Thanbyuzayat Myoma Central Market,Mon State,Thanbyuzayat,,no_image,
+659,MM657,Kyaikkhami Myoma Central Market,Mon State,Kyaikkhami,,no_image,
+660,MM658,Kyaikmaraw Myoma Central Market,Mon State,Kyaikmaraw,,no_image,
+661,MM659,Ye Myoma Central Market,Mon State,Ye,,no_image,
+662,MM660,Bilin Myoma Central Market,Mon State,Bilin,,no_image,
+663,MM661,Hpa-An Myoma Central Market,Kayin State,Hpa-An,,no_image,
+664,MM662,Myawaddy Myoma Central Market,Kayin State,Myawaddy,,no_image,
+665,MM663,Kawkareik Myoma Central Market,Kayin State,Kawkareik,,no_image,
+666,MM664,Thandaunggyi Myoma Central Market,Kayin State,Thandaunggyi,,no_image,
+667,MM665,Hlaingbwe Myoma Central Market,Kayin State,Hlaingbwe,,no_image,
+668,MM666,Kyainseikgyi Myoma Central Market,Kayin State,Kyainseikgyi,,no_image,
+669,MM667,Sittwe Myoma Central Market,Rakhine State,Sittwe,,no_image,
+670,MM668,Mrauk-U Myoma Central Market,Rakhine State,Mrauk-U,,no_image,
+671,MM669,Thandwe Myoma Central Market,Rakhine State,Thandwe,,no_image,
+672,MM670,Kyaukpyu Myoma Central Market,Rakhine State,Kyaukpyu,,no_image,
+673,MM671,Taungup Myoma Central Market,Rakhine State,Taungup,,no_image,
+674,MM672,Gwa Myoma Central Market,Rakhine State,Gwa,,no_image,
+675,MM673,Kyauktaw Myoma Central Market,Rakhine State,Kyauktaw,,no_image,
+676,MM674,Minbya Myoma Central Market,Rakhine State,Minbya,,no_image,
+677,MM675,Manaung Myoma Central Market,Rakhine State,Manaung,,no_image,
+678,MM676,Pathein Myoma Central Market,Ayeyarwady Region,Pathein,,no_image,
+679,MM677,Chaung Tha Myoma Central Market,Ayeyarwady Region,Chaung Tha,,no_image,
+680,MM678,Ngwe Saung Myoma Central Market,Ayeyarwady Region,Ngwe Saung,,no_image,
+681,MM679,Myaungmya Myoma Central Market,Ayeyarwady Region,Myaungmya,,no_image,
+682,MM680,Bogale Myoma Central Market,Ayeyarwady Region,Bogale,,no_image,
+683,MM681,Maubin Myoma Central Market,Ayeyarwady Region,Maubin,,no_image,
+684,MM682,Hinthada Myoma Central Market,Ayeyarwady Region,Hinthada,,no_image,
+685,MM683,Pyapon Myoma Central Market,Ayeyarwady Region,Pyapon,,no_image,
+686,MM684,Labutta Myoma Central Market,Ayeyarwady Region,Labutta,,no_image,
+687,MM685,Ngaputaw Myoma Central Market,Ayeyarwady Region,Ngaputaw,,no_image,
+688,MM686,Dawei Myoma Central Market,Tanintharyi Region,Dawei,,no_image,
+689,MM687,Myeik Myoma Central Market,Tanintharyi Region,Myeik,,no_image,
+690,MM688,Kawthoung Myoma Central Market,Tanintharyi Region,Kawthoung,,no_image,
+691,MM689,Bokpyin Myoma Central Market,Tanintharyi Region,Bokpyin,,no_image,
+692,MM690,Palaw Myoma Central Market,Tanintharyi Region,Palaw,,no_image,
+693,MM691,Thayetchaung Myoma Central Market,Tanintharyi Region,Thayetchaung,,no_image,
+694,MM692,Yebyu Myoma Central Market,Tanintharyi Region,Yebyu,,no_image,
+695,MM693,Naypyidaw Myoma Central Market,Naypyidaw Union Territory,Naypyidaw,,no_image,
+696,MM694,Pyinmana Myoma Central Market,Naypyidaw Union Territory,Pyinmana,,no_image,
+697,MM695,Lewe Myoma Central Market,Naypyidaw Union Territory,Lewe,,no_image,
+698,MM696,Tatkon Myoma Central Market,Naypyidaw Union Territory,Tatkon,,no_image,
+699,MM697,Magway Myoma Central Market,Magway Region,Magway,,no_image,
+700,MM698,Minbu Myoma Central Market,Magway Region,Minbu,,no_image,
+701,MM699,Salay Myoma Central Market,Magway Region,Salay,,no_image,
+702,MM700,Pakokku Myoma Central Market,Magway Region,Pakokku,,no_image,
+703,MM701,Chauk Myoma Central Market,Magway Region,Chauk,,no_image,
+704,MM702,Yenangyaung Myoma Central Market,Magway Region,Yenangyaung,,no_image,
+705,MM703,Taungdwingyi Myoma Central Market,Magway Region,Taungdwingyi,,no_image,
+706,MM704,Aunglan Myoma Central Market,Magway Region,Aunglan,,no_image,
+707,MM705,Thayet Myoma Central Market,Magway Region,Thayet,,no_image,
+708,MM706,Gangaw Myoma Central Market,Magway Region,Gangaw,,no_image,
+709,MM707,Myitkyina Myoma Central Market,Kachin State,Myitkyina,,no_image,
+710,MM708,Putao Myoma Central Market,Kachin State,Putao,,no_image,
+711,MM709,Bhamo Myoma Central Market,Kachin State,Bhamo,,no_image,
+712,MM710,Mohnyin Myoma Central Market,Kachin State,Mohnyin,,no_image,
+713,MM711,Mogaung Myoma Central Market,Kachin State,Mogaung,,no_image,
+714,MM712,Hpakant Myoma Central Market,Kachin State,Hpakant,,no_image,
+715,MM713,Waingmaw Myoma Central Market,Kachin State,Waingmaw,,no_image,
+716,MM714,Tanai Myoma Central Market,Kachin State,Tanai,,no_image,
+717,MM715,Hakha Myoma Central Market,Chin State,Hakha,,no_image,
+718,MM716,Falam Myoma Central Market,Chin State,Falam,,no_image,
+719,MM717,Mindat Myoma Central Market,Chin State,Mindat,,no_image,
+720,MM718,Kanpetlet Myoma Central Market,Chin State,Kanpetlet,,no_image,
+721,MM719,Tedim Myoma Central Market,Chin State,Tedim,,no_image,
+722,MM720,Matupi Myoma Central Market,Chin State,Matupi,,no_image,
+723,MM721,Tonzang Myoma Central Market,Chin State,Tonzang,,no_image,
+724,MM722,Loikaw Myoma Central Market,Kayah State,Loikaw,,no_image,
+725,MM723,Demoso Myoma Central Market,Kayah State,Demoso,,no_image,
+726,MM724,Hpruso Myoma Central Market,Kayah State,Hpruso,,no_image,
+727,MM725,Bawlakhe Myoma Central Market,Kayah State,Bawlakhe,,no_image,
+728,MM726,Shadaw Myoma Central Market,Kayah State,Shadaw,,no_image,
+729,MM727,Yangon Heritage Monastery,Yangon Region,Yangon,,no_image,
+730,MM728,Thanlyin Heritage Monastery,Yangon Region,Thanlyin,,no_image,
+731,MM729,Kyauktan Heritage Monastery,Yangon Region,Kyauktan,,no_image,
+732,MM730,Twante Heritage Monastery,Yangon Region,Twante,,no_image,
+733,MM731,Hlegu Heritage Monastery,Yangon Region,Hlegu,,no_image,
+734,MM732,Taikkyi Heritage Monastery,Yangon Region,Taikkyi,,no_image,
+735,MM733,Hmawbi Heritage Monastery,Yangon Region,Hmawbi,,no_image,
+736,MM734,Insein Heritage Monastery,Yangon Region,Insein,,no_image,
+737,MM735,Mingaladon Heritage Monastery,Yangon Region,Mingaladon,,no_image,
+738,MM736,Dala Heritage Monastery,Yangon Region,Dala,,no_image,
+739,MM737,Mandalay Heritage Monastery,Mandalay Region,Mandalay,,no_image,
+740,MM738,Amarapura Heritage Monastery,Mandalay Region,Amarapura,,no_image,
+741,MM739,Inwa Heritage Monastery,Mandalay Region,Inwa,,no_image,
+742,MM740,Pyin Oo Lwin Heritage Monastery,Mandalay Region,Pyin Oo Lwin,,no_image,
+743,MM741,Bagan Heritage Monastery,Mandalay Region,Bagan,,no_image,
+744,MM742,Kyaukpadaung Heritage Monastery,Mandalay Region,Kyaukpadaung,,no_image,
+745,MM743,Mogok Heritage Monastery,Mandalay Region,Mogok,,no_image,
+746,MM744,Kyaukse Heritage Monastery,Mandalay Region,Kyaukse,,no_image,
+747,MM745,Meiktila Heritage Monastery,Mandalay Region,Meiktila,,no_image,
+748,MM746,Myingyan Heritage Monastery,Mandalay Region,Myingyan,,no_image,
+749,MM747,Yamethin Heritage Monastery,Mandalay Region,Yamethin,,no_image,
+750,MM748,Pyawbwe Heritage Monastery,Mandalay Region,Pyawbwe,,no_image,
+751,MM749,Nyaung-U Heritage Monastery,Mandalay Region,Nyaung-U,,no_image,
+752,MM750,Taunggyi Heritage Monastery,Shan State,Taunggyi,,no_image,
+753,MM751,Nyaungshwe Heritage Monastery,Shan State,Nyaungshwe,,no_image,
+754,MM752,Inle Lake Heritage Monastery,Shan State,Inle Lake,,no_image,
+755,MM753,Kalaw Heritage Monastery,Shan State,Kalaw,,no_image,
+756,MM754,Pindaya Heritage Monastery,Shan State,Pindaya,,no_image,
+757,MM755,Aungban Heritage Monastery,Shan State,Aungban,,no_image,
+758,MM756,Hsipaw Heritage Monastery,Shan State,Hsipaw,,no_image,
+759,MM757,Kyaukme Heritage Monastery,Shan State,Kyaukme,,no_image,
+760,MM758,Lashio Heritage Monastery,Shan State,Lashio,,no_image,
+761,MM759,Muse Heritage Monastery,Shan State,Muse,,no_image,
+762,MM760,Kyaing Tong Heritage Monastery,Shan State,Kyaing Tong,,no_image,
+763,MM761,Tachileik Heritage Monastery,Shan State,Tachileik,,no_image,
+764,MM762,Loilem Heritage Monastery,Shan State,Loilem,,no_image,
+765,MM763,Namhsan Heritage Monastery,Shan State,Namhsan,,no_image,
+766,MM764,Ywangan Heritage Monastery,Shan State,Ywangan,,no_image,
+767,MM765,Sagaing Heritage Monastery,Sagaing Region,Sagaing,,no_image,
+768,MM766,Mingun Heritage Monastery,Sagaing Region,Mingun,,no_image,
+769,MM767,Monywa Heritage Monastery,Sagaing Region,Monywa,,no_image,
+770,MM768,Shwebo Heritage Monastery,Sagaing Region,Shwebo,,no_image,
+771,MM769,Katha Heritage Monastery,Sagaing Region,Katha,,no_image,
+772,MM770,Kalay Heritage Monastery,Sagaing Region,Kalay,,no_image,
+773,MM771,Kalewa Heritage Monastery,Sagaing Region,Kalewa,,no_image,
+774,MM772,Tamu Heritage Monastery,Sagaing Region,Tamu,,no_image,
+775,MM773,Kanbalu Heritage Monastery,Sagaing Region,Kanbalu,,no_image,
+776,MM774,Ye-U Heritage Monastery,Sagaing Region,Ye-U,,no_image,
+777,MM775,Yinmabin Heritage Monastery,Sagaing Region,Yinmabin,,no_image,
+778,MM776,Bago Heritage Monastery,Bago Region,Bago,,no_image,
+779,MM777,Pyay Heritage Monastery,Bago Region,Pyay,,no_image,
+780,MM778,Taungoo Heritage Monastery,Bago Region,Taungoo,,no_image,
+781,MM779,Nyaunglebin Heritage Monastery,Bago Region,Nyaunglebin,,no_image,
+782,MM780,Pyu Heritage Monastery,Bago Region,Pyu,,no_image,
+783,MM781,Thayarwaddy Heritage Monastery,Bago Region,Thayarwaddy,,no_image,
+784,MM782,Letpadan Heritage Monastery,Bago Region,Letpadan,,no_image,
+785,MM783,Gyobingauk Heritage Monastery,Bago Region,Gyobingauk,,no_image,
+786,MM784,Shwedaung Heritage Monastery,Bago Region,Shwedaung,,no_image,
+787,MM785,Waw Heritage Monastery,Bago Region,Waw,,no_image,
+788,MM786,Mawlamyine Heritage Monastery,Mon State,Mawlamyine,,no_image,
+789,MM787,Kyaikto Heritage Monastery,Mon State,Kyaikto,,no_image,
+790,MM788,Kinpun Heritage Monastery,Mon State,Kinpun,,no_image,
+791,MM789,Thaton Heritage Monastery,Mon State,Thaton,,no_image,
+792,MM790,Mudon Heritage Monastery,Mon State,Mudon,,no_image,
+793,MM791,Thanbyuzayat Heritage Monastery,Mon State,Thanbyuzayat,,no_image,
+794,MM792,Kyaikkhami Heritage Monastery,Mon State,Kyaikkhami,,no_image,
+795,MM793,Kyaikmaraw Heritage Monastery,Mon State,Kyaikmaraw,,no_image,
+796,MM794,Ye Heritage Monastery,Mon State,Ye,https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Monastery_of_Saint_Stefanos.jpg/1280px-Monastery_of_Saint_Stefanos.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail,blocked_thumb,blocked_thumb
+797,MM795,Bilin Heritage Monastery,Mon State,Bilin,,no_image,
+798,MM796,Hpa-An Heritage Monastery,Kayin State,Hpa-An,,no_image,
+799,MM797,Myawaddy Heritage Monastery,Kayin State,Myawaddy,,no_image,
+800,MM798,Kawkareik Heritage Monastery,Kayin State,Kawkareik,,no_image,
+801,MM799,Thandaunggyi Heritage Monastery,Kayin State,Thandaunggyi,,no_image,
+802,MM800,Hlaingbwe Heritage Monastery,Kayin State,Hlaingbwe,,no_image,
+803,MM801,Kyainseikgyi Heritage Monastery,Kayin State,Kyainseikgyi,,no_image,
+804,MM802,Sittwe Heritage Monastery,Rakhine State,Sittwe,,no_image,
+805,MM803,Mrauk-U Heritage Monastery,Rakhine State,Mrauk-U,,no_image,
+806,MM804,Thandwe Heritage Monastery,Rakhine State,Thandwe,,no_image,
+807,MM805,Kyaukpyu Heritage Monastery,Rakhine State,Kyaukpyu,,no_image,
+808,MM806,Taungup Heritage Monastery,Rakhine State,Taungup,,no_image,
+809,MM807,Gwa Heritage Monastery,Rakhine State,Gwa,,no_image,
+810,MM808,Kyauktaw Heritage Monastery,Rakhine State,Kyauktaw,,no_image,
+811,MM809,Minbya Heritage Monastery,Rakhine State,Minbya,,no_image,
+812,MM810,Manaung Heritage Monastery,Rakhine State,Manaung,,no_image,
+813,MM811,Pathein Heritage Monastery,Ayeyarwady Region,Pathein,,no_image,
+814,MM812,Chaung Tha Heritage Monastery,Ayeyarwady Region,Chaung Tha,,no_image,
+815,MM813,Ngwe Saung Heritage Monastery,Ayeyarwady Region,Ngwe Saung,,no_image,
+816,MM814,Myaungmya Heritage Monastery,Ayeyarwady Region,Myaungmya,,no_image,
+817,MM815,Bogale Heritage Monastery,Ayeyarwady Region,Bogale,,no_image,
+818,MM816,Maubin Heritage Monastery,Ayeyarwady Region,Maubin,,no_image,
+819,MM817,Hinthada Heritage Monastery,Ayeyarwady Region,Hinthada,,no_image,
+820,MM818,Pyapon Heritage Monastery,Ayeyarwady Region,Pyapon,,no_image,
+821,MM819,Labutta Heritage Monastery,Ayeyarwady Region,Labutta,,no_image,
+822,MM820,Ngaputaw Heritage Monastery,Ayeyarwady Region,Ngaputaw,,no_image,
+823,MM821,Dawei Heritage Monastery,Tanintharyi Region,Dawei,,no_image,
+824,MM822,Myeik Heritage Monastery,Tanintharyi Region,Myeik,,no_image,
+825,MM823,Kawthoung Heritage Monastery,Tanintharyi Region,Kawthoung,,no_image,
+826,MM824,Bokpyin Heritage Monastery,Tanintharyi Region,Bokpyin,,no_image,
+827,MM825,Palaw Heritage Monastery,Tanintharyi Region,Palaw,,no_image,
+828,MM826,Thayetchaung Heritage Monastery,Tanintharyi Region,Thayetchaung,,no_image,
+829,MM827,Yebyu Heritage Monastery,Tanintharyi Region,Yebyu,,no_image,
+830,MM828,Naypyidaw Heritage Monastery,Naypyidaw Union Territory,Naypyidaw,,no_image,
+831,MM829,Pyinmana Heritage Monastery,Naypyidaw Union Territory,Pyinmana,,no_image,
+832,MM830,Lewe Heritage Monastery,Naypyidaw Union Territory,Lewe,,no_image,
+833,MM831,Tatkon Heritage Monastery,Naypyidaw Union Territory,Tatkon,,no_image,
+834,MM832,Magway Heritage Monastery,Magway Region,Magway,,no_image,
+835,MM833,Minbu Heritage Monastery,Magway Region,Minbu,,no_image,
+836,MM834,Salay Heritage Monastery,Magway Region,Salay,,no_image,
+837,MM835,Pakokku Heritage Monastery,Magway Region,Pakokku,,no_image,
+838,MM836,Chauk Heritage Monastery,Magway Region,Chauk,,no_image,
+839,MM837,Yenangyaung Heritage Monastery,Magway Region,Yenangyaung,,no_image,
+840,MM838,Taungdwingyi Heritage Monastery,Magway Region,Taungdwingyi,,no_image,
+841,MM839,Aunglan Heritage Monastery,Magway Region,Aunglan,,no_image,
+842,MM840,Thayet Heritage Monastery,Magway Region,Thayet,,no_image,
+843,MM841,Gangaw Heritage Monastery,Magway Region,Gangaw,,no_image,
+844,MM842,Myitkyina Heritage Monastery,Kachin State,Myitkyina,,no_image,
+845,MM843,Putao Heritage Monastery,Kachin State,Putao,,no_image,
+846,MM844,Bhamo Heritage Monastery,Kachin State,Bhamo,,no_image,
+847,MM845,Mohnyin Heritage Monastery,Kachin State,Mohnyin,,no_image,
+848,MM846,Mogaung Heritage Monastery,Kachin State,Mogaung,,no_image,
+849,MM847,Hpakant Heritage Monastery,Kachin State,Hpakant,,no_image,
+850,MM848,Waingmaw Heritage Monastery,Kachin State,Waingmaw,,no_image,
+851,MM849,Tanai Heritage Monastery,Kachin State,Tanai,,no_image,
+852,MM850,Hakha Heritage Monastery,Chin State,Hakha,,no_image,
+853,MM851,Falam Heritage Monastery,Chin State,Falam,,no_image,
+854,MM852,Mindat Heritage Monastery,Chin State,Mindat,,no_image,
+855,MM853,Kanpetlet Heritage Monastery,Chin State,Kanpetlet,,no_image,
+856,MM854,Tedim Heritage Monastery,Chin State,Tedim,,no_image,
+857,MM855,Matupi Heritage Monastery,Chin State,Matupi,,no_image,
+858,MM856,Tonzang Heritage Monastery,Chin State,Tonzang,,no_image,
+859,MM857,Loikaw Heritage Monastery,Kayah State,Loikaw,,no_image,
+860,MM858,Demoso Heritage Monastery,Kayah State,Demoso,,no_image,
+861,MM859,Hpruso Heritage Monastery,Kayah State,Hpruso,,no_image,
+862,MM860,Bawlakhe Heritage Monastery,Kayah State,Bawlakhe,,no_image,
+863,MM861,Shadaw Heritage Monastery,Kayah State,Shadaw,,no_image,
+864,MM862,Yangon Hilltop Viewpoint,Yangon Region,Yangon,,no_image,
+865,MM863,Thanlyin Hilltop Viewpoint,Yangon Region,Thanlyin,,no_image,
+866,MM864,Kyauktan Hilltop Viewpoint,Yangon Region,Kyauktan,,no_image,
+867,MM865,Twante Hilltop Viewpoint,Yangon Region,Twante,,no_image,
+868,MM866,Hlegu Hilltop Viewpoint,Yangon Region,Hlegu,,no_image,
+869,MM867,Taikkyi Hilltop Viewpoint,Yangon Region,Taikkyi,,no_image,
+870,MM868,Hmawbi Hilltop Viewpoint,Yangon Region,Hmawbi,,no_image,
+871,MM869,Insein Hilltop Viewpoint,Yangon Region,Insein,,no_image,
+872,MM870,Mingaladon Hilltop Viewpoint,Yangon Region,Mingaladon,,no_image,
+873,MM871,Dala Hilltop Viewpoint,Yangon Region,Dala,,no_image,
+874,MM872,Mandalay Hilltop Viewpoint,Mandalay Region,Mandalay,,no_image,
+875,MM873,Amarapura Hilltop Viewpoint,Mandalay Region,Amarapura,,no_image,
+876,MM874,Inwa Hilltop Viewpoint,Mandalay Region,Inwa,,no_image,
+877,MM875,Pyin Oo Lwin Hilltop Viewpoint,Mandalay Region,Pyin Oo Lwin,,no_image,
+878,MM876,Bagan Hilltop Viewpoint,Mandalay Region,Bagan,,no_image,
+879,MM877,Kyaukpadaung Hilltop Viewpoint,Mandalay Region,Kyaukpadaung,,no_image,
+880,MM878,Mogok Hilltop Viewpoint,Mandalay Region,Mogok,,no_image,
+881,MM879,Kyaukse Hilltop Viewpoint,Mandalay Region,Kyaukse,,no_image,
+882,MM880,Meiktila Hilltop Viewpoint,Mandalay Region,Meiktila,data/images/MM880.jpg,local_file,local_file
+883,MM881,Myingyan Hilltop Viewpoint,Mandalay Region,Myingyan,https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Myingyan_-_panoramio.jpg/1280px-Myingyan_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail,blocked_thumb,blocked_thumb
+884,MM882,Yamethin Hilltop Viewpoint,Mandalay Region,Yamethin,https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Yamethin%2C_Myanmar_%28Burma%29_-_panoramio_%281%29.jpg/1280px-Yamethin%2C_Myanmar_%28Burma%29_-_panoramio_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail,blocked_thumb,blocked_thumb
+885,MM883,Pyawbwe Hilltop Viewpoint,Mandalay Region,Pyawbwe,https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Pyawbwe%2C_Myanmar_%28Burma%29_-_panoramio_%283%29.jpg/1280px-Pyawbwe%2C_Myanmar_%28Burma%29_-_panoramio_%283%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail,blocked_thumb,blocked_thumb
+886,MM884,Nyaung-U Hilltop Viewpoint,Mandalay Region,Nyaung-U,https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Hyundai_coach_%2832430880763%29.jpg/1280px-Hyundai_coach_%2832430880763%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail,blocked_thumb,blocked_thumb
+887,MM885,Taunggyi Hilltop Viewpoint,Shan State,Taunggyi,,no_image,
+888,MM886,Nyaungshwe Hilltop Viewpoint,Shan State,Nyaungshwe,,no_image,
+889,MM887,Inle Lake Hilltop Viewpoint,Shan State,Inle Lake,,no_image,
+890,MM888,Kalaw Hilltop Viewpoint,Shan State,Kalaw,,no_image,
+891,MM889,Pindaya Hilltop Viewpoint,Shan State,Pindaya,,no_image,
+892,MM890,Aungban Hilltop Viewpoint,Shan State,Aungban,,no_image,
+893,MM891,Hsipaw Hilltop Viewpoint,Shan State,Hsipaw,,no_image,
+894,MM892,Kyaukme Hilltop Viewpoint,Shan State,Kyaukme,,no_image,
+895,MM893,Lashio Hilltop Viewpoint,Shan State,Lashio,,no_image,
+896,MM894,Muse Hilltop Viewpoint,Shan State,Muse,,no_image,
+897,MM895,Kyaing Tong Hilltop Viewpoint,Shan State,Kyaing Tong,,no_image,
+898,MM896,Tachileik Hilltop Viewpoint,Shan State,Tachileik,,no_image,
+899,MM897,Loilem Hilltop Viewpoint,Shan State,Loilem,,no_image,
+900,MM898,Namhsan Hilltop Viewpoint,Shan State,Namhsan,,no_image,
+901,MM899,Ywangan Hilltop Viewpoint,Shan State,Ywangan,,no_image,
+902,MM900,Sagaing Hilltop Viewpoint,Sagaing Region,Sagaing,,no_image,
+903,MM901,Mingun Hilltop Viewpoint,Sagaing Region,Mingun,,no_image,
+904,MM902,Monywa Hilltop Viewpoint,Sagaing Region,Monywa,,no_image,
+905,MM903,Shwebo Hilltop Viewpoint,Sagaing Region,Shwebo,,no_image,
+906,MM904,Katha Hilltop Viewpoint,Sagaing Region,Katha,,no_image,
+907,MM905,Kalay Hilltop Viewpoint,Sagaing Region,Kalay,,no_image,
+908,MM906,Kalewa Hilltop Viewpoint,Sagaing Region,Kalewa,,no_image,
+909,MM907,Tamu Hilltop Viewpoint,Sagaing Region,Tamu,,no_image,
+910,MM908,Kanbalu Hilltop Viewpoint,Sagaing Region,Kanbalu,,no_image,
+911,MM909,Ye-U Hilltop Viewpoint,Sagaing Region,Ye-U,,no_image,
+912,MM910,Yinmabin Hilltop Viewpoint,Sagaing Region,Yinmabin,,no_image,
+913,MM911,Bago Hilltop Viewpoint,Bago Region,Bago,,no_image,
+914,MM912,Pyay Hilltop Viewpoint,Bago Region,Pyay,,no_image,
+915,MM913,Taungoo Hilltop Viewpoint,Bago Region,Taungoo,,no_image,
+916,MM914,Nyaunglebin Hilltop Viewpoint,Bago Region,Nyaunglebin,,no_image,
+917,MM915,Pyu Hilltop Viewpoint,Bago Region,Pyu,,no_image,
+918,MM916,Thayarwaddy Hilltop Viewpoint,Bago Region,Thayarwaddy,,no_image,
+919,MM917,Letpadan Hilltop Viewpoint,Bago Region,Letpadan,,no_image,
+920,MM918,Gyobingauk Hilltop Viewpoint,Bago Region,Gyobingauk,,no_image,
+921,MM919,Shwedaung Hilltop Viewpoint,Bago Region,Shwedaung,,no_image,
+922,MM920,Waw Hilltop Viewpoint,Bago Region,Waw,,no_image,
+923,MM921,Mawlamyine Hilltop Viewpoint,Mon State,Mawlamyine,,no_image,
+924,MM922,Kyaikto Hilltop Viewpoint,Mon State,Kyaikto,,no_image,
+925,MM923,Kinpun Hilltop Viewpoint,Mon State,Kinpun,,no_image,
+926,MM924,Thaton Hilltop Viewpoint,Mon State,Thaton,,no_image,
+927,MM925,Mudon Hilltop Viewpoint,Mon State,Mudon,,no_image,
+928,MM926,Thanbyuzayat Hilltop Viewpoint,Mon State,Thanbyuzayat,,no_image,
+929,MM927,Kyaikkhami Hilltop Viewpoint,Mon State,Kyaikkhami,,no_image,
+930,MM928,Kyaikmaraw Hilltop Viewpoint,Mon State,Kyaikmaraw,,no_image,
+931,MM929,Ye Hilltop Viewpoint,Mon State,Ye,,no_image,
+932,MM930,Bilin Hilltop Viewpoint,Mon State,Bilin,,no_image,
+933,MM931,Hpa-An Hilltop Viewpoint,Kayin State,Hpa-An,,no_image,
+934,MM932,Myawaddy Hilltop Viewpoint,Kayin State,Myawaddy,,no_image,
+935,MM933,Kawkareik Hilltop Viewpoint,Kayin State,Kawkareik,,no_image,
+936,MM934,Thandaunggyi Hilltop Viewpoint,Kayin State,Thandaunggyi,,no_image,
+937,MM935,Hlaingbwe Hilltop Viewpoint,Kayin State,Hlaingbwe,,no_image,
+938,MM936,Kyainseikgyi Hilltop Viewpoint,Kayin State,Kyainseikgyi,,no_image,
+939,MM937,Sittwe Hilltop Viewpoint,Rakhine State,Sittwe,,no_image,
+940,MM938,Mrauk-U Hilltop Viewpoint,Rakhine State,Mrauk-U,,no_image,
+941,MM939,Thandwe Hilltop Viewpoint,Rakhine State,Thandwe,,no_image,
+942,MM940,Kyaukpyu Hilltop Viewpoint,Rakhine State,Kyaukpyu,,no_image,
+943,MM941,Taungup Hilltop Viewpoint,Rakhine State,Taungup,,no_image,
+944,MM942,Gwa Hilltop Viewpoint,Rakhine State,Gwa,,no_image,
+945,MM943,Kyauktaw Hilltop Viewpoint,Rakhine State,Kyauktaw,,no_image,
+946,MM944,Minbya Hilltop Viewpoint,Rakhine State,Minbya,,no_image,
+947,MM945,Manaung Hilltop Viewpoint,Rakhine State,Manaung,,no_image,
+948,MM946,Pathein Hilltop Viewpoint,Ayeyarwady Region,Pathein,,no_image,
+949,MM947,Chaung Tha Hilltop Viewpoint,Ayeyarwady Region,Chaung Tha,,no_image,
+950,MM948,Ngwe Saung Hilltop Viewpoint,Ayeyarwady Region,Ngwe Saung,,no_image,
+951,MM949,Myaungmya Hilltop Viewpoint,Ayeyarwady Region,Myaungmya,,no_image,
+952,MM950,Bogale Hilltop Viewpoint,Ayeyarwady Region,Bogale,,no_image,
+953,MM951,Maubin Hilltop Viewpoint,Ayeyarwady Region,Maubin,,no_image,
+954,MM952,Hinthada Hilltop Viewpoint,Ayeyarwady Region,Hinthada,,no_image,
+955,MM953,Pyapon Hilltop Viewpoint,Ayeyarwady Region,Pyapon,,no_image,
+956,MM954,Labutta Hilltop Viewpoint,Ayeyarwady Region,Labutta,,no_image,
+957,MM955,Ngaputaw Hilltop Viewpoint,Ayeyarwady Region,Ngaputaw,,no_image,
+958,MM956,Dawei Hilltop Viewpoint,Tanintharyi Region,Dawei,,no_image,
+959,MM957,Myeik Hilltop Viewpoint,Tanintharyi Region,Myeik,,no_image,
+960,MM958,Kawthoung Hilltop Viewpoint,Tanintharyi Region,Kawthoung,,no_image,
+961,MM959,Bokpyin Hilltop Viewpoint,Tanintharyi Region,Bokpyin,,no_image,
+962,MM960,Palaw Hilltop Viewpoint,Tanintharyi Region,Palaw,,no_image,
+963,MM961,Thayetchaung Hilltop Viewpoint,Tanintharyi Region,Thayetchaung,,no_image,
+964,MM962,Yebyu Hilltop Viewpoint,Tanintharyi Region,Yebyu,,no_image,
+965,MM963,Naypyidaw Hilltop Viewpoint,Naypyidaw Union Territory,Naypyidaw,,no_image,
+966,MM964,Pyinmana Hilltop Viewpoint,Naypyidaw Union Territory,Pyinmana,,no_image,
+967,MM965,Lewe Hilltop Viewpoint,Naypyidaw Union Territory,Lewe,,no_image,
+968,MM966,Tatkon Hilltop Viewpoint,Naypyidaw Union Territory,Tatkon,,no_image,
+969,MM967,Magway Hilltop Viewpoint,Magway Region,Magway,,no_image,
+970,MM968,Minbu Hilltop Viewpoint,Magway Region,Minbu,,no_image,
+971,MM969,Salay Hilltop Viewpoint,Magway Region,Salay,,no_image,
+972,MM970,Pakokku Hilltop Viewpoint,Magway Region,Pakokku,,no_image,
+973,MM971,Chauk Hilltop Viewpoint,Magway Region,Chauk,,no_image,
+974,MM972,Yenangyaung Hilltop Viewpoint,Magway Region,Yenangyaung,,no_image,
+975,MM973,Taungdwingyi Hilltop Viewpoint,Magway Region,Taungdwingyi,,no_image,
+976,MM974,Aunglan Hilltop Viewpoint,Magway Region,Aunglan,,no_image,
+977,MM975,Thayet Hilltop Viewpoint,Magway Region,Thayet,,no_image,
+978,MM976,Gangaw Hilltop Viewpoint,Magway Region,Gangaw,,no_image,
+979,MM977,Myitkyina Hilltop Viewpoint,Kachin State,Myitkyina,,no_image,
+980,MM978,Putao Hilltop Viewpoint,Kachin State,Putao,,no_image,
+981,MM979,Bhamo Hilltop Viewpoint,Kachin State,Bhamo,,no_image,
+982,MM980,Mohnyin Hilltop Viewpoint,Kachin State,Mohnyin,,no_image,
+983,MM981,Mogaung Hilltop Viewpoint,Kachin State,Mogaung,,no_image,
+984,MM982,Hpakant Hilltop Viewpoint,Kachin State,Hpakant,,no_image,
+985,MM983,Waingmaw Hilltop Viewpoint,Kachin State,Waingmaw,,no_image,
+986,MM984,Tanai Hilltop Viewpoint,Kachin State,Tanai,,no_image,
+987,MM985,Hakha Hilltop Viewpoint,Chin State,Hakha,,no_image,
+988,MM986,Falam Hilltop Viewpoint,Chin State,Falam,,no_image,
+989,MM987,Mindat Hilltop Viewpoint,Chin State,Mindat,,no_image,
+990,MM988,Kanpetlet Hilltop Viewpoint,Chin State,Kanpetlet,,no_image,
+991,MM989,Tedim Hilltop Viewpoint,Chin State,Tedim,[],no_image,
+992,MM990,Matupi Hilltop Viewpoint,Chin State,Matupi,,no_image,
+993,MM991,Tonzang Hilltop Viewpoint,Chin State,Tonzang,,no_image,
+994,MM992,Loikaw Hilltop Viewpoint,Kayah State,Loikaw,,no_image,
+995,MM993,Demoso Hilltop Viewpoint,Kayah State,Demoso,,no_image,
+996,MM994,Hpruso Hilltop Viewpoint,Kayah State,Hpruso,,no_image,
+997,MM995,Bawlakhe Hilltop Viewpoint,Kayah State,Bawlakhe,,no_image,
+998,MM996,Shadaw Hilltop Viewpoint,Kayah State,Shadaw,,no_image,
+999,MM997,Yangon Riverside Promenade,Yangon Region,Yangon,"[""/media/images/ec82ea4c84502b56.jpg""]",local_file,local_file
+1000,MM998,Thanlyin Riverside Promenade,Yangon Region,Thanlyin,,no_image,
+1001,MM999,Kyauktan Riverside Promenade,Yangon Region,Kyauktan,,no_image,
+1002,MM1000,Twante Riverside Promenade,Yangon Region,Twante,"[""/media/images/2c13cfd9b8901ad7.jpg""]",local_file,local_file
+12003,MM1001,Kyauktawgyi Pagoda,Mandalay Region,Mandalay,data/images/MM1001/kyauktawgyi_pagoda_88d67080c4.jpg,local_file,local_file
+12004,MM1002,Thatta Thattaha Maha Bawdi Pagoda,Naypyidaw Union Territory,Naypyidaw,data/images/MM1002/thatta_thattaha_maha_bawdi_pagoda_5ab5b8e743.jpg,local_file,local_file
+12005,MM1003,White Elephants House,Naypyidaw Union Territory,Naypyidaw,,no_image,
+12006,MM1004,National Museum (Naypyidaw),Naypyidaw Union Territory,Naypyidaw,data/images/MM1004.jpg,local_file,local_file
+12007,MM1005,Naypyidaw Planetarium,Naypyidaw Union Territory,Naypyidaw,https://upload.wikimedia.org/wikipedia/commons/b/b6/Naypyidaw_Zoo_Planetarium.JPG,external_http,external_http
+12008,MM1006,Sulamuni Pagoda (Taunggyi),Shan State,Taunggyi,,no_image,
+12009,MM1007,Taunggyi Myoma Tower,Shan State,Taunggyi,,no_image,

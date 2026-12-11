@@ -1,21 +1,51 @@
-# Persistent manual destination image uploads
+# Destination image uploads — current permissions and scope
 
-The Admin destination manager stores manually uploaded photos in two places:
+This document reflects the current FastAPI backend behavior. It supersedes the
+earlier Streamlit-era notes, including the outdated 8 MB limit.
 
-1. A local copy under `data/images/` for local development.
-2. A durable copy committed to the GitHub repository under `data/images/<destination-key>/`.
+## Who can upload
 
-The durable image URLs are written to `data/supporting/destination_images.csv`. The destination loader overlays those manifest images when a local SQLite image path is missing, so images remain visible after Streamlit Cloud restarts or redeploys.
+Image uploads are **admin-only**. The endpoint is `POST /api/admin/images` and
+requires a valid administrator session (`_require_admin`); standard users and
+guests receive `401`/`403`. There is **no public upload path**.
 
-## Required GitHub token configuration
+## What is accepted
 
-The Streamlit app needs a GitHub token to commit uploaded image files and update the manifest.
+- Formats: JPEG (`.jpg`), PNG (`.png`) and WEBP (`.webp`). Other content types
+  are rejected with `415`.
+- Size: each file must be non-empty and **under 5 MB**. Larger files are
+  rejected with `413`.
+- Multiple files may be sent in one request.
 
-Create a fine-grained personal access token restricted to this repository, with **Contents: Read and write** permission. Do not put the token in source code or commit it.
+## Where the file goes
 
-### Streamlit Community Cloud
+1. The file is always written to the local `data/images/` directory with a
+   random name.
+2. If `GITHUB_REPOSITORY` and `GITHUB_TOKEN` are configured, the backend also
+   commits the file to the repository and returns a durable
+   `raw.githubusercontent.com` URL.
+3. Without those environment variables, the endpoint returns a local
+   `/media/images/<name>` path.
 
-Open the app's **Settings → Secrets** and add:
+The response is a list of `{ "name", "url", "path" }` entries. The upload
+endpoint stores the file only; attaching it to a destination still happens via
+the destination create/update endpoint.
+
+## Moderation scope
+
+There is **no moderation, review, or approval workflow** at present. Submitted
+images are written immediately and become available as soon as the media path
+or returned URL is used. Uploading does not require a second reviewer, and
+there is no quarantine state.
+
+Public image upload and any new moderation workflow are intentionally out of
+scope for Phase 2. This document records the existing administrator-only
+behavior only.
+
+## Configuration notes
+
+To enable the optional GitHub commit path, configure a fine-grained token with
+repository **Contents: Read and write** access:
 
 ```toml
 GITHUB_TOKEN = "github_pat_your_token_here"
@@ -23,24 +53,9 @@ GITHUB_REPOSITORY = "deathnotelol/SmartDestinationApp"
 GITHUB_BRANCH = "main"
 ```
 
-### Local Codespace
+Do not commit the token. If the GitHub call fails, the local copy is removed and
+the endpoint returns `502` rather than claiming a durable save.
 
-Create `.streamlit/secrets.toml` (this file is ignored by Git) with the same TOML values. Restart Streamlit after adding it.
-
-## Upload workflow
-
-1. Open Admin → Manage Destinations.
-2. Edit an existing destination or add a new one.
-3. Upload JPG, JPEG, PNG or WEBP photos (maximum 8 MB each).
-4. Save. The app commits each photo to `data/images/` and updates the image manifest.
-5. Refresh the page. The destination loader reads the committed manifest and restores the image URLs.
-
-For existing dataset destinations, the manifest uses the original ID (for example `MM019`). For manually created destinations, it uses `CUSTOM-<database-id>`.
-
-## Notes and limitations
-
-- Uploads require an internet connection and a token with repository Contents write access.
-- Each successful upload creates Git commits. Do not upload very large batches repeatedly.
-- GitHub repository storage is suitable for this project demo, not a large-scale photo hosting service. For production, use object storage such as S3 or Cloudinary.
-- If the token is missing or invalid, the UI reports the storage error rather than claiming the image was saved permanently.
-- Existing photos already stored only in a temporary local folder cannot be recovered after that folder has been discarded. Re-upload those photos once after configuring the token.
+GitHub repository storage is suitable for this demo, not large-scale photo
+hosting. A production deployment should move to object storage such as S3 or
+Cloudinary.

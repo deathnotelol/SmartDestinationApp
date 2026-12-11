@@ -10,6 +10,28 @@ export const API = import.meta.env.DEV && pointsToLocalhost
   ? ""
   : configuredApiBase.replace(/\/$/, "");
 
+// Defensive client-side guard against duplicate cards. The API already
+// deduplicates by destination id/name; this keeps older cached responses and
+// future endpoints from rendering the same place twice.
+export function uniqueResults(rows) {
+  const seen = new Set();
+  return (Array.isArray(rows) ? rows : []).filter((row) => {
+    const key = String(
+      row?.id ??
+        row?.source_destination_id ??
+        row?.destination_id ??
+        row?.destination_name ??
+        row?.name ??
+        "",
+    );
+    if (!key) return true;
+    const normalized = key.trim().toLowerCase();
+    if (seen.has(normalized)) return false;
+    seen.add(normalized);
+    return true;
+  });
+}
+
 export async function request(path, body, token) {
   const isForm = body instanceof FormData;
   const response = await fetch(API + path, {
@@ -18,7 +40,11 @@ export async function request(path, body, token) {
     body: body ? (isForm ? body : JSON.stringify(body.payload ?? body)) : undefined
   });
   const data = await response.json().catch(()=>({}));
-  if(!response.ok) throw new Error(data.detail || "API request failed");
+  if(!response.ok){
+    const error = new Error(data.detail || "API request failed");
+    error.status = response.status;
+    throw error;
+  }
   return data;
 }
 
@@ -30,13 +56,29 @@ const resolveImage = value => {
   return value.startsWith("/") ? API + value : value;
 };
 
-export const imageList = p => {
+export const rawImageList = p => {
   const raw=p?.images||p?.image_path||p?.image_url||"";
-  if(Array.isArray(raw)) return raw.map(x=>resolveImage(String(x)));
+  if(Array.isArray(raw)) return raw.map(x=>String(x).trim()).filter(Boolean);
   if(typeof raw!=="string"||!raw.trim()) return [];
-  try {const parsed=JSON.parse(raw);if(Array.isArray(parsed))return parsed.map(x=>resolveImage(String(x)));}catch{}
-  return raw.split(",").map(x=>x.trim()).filter(Boolean).map(resolveImage);
+  try {const parsed=JSON.parse(raw);if(Array.isArray(parsed))return parsed.map(x=>String(x).trim()).filter(Boolean);}catch{}
+  return raw.split(",").map(x=>x.trim()).filter(Boolean);
 };
+
+// Some manifests list an unreachable thumb.wikimedia.org URL before a working
+// local or raw.githubusercontent.com copy. Prefer displayable sources so a
+// single blocked host does not hide an image that is already available.
+const imagePriority = value => {
+  if(value.startsWith("data/images/") || value.startsWith("/media/images/")) return 0;
+  if(value.includes("raw.githubusercontent.com")) return 1;
+  if(value.includes("thumb.wikimedia.org")) return 3;
+  if(value.includes("commons.wikimedia.org")) return 3;
+  return 2;
+};
+
+export const imageList = p => rawImageList(p)
+  .map((value,index)=>({value,index}))
+  .sort((a,b)=>imagePriority(a.value)-imagePriority(b.value)||a.index-b.index)
+  .map(({value})=>resolveImage(value));
 export const photo = p => imageList(p).find(x=>x.startsWith("http://")||x.startsWith("https://")) || "";
 export const title = p => p?.name||p?.destination_name||"Myanmar destination";
 export const area = p => p?.town_or_area||p?.region||p?.state_region||"Myanmar";

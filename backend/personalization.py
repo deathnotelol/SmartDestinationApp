@@ -65,10 +65,118 @@ def user_events(user_id: str) -> pd.DataFrame:
     return demo
 
 
-def personalize_catalogue(df: pd.DataFrame, user_id: str, limit: int = 5) -> tuple[pd.DataFrame, dict[str, Any]]:
+TOGGLE_EVENT_TYPES = {"like", "save", "visited", "dismiss"}
+
+
+def toggle_event(user_id: str, destination_id: str, event_type: str,
+                 rating: float | None = None) -> dict[str, Any]:
+    """Add the event if absent, or remove it if the user already recorded it.
+
+    Implements Like/Unlike and Save/Unsave: a second click removes the first,
+    so a single account never accumulates duplicate like/save rows.
+    """
+    user_id = user_id.strip()[:80]
+    if not user_id or event_type not in WEIGHTS:
+        raise ValueError("A user_id and supported event_type are required.")
+    destination_id = str(destination_id)
+    with _conn() as conn:
+        existing = conn.execute(
+            "SELECT event_id FROM live_user_events "
+            "WHERE user_id=? AND destination_id=? AND event_type=? "
+            "ORDER BY event_id DESC LIMIT 1",
+            (user_id, destination_id, event_type),
+        ).fetchone()
+        if existing:
+            conn.execute(
+                "DELETE FROM live_user_events "
+                "WHERE user_id=? AND destination_id=? AND event_type=?",
+                (user_id, destination_id, event_type),
+            )
+            return {"user_id": user_id, "destination_id": destination_id,
+                    "event_type": event_type, "active": False, "removed": True}
+        cur = conn.execute(
+            "INSERT INTO live_user_events(user_id,destination_id,event_type,rating,is_synthetic) "
+            "VALUES(?,?,?,?,0)",
+            (user_id, destination_id, event_type, rating),
+        )
+        return {"event_id": cur.lastrowid, "user_id": user_id,
+                "destination_id": destination_id, "event_type": event_type,
+                "active": True, "removed": False}
+
+
+def reset_user(user_id: str, destination_id: str | None = None) -> dict[str, Any]:
+    """Clear a user's live interactions: all of them, or one destination."""
+    user_id = user_id.strip()[:80]
+    if not user_id:
+        raise ValueError("A user_id is required.")
+    with _conn() as conn:
+        if destination_id:
+            cur = conn.execute(
+                "DELETE FROM live_user_events WHERE user_id=? AND destination_id=?",
+                (user_id, str(destination_id)),
+            )
+        else:
+            cur = conn.execute(
+                "DELETE FROM live_user_events WHERE user_id=?", (user_id,),
+            )
+        return {"user_id": user_id, "deleted": int(cur.rowcount)}
+
+
+def _live_events(events: pd.DataFrame) -> pd.DataFrame:
+    if events is None or events.empty:
+        return pd.DataFrame()
+    if "is_synthetic" in events.columns:
+        synthetic = pd.to_numeric(events["is_synthetic"], errors="coerce").fillna(0).astype(int)
+        return events.loc[synthetic.eq(0)]
+    return events
+
+
+def seen_destination_ids(user_id: str) -> set[str]:
+    """Destination ids the user already liked or saved (the revisit set)."""
+    events = _live_events(user_events(user_id))
+    if events.empty or "event_type" not in events.columns:
+        return set()
+    types = events["event_type"].astype(str).str.strip().str.lower()
+    return {
+        str(value).strip()
+        for value in events.loc[types.isin({"like", "save"}), "destination_id"].astype(str)
+        if str(value).strip()
+    }
+
+
+def saved_destinations(catalogue: pd.DataFrame, user_id: str) -> pd.DataFrame:
+    """Return the catalogue rows the user has saved at least once."""
+    if catalogue is None or catalogue.empty:
+        return pd.DataFrame()
+    events = _live_events(user_events(user_id))
+    if events.empty or "event_type" not in events.columns:
+        return catalogue.iloc[0:0].copy()
+    types = events["event_type"].astype(str).str.strip().str.lower()
+    saved_ids = {
+        str(value).strip()
+        for value in events.loc[types.eq("save"), "destination_id"].astype(str)
+        if str(value).strip()
+    }
+    if not saved_ids:
+        return catalogue.iloc[0:0].copy()
+    frame = catalogue.copy().reset_index(drop=True)
+    keys = pd.Series("", index=frame.index, dtype="object")
+    for column in ("source_destination_id", "destination_id", "id"):
+        if column in frame.columns:
+            values = frame[column].fillna("").astype(str).str.strip()
+            keys = keys.where(keys.ne(""), values)
+    return frame.loc[keys.isin(saved_ids)].copy()
+
+
+def personalize_catalogue(df: pd.DataFrame, user_id: str, limit: int = 5,
+                          exclude_ids: Any = None) -> tuple[pd.DataFrame, dict[str, Any]]:
     """Blend the production catalogue rank with a user's explicit content preferences.
 
     This is transparent profile-based reranking, not collaborative filtering or NCF.
+
+    ``exclude_ids`` lets the caller drop destinations the user already liked or
+    saved so they are not re-presented as new discoveries (they remain on the
+    Saved Destinations page for revisiting).
     """
     import re
 
@@ -92,6 +200,7 @@ def personalize_catalogue(df: pd.DataFrame, user_id: str, limit: int = 5) -> tup
             "user_id": user_id, "event_count": int(len(events)),
             "mode": "catalogue_id_missing",
         }
+    result["_dest_key"] = keys
 
     # Preserve the existing hybrid AI ranking as the baseline instead of
     # sorting an unranked database table with arbitrary row order.
@@ -177,9 +286,11 @@ def personalize_catalogue(df: pd.DataFrame, user_id: str, limit: int = 5) -> tup
     positive_total = sum(positive_seed_weights.values())
     negative_total = sum(negative_seed_weights.values())
 
-    # Learn explicit field preferences. Category and region carry the strongest
-    # signal; travel style, activities and landscape refine the matches.
+    # Learn explicit field preferences. Township carries the strongest location
+    # signal, followed by category and region; travel style, activities and
+    # landscape refine the matches.
     preference_fields = {
+        "town_or_area": 1.35,
         "category": 1.25,
         "state_region": 1.10,
         "region": 1.10,
@@ -227,6 +338,45 @@ def personalize_catalogue(df: pd.DataFrame, user_id: str, limit: int = 5) -> tup
             )
             categorical_scores += matches * weight
         categorical_scores /= categorical_weight_total
+
+    # Location tiers (spec §4): same township first, then same state/region,
+    # then other regions that share a liked category, otherwise no boost.
+    # Geography is a soft ranking signal here, never a permanent restriction.
+    def _pref_counts(column: str) -> dict[str, float]:
+        counts: dict[str, float] = {}
+        if column not in result.columns:
+            return counts
+        for index, seed_weight in positive_seed_weights.items():
+            token = str(result.at[index, column] or "").strip().casefold()
+            if token and token not in {"nan", "none"}:
+                counts[token] = counts.get(token, 0.0) + seed_weight
+        return counts
+
+    preferred_towns = _pref_counts("town_or_area")
+    preferred_regions = {**(_pref_counts("region")), **_pref_counts("state_region")}
+    preferred_categories = {
+        token: value
+        for token, value in _pref_counts("category").items()
+    }
+
+    def _location_tier(row: pd.Series) -> float:
+        town = str(row.get("town_or_area", "") or "").strip().casefold()
+        region = str(
+            row.get("state_region", row.get("region", "")) or ""
+        ).strip().casefold()
+        category = str(row.get("category", "") or "").strip().casefold()
+        if town and town in preferred_towns:
+            return 1.0
+        if region and region in preferred_regions:
+            return 0.6
+        if category and category in preferred_categories:
+            return 0.3
+        return 0.0
+
+    if preferred_towns or preferred_regions or preferred_categories:
+        location_tier = result.apply(_location_tier, axis=1)
+    else:
+        location_tier = pd.Series(0.0, index=result.index)
 
     # TF-IDF profile centroid compares the user's positive history with all
     # catalogue descriptions/tags, so similar destinations can rise even when
@@ -282,12 +432,14 @@ def personalize_catalogue(df: pd.DataFrame, user_id: str, limit: int = 5) -> tup
     has_profile = bool(positive_seed_weights or negative_seed_weights)
     if has_profile:
         # Keep the established AI ranking as a small stabilising prior while
-        # making actual user preferences the dominant ranking signal.
+        # making actual user preferences the dominant ranking signal. Location
+        # tiers blend in so nearby/same-region places rise before distant ones.
         result["_personal_score"] = (
-            0.10 * result["_baseline_score"]
-            + 0.40 * content_scores
-            + 0.38 * categorical_scores
-            + 0.12 * direct_scores
+            0.08 * result["_baseline_score"]
+            + 0.34 * content_scores
+            + 0.32 * categorical_scores
+            + 0.10 * direct_scores
+            + 0.16 * location_tier
             - 0.18 * negative_content_scores
             - 0.16 * negative_direct_scores
         )
@@ -302,6 +454,13 @@ def personalize_catalogue(df: pd.DataFrame, user_id: str, limit: int = 5) -> tup
     for index in result.index:
         reasons = []
         if positive_seed_weights:
+            tier = float(location_tier.loc[index])
+            if tier >= 1.0:
+                reasons.append("same township")
+            elif tier >= 0.6:
+                reasons.append("same region")
+            elif tier >= 0.3:
+                reasons.append("similar category in another region")
             for field in ("category", "state_region", "travel_style_tags", "activity_tags"):
                 if field not in result.columns or field not in field_preferences:
                     continue
@@ -320,8 +479,19 @@ def personalize_catalogue(df: pd.DataFrame, user_id: str, limit: int = 5) -> tup
         ascending=[False, False],
         kind="stable",
     )
+
+    # Already-interacted destinations are not shown as fresh discoveries
+    # (spec §6). They stay available on the Saved Destinations page instead.
+    excluded_seen_count = 0
+    if exclude_ids:
+        exclude = {str(value).strip() for value in exclude_ids if str(value).strip()}
+        if exclude:
+            mask = result["_dest_key"].isin(exclude)
+            excluded_seen_count = int(mask.sum())
+            result = result.loc[~mask]
+
     top_preferences: dict[str, list[str]] = {}
-    for field in ("category", "state_region", "travel_style_tags", "activity_tags"):
+    for field in ("town_or_area", "category", "state_region", "travel_style_tags", "activity_tags"):
         if field in field_preferences:
             top_preferences[field] = [
                 token for token, _ in sorted(
@@ -330,6 +500,13 @@ def personalize_catalogue(df: pd.DataFrame, user_id: str, limit: int = 5) -> tup
                     reverse=True,
                 )[:5]
             ]
+
+    def _top_keys(counts: dict[str, float], count: int = 3) -> list[str]:
+        return [
+            token for token, _ in sorted(
+                counts.items(), key=lambda item: item[1], reverse=True
+            )[:count]
+        ]
 
     top_seed_ids = [
         str(keys.iloc[index]) for index, _ in sorted(
@@ -347,20 +524,26 @@ def personalize_catalogue(df: pd.DataFrame, user_id: str, limit: int = 5) -> tup
         "negative_seed_count": int(len(negative_seed_weights)),
         "top_seed_destination_ids": top_seed_ids,
         "top_preferences": top_preferences,
+        "top_townships": _top_keys(preferred_towns),
+        "top_regions": _top_keys(preferred_regions),
+        "excluded_seen_count": excluded_seen_count,
         "ranking_weights": {
-            "baseline_ai": 0.10, "content_similarity": 0.40,
-            "category_region_and_style": 0.38, "direct_interaction": 0.12,
+            "baseline_ai": 0.08, "content_similarity": 0.34,
+            "category_region_and_style": 0.32, "direct_interaction": 0.10,
+            "location_tier": 0.16,
         },
         "note": (
             "User-specific content reranking: baseline AI ranking + TF-IDF similarity + "
-            "category/region/travel-style preferences + direct interaction signals. "
+            "township/region/category/travel-style preferences + direct interaction signals. "
+            "Location tiers prefer same township, then same region, then similar categories "
+            "elsewhere; liked/saved places are kept for revisit rather than re-shown as new. "
             "This is not trained collaborative filtering or NCF."
             if has_profile else
             "No interaction history yet; showing the existing baseline AI ranking."
         ),
     }
     return result.drop(
-        columns=["_personal_score", "_baseline_score"], errors="ignore"
+        columns=["_personal_score", "_baseline_score", "_dest_key"], errors="ignore"
     ).head(limit), profile
 
 

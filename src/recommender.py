@@ -2,6 +2,7 @@ import hashlib
 import os
 import re
 import time
+from collections import OrderedDict
 from functools import lru_cache
 from typing import Optional
 
@@ -207,17 +208,8 @@ def _normalize_destination_columns(df: pd.DataFrame) -> pd.DataFrame:
 # TEXT FEATURES FOR TF-IDF
 # ---------------------------------------------------------
 
-def build_combined_text(df: pd.DataFrame) -> pd.Series:
-    """
-    Destination feature များကို weighting ထည့်ပြီး TF-IDF corpus တည်ဆောက်သည်။
-
-    Category, attraction type နှင့် landscape type ကို ပိုအလေးပေးသည်။
-    Experience, activity, visitor-fit နှင့် planning profiles ကိုလည်း
-    enriched CSV မှ ယူ၍ semantic / lexical matching တွင် အသုံးပြုသည်။
-    Autoencoder embedding ကို ဤ function က မပြောင်းလဲပါ။
-    """
-    working = _normalize_destination_columns(df)
-
+def _combined_text_from_normalized(working: pd.DataFrame) -> pd.Series:
+    """Build the weighted TF-IDF text from an already-normalized frame."""
     category = _clean_text_series(working["category"])
     attraction = _clean_text_series(working["attraction_type"])
     landscape = _clean_text_series(working["landscape_type"])
@@ -271,6 +263,68 @@ def build_combined_text(df: pd.DataFrame) -> pd.Series:
         + hotel_name + " "
         + description
     ).str.lower().str.strip()
+
+
+def build_combined_text(df: pd.DataFrame) -> pd.Series:
+    """Normalize a destination frame and build its weighted TF-IDF corpus."""
+    return _combined_text_from_normalized(
+        _normalize_destination_columns(df)
+    )
+
+
+# Prepared catalogues are content-addressed: a changed destination, filter,
+# category or any other column produces a new fingerprint, so stale rows are
+# never served after an admin/database update. Only catalogue-derived data is
+# cached here; user-specific ranking is always recomputed per request.
+_PREPARED_CATALOGUE_CACHE: "OrderedDict[str, pd.DataFrame]" = OrderedDict()
+_PREPARED_CATALOGUE_CACHE_MAX = 8
+
+
+def _frame_fingerprint(df: pd.DataFrame) -> str:
+    """Return a stable fingerprint for the destination frame contents."""
+    try:
+        hashed = pd.util.hash_pandas_object(df, index=False, categorize=False)
+    except Exception:
+        hashed = pd.util.hash_pandas_object(
+            df.astype(str), index=False, categorize=False
+        )
+    payload = hashed.to_numpy(dtype="uint64", copy=False).tobytes()
+    return (
+        f"{len(df)}:"
+        + hashlib.blake2b(payload, digest_size=16).hexdigest()
+    )
+
+
+def prepare_catalogue(df: pd.DataFrame) -> pd.DataFrame:
+    """Return a normalized catalogue with its cached ``_corpus`` column."""
+    if df is None:
+        return df
+
+    fingerprint = _frame_fingerprint(df)
+    cached = _PREPARED_CATALOGUE_CACHE.get(fingerprint)
+    if cached is not None:
+        _PREPARED_CATALOGUE_CACHE.move_to_end(fingerprint)
+        return cached.copy()
+
+    prepared = _normalize_destination_columns(df).reset_index(drop=True)
+    prepared["_corpus"] = _combined_text_from_normalized(prepared)
+
+    _PREPARED_CATALOGUE_CACHE[fingerprint] = prepared.copy()
+    while len(_PREPARED_CATALOGUE_CACHE) > _PREPARED_CATALOGUE_CACHE_MAX:
+        _PREPARED_CATALOGUE_CACHE.popitem(last=False)
+    return prepared
+
+
+def clear_recommendation_caches() -> None:
+    """Drop catalogue, vectorizer and semantic caches after a data change.
+
+    Content-derived keys already prevent stale reuse when the data changes.
+    This explicit hook lets admin catalogue updates release memory and refresh
+    every optional model cache immediately.
+    """
+    _PREPARED_CATALOGUE_CACHE.clear()
+    _build_tfidf_index.cache_clear()
+    _encode_semantic_corpus.cache_clear()
 
 
 # ---------------------------------------------------------
@@ -789,6 +843,25 @@ def _destination_diversity_key(name: str) -> str:
     return normalized
 
 
+def count_unique_public_destinations(df: Optional[pd.DataFrame]) -> int:
+    """Count unique public destination names using the recommender's own key.
+
+    The database keeps one record per generated township template, so the raw
+    row count is higher than the number of distinct places the public catalogue
+    can show. ``/api/health`` uses this alongside the raw record count so the
+    frontend never labels records as unique destinations.
+    """
+    if df is None or df.empty:
+        return 0
+
+    column = "name" if "name" in df.columns else "destination_name"
+    if column not in df.columns:
+        return int(len(df))
+
+    names = _clean_text_series(df[column])
+    return int(names.map(_destination_diversity_key).nunique())
+
+
 def _select_diverse_recommendations(
     ranked: pd.DataFrame,
     top_n: Optional[int],
@@ -928,7 +1001,7 @@ def rank_destinations(
     """
     Autoencoder + TF-IDF Hybrid Recommendation.
 
-    - Destination name/ID ရှာဖွေမှုတွင် Autoencoder 80% + TF-IDF 20% သုံးသည်။
+    - Destination name/ID ရှာဖွေမှုတွင် Autoencoder 65% + TF-IDF 35% သုံးသည်။
     - Autoencoder မရှိလျှင် TF-IDF ကို fallback အဖြစ် သုံးသည်။
     - Category, region, budget, season filters များကို ထိန်းထားသည်။
     - Category, attraction type, landscape type တူညီမှုကို ထပ်မံစဉ်းစားသည်။
@@ -955,11 +1028,10 @@ def rank_destinations(
     # Build the semantic catalogue before applying user filters. This keeps
     # the sentence-transformer corpus stable across different queries, so
     # changing family/budget/season filters does not trigger a new 1,000-row
-    # embedding pass for every filtered subset.
-    catalogue = _normalize_destination_columns(
-        base_df
-    ).reset_index(drop=True)
-    catalogue["_corpus"] = build_combined_text(catalogue)
+    # embedding pass for every filtered subset. The prepared frame is cached by
+    # content fingerprint, so only catalogue data is reused; the ranking,
+    # personalization and user filters below still run per request.
+    catalogue = prepare_catalogue(base_df)
     if profile_enabled:
         _profile_log("catalogue normalization + text build", stage_started)
     stage_started = time.perf_counter()
@@ -1056,7 +1128,8 @@ def rank_destinations(
         errors="coerce",
     )
 
-    working["_corpus"] = build_combined_text(working)
+    # ``_corpus`` was built once by ``prepare_catalogue`` and survives user
+    # filtering, so it is not rebuilt here.
 
     # -----------------------------------------------------
     # Build query from filters
@@ -1166,7 +1239,7 @@ def rank_destinations(
             recommendation_method = "Multilingual Semantic + TF-IDF (70/30)"
 
     # -----------------------------------------------------
-    # Hybrid Autoencoder + TF-IDF (80/20 preserved)
+    # Hybrid Autoencoder + TF-IDF (65/35)
     # -----------------------------------------------------
     embedding_map, _ = load_autoencoder_data()
 

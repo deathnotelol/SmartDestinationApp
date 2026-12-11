@@ -1,19 +1,19 @@
 {
   "catalogue_destinations": 1007,
   "manifest_rows": 1007,
-  "destinations_with_image": 241,
-  "destinations_missing_image": 766,
-  "image_coverage_percent": 23.93,
-  "with_source_page": 219,
-  "with_photographer_or_author": 219,
-  "with_license": 219,
-  "complete_image_attribution_records": 219,
-  "incomplete_image_records": 788,
+  "destinations_with_image": 264,
+  "destinations_missing_image": 743,
+  "image_coverage_percent": 26.22,
+  "with_source_page": 242,
+  "with_photographer_or_author": 242,
+  "with_license": 242,
+  "complete_image_attribution_records": 242,
+  "incomplete_image_records": 765,
   "image_status_counts": {
-    "manual_upload": 41,
+    "manual_upload": 64,
     "candidate_selected": 177,
     "commons_remote_verified": 4,
     "commons_geotagged_photo": 19,
-    "missing_real_photo": 766
+    "missing_real_photo": 743
   }
 }

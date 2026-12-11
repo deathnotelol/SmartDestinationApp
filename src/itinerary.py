@@ -3,7 +3,7 @@
 Travel durations are illustrative estimates derived from straight-line distance. They are
 not live road, ferry, flight, traffic, or timetable data.
 """
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 import math
 import re
 import pandas as pd
@@ -55,15 +55,29 @@ def _haversine_km(a: Tuple[float, float], b: Tuple[float, float]) -> float:
     return 6371.0 * 2 * math.atan2(math.sqrt(value), math.sqrt(max(0.0, 1 - value)))
 
 
-def _leg_metrics(start: Optional[Tuple[float, float]], end: Optional[Tuple[float, float]]) -> Tuple[float, float]:
+def _leg_metrics_full(
+    start: Optional[Tuple[float, float]], end: Optional[Tuple[float, float]]
+) -> Tuple[float, float, float]:
+    """Return (straight_line_km, road_distance_km, hours) for a single leg.
+
+    The straight-line value is the raw haversine distance between coordinates.
+    The road distance applies a fixed multiplier and is an illustrative proxy,
+    not a surveyed or live route.
+    """
     if start is None or end is None:
-        return float("inf"), float("inf")
+        return float("inf"), float("inf"), float("inf")
     straight_km = _haversine_km(start, end)
     if straight_km < 1:
-        return straight_km, 0.1
+        return straight_km, straight_km, 0.1
     road_km = straight_km * ROAD_DISTANCE_FACTOR
     speed = LOCAL_ROAD_SPEED_KMH if road_km <= 35 else AVERAGE_ROAD_SPEED_KMH
     hours = road_km / speed + TRANSFER_BUFFER_HOURS
+    return straight_km, road_km, hours
+
+
+def _leg_metrics(start: Optional[Tuple[float, float]], end: Optional[Tuple[float, float]]) -> Tuple[float, float]:
+    """Backwards-compatible (road_distance_km, hours) helper."""
+    _, road_km, hours = _leg_metrics_full(start, end)
     return road_km, hours
 
 
@@ -92,12 +106,50 @@ def _visit_duration(row: Dict[str, Any]) -> float:
     return float(match.group(1)) if match else 1.5
 
 
+def _interest_boost(row: Any, interests: Optional[Iterable[str]]) -> float:
+    """Count how many requested interest keywords appear in a destination's tags."""
+    if not interests:
+        return 0.0
+    columns = ("category", "attraction_type", "landscape_type", "travel_style_tags",
+               "activity_tags", "experience_profile")
+    haystack = " ".join(str(row.get(column) or "") for column in columns).casefold()
+    return float(sum(
+        1 for token in interests
+        if str(token).strip() and str(token).strip().casefold() in haystack
+    ))
+
+
+def _destination_key(row: Any) -> str:
+    """Resolve a destination's stable id using the same order as the app.
+
+    The enriched catalogue stores the identifier in ``source_destination_id``
+    (for example ``MM001``); ``destination_id`` is present but empty, and ``id``
+    is the SQLite row id. This mirrors backend/personalization.py.
+    """
+    for column in ("source_destination_id", "destination_id", "id"):
+        value = row.get(column)
+        if value is not None and str(value).strip() not in ("", "nan", "none", "None"):
+            return str(value).strip()
+    return ""
+
+
 def _origin_point(origin: str) -> Tuple[float, float]:
     return ORIGIN_HUBS.get(origin, ORIGIN_HUBS["Yangon"])
 
 
-def _build_costed_plan(selected: pd.DataFrame, days: int, places_per_day: int, origin: str) -> Dict[str, Any]:
+def _build_costed_plan(
+    selected: pd.DataFrame,
+    days: int,
+    places_per_day: int,
+    origin: str,
+    travelers: int = 1,
+    preferred_ids: Optional[set] = None,
+) -> Dict[str, Any]:
     """Build a sequential day-by-day route and reject plans exceeding daily time limits."""
+    travelers = max(1, int(travelers))
+    # A twin room per two travellers keeps extra guests cheap but realistic.
+    rooms = max(1, math.ceil(travelers / 2))
+    preferred_ids = set(preferred_ids or ())
     remaining = selected.to_dict("records")
     current_point = _origin_point(origin)
     groups: List[List[Dict[str, Any]]] = []
@@ -109,6 +161,7 @@ def _build_costed_plan(selected: pd.DataFrame, days: int, places_per_day: int, o
         day_travel_hours = 0.0
         day_visit_hours = 0.0
         day_distance = 0.0
+        day_straight = 0.0
 
         # Spread a smaller selected set across the requested days instead
         # of filling the first days and leaving later days empty.
@@ -122,7 +175,7 @@ def _build_costed_plan(selected: pd.DataFrame, days: int, places_per_day: int, o
             feasible = []
             for row in remaining:
                 point = _coordinates(row)
-                leg_km, leg_hours = _leg_metrics(current_point, point)
+                straight_km, leg_km, leg_hours = _leg_metrics_full(current_point, point)
                 visit_hours = _visit_duration(row)
                 if not math.isfinite(leg_hours):
                     continue
@@ -139,16 +192,21 @@ def _build_costed_plan(selected: pd.DataFrame, days: int, places_per_day: int, o
                 # Use the full transfer distance for origin-aware ranking even
                 # when a long intercity leg is excluded from local-day limits.
                 proximity_score = 1.0 / (1.0 + leg_hours / 2.0)
-                utility = (0.55 * normalized_score) + (0.45 * proximity_score)
-                feasible.append((utility, -leg_hours, row, point, leg_km, leg_hours, visit_hours))
+                # Saved destinations are a soft nudge only; they never bypass
+                # the time, distance, or budget feasibility checks below.
+                preferred_bonus = 0.12 if _destination_key(row) in preferred_ids else 0.0
+                utility = (0.55 * normalized_score) + (0.45 * proximity_score) + preferred_bonus
+                feasible.append((utility, -leg_hours, row, point, straight_km, leg_km, leg_hours, visit_hours))
 
             if not feasible:
                 break
 
             feasible.sort(key=lambda item: (item[0], item[1]), reverse=True)
-            _, _, chosen_row, point, leg_km, leg_hours, visit_hours = feasible[0]
+            _, _, chosen_row, point, straight_km, leg_km, leg_hours, visit_hours = feasible[0]
             chosen = dict(chosen_row)
             chosen["estimated_leg_travel_hours"] = round(leg_hours, 1)
+            chosen["estimated_leg_straight_line_km"] = round(straight_km, 1)
+            chosen["estimated_leg_road_distance_km"] = round(leg_km, 1)
             chosen["estimated_visit_duration_hours"] = round(visit_hours, 1)
             chosen["travel_feasibility_status"] = "Estimated feasible"
             chosen["travel_feasibility_note"] = "Fits the illustrative daily travel-time limit"
@@ -160,6 +218,7 @@ def _build_costed_plan(selected: pd.DataFrame, days: int, places_per_day: int, o
             day_visit_hours += visit_hours
             if local_leg_hours > 0:
                 day_distance += leg_km
+                day_straight += straight_km
             current_point = point
 
         if group:
@@ -171,7 +230,12 @@ def _build_costed_plan(selected: pd.DataFrame, days: int, places_per_day: int, o
             ):
                 return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": len(remaining)}
             groups.append(group)
-            group_metrics.append({"travel_hours": day_travel_hours, "visit_hours": day_visit_hours, "route_distance_km": day_distance})
+            group_metrics.append({
+                "travel_hours": day_travel_hours,
+                "visit_hours": day_visit_hours,
+                "route_distance_km": day_distance,
+                "straight_line_km": day_straight,
+            })
 
         if not remaining:
             break
@@ -182,7 +246,7 @@ def _build_costed_plan(selected: pd.DataFrame, days: int, places_per_day: int, o
     # Include the return leg in the final day. If it exceeds the day limit, reject the plan.
     final_group = groups[-1]
     final_point = _coordinates(final_group[-1])
-    return_km, return_hours = _leg_metrics(final_point, _origin_point(origin))
+    return_straight_km, return_km, return_hours = _leg_metrics_full(final_point, _origin_point(origin))
     if not math.isfinite(return_hours):
         return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": 0}
     # A long return leg is an intercity transfer estimate. Its cost is
@@ -190,6 +254,7 @@ def _build_costed_plan(selected: pd.DataFrame, days: int, places_per_day: int, o
     if return_km <= MAX_DAILY_ROUTE_DISTANCE_KM:
         group_metrics[-1]["travel_hours"] += return_hours
         group_metrics[-1]["route_distance_km"] += return_km
+        group_metrics[-1]["straight_line_km"] += return_straight_km
     if (
         group_metrics[-1]["travel_hours"] + group_metrics[-1]["visit_hours"] > DAILY_TRAVEL_LIMIT_HOURS
         or group_metrics[-1]["travel_hours"] > MAX_DAILY_TRAVEL_HOURS
@@ -220,17 +285,21 @@ def _build_costed_plan(selected: pd.DataFrame, days: int, places_per_day: int, o
             return int(round(sum(values) / max(1, len(values))))
 
         # Overnight accommodation is charged once per night, using the final
-        # destination of the day as the estimated overnight stop.
+        # destination of the day as the estimated overnight stop. A twin room is
+        # assumed, so extra travellers add rooms rather than full hotel costs.
         accommodation = (
-            int(_number(group[-1].get("estimated_accommodation_per_night_mmk")))
+            int(_number(group[-1].get("estimated_accommodation_per_night_mmk"))) * rooms
             if day_index < len(groups) - 1
             else 0
         )
-        food = average_cost("estimated_food_per_day_mmk")
-        entrance = int(sum(_number(row.get("estimated_entrance_fee_mmk")) for row in group))
-        local_transport = average_cost("estimated_local_transport_per_day_mmk")
-        other = average_cost("estimated_other_per_day_mmk")
+        # Food, entrance fees, local transport and other costs are per-person;
+        # the intercity vehicle transfer is not, so it stays unscaled.
+        food = average_cost("estimated_food_per_day_mmk") * travelers
+        entrance = int(sum(_number(row.get("estimated_entrance_fee_mmk")) for row in group)) * travelers
+        local_transport = average_cost("estimated_local_transport_per_day_mmk") * travelers
+        other = average_cost("estimated_other_per_day_mmk") * travelers
         metrics = group_metrics[day_index]
+        last = group[-1]
         breakdown = {
             "transport_mmk": transport,
             "accommodation_mmk": accommodation,
@@ -242,6 +311,15 @@ def _build_costed_plan(selected: pd.DataFrame, days: int, places_per_day: int, o
             "visit_hours": round(metrics["visit_hours"], 1),
             "total_time_hours": round(metrics["travel_hours"] + metrics["visit_hours"], 1),
             "route_distance_km": round(metrics["route_distance_km"]),
+            "straight_line_distance_km": round(metrics.get("straight_line_km", 0)),
+            "overnight_stop": (
+                str(last.get("name") or last.get("destination_name") or "")
+                if day_index < len(groups) - 1 else None
+            ),
+            "overnight_place_id": (
+                str(last.get("destination_id") or "")
+                if day_index < len(groups) - 1 else None
+            ),
         }
         breakdown["total_mmk"] = sum(breakdown[key] for key in totals)
         daily_breakdown[day_key] = breakdown
@@ -262,15 +340,22 @@ def _build_costed_plan(selected: pd.DataFrame, days: int, places_per_day: int, o
         "feasible": True, "days": day_plan, "daily_breakdown": daily_breakdown,
         "cost_breakdown": totals, "estimated_total_mmk": totals["total_mmk"],
         "actual_days": len(groups), "unplanned_places": 0,
+        "travelers": travelers, "rooms": rooms,
     }
 
 
-def _empty_result(region: str, category: str, budget: str, origin: str, budget_limit: int) -> Dict[str, Any]:
+def _empty_result(
+    region: str, category: str, budget: str, origin: str, budget_limit: int,
+    travelers: int = 1, interests: Optional[Iterable[str]] = None,
+) -> Dict[str, Any]:
     return {
+        "feasible": False,
         "days": {}, "daily_breakdown": {}, "total_places": 0,
         "estimated_total_mmk": None, "known_cost_places": 0, "missing_cost_places": 0,
         "remaining_budget_mmk": None, "budget_limit_mmk": budget_limit, "origin": origin,
         "filters": {"region": region, "category": category, "budget": budget},
+        "travelers": max(1, int(travelers)), "rooms": max(1, math.ceil(max(1, int(travelers)) / 2)),
+        "interests": [str(item).strip() for item in (interests or []) if str(item).strip()],
         "cost_breakdown": {},
         "estimate_note": "Travel time and transport cost are illustrative estimates from straight-line coordinates (road multiplier and average speed). Long intercity transfer legs are costed separately from local sightseeing-day limits. They are not live road routes, traffic, ferry, flight, or timetable data. Daily local limit: 10 hours including visits, with an additional 6-hour / 250-km estimated local travel cap per day.",
     }
@@ -285,13 +370,24 @@ def generate_itinerary(
     budget: str = "All",
     max_total_budget_mmk: int = 0,
     origin: str = "Yangon",
+    travelers: int = 1,
+    interests: Optional[Iterable[str]] = None,
+    preferred_ids: Optional[Iterable[str]] = None,
 ) -> Dict[str, Any]:
-    """Select AI-ranked destinations only when the sequential travel plan is time-feasible."""
+    """Select AI-ranked destinations only when the sequential travel plan is time-feasible.
+
+    ``interests`` nudges tag-matching destinations up the ranking and
+    ``preferred_ids`` (for example the user's saved destinations) applies a soft
+    selection bonus. Neither bypasses the time, distance, or budget limits.
+    """
     days = max(1, min(int(days), 14))
     places_per_day = max(1, min(int(places_per_day), 5))
     max_total_budget_mmk = max(0, int(max_total_budget_mmk))
+    travelers = max(1, min(int(travelers), 10))
     origin = origin if origin in ORIGIN_HUBS else "Yangon"
-    empty = _empty_result(region, category, budget, origin, max_total_budget_mmk)
+    interest_tokens = [str(item).strip() for item in (interests or []) if str(item).strip()]
+    preferred_set = {str(item).strip() for item in (preferred_ids or []) if str(item).strip()}
+    empty = _empty_result(region, category, budget, origin, max_total_budget_mmk, travelers, interest_tokens)
     if ranked_df is None or ranked_df.empty:
         return empty
 
@@ -304,8 +400,16 @@ def generate_itinerary(
     if df.empty:
         return empty
 
-    if "match_score" in df.columns:
-        df = df.sort_values("match_score", ascending=False, kind="stable")
+    if "match_score" not in df.columns:
+        df["match_score"] = 0.0
+    df["match_score"] = pd.to_numeric(df["match_score"], errors="coerce").fillna(0)
+    # Blend travels interests into the AI match score, capped at +15% of the
+    # best available score so relevance ordering is nudged, not overridden.
+    if interest_tokens:
+        max_score = float(df["match_score"].max() or 1.0) or 1.0
+        boosts = df.apply(lambda row: _interest_boost(row, interest_tokens), axis=1)
+        df["match_score"] = df["match_score"] + (boosts / max(1, len(interest_tokens))) * 0.15 * max_score
+    df = df.sort_values("match_score", ascending=False, kind="stable")
 
     cost_columns = [
         "estimated_accommodation_per_night_mmk", "estimated_food_per_day_mmk",
@@ -344,6 +448,14 @@ def generate_itinerary(
         subset=["name", "latitude", "longitude"] if {"name", "latitude", "longitude"}.issubset(distance_frame.columns)
         else None
     ).head(250).copy()
+    # Saved destinations get a small ordering nudge so they are considered
+    # ahead of equally-ranked alternatives, without guaranteeing inclusion.
+    if preferred_set:
+        max_candidate = float(pd.to_numeric(candidates["match_score"], errors="coerce").fillna(0).max() or 1.0) or 1.0
+        preferred_flag = candidates.apply(lambda row: _destination_key(row), axis=1).isin(preferred_set).astype(float)
+        candidates = candidates.assign(
+            _priority=(pd.to_numeric(candidates["match_score"], errors="coerce").fillna(0) / max_candidate) + 0.10 * preferred_flag
+        ).sort_values("_priority", ascending=False, kind="stable")
     selected_rows: List[Dict[str, Any]] = []
     best_plan = None
     feasible_but_over_budget = False
@@ -352,7 +464,7 @@ def generate_itinerary(
         if len(selected_rows) >= max_places:
             break
         trial_rows = selected_rows + [row.to_dict()]
-        trial_plan = _build_costed_plan(pd.DataFrame(trial_rows), days, places_per_day, origin)
+        trial_plan = _build_costed_plan(pd.DataFrame(trial_rows), days, places_per_day, origin, travelers, preferred_set)
         if not trial_plan.get("feasible"):
             continue
         if max_total_budget_mmk > 0 and trial_plan["estimated_total_mmk"] > max_total_budget_mmk:
@@ -365,10 +477,14 @@ def generate_itinerary(
         result = dict(empty)
         result["travel_feasibility_unavailable"] = not feasible_but_over_budget
         result["budget_unavailable"] = feasible_but_over_budget
+        result["preferred_ids_requested"] = len(preferred_set)
         return result
 
     total = best_plan["estimated_total_mmk"]
+    used_ids = [_destination_key(row) for row in selected_rows]
+    preferred_used = [pid for pid in used_ids if pid in preferred_set]
     return {
+        "feasible": True,
         "days": best_plan["days"], "daily_breakdown": best_plan["daily_breakdown"],
         "total_places": len(selected_rows), "estimated_total_mmk": total,
         "known_cost_places": len(selected_rows), "missing_cost_places": 0,
@@ -380,6 +496,21 @@ def generate_itinerary(
         "travel_feasibility_unavailable": False,
         "planned_days": best_plan["actual_days"],
         "requested_days": days,
+        "travelers": best_plan.get("travelers", travelers),
+        "rooms": best_plan.get("rooms", max(1, math.ceil(travelers / 2))),
+        "interests": interest_tokens,
+        "preferred_ids_requested": len(preferred_set),
+        "preferred_ids_included": preferred_used,
+        "preferred_ids_omitted": sorted(preferred_set - set(preferred_used)),
+        "cost_basis_note": (
+            "Per-person fields (food, entrance fees, local transport, other) scale with travellers; "
+            "accommodation is charged per night for one twin room per two travellers; the intercity "
+            "vehicle transport estimate is not multiplied by travellers."
+        ),
+        "distance_basis_note": (
+            "straight_line_distance_km is raw haversine distance between coordinates; "
+            "route_distance_km applies a fixed 1.35x road multiplier. Neither is a surveyed or live route."
+        ),
         "daily_time_limit_hours": DAILY_TRAVEL_LIMIT_HOURS,
         "daily_travel_limit_hours": MAX_DAILY_TRAVEL_HOURS,
         "daily_route_distance_limit_km": MAX_DAILY_ROUTE_DISTANCE_KM,

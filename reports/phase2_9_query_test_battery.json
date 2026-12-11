@@ -1,0 +1,12 @@
+{
+  "test_type": "phase_2_9_realistic_query_battery",
+  "note": "Rule-based test-case record. 'problems' flags structural issues (empty results, unknown names, duplicates, constraint mismatches, fallback usage, thin result sets), not human relevance judgments.",
+  "query_count": 37,
+  "burmese_count": 22,
+  "english_count": 15,
+  "queries_with_problems": 7,
+  "problem_counts": {
+    "thin_result": 7
+  },
+  "csv_out": "C:\\Users\\sawna\\OneDrive\\Desktop\\SmartDestinationApp\\reports\\phase2_9_query_test_battery.csv"
+}

@@ -1,20 +1,16 @@
-# Local secrets — never commit tokens
 .streamlit/secrets.toml
-
-# Python
+.smartdestination_session_secret
+.env
+.env.*
+!.env.example
 __pycache__/
 *.py[cod]
 .venv/
 venv/
-
-# Local runtime / generated files
-.streamlit/
-*.db
-*.sqlite
-*.sqlite3
-
-# React / Vite
 frontend/node_modules/
 frontend/dist/
-frontend/.env
-frontend/.env.local
+.streamlit/
+data/images/_review_*/
+reports/*review*
+reports/*contact_sheet*
+reports/*manifest_review*

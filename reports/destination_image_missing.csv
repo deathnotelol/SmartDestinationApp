@@ -7,20 +7,13 @@ MM052,Pindaya Shwe Oo Min Pagoda,Shan State,Pindaya,source_url;photographer;lice
 MM055,Kyaing Tong Maha Myat Muni Pagoda,Shan State,Kyaing Tong,source_url;photographer;license
 MM056,Loimwe Hill Station,Shan State,Kyaing Tong area,source_url;photographer;license
 MM075,Macleod Island,Tanintharyi Region,Myeik Archipelago,source_url;photographer;license
-MM082,"Bodhi Tataung (1,000 Bodhi Trees)",Sagaing Region,Monywa,image_path;source_url;photographer;license
-MM083,Laykyun Sekkya Buddha,Sagaing Region,Monywa,image_path;source_url;photographer;license
 MM084,Pho Win Taung Caves,Sagaing Region,Monywa area,image_path;source_url;photographer;license
 MM085,Shwe Ba Taung,Sagaing Region,Monywa area,image_path;source_url;photographer;license
-MM087,Kyaikmaraw Pagoda,Mon State,Kyaikmaraw,image_path;source_url;photographer;license
 MM089,Thayekhittaya (Sri Ksetra) Archaeological Zone,Bago Region,Pyay,image_path;source_url;photographer;license
 MM092,Salay Yoke Sone Monastery,Magway Region,Salay,image_path;source_url;photographer;license
 MM094,Minbu Mann Shwe Settaw Pagoda,Magway Region,Minbu,image_path;source_url;photographer;license
-MM095,Taungthaman Lake,Mandalay Region,Amarapura,image_path;source_url;photographer;license
-MM106,National Races Village,Yangon Region,Thanlyin,image_path;source_url;photographer;license
 MM110,Swe Taw Myat Pagoda,Yangon Region,Yangon,image_path;source_url;photographer;license
-MM112,Yangon Circular Train Route,Yangon Region,Yangon,image_path;source_url;photographer;license
 MM113,Kyaik Hmaw Wun Pagoda,Yangon Region,Thanlyin,image_path;source_url;photographer;license
-MM114,Yele Pagoda,Yangon Region,Kyauktan,image_path;source_url;photographer;license
 MM115,Moeyungyi Wetland Wildlife Sanctuary,Bago Region,Waw Township,image_path;source_url;photographer;license
 MM118,Beikthano Archaeological Zone,Magway Region,Taungdwingyi,image_path;source_url;photographer;license
 MM119,Thayekhittaya Museum,Bago Region,Pyay,image_path;source_url;photographer;license
@@ -32,19 +25,15 @@ MM126,Pakokku Thanakha Market,Magway Region,Pakokku,image_path;source_url;photog
 MM127,Yesagyo Riverside,Magway Region,Yesagyo,image_path;source_url;photographer;license
 MM129,Pathein Umbrella Workshops,Ayeyarwady Region,Pathein,image_path;source_url;photographer;license
 MM131,Thamihla Kyun Wildlife Sanctuary,Ayeyarwady Region,Ngaputaw,image_path;source_url;photographer;license
-MM132,Lampi Marine National Park,Tanintharyi Region,Myeik Archipelago,image_path;source_url;photographer;license
 MM133,Mawdin Point Pagoda,Ayeyarwady Region,Ngaputaw,image_path;source_url;photographer;license
 MM134,Hainggyi Island,Ayeyarwady Region,Ngaputaw,image_path;source_url;photographer;license
 MM135,Pyinsalu Beach,Ayeyarwady Region,Labutta,image_path;source_url;photographer;license
 MM136,Bogale Riverfront,Ayeyarwady Region,Bogale,image_path;source_url;photographer;license
 MM137,Maubin Riverfront,Ayeyarwady Region,Maubin,image_path;source_url;photographer;license
 MM139,Nanmyint Watch Tower,Mandalay Region,Inwa,image_path;source_url;photographer;license
-MM141,Maha Gandhayon Monastery,Mandalay Region,Amarapura,image_path;source_url;photographer;license
-MM145,Mandalay Marionettes Theatre,Mandalay Region,Mandalay,image_path;source_url;photographer;license
 MM149,Mogok Twin Lakes,Mandalay Region,Mogok,image_path;source_url;photographer;license
 MM150,Mogok Bernard Village,Mandalay Region,Mogok,image_path;source_url;photographer;license
 MM151,Kyaukse Elephant Dance Festival Area,Mandalay Region,Kyaukse,image_path;source_url;photographer;license
-MM153,Alaungdaw Kathapa National Park,Sagaing Region,Yinmabin area,image_path;source_url;photographer;license
 MM154,Pho Win Taung Archaeological Caves,Sagaing Region,Monywa,image_path;source_url;photographer;license
 MM155,Shwe Myin Tin Pagoda,Sagaing Region,Monywa,image_path;source_url;photographer;license
 MM157,Kyaukka Lacquerware Village,Sagaing Region,Monywa area,image_path;source_url;photographer;license
@@ -53,7 +42,6 @@ MM159,Maha Bodhi Ta Htaung Monastery,Sagaing Region,Monywa,image_path;source_url
 MM161,Shwebo Palace Site,Sagaing Region,Shwebo,image_path;source_url;photographer;license
 MM162,Shwebo Myat Muni Pagoda,Sagaing Region,Shwebo,image_path;source_url;photographer;license
 MM163,Katha Colonial Town,Sagaing Region,Katha,image_path;source_url;photographer;license
-MM164,Myitsone Confluence,Kachin State,Myitkyina,image_path;source_url;photographer;license
 MM166,Hpakant Jade Market Area,Kachin State,Hpakant,image_path;source_url;photographer;license
 MM168,Mogaung Old Town,Kachin State,Mogaung,image_path;source_url;photographer;license
 MM169,Hkakaborazi National Park,Kachin State,Putao,image_path;source_url;photographer;license
@@ -94,7 +82,6 @@ MM227,Maungmagan Viewpoint,Tanintharyi Region,Dawei,image_path;source_url;photog
 MM228,Myeik Old Town,Tanintharyi Region,Myeik,image_path;source_url;photographer;license
 MM230,Kawthaung Bayintnaung Point,Tanintharyi Region,Kawthaung,image_path;source_url;photographer;license
 MM232,Bokpyin Coastal Area,Tanintharyi Region,Bokpyin,image_path;source_url;photographer;license
-MM233,Naypyidaw Gem Museum,Naypyidaw Union Territory,Naypyidaw,image_path;source_url;photographer;license
 MM235,Naypyidaw City Park,Naypyidaw Union Territory,Naypyidaw,image_path;source_url;photographer;license
 MM238,Mrauk-U Koe Thaung Museum Area,Rakhine State,Mrauk-U,image_path;source_url;photographer;license
 MM239,Bago Kyaik Kha Wine Pagoda,Bago Region,Bago,image_path;source_url;photographer;license
@@ -147,8 +134,6 @@ MM293,Tachileik Market,Shan State,Tachileik,image_path;source_url;photographer;l
 MM294,Kyaing Tong Maha Myat Muni,Shan State,Kyaing Tong,image_path;source_url;photographer;license
 MM297,Mong Nai Lake,Shan State,Mong Nai,image_path;source_url;photographer;license
 MM300,Inle Silk Weaving Village,Shan State,Inle Lake,image_path;source_url;photographer;license
-MM303,Kandawgyi Karaweik Palace,Yangon Region,Yangon,image_path;source_url;photographer;license
-MM304,Yangon Chinatown (19th Street),Yangon Region,Yangon,image_path;source_url;photographer;license
 MM308,Dala Township Ferry & Village,Yangon Region,Yangon,image_path;source_url;photographer;license
 MM309,Twante Pottery Village,Yangon Region,Yangon,image_path;source_url;photographer;license
 MM312,Pansodan Street Colonial Quarter,Yangon Region,Yangon,image_path;source_url;photographer;license
@@ -182,18 +167,14 @@ MM365,Boutaloke Lake (Pindaya),Shan State,Pindaya,image_path;source_url;photogra
 MM366,Soon U Ponya Shin Pagoda,Sagaing Region,Sagaing,image_path;source_url;photographer;license
 MM367,U Min Thonze Pagoda (30 Caves),Sagaing Region,Sagaing,source_url;photographer;license
 MM369,Ywahtaung Silverware Village,Sagaing Region,Sagaing,image_path;source_url;photographer;license
-MM370,Settawya Pagoda (Mingun),Sagaing Region,Mingun,image_path;source_url;photographer;license
 MM371,Myatheindan Pagoda Walkway,Sagaing Region,Mingun,image_path;source_url;photographer;license
 MM372,Kyaukka Shweguni Pagoda,Sagaing Region,Monywa area,image_path;source_url;photographer;license
 MM373,Monywa Night Market,Sagaing Region,Monywa,image_path;source_url;photographer;license
 MM374,Alaungdaw Kathapa Forest Trail,Sagaing Region,Yinmabin area,image_path;source_url;photographer;license
 MM376,Shwegugale Pagoda,Bago Region,Bago,image_path;source_url;photographer;license
-MM378,Hintha Gon Pagoda,Bago Region,Bago,image_path;source_url;photographer;license
-MM379,Kalyani Ordination Hall,Bago Region,Bago,image_path;source_url;photographer;license
 MM381,Sein Tha Lyaung Reclining Buddha,Bago Region,Bago,image_path;source_url;photographer;license
 MM382,Payagyi Pyu Stupa,Bago Region,Sri Ksetra,image_path;source_url;photographer;license
 MM384,Shwedaung Shwemyetman Pagoda,Bago Region,Pyay area,image_path;source_url;photographer;license
-MM385,Taungoo Myasigon Pagoda,Bago Region,Taungoo,image_path;source_url;photographer;license
 MM387,Seindon Mibaya Kyaung,Mon State,Mawlamyine,image_path;source_url;photographer;license
 MM389,Mahamuni Pagoda (Mawlamyine),Mon State,Mawlamyine,image_path;source_url;photographer;license
 MM390,Mon Cultural Museum,Mon State,Mawlamyine,image_path;source_url;photographer;license
@@ -204,7 +185,6 @@ MM394,Kyaikto Night Market,Mon State,Kyaikto,image_path;source_url;photographer;
 MM395,Kinpun Base Camp Village,Mon State,Kinpun,image_path;source_url;photographer;license
 MM396,Kyone Htaw Forest Waterfall,Kayin State,Hpa-An area,image_path;source_url;photographer;license
 MM397,Kyaung Rak Cave (Hpa-An),Kayin State,Hpa-An,image_path;source_url;photographer;license
-MM398,Linno Cave (Bat Cave),Kayin State,Hpa-An,image_path;source_url;photographer;license
 MM401,Chit Thu Myaing Park,Kayin State,Hpa-An area,image_path;source_url;photographer;license
 MM404,Mrauk-U Royal Palace Ruins,Rakhine State,Mrauk-U,image_path;source_url;photographer;license
 MM408,Discovery Hill (Haridaung),Rakhine State,Mrauk-U,image_path;source_url;photographer;license
@@ -222,7 +202,6 @@ MM422,Grandfather Beach (Po Po Kyauk),Tanintharyi Region,Dawei,image_path;source
 MM423,San Maria Bay,Tanintharyi Region,Dawei,image_path;source_url;photographer;license
 MM424,Myeik Seafood Night Market,Tanintharyi Region,Myeik,image_path;source_url;photographer;license
 MM425,Pahtaw Pahtet Island,Tanintharyi Region,Myeik,image_path;source_url;photographer;license
-MM426,Nyaung Oo Phee Island,Tanintharyi Region,Myeik Archipelago,image_path;source_url;photographer;license
 MM427,Cocks Comb Island (Emerald Heart),Tanintharyi Region,Myeik Archipelago,image_path;source_url;photographer;license
 MM428,Victoria Point (Kawthaung),Tanintharyi Region,Kawthaung,image_path;source_url;photographer;license
 MM429,Naypyidaw Pagoda Museum,Naypyidaw Union Territory,Naypyidaw,image_path;source_url;photographer;license
@@ -781,8 +760,6 @@ MM997,Yangon Riverside Promenade,Yangon Region,Yangon,image_path;source_url;phot
 MM998,Thanlyin Riverside Promenade,Yangon Region,Thanlyin,image_path;source_url;photographer;license
 MM999,Kyauktan Riverside Promenade,Yangon Region,Kyauktan,image_path;source_url;photographer;license
 MM1000,Twante Riverside Promenade,Yangon Region,Twante,image_path;source_url;photographer;license
-MM1001,Kyauktawgyi Pagoda,Mandalay Region,Mandalay,image_path;source_url;photographer;license
-MM1002,Thatta Thattaha Maha Bawdi Pagoda,Naypyidaw Union Territory,Naypyidaw,image_path;source_url;photographer;license
 MM1003,White Elephants House,Naypyidaw Union Territory,Naypyidaw,image_path;source_url;photographer;license
 MM1004,National Museum (Naypyidaw),Naypyidaw Union Territory,Naypyidaw,image_path;source_url;photographer;license
 MM1006,Sulamuni Pagoda (Taunggyi),Shan State,Taunggyi,image_path;source_url;photographer;license

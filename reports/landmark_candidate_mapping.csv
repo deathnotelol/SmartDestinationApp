@@ -1,0 +1,67 @@
+﻿landmark_id,destination_name,destination_match_name,stored_destination_id,matched_destination_ids,match_count,mapping_status,verification_status,eligible_for_ranking
+LM-CITY-YGN-001,Shwedagon Pagoda,Shwedagon Pagoda,MM001,MM001,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-YGN-002,Sule Pagoda,Sule Pagoda,MM002,MM002,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-YGN-003,Botahtaung Pagoda,Botahtaung Pagoda,MM004,MM004,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-YGN-004,Chaukhtatgyi Buddha Temple,Chaukhtatgyi Buddha Temple,MM003,MM003,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-YGN-005,Kaba Aye Pagoda,Kaba Aye Pagoda,MM109,MM109,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-YGN-006,Kandawgyi Lake,Kandawgyi Lake,MM005,MM005,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-YGN-007,Bogyoke Aung San Market,Bogyoke Aung San Market,MM008,MM008,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-YGN-008,The Secretariat,The Secretariat,MM103,MM103,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-YGN-009,National Museum of Myanmar,National Museum of Myanmar,MM007,MM007,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-YGN-010,Swe Taw Myat Pagoda,Swe Taw Myat Pagoda,MM110,MM110,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-YGN-011,Nga Htat Gyi Buddha Temple,Nga Htat Gyi Buddha Temple,MM305,MM305,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-YGN-012,Maha Wizaya Pagoda,Maha Wizaya Pagoda,MM306,MM306,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-YGN-013,Maha Bandula Park,Maha Bandula Park,MM101,MM101,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-YGN-014,Kandawgyi Karaweik Palace,Kandawgyi Karaweik Palace,MM303,MM303,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-YGN-015,Pansodan Street Colonial Quarter,Pansodan Street Colonial Quarter,MM312,MM312,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-YGN-016,Yangon Circular Train Route,Yangon Circular Train Route,MM112,MM112,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-YGN-017,Saint Mary's Cathedral,Saint Mary's Cathedral,MM104,MM104,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-YGN-018,Yangon City Hall,Yangon City Hall,MM102,MM102,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-YGN-019,Myanmar Gems Museum,Myanmar Gems Museum,MM108,MM108,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-MDY-001,Mandalay Palace,Mandalay Palace,MM028,MM028,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-MDY-002,Mandalay Hill,Mandalay Hill,MM029,MM029,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-MDY-003,Mahamuni Buddha Temple,Mahamuni Buddha Temple,MM030,MM030,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-MDY-004,Kuthodaw Pagoda,Kuthodaw Pagoda,MM031,MM031,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-MDY-005,Shwenandaw Monastery,Shwenandaw Monastery,MM032,MM032,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-MDY-006,Atumashi Monastery,Atumashi Monastery,MM033,MM033,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-MDY-007,U Bein Bridge,U Bein Bridge,MM034,MM034,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-MDY-008,Mingun Pahtodawgyi,Mingun Pahtodawgyi,MM035,MM035,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-MDY-009,Hsinbyume Pagoda,Hsinbyume Pagoda,MM037,MM037,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-MDY-010,Mingun Bell,Mingun Bell,MM036,MM036,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-MDY-011,Ava (Inwa) Archaeological Area,Ava (Inwa) Archaeological Area,MM040,MM040,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-MDY-012,Bagaya Monastery,Bagaya Monastery,MM041,MM041,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-MDY-013,Taungthaman Lake,Taungthaman Lake,MM095,MM095,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-MDY-014,Kyauktawgyi Pagoda (Mandalay),Kyauktawgyi Pagoda (Mandalay),MM142,MM142,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-MDY-015,Sandamuni Pagoda,Sandamuni Pagoda,MM143,MM143,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-MDY-016,Sutaungpyei Pagoda (Mandalay Hill),Sutaungpyei Pagoda (Mandalay Hill),MM319,MM319,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-MDY-017,Shwe In Bin Monastery,Shwe In Bin Monastery,MM321,MM321,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-MDY-018,Mahamuni Museum & Galleries,Mahamuni Museum & Galleries,MM316,MM316,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-MDY-019,Zegyo Market,Zegyo Market,MM317,MM317,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-MDY-020,Jade Market (Mandalay),Jade Market (Mandalay),MM318,MM318,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-AREA-BAGAN-001,Bagan Archaeological Zone,Bagan Archaeological Zone,MM019,MM019,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-AREA-BAGAN-002,Ananda Temple,Ananda Temple,MM020,MM020,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-AREA-BAGAN-003,Shwezigon Pagoda,Shwezigon Pagoda,MM021,MM021,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-AREA-BAGAN-004,Dhammayangyi Temple,Dhammayangyi Temple,MM022,MM022,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-AREA-BAGAN-005,Thatbyinnyu Temple,Thatbyinnyu Temple,MM023,MM023,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-AREA-BAGAN-006,Sulamani Temple,Sulamani Temple,MM024,MM024,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-AREA-BAGAN-007,Htilominlo Temple,Htilominlo Temple,MM025,MM025,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-AREA-BAGAN-008,Manuha Temple,Manuha Temple,MM326,MM326,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-AREA-BAGAN-009,Nanpaya Temple,Nanpaya Temple,MM327,MM327,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-AREA-BAGAN-010,Gubyaukgyi Temple (Myinkaba),Gubyaukgyi Temple (Myinkaba),MM328,MM328,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-AREA-BAGAN-011,Mingalazedi Pagoda,Mingalazedi Pagoda,MM329,MM329,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-AREA-BAGAN-012,Dhammayazika Pagoda,Dhammayazika Pagoda,MM330,MM330,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-AREA-BAGAN-013,Lawkananda Pagoda (Bagan),Lawkananda Pagoda (Bagan),MM325,MM325,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-AREA-BAGAN-014,Bagan Archaeological Museum,Bagan Archaeological Museum,MM331,MM331,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-AREA-BAGAN-015,Myinkaba Lacquerware Workshops,Myinkaba Lacquerware Workshops,MM333,MM333,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-NPT-001,Naypyidaw Uppatasanti Pagoda,Naypyidaw Uppatasanti Pagoda,MM076,MM076,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-NPT-002,National Museum (Naypyidaw),National Museum (Naypyidaw),MM1004,MM1004,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-NPT-003,Naypyidaw National Landmark Garden,Naypyidaw National Landmark Garden,MM077,MM077,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-NPT-004,Naypyidaw Zoological Gardens,Naypyidaw Zoological Gardens,MM079,MM079,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-NPT-005,Naypyidaw Water Fountain Garden,Naypyidaw Water Fountain Garden,MM078,MM078,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-NPT-006,Thatta Thattaha Maha Bawdi Pagoda,Thatta Thattaha Maha Bawdi Pagoda,MM1002,MM1002,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-NPT-007,Naypyidaw Planetarium,Naypyidaw Planetarium,MM1005,MM1005,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-NPT-008,White Elephant House (Naypyidaw),White Elephant House (Naypyidaw),MM430,MM430,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-NPT-009,Ngalaik Lake Resort & Dam,Ngalaik Lake Resort & Dam,MM433,MM433,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-TGI-001,Shan State Cultural Museum,Shan State Cultural Museum,MM197,MM197,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-TGI-002,Kakku Pagodas,Kakku Pagodas,MM053,MM053,1,linked_exact_or_alias,official-source-context;editorial-rank,False
+LM-CITY-TGI-003,Taunggyi Myoma Market,Taunggyi Myoma Market,MM355,MM355,1,linked_exact_or_alias,official-source-context;editorial-rank,False

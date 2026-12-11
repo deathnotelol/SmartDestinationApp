@@ -377,6 +377,115 @@ def _normalize_images_field(data: Dict[str, Any]) -> str:
         parse_image_list(data.get("image_path", ""))
     )
 
+
+def _clean_text(value: Any) -> str:
+    """Trim a user-supplied value and treat common placeholder strings as empty."""
+    if value is None:
+        return ""
+    text = str(value).strip()
+    return "" if text.lower() in {"nan", "none", "null"} else text
+
+
+# The admin form writes the legacy columns, while search/catalogue views read the
+# enriched CSV columns. Keep the paired fields in sync so a newly created or
+# edited destination behaves like an imported one.
+_FIELD_PAIRS = (
+    ("name", "destination_name"),
+    ("region", "state_region"),
+    ("town_or_area", "township"),
+    ("category", "attraction_type"),
+    ("budget", "budget_level"),
+    ("season", "best_season"),
+)
+
+
+def _normalize_destination_values(data: Dict[str, Any]) -> Dict[str, Any]:
+    payload = dict(data)
+    for primary, secondary in _FIELD_PAIRS:
+        primary_value = payload.get(primary)
+        secondary_value = payload.get(secondary)
+        if not _clean_text(primary_value) and _clean_text(secondary_value):
+            payload[primary] = secondary_value
+        if not _clean_text(secondary_value) and _clean_text(primary_value):
+            payload[secondary] = primary_value
+    payload.pop("township", None)
+
+    if "image_path" in payload or "images" in payload:
+        image_value = payload["image_path"] if "image_path" in payload else payload.get("images")
+        if isinstance(payload.get("images"), list) and "image_path" not in payload:
+            payload["image_path"] = serialize_image_list(payload["images"])
+        elif isinstance(image_value, list):
+            payload["image_path"] = serialize_image_list(image_value)
+        else:
+            payload["image_path"] = serialize_image_list(parse_image_list(image_value))
+    payload.pop("images", None)
+    return payload
+
+
+def _destination_name_exists(
+    conn: sqlite3.Connection,
+    name: str,
+    exclude_id: Optional[int] = None,
+) -> bool:
+    cleaned = _clean_text(name)
+    if not cleaned:
+        return False
+    query = """
+        SELECT id FROM destinations
+        WHERE (
+            LOWER(TRIM(COALESCE(name, ''))) = LOWER(?)
+            OR LOWER(TRIM(COALESCE(destination_name, ''))) = LOWER(?)
+        )
+    """
+    params: List[Any] = [cleaned, cleaned]
+    if exclude_id is not None:
+        query += " AND id <> ?"
+        params.append(int(exclude_id))
+    return conn.execute(query + " LIMIT 1", params).fetchone() is not None
+
+
+def _source_id_exists(
+    conn: sqlite3.Connection,
+    source_id: str,
+    exclude_id: Optional[int] = None,
+) -> bool:
+    cleaned = _clean_text(source_id)
+    if not cleaned:
+        return False
+    query = "SELECT id FROM destinations WHERE source_destination_id = ?"
+    params: List[Any] = [cleaned]
+    if exclude_id is not None:
+        query += " AND id <> ?"
+        params.append(int(exclude_id))
+    return conn.execute(query + " LIMIT 1", params).fetchone() is not None
+
+
+def _numeric_column_types() -> Dict[str, str]:
+    return {
+        column: sql_type.upper()
+        for mapping in (CSV_COLUMN_TYPES, COST_COLUMN_TYPES, LEGACY_COLUMN_TYPES)
+        for column, sql_type in mapping.items()
+        if "REAL" in sql_type.upper() or "INTEGER" in sql_type.upper()
+    }
+
+
+def _coerce_numeric_values(values: Dict[str, Any]) -> None:
+    numeric_types = _numeric_column_types()
+    for column, value in list(values.items()):
+        if column not in numeric_types:
+            continue
+        if value is None or str(value).strip() == "":
+            values[column] = None
+            continue
+        try:
+            if "REAL" in numeric_types[column]:
+                values[column] = float(value)
+            else:
+                values[column] = int(float(value))
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"{column.replace('_', ' ').title()} must be a number.") from exc
+
+
 def create_destination(
     data: Dict[str, Any],
     db_path: str = DB_PATH,
@@ -384,41 +493,50 @@ def create_destination(
     """Admin မှ destination အသစ်ထည့်ရန်။ Legacy နှင့် enriched field များကို သိမ်းသည်။"""
     init_db(db_path)
     allowed_columns = set(LEGACY_COLUMN_TYPES) | set(CSV_COLUMN_TYPES) | set(COST_COLUMN_TYPES)
+    allowed_columns.add("source_destination_id")
     allowed_columns.discard("id")
-    payload = dict(data)
-    payload["name"] = str(payload.get("name") or payload.get("destination_name") or "").strip()
+    payload = _normalize_destination_values(data)
+    payload["name"] = _clean_text(payload.get("name") or payload.get("destination_name"))
     if not payload["name"]:
         raise ValueError("Destination name is required.")
-    if isinstance(payload.get("images"), list):
-        payload["image_path"] = serialize_image_list(payload["images"])
-    elif "image_path" in payload:
-        payload["image_path"] = serialize_image_list(parse_image_list(payload["image_path"]))
+    if "destination_name" not in payload or not _clean_text(payload.get("destination_name")):
+        payload["destination_name"] = payload["name"]
+
     values = {key: value for key, value in payload.items() if key in allowed_columns}
-    numeric_types = {
-        column: sql_type.upper()
-        for mapping in (CSV_COLUMN_TYPES, COST_COLUMN_TYPES, LEGACY_COLUMN_TYPES)
-        for column, sql_type in mapping.items()
-        if "REAL" in sql_type.upper() or "INTEGER" in sql_type.upper()
-    }
-    for column, value in list(values.items()):
-        if column in numeric_types:
-            if value is None or str(value).strip() == "":
-                values[column] = None
-            elif "REAL" in numeric_types[column]:
-                values[column] = float(value)
-            else:
-                values[column] = int(float(value))
-    columns = list(values)
-    placeholders = ", ".join("?" for _ in columns)
-    quoted_columns = ", ".join(f'"{column}"' for column in columns)
+    values.pop("id", None)
+    _coerce_numeric_values(values)
+
     conn = get_connection(db_path)
     try:
-        cursor = conn.execute(
-            f"INSERT INTO destinations ({quoted_columns}) VALUES ({placeholders})",
-            [values[column] for column in columns],
-        )
-        conn.commit()
-        return int(cursor.lastrowid)
+        with conn:
+            if _destination_name_exists(conn, payload["name"]):
+                raise ValueError("A destination with this name already exists.")
+            source_id = _clean_text(values.get("source_destination_id"))
+            if source_id:
+                if _source_id_exists(conn, source_id):
+                    raise ValueError("This destination ID is already in use.")
+                values["source_destination_id"] = source_id
+            else:
+                values.pop("source_destination_id", None)
+
+            columns = list(values)
+            placeholders = ", ".join("?" for _ in columns)
+            quoted_columns = ", ".join(f'"{column}"' for column in columns)
+            cursor = conn.execute(
+                f"INSERT INTO destinations ({quoted_columns}) VALUES ({placeholders})",
+                [values[column] for column in columns],
+            )
+            new_id = int(cursor.lastrowid)
+            if not source_id:
+                # Custom records still get a stable public identifier. It is
+                # also the key used by the image manifest.
+                conn.execute(
+                    "UPDATE destinations SET source_destination_id=? WHERE id=?",
+                    (f"CUSTOM-{new_id}", new_id),
+                )
+        return new_id
+    except sqlite3.IntegrityError as exc:
+        raise ValueError("A destination with this unique ID already exists.") from exc
     finally:
         conn.close()
 
@@ -571,70 +689,103 @@ def update_destination(
     init_db(db_path)
 
     allowed_columns = set(LEGACY_COLUMN_TYPES) | set(CSV_COLUMN_TYPES) | set(COST_COLUMN_TYPES)
+    allowed_columns.add("source_destination_id")
     allowed_columns.discard("id")
-    updates = {}
+    payload = _normalize_destination_values(data)
+    updates = {column: value for column, value in payload.items() if column in allowed_columns}
 
-    for column, value in data.items():
-        if column == "images":
-            updates["image_path"] = serialize_image_list(value if isinstance(value, list) else [])
-        elif column in allowed_columns:
-            updates[column] = value
-
-    if "image_path" in data:
-        updates["image_path"] = _normalize_images_field(data)
+    # Keep the paired public/legacy columns aligned even when only one was sent.
+    for primary, secondary in _FIELD_PAIRS:
+        if secondary == "township":
+            continue
+        if primary in data:
+            updates[secondary] = updates.get(primary, data.get(primary))
 
     if not updates:
         return False
 
-    # Convert numeric fields safely; blank optional values become NULL.
-    numeric_types = {
-        column: sql_type.upper()
-        for mapping in (CSV_COLUMN_TYPES, COST_COLUMN_TYPES, LEGACY_COLUMN_TYPES)
-        for column, sql_type in mapping.items()
-        if "REAL" in sql_type.upper() or "INTEGER" in sql_type.upper()
-    }
-    for column, value in list(updates.items()):
-        if column in numeric_types:
-            if value is None or str(value).strip() == "":
-                updates[column] = None
-            elif "REAL" in numeric_types[column]:
-                updates[column] = float(value)
-            else:
-                updates[column] = int(float(value))
+    if "name" in updates:
+        updates["name"] = _clean_text(updates["name"])
+        if not updates["name"]:
+            raise ValueError("Destination name cannot be empty.")
+        updates["destination_name"] = updates["name"]
+    if "source_destination_id" in updates:
+        updates["source_destination_id"] = _clean_text(updates["source_destination_id"]) or None
+
+    _coerce_numeric_values(updates)
 
     conn = get_connection(db_path)
     try:
-        assignments = ", ".join(f'"{column}" = ?' for column in updates)
-        values = list(updates.values()) + [int(dest_id)]
-        cursor = conn.execute(
-            f"UPDATE destinations SET {assignments} WHERE id = ?",
-            values,
-        )
-        conn.commit()
-        return cursor.rowcount > 0
+        with conn:
+            if "name" in updates and _destination_name_exists(
+                conn, updates["name"], exclude_id=dest_id
+            ):
+                raise ValueError("A destination with this name already exists.")
+            if updates.get("source_destination_id") and _source_id_exists(
+                conn, updates["source_destination_id"], exclude_id=dest_id
+            ):
+                raise ValueError("This destination ID is already in use.")
+
+            assignments = ", ".join(f'"{column}" = ?' for column in updates)
+            values = list(updates.values()) + [int(dest_id)]
+            cursor = conn.execute(
+                f"UPDATE destinations SET {assignments} WHERE id = ?",
+                values,
+            )
+            if cursor.rowcount == 0:
+                return False
+        return True
+    except sqlite3.IntegrityError as exc:
+        raise ValueError("A destination with this unique ID already exists.") from exc
     finally:
         conn.close()
+
 
 def delete_destination(
     dest_id: int,
     db_path: str = DB_PATH,
 ) -> bool:
-    """Internal database ID ဖြင့် destination ဖျက်ရန်။"""
+    """Internal database ID ဖြင့် destination နှင့် ၎င်း၏ related records ဖျက်ရန်။"""
     init_db(db_path)
 
     conn = get_connection(db_path)
 
     try:
-        cursor = conn.execute(
-            """
-            DELETE FROM destinations
-            WHERE id = ?
-            """,
-            (int(dest_id),),
-        )
+        with conn:
+            row = conn.execute(
+                "SELECT id, source_destination_id FROM destinations WHERE id = ?",
+                (int(dest_id),),
+            ).fetchone()
+            if not row:
+                return False
 
-        conn.commit()
-        return cursor.rowcount > 0
+            source_id = _clean_text(row["source_destination_id"])
+            conn.execute(
+                """
+                DELETE FROM destination_aliases
+                WHERE destination_db_id = ?
+                   OR (source_destination_id IS NOT NULL AND source_destination_id = ?)
+                """,
+                (int(dest_id), source_id or "__no_source_id__"),
+            )
 
+            # Activity rows use the public CSV id (MM001) rather than the
+            # internal database id. Remove both forms for this destination only.
+            event_keys = [key for key in (source_id, str(dest_id)) if key]
+            if event_keys:
+                placeholders = ", ".join("?" for _ in event_keys)
+                try:
+                    conn.execute(
+                        f"DELETE FROM live_user_events WHERE destination_id IN ({placeholders})",
+                        event_keys,
+                    )
+                except sqlite3.OperationalError:
+                    # Older databases may not have the activity table yet.
+                    pass
+
+            cursor = conn.execute("DELETE FROM destinations WHERE id = ?", (int(dest_id),))
+            if cursor.rowcount == 0:
+                return False
+        return True
     finally:
         conn.close()
