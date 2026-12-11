@@ -235,6 +235,7 @@ def _build_costed_plan(
     current_point = _origin_point(origin, origin_coordinates)
     groups: List[List[Dict[str, Any]]] = []
     group_metrics: List[Dict[str, Any]] = []
+    outbound_arrival_key = None
 
     for day_index in range(days):
         group: List[Dict[str, Any]] = []
@@ -258,6 +259,13 @@ def _build_costed_plan(
         while remaining and len(group) < daily_place_limit:
             feasible = []
             candidate_rows = remaining[:1] if fixed_order else remaining
+            if outbound_arrival_key is not None:
+                arrival_candidate = next(
+                    (item for item in remaining if _destination_key(item) == outbound_arrival_key),
+                    None,
+                )
+                if arrival_candidate is not None:
+                    candidate_rows = [arrival_candidate]
             for row in candidate_rows:
                 point = _coordinates(row)
                 straight_km, leg_km, leg_hours = _leg_metrics_full(current_point, point, route_matrix)
@@ -309,6 +317,8 @@ def _build_costed_plan(
             chosen["travel_feasibility_note"] = "Travel time includes the estimated transfer and visit duration"
             group.append(chosen)
             remaining.remove(chosen_row)
+            if outbound_arrival_key is not None and _destination_key(chosen_row) == outbound_arrival_key:
+                outbound_arrival_key = None
             is_intercity = leg_km > MAX_DAILY_ROUTE_DISTANCE_KM
             local_leg_hours = 0.0 if is_intercity else leg_hours
             intercity_leg_hours = leg_hours if is_intercity else 0.0
@@ -368,6 +378,7 @@ def _build_costed_plan(
                     "end_point": arrival_point,
                 })
                 current_point = arrival_point
+                outbound_arrival_key = _destination_key(arrival_row)
                 continue
 
         if group:
