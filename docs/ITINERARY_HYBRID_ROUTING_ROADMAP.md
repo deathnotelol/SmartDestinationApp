@@ -58,7 +58,7 @@ The median of attraction coordinates is only a locality proxy. It is not a surve
 - Add K-Means clustering over normalized embeddings; choose K by cosine silhouette score and save cluster assignments plus region/category profiles under `data/processed/clusters/`.
 - Run clustering and its regression tests in GitHub Actions; publish the cluster CSV and JSON report as CI artifacts.
 - Treat clusters as exploratory structure only. Cluster IDs are arbitrary and do not represent verified traveller segments.
-- Initial CI evaluation of the current embeddings produced a maximum cosine silhouette of about 0.231 (K=9); K=7 scored about 0.229, within the 0.005 tie tolerance. The simpler-K rule therefore selects K=7 for the same embedding snapshot. This is weak separation, not evidence of strong semantic clusters.
+- Initial CI evaluation of the current embeddings produced a maximum cosine silhouette of about 0.231 (K=9); K=7 scored about 0.229, within the 0.005 tie tolerance. The simpler-K rule therefore selects K=7 for the same embedding snapshot; the latest CI run reported cluster sizes from 119 to 185. This is weak separation, not evidence of strong semantic clusters.
 
 ### Next
 - Build a lightweight location graph from destination similarity, locality, and verified proximity; start with graph algorithms before considering a graph neural network.
