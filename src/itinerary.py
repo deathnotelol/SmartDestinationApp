@@ -323,6 +323,52 @@ def _build_costed_plan(
                 day_straight += straight_km
             current_point = point
 
+        if not group and remaining and not groups and day_index == 0 and days > 1:
+            # If the origin-to-destination transfer plus the first visit cannot
+            # fit on Day 1, allow a dedicated outbound transfer day. This lets
+            # users travel between distant cities without silently replacing
+            # their requested destination with places near the origin.
+            outbound_options = []
+            remaining_scores = [_number(item.get("match_score"), 0) for item in remaining]
+            max_score = max(remaining_scores, default=1.0) or 1.0
+            for row in remaining:
+                point = _coordinates(row)
+                straight_km, leg_km, leg_hours = _leg_metrics_full(current_point, point, route_matrix)
+                if not math.isfinite(leg_hours) or leg_km <= MAX_DAILY_ROUTE_DISTANCE_KM:
+                    continue
+                if leg_hours > DAILY_TRAVEL_LIMIT_HOURS:
+                    continue
+                score = _number(row.get("match_score"), 0) / max_score
+                utility = (0.55 * score) + (0.45 / (1.0 + leg_hours / 2.0))
+                outbound_options.append((utility, -leg_hours, row, point, straight_km, leg_km, leg_hours))
+            if outbound_options:
+                outbound_options.sort(key=lambda item: (item[0], item[1]), reverse=True)
+                _, _, arrival_row, arrival_point, straight_km, leg_km, leg_hours = outbound_options[0]
+                source = (
+                    "OSM road network"
+                    if route_matrix and (
+                        _route_coordinate_key(current_point), _route_coordinate_key(arrival_point)
+                    ) in route_matrix
+                    else ("Coordinate estimate fallback (no OSM path)" if route_matrix else "Coordinate estimate fallback")
+                )
+                groups.append([])
+                group_metrics.append({
+                    "travel_hours": 0.0,
+                    "intercity_transfer_hours": leg_hours,
+                    "intercity_transfer_distance_km": leg_km,
+                    "visit_hours": 0.0,
+                    "route_distance_km": leg_km,
+                    "local_route_distance_km": 0.0,
+                    "straight_line_km": straight_km,
+                    "outbound_transfer": True,
+                    "outbound_leg_route_source": source,
+                    "transfer_from": current_point,
+                    "transfer_to": arrival_point,
+                    "end_point": arrival_point,
+                })
+                current_point = arrival_point
+                continue
+
         if group:
             # Reject a day that is technically under the 10-hour total limit but
             # still requires an excessive amount of travel or distance.
@@ -341,6 +387,7 @@ def _build_costed_plan(
                 "route_distance_km": day_distance + day_intercity_distance,
                 "local_route_distance_km": day_distance,
                 "straight_line_km": day_straight + day_intercity_straight,
+                "end_point": current_point,
             })
 
         if not remaining:
@@ -403,7 +450,17 @@ def _build_costed_plan(
 
     for day_index, group in enumerate(groups):
         day_key = f"Day {day_index + 1}"
-        start_point = _origin_point(origin, origin_coordinates) if day_index == 0 else _coordinates(groups[day_index - 1][-1])
+        previous_metrics = group_metrics[day_index - 1] if day_index > 0 else {}
+        previous_group = groups[day_index - 1] if day_index > 0 else []
+        start_point = (
+            _origin_point(origin, origin_coordinates)
+            if day_index == 0
+            else (
+                _coordinates(previous_group[-1])
+                if previous_group
+                else previous_metrics.get("end_point", _origin_point(origin, origin_coordinates))
+            )
+        )
         if group:
             first_point = _coordinates(group[0])
             last_point = _coordinates(group[-1])
@@ -416,9 +473,12 @@ def _build_costed_plan(
             if day_index == len(groups) - 1:
                 transport += _transport_cost(last_point, _origin_point(origin, origin_coordinates), route_matrix)
         else:
-            # Return-only transfer day: no destination visit or overnight charge.
+            # Transfer-only days contain no sightseeing stop or overnight charge.
             last_point = start_point
-            transport = _transport_cost(start_point, _origin_point(origin, origin_coordinates), route_matrix)
+            if metrics.get("outbound_transfer"):
+                transport = _transport_cost(metrics["transfer_from"], metrics["transfer_to"], route_matrix)
+            else:
+                transport = _transport_cost(start_point, _origin_point(origin, origin_coordinates), route_matrix)
 
         def average_cost(column: str) -> int:
             values = [_number(row.get(column)) for row in group]
@@ -460,6 +520,7 @@ def _build_costed_plan(
             "local_route_distance_km": round(metrics.get("local_route_distance_km", 0)),
             "straight_line_distance_km": round(metrics.get("straight_line_km", 0)),
             "return_leg_route_source": metrics.get("return_leg_route_source"),
+            "outbound_leg_route_source": metrics.get("outbound_leg_route_source"),
             "overnight_stop": (
                 str(last.get("name") or last.get("destination_name") or "")
                 if day_index < len(groups) - 1 else None
