@@ -15,6 +15,7 @@ import hmac
 import time
 import base64
 import json
+import re
 import urllib.request
 import urllib.error
 from pathlib import Path
