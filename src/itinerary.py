@@ -441,7 +441,7 @@ def _build_costed_plan(
             "route_distance_km": round(metrics["route_distance_km"]),
             "local_route_distance_km": round(metrics.get("local_route_distance_km", 0)),
             "straight_line_distance_km": round(metrics.get("straight_line_km", 0)),
-            "return_leg_route_source": metrics.get("return_leg_route_source", "Coordinate estimate fallback"),
+            "return_leg_route_source": metrics.get("return_leg_route_source"),
             "overnight_stop": (
                 str(last.get("name") or last.get("destination_name") or "")
                 if day_index < len(groups) - 1 else None
