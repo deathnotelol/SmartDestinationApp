@@ -48,7 +48,14 @@ class ItineraryOriginCatalogueTests(unittest.TestCase):
         frame = pd.DataFrame([
             {"region": "Yangon Region", "town_or_area": "Insein", "latitude": 16.89, "longitude": 96.12},
         ])
-        with patch("backend.main.normalize_query_to_english", return_value="Insein Township"):
+        catalogue = [{
+            "value": "Insein, Yangon Region", "label": "Insein, Yangon Region",
+            "area": "Insein", "region": "Yangon Region",
+            "latitude": 16.89, "longitude": 96.12,
+        }]
+        with patch("backend.main.normalize_query_to_english", return_value="Insein Township"), patch(
+            "backend.main.build_origin_catalogue", return_value=catalogue
+        ):
             result = _resolve_itinerary_origin(frame, "အင်းစိန်")
         self.assertIsNotNone(result)
         self.assertEqual(result["area"], "Insein")
