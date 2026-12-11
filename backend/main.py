@@ -233,33 +233,30 @@ def _resolve_itinerary_origin(data: pd.DataFrame, requested: str) -> Optional[di
     if not raw:
         return None
     normalized = normalize_query_to_english(raw).strip()
-    candidates = [raw.casefold(), normalized.casefold()]
 
-    def clean(value: str) -> str:
+    def key(value: str) -> str:
         value = str(value or "").casefold().strip()
-        value = re.sub(r"\b(township|town|city|district)\b", "", value)
-        value = re.sub(r"[^a-z0-9\u1000-\u109f ]+", " ", value)
+        value = re.sub(r"\\b(township|town|city|district)\\b", " ", value)
+        value = re.sub(r"[^a-z0-9 ]+", " ", value)
         return " ".join(value.split())
 
-    keys = {clean(value) for value in candidates if clean(value)}
+    requested_key = key(normalized or raw)
+    if not requested_key:
+        return None
     origins = build_origin_catalogue(data)
-    for item in origins:
-        area = clean(item.get("area", ""))
-        full = clean(item.get("value", ""))
-        if area in keys or full in keys:
-            return item
-
     matches = []
     for item in origins:
-        area = clean(item.get("area", ""))
-        region = clean(item.get("region", ""))
-        full = clean(item.get("value", ""))
-        if any(
-            key and (area in key or key in area or full in key or (region and region in key))
-            for key in keys
+        area_key = key(item.get("area", ""))
+        region_key = key(item.get("region", ""))
+        full_key = key(item.get("value", ""))
+        if requested_key == area_key or requested_key == full_key:
+            return item
+        if area_key and (
+            requested_key.startswith(area_key + " ")
+            or area_key.startswith(requested_key + " ")
         ):
-            score = max((len(area) for key in keys if area and (area in key or key in area)), default=0)
-            if region and any(region in key for key in keys):
+            score = len(area_key)
+            if region_key and region_key in requested_key:
                 score += 1000
             matches.append((score, item))
     if matches:
@@ -270,20 +267,18 @@ def _resolve_itinerary_origin(data: pd.DataFrame, requested: str) -> Optional[di
     name_col = "destination_name" if "destination_name" in data.columns else "name"
     if name_col in data.columns:
         names = data[name_col].fillna("").astype(str).str.strip()
-        for key in keys:
-            exact = data.loc[names.str.casefold().eq(key)]
-            if not exact.empty:
-                row = exact.iloc[0]
-                try:
-                    return {
-                        "value": raw, "label": raw, "area": raw, "region": "",
-                        "latitude": float(row["latitude"]),
-                        "longitude": float(row["longitude"]),
-                    }
-                except (KeyError, TypeError, ValueError):
-                    pass
+        exact = data.loc[names.str.casefold().eq(normalized.casefold())]
+        if not exact.empty:
+            row = exact.iloc[0]
+            try:
+                return {
+                    "value": raw, "label": raw, "area": raw, "region": "",
+                    "latitude": float(row["latitude"]),
+                    "longitude": float(row["longitude"]),
+                }
+            except (KeyError, TypeError, ValueError):
+                pass
     return None
-
 
 @app.get("/")
 def root() -> dict[str, str]:
