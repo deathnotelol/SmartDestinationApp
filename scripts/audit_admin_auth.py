@@ -30,6 +30,10 @@ if str(ROOT) not in sys.path:
 
 from fastapi.testclient import TestClient
 
+import os
+os.environ.setdefault("ALLOW_LOCAL_IMAGE_UPLOADS", "1")  # dev-only: no GitHub storage here
+os.environ.setdefault("SMARTDESTINATION_SESSION_SECRET", "audit-session-secret-for-restart-check")
+ADMIN_PASSWORD = os.environ.setdefault("SMARTDESTINATION_ADMIN_PASSWORD", "ci-admin-password-12345")
 from backend.main import app
 from src.database import IMAGES_DIR
 
@@ -59,7 +63,7 @@ check("wrong password is rejected", wrong.status_code == 401, wrong.status_code)
 missing = client.post("/api/admin/login", json={"username": "admin", "password": ""})
 check("empty password is rejected", missing.status_code == 401, missing.status_code)
 
-login = client.post("/api/admin/login", json={"username": "admin", "password": "password"})
+login = client.post("/api/admin/login", json={"username": "admin", "password": ADMIN_PASSWORD})
 check("correct credentials log the admin in", login.status_code == 200, login.status_code)
 body = login.json() if login.status_code == 200 else {}
 token = body.get("token", "")
@@ -132,9 +136,9 @@ import sys
 sys.path.insert(0, r'{root}')
 from fastapi.testclient import TestClient
 from backend.main import app
-response = TestClient(app).post('/api/admin/login', json={{'username': 'admin', 'password': 'password'}})
+response = TestClient(app).post('/api/admin/login', json={{'username': 'admin', 'password': '{ADMIN_PASSWORD}'}})
 print(response.json().get('token', '') if response.status_code == 200 else '')
-""".format(root=str(ROOT))
+""".format(root=str(ROOT), ADMIN_PASSWORD=ADMIN_PASSWORD)
 verify_code = """
 import sys
 sys.path.insert(0, r'{root}')
@@ -144,7 +148,7 @@ token = sys.argv[1]
 response = TestClient(app).get('/api/admin/verify', headers={{'X-Admin-Token': token}})
 print(response.status_code)
 print(response.json().get('user', {{}}).get('role', '') if response.status_code == 200 else '')
-""".format(root=str(ROOT))
+""".format(root=str(ROOT), ADMIN_PASSWORD=ADMIN_PASSWORD)
 env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
 first = subprocess.run([sys.executable, "-c", login_code], cwd=ROOT, env=env,
                        capture_output=True, text=True, timeout=120)
@@ -163,11 +167,11 @@ if restart_token:
 # 5. Admin image upload still protected and functional
 # --------------------------------------------------------------------------- #
 print("\n=== 5. Admin image upload ===")
-png_bytes = bytes.fromhex(
-    "89504e470d0a1a0a0000000d4948445200000001000000010806000000"
-    "1f15c4890000000d4944415478da63fcffff3f0300050001a5f64540"
-    "0000000049454e44ae426082"
-)
+import io
+from PIL import Image
+_buf = io.BytesIO()
+Image.new("RGB", (8, 8), (30, 120, 200)).save(_buf, "PNG")  # a valid PNG (corrupt files are rejected)
+png_bytes = _buf.getvalue()
 guest_upload = client.post("/api/admin/images", files={"files": ("guest.png", png_bytes, "image/png")})
 check("guest cannot upload admin images", guest_upload.status_code in (401, 422), guest_upload.status_code)
 user_upload = client.post("/api/admin/images", headers=user_headers,

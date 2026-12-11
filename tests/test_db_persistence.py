@@ -174,7 +174,8 @@ def test_backup_is_not_exposed_through_static_media(client):
 
 def _png(w=2400, h=1800):
     buf = io.BytesIO()
-    Image.effect_noise((w, h), 12).convert("RGB").save(buf, "PNG", compress_level=1)
+    # Stays under the 5 MB upload limit while being larger than the 1600px optimisation cap.
+    Image.effect_noise((w, h), 4).convert("L").save(buf, "PNG", compress_level=9)
     return buf.getvalue()
 
 

@@ -1106,16 +1106,14 @@ async def admin_upload_images(files: list[UploadFile] = File(...), user: dict = 
         if (upload.content_type or "") not in allowed:
             raise HTTPException(status_code=415, detail="Only JPG, PNG and WEBP images are supported.")
         content = await upload.read()
-        if not content or len(content) > 10 * 1024 * 1024:
-            raise HTTPException(status_code=413, detail="Each image must be under 10 MB.")
+        if not content or len(content) > 5 * 1024 * 1024:
+            raise HTTPException(status_code=413, detail="Each image must be under 5 MB.")
         # Never trust the browser's content type: verify the bytes are a real,
         # displayable image before storing them.
         try:
             with Image.open(io.BytesIO(content)) as probe:
                 probe.verify()
             with Image.open(io.BytesIO(content)) as probe:
-                if probe.width < 160 or probe.height < 120:
-                    raise HTTPException(status_code=422, detail="Image is too small; upload at least 160×120 pixels.")
                 if probe.format not in {"JPEG", "PNG", "WEBP"}:
                     raise HTTPException(status_code=415, detail="Only JPG, PNG and WEBP images are supported.")
             data, ext = github_images.optimize_image(content)

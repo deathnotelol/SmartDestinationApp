@@ -8,6 +8,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from fastapi.testclient import TestClient
+import os
+ADMIN_PASSWORD = os.environ.setdefault("SMARTDESTINATION_ADMIN_PASSWORD", "ci-admin-password-12345")
 from backend.main import app
 
 client = TestClient(app)
@@ -101,7 +103,7 @@ assert forbidden.status_code == 403, forbidden.text
 
 admin_login = client.post(
     "/api/admin/login",
-    json={"username": "admin", "password": "password"},
+    json={"username": "admin", "password": ADMIN_PASSWORD},
 )
 assert admin_login.status_code == 200, admin_login.text
 admin_headers = {"X-Admin-Token": admin_login.json()["token"]}
