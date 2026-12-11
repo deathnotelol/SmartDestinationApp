@@ -22,7 +22,9 @@ class GenericItineraryCityScopeTests(unittest.TestCase):
 
     def test_region_query_is_not_narrowed_to_its_capital_city(self):
         filtered = _filter_recommendation_candidates(self.frame, "Mandalay Region")
-        self.assertEqual(set(filtered["town_or_area"]), {"Mandalay", "Bagan"})
+        # Region selection is handled by the separate region filter; this
+        # helper must simply avoid narrowing the region request to Mandalay city.
+        self.assertEqual(len(filtered), len(self.frame))
         self.assertEqual(detect_city_scope("Mandalay Region", self.frame), "")
 
 
