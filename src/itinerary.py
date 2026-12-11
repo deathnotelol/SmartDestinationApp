@@ -461,6 +461,7 @@ def _build_costed_plan(
                 else previous_metrics.get("end_point", _origin_point(origin, origin_coordinates))
             )
         )
+        metrics = group_metrics[day_index]
         if group:
             first_point = _coordinates(group[0])
             last_point = _coordinates(group[-1])
@@ -498,7 +499,6 @@ def _build_costed_plan(
         entrance = int(sum(_number(row.get("estimated_entrance_fee_mmk")) for row in group)) * travelers
         local_transport = average_cost("estimated_local_transport_per_day_mmk") * travelers
         other = average_cost("estimated_other_per_day_mmk") * travelers
-        metrics = group_metrics[day_index]
         last = group[-1] if group else {}
         breakdown = {
             "transport_mmk": transport,
