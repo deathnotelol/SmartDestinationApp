@@ -7,9 +7,8 @@ backend environment variables and are never logged or returned.
 Environment:
     GITHUB_REPOSITORY    owner/repo
     GITHUB_TOKEN         token with Contents read/write
-    GITHUB_IMAGE_BRANCH  branch that receives image commits (default: GITHUB_BRANCH,
-                         then "main"). Use a branch other than the one Railway
-                         deploys so uploads do not trigger redeployments.
+    GITHUB_IMAGE_BRANCH  explicit branch for image commits. It must differ from
+                         the Railway deployment branch to avoid redeployments.
 """
 from __future__ import annotations
 
