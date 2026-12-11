@@ -708,12 +708,18 @@ def generate_itinerary(
     if ranked_df is None or ranked_df.empty:
         return empty
 
+    original_df = ranked_df.copy()
+    required_ids = {str(value).strip() for value in (required_stop_ids or []) if str(value).strip()}
     df = ranked_df.copy()
     for column, selected_value in (("region", region), ("category", category), ("budget", budget)):
         if selected_value and selected_value != "All":
             if column not in df.columns:
                 return empty
             df = df[df[column].fillna("").astype(str).str.casefold() == str(selected_value).casefold()]
+    if required_ids:
+        required_frame = original_df[original_df.apply(lambda row: _destination_key(row) in required_ids, axis=1)]
+        if not required_frame.empty:
+            df = pd.concat([df, required_frame]).drop_duplicates(subset=["source_destination_id"] if "source_destination_id" in df.columns else None)
     if df.empty:
         return empty
 
