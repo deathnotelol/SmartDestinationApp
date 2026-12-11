@@ -54,7 +54,7 @@ class ItineraryOriginCatalogueTests(unittest.TestCase):
             "latitude": 16.89, "longitude": 96.12,
         }]
         with patch.dict(_resolve_itinerary_origin.__globals__, {
-            "normalize_query_to_english": lambda _value: "Insein Township",
+            "detect_city_scope": lambda _value, _data: "Insein",
             "build_origin_catalogue": lambda _data: catalogue,
         }):
             result = _resolve_itinerary_origin(frame, "အင်းစိန်")
