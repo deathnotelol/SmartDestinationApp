@@ -260,7 +260,7 @@ def _build_costed_plan(
 
         # Spread a smaller selected set across the requested days instead
         # of filling the first days and leaving later days empty.
-        days_left = max(1, days - day_index)
+        days_left = max(1, planning_day_limit - day_index)
         daily_place_limit = min(
             places_per_day,
             max(1, math.ceil(len(remaining) / days_left)),
