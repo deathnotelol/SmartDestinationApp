@@ -261,3 +261,29 @@ def test_github_commit_flow_single_commit_skips_existing_and_hides_token(monkeyp
     log.clear()
     gi.commit_files({"data/images/uploads/exists.jpg": b"c"}, "msg")
     assert not [1 for m, p in log if p in ("/git/commits", "/git/blobs")]  # nothing new -> no commit
+
+
+
+def test_image_storage_fails_closed_without_explicit_separate_branch(monkeypatch):
+    from backend import github_images as gi
+
+    monkeypatch.setenv("GITHUB_REPOSITORY", "owner/repo")
+    monkeypatch.setenv("GITHUB_TOKEN", "secret-token-value")
+    monkeypatch.setenv("GITHUB_BRANCH", "main")
+    monkeypatch.delenv("GITHUB_IMAGE_BRANCH", raising=False)
+    assert gi.is_configured() is False
+    with pytest.raises(gi.GitHubStorageError):
+        gi.commit_files({"data/images/uploads/x.jpg": b"x"}, "test")
+
+    monkeypatch.setenv("GITHUB_IMAGE_BRANCH", "main")
+    assert gi.is_configured() is False
+
+
+def test_image_storage_accepts_only_explicit_non_deployment_branch(monkeypatch):
+    from backend import github_images as gi
+
+    monkeypatch.setenv("GITHUB_REPOSITORY", "owner/repo")
+    monkeypatch.setenv("GITHUB_TOKEN", "secret-token-value")
+    monkeypatch.setenv("GITHUB_BRANCH", "main")
+    monkeypatch.setenv("GITHUB_IMAGE_BRANCH", "image-storage")
+    assert gi.is_configured() is True
