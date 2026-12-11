@@ -628,7 +628,12 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
         )
     query = payload.query.strip()
     interests = [item.strip() for item in payload.interests if item and item.strip()]
-    scoped = _filter_recommendation_candidates(data, query) if query else data
+    # Combine the original query with its English normalization so locality
+    # matching works for both Burmese and English place names.
+    scope_query = " ".join(
+        part for part in (query, normalize_query_to_english(query)) if part
+    )
+    scoped = _filter_recommendation_candidates(data, scope_query) if query else data
     if scoped.empty:
         return {
             "feasible": False, "total_places": 0, "days": {},
@@ -683,7 +688,7 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
         # treat this as a one-way trip unless a return option is added.
         return_to_origin=False,
     )
-    itinerary_area = detect_city_scope(query) if query else ""
+    itinerary_area = detect_city_scope(scope_query, data) if query else ""
     if not query:
         result["scope_policy"] = "all_catalogue"
     elif itinerary_area:
