@@ -42,8 +42,7 @@ def select_best_clustering(
 
     matrix = normalize(matrix, norm="l2")
     scores: Dict[str, float] = {}
-    best_labels = None
-    best_k = None
+    labels_by_k: Dict[str, np.ndarray] = {}
     best_score = float("-inf")
 
     valid_k = sorted({int(k) for k in k_values if 2 <= int(k) < len(matrix)})
@@ -69,13 +68,21 @@ def select_best_clustering(
             )
         )
         scores[str(k)] = score
-        if score > best_score:
-            best_score = score
-            best_k = k
-            best_labels = labels
+        labels_by_k[str(k)] = labels
+        best_score = max(best_score, score)
 
-    if best_labels is None or best_k is None:
+    if not scores:
         raise RuntimeError("No valid KMeans clustering could be evaluated.")
+
+    # Prefer the simplest K when its silhouette score is effectively tied
+    # with the best score, avoiding unnecessary cluster fragmentation.
+    tie_tolerance = 0.005
+    eligible_k = [
+        int(k) for k, score in scores.items()
+        if best_score - score <= tie_tolerance
+    ]
+    best_k = min(eligible_k)
+    best_labels = labels_by_k[str(best_k)]
     return best_labels.astype(int), scores, int(best_k)
 
 
@@ -126,6 +133,12 @@ def build_cluster_outputs(
     report: Dict[str, object] = {
         "method": "KMeans on L2-normalized PyTorch autoencoder embeddings",
         "selection_metric": "cosine silhouette score (higher is better)",
+        "selection_policy": "choose the smallest K within 0.005 of the best silhouette score",
+        "silhouette_interpretation": (
+            "Weak separation in the current embedding space; treat clusters as exploratory."
+            if max(silhouette_scores.values()) < 0.25 else
+            "Internal separation score only; validate cluster meaning with human review."
+        ),
         "total_destinations": int(len(output)),
         "embedding_dimensions": int(np.asarray(embeddings).shape[1]),
         "selected_k": selected_k,
