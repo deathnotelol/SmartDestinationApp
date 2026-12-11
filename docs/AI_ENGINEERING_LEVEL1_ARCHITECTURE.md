@@ -19,6 +19,7 @@ Recommend Myanmar destinations from a structured catalogue, explain why they fit
 - The autoencoder is an unsupervised representation-learning component. It does not learn human preference labels or predict a probability that a traveller will like a destination.
 - Current user_preference_label and visited_label fields are not used as model targets.
 - Similarity/ranking scores are relative ranking signals, not calibrated probabilities.
+- Destination graph edge weights combine embedding similarity, straight-line proximity, locality and category as heuristic signals; they are not probabilities or road-network links.
 - K-Means cluster IDs are arbitrary. Silhouette score is an internal geometric measure, not proof that clusters match traveller intent or tourism categories.
 - Landmark boosts are an explainable presentation heuristic from the separate pilot catalogue. Rows remain candidate_pending_verification and must not be described as independently verified or as a trained ranking model.
 - Semantic search is optional and must fall back cleanly to TF-IDF when unavailable.
