@@ -1,0 +1,30 @@
+"""Regression tests for generic itinerary destination-city scoping."""
+import unittest
+
+import pandas as pd
+
+from src.ai_assistant import _filter_recommendation_candidates, detect_city_scope
+
+
+class GenericItineraryCityScopeTests(unittest.TestCase):
+    def setUp(self):
+        self.frame = pd.DataFrame([
+            {"name": "Monywa Pagoda", "town_or_area": "Monywa", "state_region": "Sagaing Region"},
+            {"name": "Thanboddhay Pagoda", "town_or_area": "Monywa", "state_region": "Sagaing Region"},
+            {"name": "Mandalay Palace", "town_or_area": "Mandalay", "state_region": "Mandalay Region"},
+            {"name": "Ananda Temple", "town_or_area": "Bagan", "state_region": "Mandalay Region"},
+        ])
+
+    def test_any_catalogue_locality_can_be_a_strict_destination_scope(self):
+        filtered = _filter_recommendation_candidates(self.frame, "top places in Monywa")
+        self.assertEqual(set(filtered["town_or_area"]), {"Monywa"})
+        self.assertEqual(detect_city_scope("top places in Monywa", self.frame), "Monywa")
+
+    def test_region_query_is_not_narrowed_to_its_capital_city(self):
+        filtered = _filter_recommendation_candidates(self.frame, "Mandalay Region")
+        self.assertEqual(set(filtered["town_or_area"]), {"Mandalay", "Bagan"})
+        self.assertEqual(detect_city_scope("Mandalay Region", self.frame), "")
+
+
+if __name__ == "__main__":
+    unittest.main()
