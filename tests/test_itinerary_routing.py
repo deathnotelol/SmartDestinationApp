@@ -37,7 +37,7 @@ class ItineraryRoadMatrixTests(unittest.TestCase):
 
     def test_intercity_transfer_uses_separate_outbound_and_return_days(self):
         plan = _build_costed_plan(
-            self.selected, 1, 1, "Test origin",
+            self.selected, 3, 1, "Test origin",
             origin_coordinates=self.origin,
             route_matrix=self.matrix,
         )
