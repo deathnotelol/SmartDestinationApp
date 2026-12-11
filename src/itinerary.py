@@ -719,7 +719,7 @@ def generate_itinerary(
     if required_ids:
         required_frame = original_df[original_df.apply(lambda row: _destination_key(row) in required_ids, axis=1)]
         if not required_frame.empty:
-            df = pd.concat([df, required_frame]).drop_duplicates(subset=["source_destination_id"] if "source_destination_id" in df.columns else None)
+            df = pd.concat([df, required_frame]).drop_duplicates(subset=["name", "latitude", "longitude"] if {"name", "latitude", "longitude"}.issubset(df.columns) else None)
     if df.empty:
         return empty
 
