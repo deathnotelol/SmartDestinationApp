@@ -231,7 +231,7 @@ def _build_costed_plan(
     remaining = selected.to_dict("records")
     current_point = _origin_point(origin, origin_coordinates)
     groups: List[List[Dict[str, Any]]] = []
-    group_metrics: List[Dict[str, float]] = []
+    group_metrics: List[Dict[str, Any]] = []
 
     for day_index in range(days):
         group: List[Dict[str, Any]] = []
@@ -359,7 +359,10 @@ def _build_costed_plan(
         if route_matrix and (
             _route_coordinate_key(final_point), _route_coordinate_key(_origin_point(origin, origin_coordinates))
         ) in route_matrix
-        else "Coordinate estimate fallback"
+        else (
+            "Coordinate estimate fallback (no OSM path)"
+            if route_matrix else "Coordinate estimate fallback"
+        )
     )
     if return_km > MAX_DAILY_ROUTE_DISTANCE_KM:
         group_metrics[-1]["intercity_transfer_hours"] += return_hours
