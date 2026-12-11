@@ -11,6 +11,7 @@ import math
 import os
 import threading
 import time
+from datetime import datetime, timezone
 from typing import Any, Dict, Iterable, Optional, Tuple
 
 Coordinate = Tuple[float, float]  # latitude, longitude
@@ -23,6 +24,9 @@ _CACHE_MAX_ENTRIES = 24
 _MAX_MATRIX_COORDINATES = 100
 _CACHE: "OrderedDict[Tuple[Coordinate, ...], Tuple[float, Dict[str, Any]]]" = OrderedDict()
 _CACHE_LOCK = threading.Lock()
+_DAILY_REQUEST_DATE = None
+_DAILY_REQUEST_COUNT = 0
+_DAILY_REQUEST_LOCK = threading.Lock()
 
 
 def route_api_configured() -> bool:
@@ -37,6 +41,25 @@ def _coordinate_key(point: Coordinate) -> Coordinate:
 def _valid_myanmar_coordinate(point: Coordinate) -> bool:
     lat, lon = point
     return math.isfinite(lat) and math.isfinite(lon) and 9 <= lat <= 29 and 92 <= lon <= 102
+
+
+def _reserve_daily_request_slot() -> bool:
+    """Keep a safety margin below the provider's advertised 100-call free quota."""
+    global _DAILY_REQUEST_DATE, _DAILY_REQUEST_COUNT
+    configured_limit = os.getenv("JUSTROUTING_DAILY_REQUEST_LIMIT", "80")
+    try:
+        limit = max(1, min(int(configured_limit), 95))
+    except ValueError:
+        limit = 80
+    today = datetime.now(timezone.utc).date()
+    with _DAILY_REQUEST_LOCK:
+        if _DAILY_REQUEST_DATE != today:
+            _DAILY_REQUEST_DATE = today
+            _DAILY_REQUEST_COUNT = 0
+        if _DAILY_REQUEST_COUNT >= limit:
+            return False
+        _DAILY_REQUEST_COUNT += 1
+        return True
 
 
 def get_road_distance_matrix(
@@ -92,6 +115,19 @@ def get_road_distance_matrix(
             return value
         if cached:
             _CACHE.pop(cache_key, None)
+
+    if not _reserve_daily_request_slot():
+        result = {
+            "available": False,
+            "provider": "coordinate_estimate",
+            "message": "The app's daily road-routing safety limit was reached; using coordinate estimates.",
+            "matrix": {},
+            "cache_hit": False,
+        }
+        with _CACHE_LOCK:
+            _CACHE[cache_key] = (time.monotonic() + _FAILURE_CACHE_TTL_SECONDS, result)
+            _CACHE.move_to_end(cache_key)
+        return dict(result)
 
     try:
         import justrouting
