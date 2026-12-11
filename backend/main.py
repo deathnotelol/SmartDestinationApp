@@ -236,7 +236,7 @@ def _resolve_itinerary_origin(data: pd.DataFrame, requested: str) -> Optional[di
 
     def key(value: str) -> str:
         value = str(value or "").casefold().strip()
-        value = re.sub(r"\\b(township|town|city|district)\\b", " ", value)
+        value = re.sub(r"\b(township|town|city|district)\b", " ", value)
         value = re.sub(r"[^a-z0-9 ]+", " ", value)
         return " ".join(value.split())
 
