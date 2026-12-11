@@ -62,10 +62,9 @@ class ItineraryRoadMatrixTests(unittest.TestCase):
             return_to_origin=False,
         )
         self.assertTrue(plan["feasible"])
-        self.assertEqual(plan["actual_days"], 3)
+        self.assertEqual(plan["actual_days"], 2)
         self.assertEqual(plan["days"]["Day 1"], [])
-        self.assertEqual(plan["days"]["Day 2"], [])
-        self.assertEqual(len(plan["days"]["Day 3"]), 1)
+        self.assertEqual(len(plan["days"]["Day 2"]), 1)
 
 
     def test_very_long_transfer_is_split_across_multiple_days(self):
@@ -84,13 +83,33 @@ class ItineraryRoadMatrixTests(unittest.TestCase):
             return_to_origin=False,
         )
         self.assertTrue(plan["feasible"])
-        self.assertEqual(plan["actual_days"], 4)
+        self.assertEqual(plan["actual_days"], 3)
         self.assertEqual(plan["days"]["Day 1"], [])
         self.assertEqual(plan["days"]["Day 2"], [])
-        self.assertEqual(plan["days"]["Day 3"], [])
-        self.assertEqual(len(plan["days"]["Day 4"]), 1)
-        for day in ("Day 1", "Day 2", "Day 3"):
-            self.assertLessEqual(plan["daily_breakdown"][day]["total_time_hours"], 8.0)
+        self.assertEqual(len(plan["days"]["Day 3"]), 1)
+        self.assertEqual(plan["daily_breakdown"]["Day 1"]["intercity_transfer_distance_km"], 450.0)
+        self.assertEqual(plan["daily_breakdown"]["Day 2"]["intercity_transfer_distance_km"], 450.0)
+
+    def test_700_km_intercity_leg_is_one_travel_day(self):
+        far_origin = (16.8661, 96.1951)
+        far_destination = (21.1717, 94.8585)
+        route_matrix = {
+            (_route_coordinate_key(far_origin), _route_coordinate_key(far_destination)): (700.0, 11.0),
+        }
+        selected = self.selected.copy()
+        selected.loc[0, "latitude"] = far_destination[0]
+        selected.loc[0, "longitude"] = far_destination[1]
+        plan = _build_costed_plan(
+            selected, 2, 1, "Yangon",
+            origin_coordinates=far_origin,
+            route_matrix=route_matrix,
+            return_to_origin=False,
+        )
+        self.assertTrue(plan["feasible"])
+        self.assertEqual(plan["actual_days"], 2)
+        self.assertEqual(plan["days"]["Day 1"], [])
+        self.assertEqual(plan["daily_breakdown"]["Day 1"]["route_distance_km"], 700.0)
+        self.assertEqual(len(plan["days"]["Day 2"]), 1)
 
     def test_yangon_to_bagan_coordinate_estimate_gets_a_reachable_arrival_day(self):
         yangon = (16.8661, 96.1951)
@@ -104,8 +123,12 @@ class ItineraryRoadMatrixTests(unittest.TestCase):
             return_to_origin=False,
         )
         self.assertTrue(plan["feasible"])
-        self.assertGreaterEqual(plan["actual_days"], 2)
-        self.assertEqual(len(plan["days"][f"Day {plan['actual_days']}"]), 1)
+        self.assertEqual(plan["actual_days"], 2)
+        self.assertEqual(plan["days"]["Day 1"], [])
+        self.assertEqual(plan["daily_breakdown"]["Day 1"]["intercity_transfer_distance_km"], 0)
+        self.assertGreater(plan["daily_breakdown"]["Day 1"]["route_distance_km"], 500)
+        self.assertLessEqual(plan["daily_breakdown"]["Day 1"]["route_distance_km"], 800)
+        self.assertEqual(len(plan["days"]["Day 2"]), 1)
 
     def test_one_way_origin_to_destination_does_not_add_return_leg(self):
         selected = self.selected.copy()
@@ -143,13 +166,12 @@ class ItineraryRoadMatrixTests(unittest.TestCase):
         )
 
         self.assertTrue(plan["feasible"])
-        self.assertEqual(plan["actual_days"], 3)
+        self.assertEqual(plan["actual_days"], 2)
         self.assertEqual(plan["days"]["Day 1"], [])
-        self.assertEqual(plan["days"]["Day 2"], [])
-        self.assertEqual(len(plan["days"]["Day 3"]), 1)
-        self.assertEqual(plan["daily_breakdown"]["Day 1"]["intercity_transfer_hours"], 4.5)
-        self.assertEqual(plan["daily_breakdown"]["Day 2"]["intercity_transfer_hours"], 4.5)
-        self.assertEqual(plan["daily_breakdown"]["Day 3"]["visit_hours"], 2.0)
+        self.assertEqual(len(plan["days"]["Day 2"]), 1)
+        self.assertEqual(plan["daily_breakdown"]["Day 1"]["intercity_transfer_hours"], 9.0)
+        self.assertEqual(plan["daily_breakdown"]["Day 1"]["intercity_transfer_distance_km"], 500.0)
+        self.assertEqual(plan["daily_breakdown"]["Day 2"]["visit_hours"], 2.0)
         self.assertGreater(plan["daily_breakdown"]["Day 1"]["transport_mmk"], 0)
 
 if __name__ == "__main__":
