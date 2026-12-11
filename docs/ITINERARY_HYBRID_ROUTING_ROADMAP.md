@@ -65,6 +65,20 @@ The median of attraction coordinates is only a locality proxy. It is not a surve
 - Keep Burmese/English query normalization and retrieval grounded in the database. A local LLM is not included in the Railway Free runtime because model memory/CPU requirements and reliability have not been established; do not train a base LLM from scratch on the destination catalogue.
 - A future optional LLM must use retrieved catalogue facts and backend-returned itinerary JSON. It must not invent businesses, prices, opening hours, safety status, or travel schedules.
 
+## Phase 5 — Exploratory destination graph foundation (implemented on this branch)
+
+- Build a symmetric top-k graph over the destination catalogue using the existing autoencoder embeddings, approximate straight-line geographic proximity, shared locality and shared category.
+- Keep the graph offline and reproducible: `ai_model/build_destination_graph.py` writes edge CSV and a JSON coverage report under `data/processed/destination_graph/`.
+- Validate destination ID / embedding row alignment and Myanmar coordinate bounds before creating any edges.
+- Run deterministic graph regression tests in the app-stack CI and publish graph outputs as CI artifacts.
+- Edge weights are heuristic discovery scores, not probabilities, road-network connections, or verified traveller-preference relationships. The graph is not yet wired into public recommendations.
+
+### Next phase
+
+- Review graph coverage, degree distribution and sample edges from the CI artifact.
+- If the graph is useful, add a read-only similar-destination endpoint and a bounded graph reranker behind a feature flag, with existing hybrid ranking as the fallback.
+- Compare recommendation quality against the current baseline before enabling graph reranking in the UI.
+
 ## Validation checklist
 
 - Every selectable origin is derived from a valid dataset locality or explicitly marked legacy fallback.
