@@ -6,6 +6,7 @@ labelled coordinate estimates. No live traffic or public-transport schedules are
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 import math
 import re
+from itertools import permutations
 import pandas as pd
 
 from src.routing import get_road_distance_matrix, route_api_configured
@@ -222,6 +223,7 @@ def _build_costed_plan(
     preferred_ids: Optional[set] = None,
     origin_coordinates: Optional[Tuple[float, float]] = None,
     route_matrix: Optional[Dict[Any, Tuple[float, float]]] = None,
+    fixed_order: bool = False,
 ) -> Dict[str, Any]:
     """Build a sequential day-by-day route and reject plans exceeding daily time limits."""
     travelers = max(1, int(travelers))
@@ -254,7 +256,8 @@ def _build_costed_plan(
 
         while remaining and len(group) < daily_place_limit:
             feasible = []
-            for row in remaining:
+            candidate_rows = remaining[:1] if fixed_order else remaining
+            for row in candidate_rows:
                 point = _coordinates(row)
                 straight_km, leg_km, leg_hours = _leg_metrics_full(current_point, point, route_matrix)
                 visit_hours = _visit_duration(row)
@@ -471,6 +474,73 @@ def _build_costed_plan(
     }
 
 
+def _optimize_selected_route(
+    selected_rows: List[Dict[str, Any]],
+    days: int,
+    places_per_day: int,
+    origin: str,
+    travelers: int,
+    preferred_ids: set,
+    origin_coordinates: Optional[Tuple[float, float]],
+    route_matrix: Optional[Dict[Any, Tuple[float, float]]],
+    baseline_plan: Dict[str, Any],
+    max_total_budget_mmk: int = 0,
+) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """Exhaustively optimize the order of up to five already-selected stops.
+
+    The recommendation model selects the stop set; this bounded combinatorial
+    search only improves visit order. It evaluates feasibility using the same
+    daily time, local-travel, intercity-transfer, and budget rules as planning.
+    """
+    rows = [dict(row) for row in selected_rows]
+    if len(rows) <= 1:
+        return baseline_plan, {
+            "method": "single-stop order",
+            "permutations_tested": 1,
+            "objective": "feasible daily time, then route distance",
+        }
+
+    def objective(plan: Dict[str, Any]) -> Tuple[float, float]:
+        daily = list(plan.get("daily_breakdown", {}).values())
+        total_hours = sum(_number(day.get("total_time_hours")) for day in daily)
+        total_distance = sum(_number(day.get("route_distance_km")) for day in daily)
+        return total_hours, total_distance
+
+    best_plan = baseline_plan
+    best_score = objective(baseline_plan)
+    tested = 0
+    for ordered_rows in permutations(rows):
+        if tested >= 120:
+            break
+        tested += 1
+        trial = _build_costed_plan(
+            pd.DataFrame(ordered_rows),
+            days,
+            places_per_day,
+            origin,
+            travelers,
+            preferred_ids,
+            origin_coordinates,
+            route_matrix,
+            fixed_order=True,
+        )
+        if not trial.get("feasible"):
+            continue
+        if max_total_budget_mmk > 0 and trial.get("estimated_total_mmk", 0) > max_total_budget_mmk:
+            continue
+        score = objective(trial)
+        if score < best_score:
+            best_plan = trial
+            best_score = score
+
+    return best_plan, {
+        "method": "exhaustive permutation search",
+        "permutations_tested": tested,
+        "objective": "minimize total estimated daily time, then total route distance",
+        "optimized": True,
+    }
+
+
 def _empty_result(
     region: str, category: str, budget: str, origin: str, budget_limit: int,
     travelers: int = 1, interests: Optional[Iterable[str]] = None,
@@ -659,6 +729,18 @@ def generate_itinerary(
         }
         return result
 
+    best_plan, route_optimization = _optimize_selected_route(
+        selected_rows,
+        days,
+        places_per_day,
+        origin,
+        travelers,
+        preferred_set,
+        origin_coordinates,
+        route_matrix,
+        best_plan,
+        max_total_budget_mmk,
+    )
     total = best_plan["estimated_total_mmk"]
     used_ids = [_destination_key(row) for row in selected_rows]
     preferred_used = [pid for pid in used_ids if pid in preferred_set]
@@ -672,6 +754,7 @@ def generate_itinerary(
         "filters": {"region": region, "category": category, "budget": budget},
         "cost_breakdown": best_plan["cost_breakdown"],
         "estimate_note": empty["estimate_note"], "budget_unavailable": False,
+        "route_optimization": route_optimization,
         "routing": {
             "provider": route_provider_result.get("provider", "coordinate_estimate"),
             "road_network_used": bool(route_matrix),
