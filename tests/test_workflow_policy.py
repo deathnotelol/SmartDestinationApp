@@ -1,9 +1,6 @@
 """Policy checks for the proposed model-rebuild workflow.
 
-The corrected workflow lives in docs/workflow-fixes/ because Railway's GitHub app
-cannot push changes under .github/workflows. After copying it to
-.github/workflows/retrain-destination-model.yml, these checks run against the
-live file too.
+Check both the committed production workflow and its documented reference copy.
 """
 import pathlib
 
@@ -11,7 +8,10 @@ import pytest
 import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-CANDIDATES = [ROOT / "docs/workflow-fixes/retrain-destination-model.yml"]
+CANDIDATES = [
+    ROOT / ".github/workflows/retrain-destination-model.yml",
+    ROOT / "docs/workflow-fixes/retrain-destination-model.yml",
+]
 
 
 def _load(path):
