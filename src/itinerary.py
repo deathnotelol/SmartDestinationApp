@@ -487,6 +487,7 @@ def generate_itinerary(
     interests: Optional[Iterable[str]] = None,
     preferred_ids: Optional[Iterable[str]] = None,
     origin_coordinates: Optional[Tuple[float, float]] = None,
+    use_road_routing: bool = True,
 ) -> Dict[str, Any]:
     """Select AI-ranked destinations only when the sequential travel plan is time-feasible.
 
@@ -570,6 +571,46 @@ def generate_itinerary(
         candidates = candidates.assign(
             _priority=(pd.to_numeric(candidates["match_score"], errors="coerce").fillna(0) / max_candidate) + 0.10 * preferred_flag
         ).sort_values("_priority", ascending=False, kind="stable")
+
+    # A single matrix request covers the origin plus a balanced shortlist of
+    # AI-ranked and origin-near destinations. This stays within the free plan's
+    # 100-coordinate matrix cap and avoids one network request per route leg.
+    route_provider_result: Dict[str, Any] = {
+        "available": False,
+        "provider": "coordinate_estimate",
+        "message": "Road routing is not configured; using coordinate estimates.",
+        "matrix": {},
+        "cache_hit": False,
+    }
+    route_matrix: Dict[Any, Tuple[float, float]] = {}
+    if use_road_routing and route_api_configured():
+        route_shortlist = pd.concat([
+            ranked_candidates.head(60),
+            nearby_candidates.head(39),
+        ]).drop_duplicates(
+            subset=["name", "latitude", "longitude"]
+            if {"name", "latitude", "longitude"}.issubset(distance_frame.columns)
+            else None
+        ).head(99).copy()
+        if preferred_set and not route_shortlist.empty:
+            max_shortlist_score = float(route_shortlist["match_score"].max() or 1.0) or 1.0
+            saved_flag = route_shortlist.apply(
+                lambda row: _destination_key(row), axis=1
+            ).isin(preferred_set).astype(float)
+            route_shortlist = route_shortlist.assign(
+                _priority=(route_shortlist["match_score"] / max_shortlist_score)
+                + 0.10 * saved_flag
+            ).sort_values("_priority", ascending=False, kind="stable")
+        route_points = [origin_coords]
+        for _, candidate in route_shortlist.iterrows():
+            point = _coordinates(candidate.to_dict())
+            if point is not None:
+                route_points.append(point)
+        route_provider_result = get_road_distance_matrix(route_points)
+        if route_provider_result.get("available"):
+            route_matrix = route_provider_result.get("matrix", {})
+            candidates = route_shortlist
+
     selected_rows: List[Dict[str, Any]] = []
     best_plan = None
     feasible_but_over_budget = False
@@ -578,7 +619,10 @@ def generate_itinerary(
         if len(selected_rows) >= max_places:
             break
         trial_rows = selected_rows + [row.to_dict()]
-        trial_plan = _build_costed_plan(pd.DataFrame(trial_rows), days, places_per_day, origin, travelers, preferred_set, origin_coordinates)
+        trial_plan = _build_costed_plan(
+            pd.DataFrame(trial_rows), days, places_per_day, origin,
+            travelers, preferred_set, origin_coordinates, route_matrix
+        )
         if not trial_plan.get("feasible"):
             continue
         if max_total_budget_mmk > 0 and trial_plan["estimated_total_mmk"] > max_total_budget_mmk:
@@ -607,6 +651,13 @@ def generate_itinerary(
         "filters": {"region": region, "category": category, "budget": budget},
         "cost_breakdown": best_plan["cost_breakdown"],
         "estimate_note": empty["estimate_note"], "budget_unavailable": False,
+        "routing": {
+            "provider": route_provider_result.get("provider", "coordinate_estimate"),
+            "road_network_used": bool(route_matrix),
+            "message": route_provider_result.get("message", ""),
+            "cache_hit": bool(route_provider_result.get("cache_hit")),
+            "attribution": route_provider_result.get("attribution"),
+        },
         "travel_feasibility_unavailable": False,
         "planned_days": best_plan["actual_days"],
         "requested_days": days,
@@ -622,8 +673,12 @@ def generate_itinerary(
             "vehicle transport estimate is not multiplied by travellers."
         ),
         "distance_basis_note": (
-            "straight_line_distance_km is raw haversine distance between coordinates; "
-            "route_distance_km applies a fixed 1.35x road multiplier. Neither is a surveyed or live route."
+            "Road distance and duration use the JustRouting OpenStreetMap matrix where a route is available; "
+            "unavailable pairs fall back to a clearly labelled coordinate estimate. Straight-line distance "
+            "remains raw haversine distance. No live traffic or public-transport timetable data is included."
+            if route_matrix else
+            "straight_line_distance_km is raw haversine distance between coordinates; route_distance_km "
+            "uses a fixed 1.35x coordinate multiplier and is an illustrative estimate, not a live road route."
         ),
         "daily_time_limit_hours": DAILY_TRAVEL_LIMIT_HOURS,
         "daily_travel_limit_hours": MAX_DAILY_TRAVEL_HOURS,
