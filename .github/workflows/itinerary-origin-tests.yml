@@ -14,7 +14,9 @@ on:
     branches: [feature/global-itinerary-hybrid-routing]
     paths:
       - "src/itinerary.py"
+      - "src/routing.py"
       - "backend/main.py"
+      - "backend/requirements.txt"
       - "tests/**"
       - ".github/workflows/itinerary-origin-tests.yml"
 
