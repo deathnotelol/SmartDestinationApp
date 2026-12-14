@@ -51,6 +51,13 @@ def test_interaction_analytics_separates_live_and_synthetic_daily_trend(
     monkeypatch.setattr(personalization, "DEMO_EVENTS", demo_file)
 
     personalization.toggle_event("account_1", "MM001", "like")
+    # Pin the SQLite event timestamp to the same UTC day as the demo row;
+    # this makes the daily aggregation assertion deterministic across runners.
+    with personalization._conn() as conn:
+        conn.execute(
+            "UPDATE live_user_events SET created_at=? WHERE user_id=?",
+            (f"{today} 08:00:00", "account_1"),
+        )
     result = personalization.interaction_analytics()
 
     assert result["totals"]["live_events"] == 1
