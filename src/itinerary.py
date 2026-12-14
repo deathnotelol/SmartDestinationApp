@@ -607,7 +607,7 @@ def _optimize_selected_route(
     return_to_origin: bool = True,
     return_coordinates: Optional[Tuple[float, float]] = None,
 ) -> Tuple[Dict[str, Any], Dict[str, Any]]:
-    """Exhaustively optimize the order of up to five already-selected stops.
+    """Optimize the order of the already-selected sightseeing stops.
 
     The recommendation model selects the stop set; this bounded combinatorial
     search only improves visit order. It evaluates feasibility using the same
@@ -762,7 +762,10 @@ def generate_itinerary(
         result["travel_data_unavailable"] = True
         return result
 
-    max_places = min(5, days * places_per_day)
+    # Reserve one day for the return leg. Any outbound transfer days are
+    # accounted for by _build_costed_plan, which reduces the sightseeing days
+    # actually available. Do not cap the whole trip at five destinations.
+    max_places = max(1, days - 1) * places_per_day
     # Keep highly ranked AI results while also considering destinations nearest to
     # the selected origin, so changing the starting city changes the actual route.
     origin_coords = _origin_point(origin, origin_coordinates)
