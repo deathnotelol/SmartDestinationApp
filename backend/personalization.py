@@ -178,9 +178,9 @@ def personalize_catalogue(df: pd.DataFrame, user_id: str, limit: int = 5,
 
     This is transparent profile-based reranking, not collaborative filtering or NCF.
 
-    ``exclude_ids`` lets the caller drop destinations the user already liked or
-    saved so they are not re-presented as new discoveries (they remain on the
-    Saved Destinations page for revisiting).
+    Active liked and saved destinations are pinned above fresh recommendations.
+    Save has priority over Like; remaining destinations follow profile and
+    geographic relevance.
     """
     import re
 
@@ -266,6 +266,7 @@ def personalize_catalogue(df: pd.DataFrame, user_id: str, limit: int = 5,
     row_event_scores = pd.Series(0.0, index=result.index)
     positive_seed_weights: dict[int, float] = {}
     negative_seed_weights: dict[int, float] = {}
+    engagement_priority: dict[int, int] = {}
     event_type_counts: dict[str, int] = {}
     if not events.empty:
         for event in events.to_dict("records"):
@@ -284,6 +285,10 @@ def personalize_catalogue(df: pd.DataFrame, user_id: str, limit: int = 5,
             row_event_scores.loc[index] += weight
             if weight > 0:
                 positive_seed_weights[index] = positive_seed_weights.get(index, 0.0) + weight
+                if kind == "like":
+                    engagement_priority[index] = max(engagement_priority.get(index, 0), 1)
+                elif kind == "save":
+                    engagement_priority[index] = max(engagement_priority.get(index, 0), 2)
             else:
                 negative_seed_weights[index] = negative_seed_weights.get(index, 0.0) + abs(weight)
 
@@ -478,21 +483,19 @@ def personalize_catalogue(df: pd.DataFrame, user_id: str, limit: int = 5,
             reasons.append("direct interaction")
         result.at[index, "personalization_reasons"] = "; ".join(reasons[:3])
 
+    # Keep explicit Like/Save choices visible at the top after every refresh.
+    # Save ranks above Like; remaining destinations then follow AI profile and
+    # geographic relevance (same township > same region > similar category).
+    result["_engagement_priority"] = result.index.map(
+        lambda index: engagement_priority.get(index, 0)
+    )
     result = result.sort_values(
-        ["_personal_score", "_baseline_score"],
-        ascending=[False, False],
+        ["_engagement_priority", "_personal_score", "_baseline_score"],
+        ascending=[False, False, False],
         kind="stable",
     )
-
-    # Already-interacted destinations are not shown as fresh discoveries
-    # (spec §6). They stay available on the Saved Destinations page instead.
+    result = result.drop(columns=["_engagement_priority"], errors="ignore")
     excluded_seen_count = 0
-    if exclude_ids:
-        exclude = {str(value).strip() for value in exclude_ids if str(value).strip()}
-        if exclude:
-            mask = result["_dest_key"].isin(exclude)
-            excluded_seen_count = int(mask.sum())
-            result = result.loc[~mask]
 
     top_preferences: dict[str, list[str]] = {}
     for field in ("town_or_area", "category", "state_region", "travel_style_tags", "activity_tags"):
@@ -539,8 +542,8 @@ def personalize_catalogue(df: pd.DataFrame, user_id: str, limit: int = 5,
         "note": (
             "User-specific content reranking: baseline AI ranking + TF-IDF similarity + "
             "township/region/category/travel-style preferences + direct interaction signals. "
-            "Location tiers prefer same township, then same region, then similar categories "
-            "elsewhere; liked/saved places are kept for revisit rather than re-shown as new. "
+            "Active saved and liked destinations remain pinned at the top; remaining places "
+            "follow same township, same region, then similar categories elsewhere. "
             "This is not trained collaborative filtering or NCF."
             if has_profile else
             "No interaction history yet; showing the existing baseline AI ranking."

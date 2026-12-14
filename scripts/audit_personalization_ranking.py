@@ -47,10 +47,10 @@ CATALOGUE = pd.DataFrame([
      "landscape_type": "Plains", "description": "Ancient temples archaeological history and photography"},
 ])
 
-def events(destination_id: str) -> pd.DataFrame:
+def events(destination_id: str, event_type: str = "like") -> pd.DataFrame:
     return pd.DataFrame([{
         "user_id": "test", "destination_id": destination_id,
-        "event_type": "like", "rating": None, "is_synthetic": 0,
+        "event_type": event_type, "rating": None, "is_synthetic": 0,
     }])
 
 def main() -> None:
@@ -67,6 +67,19 @@ def main() -> None:
     categories_b = user_b.head(2)["category"].astype(str).tolist()
 
     assert ids_a != ids_b, f"User rankings unexpectedly identical: {ids_a}"
+    assert ids_a[0] == "MM001", f"Liked destination was not pinned first: {ids_a}"
+    assert ids_b[0] == "MM004", f"Liked destination was not pinned first: {ids_b}"
+
+    # A saved destination must rank above a liked destination, and both must
+    # remain visible instead of disappearing from the refreshed For You list.
+    with patch("src.recommender.rank_destinations", side_effect=lambda df, **kwargs: df):
+        with patch("backend.personalization.user_events", side_effect=lambda user_id: pd.DataFrame([
+            {"user_id": user_id, "destination_id": "MM001", "event_type": "like", "rating": None, "is_synthetic": 0},
+            {"user_id": user_id, "destination_id": "MM006", "event_type": "save", "rating": None, "is_synthetic": 0},
+        ])):
+            mixed, _ = personalize_catalogue(CATALOGUE, "account_test_mixed", limit=6)
+    mixed_ids = mixed["destination_id"].astype(str).tolist()
+    assert mixed_ids[:2] == ["MM006", "MM001"], f"Save/Like priority incorrect: {mixed_ids}"
     assert "Nature" in categories_a, f"User A did not surface Nature preference: {categories_a}"
     assert "Religious" in categories_b, f"User B did not surface Religious preference: {categories_b}"
     assert profile_a["mode"] == "content_profile_reranking"
@@ -79,6 +92,8 @@ def main() -> None:
         "user_b": {"top_ids": ids_b[:5], "top_categories": categories_b,
                    "preferences": profile_b["top_preferences"]},
         "rankings_are_distinct": True,
+        "liked_saved_pinned": True,
+        "save_ranks_above_like": True,
         "note": "Deterministic synthetic unit fixture; not real-user performance evidence.",
     }
     reports = ROOT / "reports"
@@ -90,6 +105,7 @@ def main() -> None:
     print("User A top 5:", " > ".join(ids_a[:5]))
     print("User B top 5:", " > ".join(ids_b[:5]))
     print("Distinct user rankings:", ids_a != ids_b)
+    print("Liked/saved remain at top; Save above Like:", mixed_ids[:2] == ["MM006", "MM001"])
 
 if __name__ == "__main__":
     main()
