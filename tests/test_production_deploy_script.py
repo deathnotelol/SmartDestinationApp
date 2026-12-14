@@ -33,5 +33,6 @@ def test_production_deploy_uses_separate_persistent_paths():
     assert 'export DB_PATH="$PREFLIGHT_DB"' in content
     assert 'PREFLIGHT_DB="$DB_PATH"' in content
     assert 'export SMARTDESTINATION_IMAGE_DIR="$IMAGE_DIR"' in content
+    assert '"SMARTDESTINATION_LEGACY_IMAGE_DIR": "/var/www/smartdestinationapp/data/images"' in content
     assert 'export SMARTDESTINATION_IMAGE_MANIFEST="$PREFLIGHT_MANIFEST"' in content
     assert 'PREFLIGHT_MANIFEST="$MANIFEST_PATH"' in content
