@@ -572,8 +572,12 @@ def search_destinations(
 
     frame = index["frame"]
     landmark_map = index["landmark_map"]
-    query_norm = _norm(text)
-    query_compact = _compact(text)
+    # Normalize Myanmar locality/destination aliases before exact and
+    # geographic-scope matching. Keep the original text for the strict
+    # catalogue locality filter below.
+    normalized_text = normalize_query_to_english(text, db_path=db_path)
+    query_norm = _norm(normalized_text)
+    query_compact = _compact(normalized_text)
 
     # The production scope removes generated template rows and applies hard
     # city/popularity constraints. Region scoping is added below because the
