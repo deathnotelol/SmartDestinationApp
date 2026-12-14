@@ -57,7 +57,7 @@ def _profile_log(stage: str, started_at: float) -> None:
 # ---------------------------------------------------------
 
 @lru_cache(maxsize=1)
-def load_autoencoder_data():
+def load_autoencoder_data(db_path: str = DB_PATH):
     """
     Autoencoder embeddings နှင့် destination IDs များကို load လုပ်သည်။
     Embedding row နှင့် destination ID ကို တိတိကျကျ ချိတ်ဆက်ထားသည်။
@@ -120,7 +120,7 @@ def load_autoencoder_data():
         # frozen training preprocessor and the existing encoder. The trained
         # model and its original embedding artifact are never refitted here.
         try:
-            catalogue = get_all_destinations()
+            catalogue = get_all_destinations(db_path)
             runtime_embeddings = build_runtime_embedding_map(
                 catalogue,
                 base_destination_ids=set(embedding_map),
@@ -1289,7 +1289,7 @@ def rank_destinations(
     # -----------------------------------------------------
     # Hybrid Autoencoder + TF-IDF (65/35)
     # -----------------------------------------------------
-    embedding_map, _ = load_autoencoder_data()
+    embedding_map, _ = load_autoencoder_data(db_path=db_path)
 
     if query_destination_id and embedding_map:
         autoencoder_scores = calculate_autoencoder_scores(
