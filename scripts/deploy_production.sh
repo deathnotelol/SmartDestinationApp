@@ -124,7 +124,7 @@ except Exception:
 PY
 
 log "Fetching code only from origin/$BRANCH"
-git -C "$APP_ROOT" fetch --prune origin "$BRANCH"
+git -C "$APP_ROOT" fetch --filter=blob:none --prune origin "$BRANCH"
 COMMIT="$(git -C "$APP_ROOT" rev-parse "origin/$BRANCH")"
 SHORT="${COMMIT:0:12}"
 RELEASE_DIR="$RELEASES_ROOT/$SHORT"
