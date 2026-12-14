@@ -601,27 +601,33 @@ def create_destination(
 
 def _local_image_file_exists(value: Any) -> bool:
     """Check local image paths against persistent storage and legacy server paths."""
-    raw = "" if value is None else str(value).strip()
-    if not raw:
-        return False
-    normalized = raw.replace("\\", "/")
-    if normalized.startswith("data/images/"):
-        candidate = os.path.join(IMAGES_DIR, normalized[len("data/images/"):])
-        return os.path.isfile(candidate)
-    if os.path.isabs(raw):
-        legacy_root = os.environ.get("SMARTDESTINATION_LEGACY_IMAGE_DIR", "").strip()
-        if legacy_root:
-            try:
-                relative = os.path.relpath(raw, legacy_root)
-                if relative != os.pardir and not relative.startswith(os.pardir + os.sep):
-                    persistent_candidate = os.path.join(IMAGES_DIR, relative)
-                    if os.path.isfile(persistent_candidate):
-                        return True
-            except (OSError, ValueError):
-                pass
-        return os.path.isfile(raw)
-    return os.path.isfile(os.path.join(BASE_DIR, raw))
-
+    for raw_value in parse_image_list(value):
+        raw = str(raw_value).strip()
+        if not raw or raw.startswith(("http://", "https://", "data:image/")):
+            continue
+        normalized = raw.replace("\\", "/")
+        if normalized.startswith("data/images/"):
+            candidate = os.path.join(IMAGES_DIR, normalized[len("data/images/"):])
+            if os.path.isfile(candidate):
+                return True
+            continue
+        if os.path.isabs(raw):
+            legacy_root = os.environ.get("SMARTDESTINATION_LEGACY_IMAGE_DIR", "").strip()
+            if legacy_root:
+                try:
+                    relative = os.path.relpath(raw, legacy_root)
+                    if relative != os.pardir and not relative.startswith(os.pardir + os.sep):
+                        persistent_candidate = os.path.join(IMAGES_DIR, relative)
+                        if os.path.isfile(persistent_candidate):
+                            return True
+                except (OSError, ValueError):
+                    pass
+            if os.path.isfile(raw):
+                return True
+            continue
+        if os.path.isfile(os.path.join(BASE_DIR, raw)):
+            return True
+    return False
 
 def get_all_destinations(
     db_path: str = DB_PATH,
