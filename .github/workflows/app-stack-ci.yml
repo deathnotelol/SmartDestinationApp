@@ -148,6 +148,28 @@ jobs:
         run: python scripts/audit_destination_response_quality.py
       - name: Run itinerary feasibility and cost audit
         run: python scripts/audit_itinerary_logic.py
+      - name: Rebuild preprocessing and Autoencoder artifacts from the current catalogue
+        run: |
+          python src/preprocessing.py
+          python -m pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+          python ai_model/train.py
+          python ai_model/predict.py --destination "Inle Lake" --top_k 5
+          python - <<'PY'
+          import json
+          import numpy as np
+          import pandas as pd
+          from scipy import sparse
+          from pathlib import Path
+          data = pd.read_csv("data/myanmar_1000_tourist_destinations_enriched.csv", dtype={"destination_id": str})
+          ids = pd.read_csv("data/processed/destination_ids.csv", dtype={"destination_id": str})
+          features = sparse.load_npz("data/processed/destination_features.npz")
+          embeddings = np.load("data/processed/destination_embeddings.npy")
+          info = json.loads(Path("models/autoencoder_info.json").read_text())
+          assert len(data) == len(ids) == features.shape[0] == embeddings.shape[0]
+          assert data["destination_id"].reset_index(drop=True).equals(ids["destination_id"].reset_index(drop=True))
+          assert embeddings.shape[1] == info["latent_dim"] == 128
+          print(f"Rebuilt model: {len(data)} destinations, {features.shape[1]} features, {embeddings.shape[1]} dimensions")
+          PY
       - name: Evaluate Autoencoder embedding integrity and similarity
         run: python ai_model/evaluate.py
       - name: Evaluate latent embedding neighbourhood preservation
