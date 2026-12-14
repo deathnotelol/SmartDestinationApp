@@ -19,6 +19,7 @@ def test_production_deploy_uses_separate_persistent_paths():
     assert 'DB_PATH="$DB_DIR/travel_project.db"' in content
     assert 'IMAGE_DIR="$STATE_ROOT/images"' in content
     assert 'MANIFEST_PATH="$STATE_DIR/destination_images.csv"' in content
+    assert "fetch --filter=blob:none" in content
     assert "worktree add --detach --no-checkout" in content
     assert "sparse-checkout set --no-cone" in content
     assert 'checkout --detach "$COMMIT"' in content
