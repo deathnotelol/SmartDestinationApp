@@ -48,3 +48,28 @@ The merge updates descriptive and content fields only for rows whose verificatio
 ## Next research batches
 
 Continue with the remaining priority destinations city by city. For each batch, verify the exact attraction identity and locality, research unique descriptions and activities, record primary source URLs, then separately verify coordinates and image licenses. Do not bulk-generate factual prose to make coverage percentages look complete.
+
+
+## December 14, 2026 — Shan State research batch
+
+Five additional existing catalogue IDs were researched against official Ministry
+of Hotels and Tourism material and added to the research overlay:
+
+- MM046 — Inle Lake
+- MM047 — Phaung Daw Oo Pagoda
+- MM049 — Indein Pagoda Complex
+- MM051 — Pindaya Caves
+- MM242 — Panlaung-Pyadalin Cave Wildlife Sanctuary
+
+The batch uses the Ministry's Shan State regional page, ecotourism pages,
+Phaung Daw Oo festival page and Inle brochure. The overlay records the exact
+source URLs and distinguishes property/region-level context from attraction-
+specific facts. Existing coordinates are not independently verified and are
+not changed. No fees, hours, live access, safety status or transport schedules
+are promoted as verified.
+
+The five records are in the research overlay only until the enrichment audit
+and merge dry-run are reviewed. Apply them to the main catalogue only after
+the dry-run identifies the expected five destination IDs and fields; then
+rebuild preprocessing and evaluate the Autoencoder against the resulting
+feature matrix before considering any model artifact update.
