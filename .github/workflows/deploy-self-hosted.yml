@@ -57,7 +57,8 @@ jobs:
           test -d .git
           test -x .venv/bin/uvicorn
           test -f .env
-          sudo install -d -o moha -g moha -m 0750 "$PERSIST" "$PERSIST/images"
+          mkdir -p "$PERSIST/images"
+          test -w "$PERSIST" || { echo "Persistent directory is not writable by the deploy user."; exit 1; }
           if [ ! -f "$LIVE_DB" ]; then
             python3 - "$REPO/database/travel_project.db" "$LIVE_DB" <<'PY'
           import os, sqlite3, sys
@@ -79,8 +80,6 @@ jobs:
           PY
           fi
           if [ -d "$REPO/data/images" ]; then cp -a "$REPO/data/images/." "$PERSIST/images/"; fi
-          sudo chown -R moha:moha "$PERSIST"
-          sudo chmod 0750 "$PERSIST" "$PERSIST/images"
           set_env() {
             key="$1"; value="$2"
             if grep -q "^${key}=" .env; then
@@ -100,15 +99,13 @@ jobs:
           npm ci
           npm run build
           cd "$REPO"
-          sudo systemctl restart smartdestinationapp-api
+          sudo -n systemctl restart smartdestinationapp-api
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
             if curl --fail --silent http://127.0.0.1:8100/api/health >/tmp/smartdestination-health.json; then
               cat /tmp/smartdestination-health.json
               break
             fi
             if [ "$attempt" -eq 10 ]; then
-              sudo systemctl status smartdestinationapp-api --no-pager || true
-              sudo journalctl -u smartdestinationapp-api -n 80 --no-pager || true
               exit 1
             fi
             sleep 2
