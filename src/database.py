@@ -599,6 +599,30 @@ def create_destination(
     finally:
         conn.close()
 
+def _local_image_file_exists(value: Any) -> bool:
+    """Check local image paths against persistent storage and legacy server paths."""
+    raw = "" if value is None else str(value).strip()
+    if not raw:
+        return False
+    normalized = raw.replace("\\", "/")
+    if normalized.startswith("data/images/"):
+        candidate = os.path.join(IMAGES_DIR, normalized[len("data/images/"):])
+        return os.path.isfile(candidate)
+    if os.path.isabs(raw):
+        legacy_root = os.environ.get("SMARTDESTINATION_LEGACY_IMAGE_DIR", "").strip()
+        if legacy_root:
+            try:
+                relative = os.path.relpath(raw, legacy_root)
+                if relative != os.pardir and not relative.startswith(os.pardir + os.sep):
+                    persistent_candidate = os.path.join(IMAGES_DIR, relative)
+                    if os.path.isfile(persistent_candidate):
+                        return True
+            except (OSError, ValueError):
+                pass
+        return os.path.isfile(raw)
+    return os.path.isfile(os.path.join(BASE_DIR, raw))
+
+
 def get_all_destinations(
     db_path: str = DB_PATH,
 ) -> pd.DataFrame:
@@ -672,9 +696,7 @@ def get_all_destinations(
                     local_exists = pd.Series(False, index=destinations.index)
                     local_paths = database_images[local_mask]
                     local_exists.loc[local_mask] = local_paths.map(
-                        lambda value: os.path.exists(
-                            value if os.path.isabs(value) else os.path.join(BASE_DIR, value)
-                        )
+                        _local_image_file_exists
                     )
                     usable_database_image = usable_database_image | local_exists
                 needs_manifest_image = ~usable_database_image
