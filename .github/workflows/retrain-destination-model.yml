@@ -16,6 +16,7 @@ on:
       - "scripts/audit_five_city_landmark_priority.py"
       - "src/import_dataset.py"
       - "src/recommender.py"
+      - "src/runtime_embeddings.py"
       - "src/ai_assistant.py"
       - "src/language_mapping.py"
       - "scripts/audit_destination_response_quality.py"
@@ -36,6 +37,7 @@ on:
       - "scripts/audit_five_city_landmark_priority.py"
       - "src/import_dataset.py"
       - "src/recommender.py"
+      - "src/runtime_embeddings.py"
       - "src/ai_assistant.py"
       - "src/language_mapping.py"
       - "scripts/audit_destination_response_quality.py"
@@ -82,7 +84,7 @@ jobs:
         run: python -m pip install -r requirements.txt
 
       - name: Compile recommendation and assistant modules
-        run: python -m py_compile src/landmark_ranking.py src/preprocessing.py src/recommender.py src/ai_assistant.py src/language_mapping.py scripts/audit_destination_response_quality.py scripts/audit_destination_catalogue_quality.py scripts/audit_city_search.py
+        run: python -m py_compile src/landmark_ranking.py src/preprocessing.py src/recommender.py src/runtime_embeddings.py src/ai_assistant.py src/language_mapping.py scripts/audit_destination_response_quality.py scripts/audit_destination_catalogue_quality.py scripts/audit_city_search.py
 
       - name: Validate enriched dataset
         run: |
