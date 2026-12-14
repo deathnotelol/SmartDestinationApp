@@ -636,10 +636,9 @@ def personalization_my_profile(user: dict = Depends(_require_user)) -> dict[str,
 def personalized_recommendations(payload: PersonalizationRequest, user: dict = Depends(_require_user)) -> dict[str, Any]:
     data = _catalogue()
     user_id = _account_user_id(user)
-    # Liked/saved destinations are excluded from fresh discovery suggestions
-    # (they remain on the Saved Destinations page for revisiting).
-    exclude_ids = seen_destination_ids(user_id)
-    ranked, profile = personalize_catalogue(data, user_id, limit=payload.limit, exclude_ids=exclude_ids)
+    # Keep active Like/Save choices visible at the top of For You; the
+    # personalization ranker pins them before geographically relevant discoveries.
+    ranked, profile = personalize_catalogue(data, user_id, limit=payload.limit)
     profile["account_username"] = user["username"]
     profile["mode"] = "authenticated_user_history"
     return {"results": _records(ranked), "personalization": profile}
