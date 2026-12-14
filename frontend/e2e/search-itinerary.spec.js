@@ -110,7 +110,7 @@ test("AI Itinerary Planner accepts trip inputs and renders estimates with their 
   await page.getByLabel("Return destination").fill("Yangon");
   await page.getByRole("button", { name: "Generate my itinerary" }).click();
 
-  await expect(page.getByText("125,000 MMK")).toBeVisible();
+  await expect(page.locator(".itinerary-summary h2")).toHaveText("125,000 MMK");
   await expect(page.getByText("How travel estimates are calculated")).toBeVisible();
   await expect(page.getByText("Coordinate-based distance estimates are used.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Inle Lake" })).toBeVisible();
