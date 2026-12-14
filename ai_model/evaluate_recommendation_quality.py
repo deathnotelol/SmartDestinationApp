@@ -40,8 +40,7 @@ def load_inputs(judgments_path=JUDGMENTS_PATH):
     if not judgments_path.exists():
         raise FileNotFoundError(
             f"Relevance judgments not found: {judgments_path}\n"
-            "Copy relevance_judgments_template.csv to relevance_judgments.csv "
-            "and add and verify relevance labels. Do not invent labels."
+            "Provide a completed CSV with explicit relevance labels. Do not invent labels."
         )
 
     destinations = pd.read_csv(DATA_PATH, dtype={"destination_id": str})
@@ -201,12 +200,6 @@ def evaluate_query(destinations, query_id, query_judgments, k, missing_by_query=
 def main():
     parser = argparse.ArgumentParser(
         description="Evaluate recommendation relevance with explicit relevance labels."
-    )
-    parser.add_argument(
-        "--judgments",
-        type=Path,
-        default=JUDGMENTS_PATH,
-        help="CSV containing explicit relevance judgments.",
     )
     parser.add_argument(
         "--judgments",
