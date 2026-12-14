@@ -93,3 +93,20 @@ def test_seeded_destination_embeddings_are_not_recomputed(tmp_path, monkeypatch)
         cache_path=tmp_path / "runtime_embeddings.npz",
     )
     assert result == {}
+
+
+def test_numpy_encoder_matches_expected_relu_and_l2_normalization(tmp_path):
+    weights_path = tmp_path / "encoder_weights.npz"
+    np.savez_compressed(
+        weights_path,
+        encoder_0_weight=np.asarray([[1.0, 0.0], [0.0, 1.0]], dtype=np.float32),
+        encoder_0_bias=np.zeros(2, dtype=np.float32),
+        encoder_2_weight=np.asarray([[1.0, 0.0], [0.0, 1.0]], dtype=np.float32),
+        encoder_2_bias=np.zeros(2, dtype=np.float32),
+    )
+    features = sparse.csr_matrix([[1.0, 2.0], [1.0, -2.0]])
+
+    result = runtime_embeddings._encode_features(features, weights_path)
+
+    np.testing.assert_allclose(result[0], [1.0 / np.sqrt(5.0), 2.0 / np.sqrt(5.0)], rtol=1e-6)
+    np.testing.assert_allclose(result[1], [1.0, 0.0], atol=1e-6)
