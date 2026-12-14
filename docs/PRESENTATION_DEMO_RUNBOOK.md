@@ -15,9 +15,10 @@ supervised model trained on real traveller behaviour.
 - Main catalogue: 1,007 Myanmar destination records.
 - Current preprocessed feature matrix: 1,007 × 3,215.
 - Catalogue has unique destination IDs and required identity/descriptive fields.
-- The main catalogue currently has 39 source-backed descriptive records; most remaining
-  enrichment is generated or only partially verified. A separate research overlay now
-  contains five additional official-source Shan State records awaiting merge dry-run review.
+- Five additional Shan State records (MM046, MM047, MM049, MM051 and MM242) have now
+  had their source-backed descriptive fields applied to the main catalogue. The research
+  overlay remains the provenance record; coordinates and dynamic operating details were
+  deliberately not changed.
 - 165 coordinates are approximate township/locality proxies.
 - User-preference and visited labels are not populated. The model is therefore
   content-based / unsupervised, not supervised from user behaviour.
@@ -147,9 +148,10 @@ Routing limits to explain:
 - Accommodation, food, entrance, local transport and other costs are illustrative
   demo estimates.
 
-The latest itinerary audit covers Yangon, Mandalay, Bagan, Naypyidaw and
-Taunggyi and checks budget, daily time, route distance, duplicate stops,
-destination count and cost arithmetic. A Playwright UI test submits a Bagan
+The itinerary audit covers 19 catalogue localities across Myanmar, including
+Pathein, Chaung Tha and Ngwe Saung in Ayeyarwady Region, plus Mon, Tanintharyi,
+Rakhine, Kachin, Bago, Kayin, Sagaing, Kayah and other regions. It checks budget,
+daily time, route distance, duplicate stops, destination count and cost arithmetic. A Playwright UI test submits a Bagan
 trip request and verifies the itinerary output and its coordinate-estimate
 method note. These browser tests mock the API contract; backend API and logic
 audits are separate CI checks, not live traffic tests.
