@@ -15,8 +15,9 @@ supervised model trained on real traveller behaviour.
 - Main catalogue: 1,007 Myanmar destination records.
 - Current preprocessed feature matrix: 1,007 × 3,215.
 - Catalogue has unique destination IDs and required identity/descriptive fields.
-- The audit found 39 source-backed descriptive records; most remaining
-  enrichment is generated or only partially verified.
+- The main catalogue currently has 39 source-backed descriptive records; most remaining
+  enrichment is generated or only partially verified. A separate research overlay now
+  contains five additional official-source Shan State records awaiting merge dry-run review.
 - 165 coordinates are approximate township/locality proxies.
 - User-preference and visited labels are not populated. The model is therefore
   content-based / unsupervised, not supervised from user behaviour.
@@ -68,6 +69,7 @@ Run:
 python ai_model/evaluate.py
 python ai_model/evaluate_embedding_quality.py
 python scripts/audit_recommender_feature_ablation.py
+python scripts/build_human_relevance_review_template.py
 ```
 
 Latest CI embedding diagnostics on 1,007 destinations:
@@ -102,8 +104,9 @@ can be used when configured; TF-IDF remains the fallback.
 The feature-ablation audit removes generated enrichment text from rows without
 source-backed provenance and compares ranking sensitivity. Its current labels
 are AI-assisted preliminary judgments, and only one of nine query cases has
-complete top-five label coverage. Do not present those preliminary metrics as
-human-verified results or adjust production weights from them alone.
+complete top-five label coverage. CI exports a deduplicated human-review worksheet;
+all human-grade cells are intentionally blank. Do not present preliminary metrics
+as human-verified results or adjust production weights from them alone.
 
 ## 6. Burmese / English search demo
 
@@ -119,7 +122,8 @@ Suggested demonstration queries:
 The intended behaviour is exact name / alias resolution, partial-name search,
 city and region scoping, duplicate prevention, and a clear empty result for
 unknown place names. Do not invent Burmese aliases where a reviewed mapping is
-not available.
+not available. Browser-level Playwright checks cover a Burmese query submitted
+through the homepage search form and verify that the result card renders.
 
 ## 7. AI Itinerary Planner demo
 
@@ -145,7 +149,10 @@ Routing limits to explain:
 
 The latest itinerary audit covers Yangon, Mandalay, Bagan, Naypyidaw and
 Taunggyi and checks budget, daily time, route distance, duplicate stops,
-destination count and cost arithmetic.
+destination count and cost arithmetic. A Playwright UI test submits a Bagan
+trip request and verifies the itinerary output and its coordinate-estimate
+method note. These browser tests mock the API contract; backend API and logic
+audits are separate CI checks, not live traffic tests.
 
 ## 8. Regression checks before the final demo
 
@@ -178,3 +185,14 @@ Avoid claiming:
 - human-grounded Precision@K / Recall@K / nDCG@K;
 - live traffic or public transport timetable optimization;
 - verified current prices or attraction-level coordinates for every row.
+
+
+## Official source shortlist for the researched Shan State demo
+
+- Ministry of Hotels and Tourism — [Shan State](https://tourism.gov.mm/en/regions/shan)
+- Ministry of Hotels and Tourism — [Inle Lake ecotourism site](https://tourism.gov.mm/en/tourism-categories/ecotourism)
+- Ministry of Hotels and Tourism — [Inle brochure (PDF)](https://admin.tourism.gov.mm/storage/Brochures%20and%20Pamphlets/210x135mm_Inlay_Brochure.pdf)
+- Ministry of Hotels and Tourism — [Phaung Daw Oo Pagoda Festival](https://tourism.gov.mm/en/festivals/Phaung-Daw-Oo%20festival)
+
+The researched descriptions are staged in the separate pilot overlay. They do
+not verify coordinates, current access, safety, fees, hours or transport schedules.
