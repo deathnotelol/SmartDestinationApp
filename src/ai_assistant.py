@@ -133,6 +133,9 @@ AREA_SCOPE_RULES = [
     (("မိုးကုတ်မှာ", "မိုးကုတ်က", "မိုးကုတ်", "mogok"), r"^mogok$", "Mogok"),
     (("မော်လမြိုင်မှာ", "မော်လမြိုင်က", "မော်လမြိုင်", "mawlamyine"), r"^mawlamyine(?: area)?$", "Mawlamyine"),
     (("ဘားအံမှာ", "ဘားအံက", "ဘားအံ", "hpa-an"), r"^hpa-an(?: area)?$", "Hpa-An"),
+    (("ချောင်းသာကမ်းခြေ", "ချောင်းသာမှာ", "ချောင်းသာက", "ချောင်းသာ", "chaung tha beach", "chaung tha"), r"^chaung tha$", "Chaung Tha"),
+    (("ငွေဆောင်ကမ်းခြေ", "ငွေဆောင်မှာ", "ငွေဆောင်က", "ငွေဆောင်", "ngwe saung beach", "ngwe saung"), r"^ngwe saung$", "Ngwe Saung"),
+    (("ပုသိမ်မြို့", "ပုသိမ်မှာ", "ပုသိမ်က", "ပုသိမ်", "pathein city", "pathein"), r"^pathein$", "Pathein"),
 ]
 
 # A request for an entire state/region must not be narrowed to its capital
