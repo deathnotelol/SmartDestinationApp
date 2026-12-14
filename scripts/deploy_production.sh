@@ -258,6 +258,23 @@ if [[ "$HEALTH_OK" -ne 1 ]]; then
   die "Health check failed; rollback attempted. See journalctl -u $SERVICE."
 fi
 
+log "Installing the reusable smartdestination-deploy command"
+sudo tee /usr/local/bin/smartdestination-deploy >/dev/null <<'WRAPPER'
+#!/usr/bin/env bash
+set -Eeuo pipefail
+STATE_DIR="/var/lib/smartdestinationapp/state"
+SCRIPT_PATH="$STATE_DIR/deploy_production.sh"
+TMP_PATH="$SCRIPT_PATH.tmp"
+BRANCH="${DEPLOY_BRANCH:-main}"
+curl --fail --silent --show-error --location \
+  "https://raw.githubusercontent.com/deathnotelol/SmartDestinationApp/${BRANCH}/scripts/deploy_production.sh" \
+  -o "$TMP_PATH"
+chmod 0750 "$TMP_PATH"
+mv -f "$TMP_PATH" "$SCRIPT_PATH"
+exec bash "$SCRIPT_PATH"
+WRAPPER
+sudo chmod 0755 /usr/local/bin/smartdestination-deploy
+
 log "Deployment successful"
 printf 'Release: %s\n' "$COMMIT"
 printf 'Health:  '
