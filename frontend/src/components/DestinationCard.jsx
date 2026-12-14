@@ -9,6 +9,7 @@ import {
   Heart,
 } from "lucide-react";
 import { imageList, title, area, description } from "../lib/api";
+
 export default function DestinationCard({
   place,
   onOpen,
@@ -34,13 +35,24 @@ export default function DestinationCard({
     visited = action("visited"),
     dismiss = action("dismiss"),
     rating = action("rating");
+  const openWithKeyboard = (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      onOpen(place);
+    }
+  };
+
   return (
     <div className="destination-card-wrap">
-      <button
-        className={"destination-card" + (compact ? " compact" : "")}
-        onClick={() => onOpen(place)}
-      >
-        <div className="card-photo">
+      <article className={"destination-card" + (compact ? " compact" : "")}>
+        <div
+          className="card-photo"
+          role="button"
+          tabIndex={0}
+          aria-label={"Explore " + title(place)}
+          onClick={() => onOpen(place)}
+          onKeyDown={openWithKeyboard}
+        >
           {src ? (
             <img
               src={src}
@@ -55,11 +67,28 @@ export default function DestinationCard({
             </div>
           )}
           <span className="photo-category">{place.category || "Explore"}</span>
-          <span className="heart">
-            <Heart size={17} />
-          </span>
+          <button
+            type="button"
+            className={"heart" + (like.active ? " is-active" : "")}
+            aria-label={(like.active ? "Unlike " : "Like ") + title(place)}
+            aria-pressed={Boolean(like.active)}
+            title={like.active ? "Unlike" : "Like"}
+            onClick={(event) => {
+              event.stopPropagation();
+              onAction?.(place, "like");
+            }}
+          >
+            <Heart size={18} fill={like.active ? "currentColor" : "none"} />
+            <span className="heart-count">{Number(like.count || 0).toLocaleString()}</span>
+          </button>
         </div>
-        <div className="card-body">
+        <div
+          className="card-body"
+          role="button"
+          tabIndex={0}
+          onClick={() => onOpen(place)}
+          onKeyDown={openWithKeyboard}
+        >
           <div className="card-area">
             <MapPin size={13} />
             {area(place)}
@@ -90,21 +119,12 @@ export default function DestinationCard({
             Explore details <ArrowRight size={14} />
           </span>
         </div>
-      </button>
+      </article>
       {canInteract ? (
         <div
           className="destination-actions"
           aria-label={"Actions for " + title(place)}
         >
-          <button
-            type="button"
-            className={like.active ? "is-active" : ""}
-            aria-pressed={like.active}
-            onClick={() => onAction?.(place, "like")}
-          >
-            ♥ {like.active ? "Liked" : "Like"}{" "}
-            <span className="action-count">{like.count}</span>
-          </button>
           <button
             type="button"
             className={save.active ? "is-active" : ""}
@@ -126,9 +146,9 @@ export default function DestinationCard({
             Rate{" "}
             <select
               value={rating.rating || ""}
-              onChange={(e) => {
-                if (e.target.value)
-                  onAction?.(place, "rating", Number(e.target.value));
+              onChange={(event) => {
+                if (event.target.value)
+                  onAction?.(place, "rating", Number(event.target.value));
               }}
             >
               <option value="">★</option>
@@ -153,7 +173,7 @@ export default function DestinationCard({
         </div>
       ) : (
         <div className="destination-actions guest-actions">
-          <a href="/login">Login to Like, Save, Visit or Rate</a>
+          <a href="/login">Login to Save, Visit or Rate</a>
         </div>
       )}
     </div>
