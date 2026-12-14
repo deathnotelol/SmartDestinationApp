@@ -1043,7 +1043,18 @@ def _resolve_local_image_path(value: Any) -> Optional[Path]:
         candidate = Path(IMAGES_DIR) / image_relative
     else:
         candidate = Path(normalized)
-        if not candidate.is_absolute():
+        if candidate.is_absolute():
+            legacy_root = os.getenv("SMARTDESTINATION_LEGACY_IMAGE_DIR", "").strip()
+            legacy_roots = [Path(legacy_root)] if legacy_root else []
+            legacy_roots.append(PROJECT_ROOT / "data" / "images")
+            for root in legacy_roots:
+                try:
+                    relative = candidate.resolve().relative_to(root.resolve())
+                    candidate = Path(IMAGES_DIR) / relative
+                    break
+                except (OSError, ValueError):
+                    continue
+        else:
             candidate = PROJECT_ROOT / candidate
     try:
         resolved = candidate.resolve()
