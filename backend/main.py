@@ -467,7 +467,7 @@ def recommendations(payload: RecommendationRequest) -> dict[str, Any]:
     ranked = rank_destinations(
         df=scoped,
         category=payload.category,
-        region=payload.region,
+        region=effective_region,
         budget=payload.budget,
         season=payload.season,
         keyword=ranking_query,
@@ -771,6 +771,32 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
     )
     scoped = _filter_recommendation_candidates(data, scope_query) if query else data
     itinerary_area = detect_city_scope(scope_query, data) if query else ""
+    # A region named in the free-text destination field is a hard geographic
+    # constraint when the explicit region selector is left at "All".
+    detected_region = _detect_region(data, scope_query) if query else "All"
+    effective_region = (
+        payload.region
+        if payload.region and payload.region.casefold() != "all"
+        else detected_region
+    )
+    if effective_region and effective_region.casefold() != "all":
+        region_column = "state_region" if "state_region" in data.columns else "region"
+        if region_column not in data.columns:
+            return {
+                "feasible": False, "total_places": 0, "days": {},
+                "message": "ရွေးချယ်ထားသော တိုင်းဒေသကြီး/ပြည်နယ်အချက်အလက် မရရှိပါ။",
+            }
+        region_mask = data[region_column].fillna("").astype(str).str.strip().str.casefold().eq(
+            effective_region.strip().casefold()
+        )
+        scoped = scoped.loc[region_mask.reindex(scoped.index, fill_value=False)].copy()
+        if scoped.empty:
+            return {
+                "feasible": False, "total_places": 0, "days": {},
+                "message": f"{effective_region} အတွင်း သတ်မှတ်ချက်များနှင့် ကိုက်ညီသော နေရာ မတွေ့ပါ။",
+                "scope_policy": "strict_region_match",
+                "scope_area": effective_region,
+            }
     direct_destination_match = False
     if query and not itinerary_area and len(scoped) == len(data):
         # Do not silently replace an unrecognized destination with unrelated
@@ -855,7 +881,7 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
         ranked_df=ranked,
         days=payload.days,
         places_per_day=payload.places_per_day,
-        region=payload.region,
+        region=effective_region,
         category=payload.category,
         budget=payload.budget,
         max_total_budget_mmk=payload.max_total_budget_mmk,
@@ -874,11 +900,13 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
         result["scope_policy"] = "all_catalogue"
     elif itinerary_area:
         result["scope_policy"] = "strict_city_match"
+    elif effective_region and effective_region.casefold() != "all":
+        result["scope_policy"] = "strict_region_match"
     elif direct_destination_match:
         result["scope_policy"] = "exact_destination_match"
     else:
         result["scope_policy"] = "open_catalogue"
-    result["scope_area"] = itinerary_area or None
+    result["scope_area"] = itinerary_area or (effective_region if effective_region.casefold() != "all" else None)
     result["season"] = payload.season
     result["include_saved_requested"] = bool(payload.include_saved)
     result["saved_destinations_available"] = saved_requested
