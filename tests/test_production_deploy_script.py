@@ -1,0 +1,22 @@
+from pathlib import Path
+import subprocess
+
+
+def test_production_deploy_script_has_valid_shell_syntax():
+    script = Path("scripts/deploy_production.sh")
+    result = subprocess.run(
+        ["bash", "-n", str(script)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+
+
+def test_production_deploy_uses_separate_persistent_paths():
+    content = Path("scripts/deploy_production.sh").read_text(encoding="utf-8")
+    assert 'DB_PATH="$STATE_ROOT/database/travel_project.db"' in content
+    assert 'IMAGE_DIR="$STATE_ROOT/images"' in content
+    assert 'MANIFEST_PATH="$STATE_DIR/destination_images.csv"' in content
+    assert "git worktree add --detach" in content
+    assert "systemctl restart" in content
