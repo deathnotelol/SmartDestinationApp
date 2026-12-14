@@ -263,6 +263,7 @@ jobs:
             models/destination_preprocessor.joblib \
             models/feature_names.json \
             models/destination_autoencoder.pth \
+            models/destination_encoder_weights.npz \
             models/autoencoder_info.json
 
           if git diff --cached --quiet; then
