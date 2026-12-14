@@ -608,6 +608,14 @@ def interaction_analytics(catalogue: pd.DataFrame | None = None) -> dict[str, An
             "SELECT user_id,destination_id,event_type,rating,created_at AS event_timestamp,0 AS is_synthetic "
             "FROM live_user_events ORDER BY event_id DESC", conn
         )
+        live_daily_rows = conn.execute(
+            "SELECT substr(created_at,1,10) AS event_day, COUNT(*) AS event_count "
+            "FROM live_user_events GROUP BY substr(created_at,1,10)"
+        ).fetchall()
+        live_daily_counts = {
+            str(row["event_day"]): int(row["event_count"])
+            for row in live_daily_rows if row["event_day"]
+        }
     frames = [frame for frame in (synthetic, live) if not frame.empty]
     events = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(
         columns=["user_id", "destination_id", "event_type", "rating", "is_synthetic"]
@@ -676,10 +684,8 @@ def interaction_analytics(catalogue: pd.DataFrame | None = None) -> dict[str, An
         ).dt.strftime("%Y-%m-%d")
         day_labels = {day.strftime("%Y-%m-%d") for day in day_index}
         recent = events[events["_event_day"].isin(day_labels)]
-        live_daily = (
-            recent[recent["is_synthetic"].eq(0)]
-            .groupby("_event_day").size().to_dict()
-        )
+        # SQLite performs the live-event date bucketing directly from
+        # created_at, avoiding pandas dtype/timezone coercion across drivers.
         synthetic_daily = (
             recent[recent["is_synthetic"].eq(1)]
             .groupby("_event_day").size().to_dict()
@@ -689,7 +695,7 @@ def interaction_analytics(catalogue: pd.DataFrame | None = None) -> dict[str, An
             label = day.strftime("%Y-%m-%d")
             activity_trend.append({
                 "date": label,
-                "live": int(live_daily.get(label, 0)),
+                "live": int(live_daily_counts.get(label, 0)),
                 "synthetic": int(synthetic_daily.get(label, 0)),
             })
     else:
