@@ -43,10 +43,13 @@ That command refreshes the deployment script from GitHub and deploys the latest
 `main` code without running `git pull` in the dirty production checkout.
 
 The first run performs a one-time migration of the current production SQLite
-database using SQLite's online backup API, preserves the existing image folder
-and manifest, writes only the three persistent path settings to `.env` while
-preserving all other secrets/settings and file permissions, installs one
-systemd drop-in, and deploys the latest `main` commit.
+database using SQLite's online backup API. For that first DB move only, it stops
+the API briefly before the final snapshot so no writes can be lost between the
+copy and the DB path switch; if setup fails, it attempts to start the existing
+service again. It preserves the existing image folder and manifest, writes only
+the three persistent path settings to `.env` while preserving all other
+secrets/settings and file permissions, installs one systemd drop-in, and deploys
+the latest `main` commit.
 
 Later runs use the same command. They fetch code into a new Git worktree,
 reuse the existing Python environment, install backend dependencies only if
