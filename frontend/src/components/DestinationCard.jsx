@@ -45,28 +45,28 @@ export default function DestinationCard({
   return (
     <div className="destination-card-wrap">
       <article className={"destination-card" + (compact ? " compact" : "")}>
-        <div
-          className="card-photo"
-          role="button"
-          tabIndex={0}
-          aria-label={"Explore " + title(place)}
-          onClick={() => onOpen(place)}
-          onKeyDown={openWithKeyboard}
-        >
-          {src ? (
-            <img
-              src={src}
-              alt={title(place)}
-              loading="lazy"
-              onError={() => setImageIndex((index) => index + 1)}
-            />
-          ) : (
-            <div className="photo-placeholder">
-              <Camera size={27} />
-              <span>Myanmar discovery</span>
-            </div>
-          )}
-          <span className="photo-category">{place.category || "Explore"}</span>
+        <div className="card-photo">
+          <button
+            type="button"
+            className="card-photo-open"
+            aria-label={"Explore " + title(place)}
+            onClick={() => onOpen(place)}
+          >
+            {src ? (
+              <img
+                src={src}
+                alt={title(place)}
+                loading="lazy"
+                onError={() => setImageIndex((index) => index + 1)}
+              />
+            ) : (
+              <div className="photo-placeholder">
+                <Camera size={27} />
+                <span>Myanmar discovery</span>
+              </div>
+            )}
+            <span className="photo-category">{place.category || "Explore"}</span>
+          </button>
           <button
             type="button"
             className={"heart" + (like.active ? " is-active" : "")}
