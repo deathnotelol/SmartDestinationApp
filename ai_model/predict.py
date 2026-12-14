@@ -23,6 +23,7 @@ ID_PATH = ROOT_DIR / "data/processed/destination_ids.csv"
 MODEL_PATH = ROOT_DIR / "models/destination_autoencoder.pth"
 
 OUTPUT_PATH = ROOT_DIR / "data/processed/destination_embeddings.npy"
+ENCODER_WEIGHTS_PATH = ROOT_DIR / "models/destination_encoder_weights.npz"
 
 BATCH_SIZE = 32
 
@@ -90,7 +91,19 @@ model.load_state_dict(checkpoint["model_state_dict"])
 
 model.eval()
 
+# Export the trained encoder's two Linear layers for lightweight NumPy
+# inference in the API. This is mathematically equivalent to model.encode()
+# and avoids requiring the large PyTorch runtime in the production web service.
+np.savez_compressed(
+    ENCODER_WEIGHTS_PATH,
+    encoder_0_weight=model.encoder[0].weight.detach().cpu().numpy().astype(np.float32),
+    encoder_0_bias=model.encoder[0].bias.detach().cpu().numpy().astype(np.float32),
+    encoder_2_weight=model.encoder[2].weight.detach().cpu().numpy().astype(np.float32),
+    encoder_2_bias=model.encoder[2].bias.detach().cpu().numpy().astype(np.float32),
+)
+
 print("Model loaded successfully.")
+print("Exported NumPy encoder weights:", ENCODER_WEIGHTS_PATH)
 print("Embedding dimensions:", latent_dim)
 
 # ==========================================

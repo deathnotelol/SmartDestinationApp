@@ -353,6 +353,11 @@ def _load_index(db_path: str = DB_PATH) -> Optional[Dict[str, Any]]:
     }
 
 
+def clear_destination_search_cache() -> None:
+    """Invalidate the SQLite-backed search index after admin catalogue changes."""
+    _load_index.cache_clear()
+
+
 def mapping_gaps(db_path: str = DB_PATH) -> List[Dict[str, str]]:
     """Expose audited alias gaps (orphan rows) without inventing translations."""
     index = _load_index(db_path)
@@ -492,10 +497,19 @@ def _order_results(frame: pd.DataFrame, landmark_map: Dict[str, float]) -> pd.Da
     name_col = "destination_name" if "destination_name" in working.columns else "name"
     working["_seq"] = range(len(working))
     working["_name_len"] = working[name_col].fillna("").astype(str).str.len()
-    working["_prominence"] = (
+    source_prominence = (
         working.get("source_destination_id", pd.Series("", index=working.index))
         .fillna("").astype(str).map(landmark_map).fillna(0.0)
     )
+    # Editorial prior for a prominent landmark that may be created in Admin
+    # without a source-catalogue ID. This is a curated rule, not learned ML.
+    landmark_names = working[name_col].fillna("").astype(str).map(_norm)
+    landmark_regions = working.get("state_region", pd.Series("", index=working.index)).fillna("").astype(str).map(_norm)
+    maravijaya_prior = (
+        landmark_names.str.contains("maravijaya", regex=False)
+        & landmark_regions.str.contains("naypyidaw", regex=False)
+    ).astype(float)
+    working["_prominence"] = source_prominence.clip(lower=maravijaya_prior)
     working["_popularity"] = (
         working.get("popularity_level", pd.Series("", index=working.index))
         .fillna("").astype(str).str.casefold()
@@ -779,7 +793,7 @@ def search_destinations(
         record["photo"] = _http_photo(row.get("image_path", ""))
         source_key = str(row.get("source_destination_id", "")).strip()
         record["landmark_priority_bonus"] = round(
-            float(landmark_map.get(source_key, 0.0)) * bonus_scale, 6
+            float(row.get("_prominence", landmark_map.get(source_key, 0.0))) * bonus_scale, 6
         )
         records.append(record)
         if len(records) >= int(limit):
