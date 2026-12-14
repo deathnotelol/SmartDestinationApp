@@ -33,7 +33,7 @@ def test_new_destination_uses_frozen_transform_and_is_cached(tmp_path, monkeypat
         assert isinstance(preprocessor, FakePreprocessor)
         return sparse.csr_matrix([[float(len(frame)), 2.0]])
 
-    def fake_encode(features, model_path=runtime_embeddings.MODEL_PATH):
+    def fake_encode(features, model_path=runtime_embeddings.ENCODER_WEIGHTS_PATH):
         calls["encode"] += 1
         return np.asarray([[0.6, 0.8]], dtype=np.float32)
 
@@ -63,7 +63,7 @@ def test_changed_custom_destination_is_reembedded(tmp_path, monkeypatch):
         calls["transform"] += 1
         return sparse.csr_matrix([[1.0, 2.0]])
 
-    def fake_encode(features, model_path=runtime_embeddings.MODEL_PATH):
+    def fake_encode(features, model_path=runtime_embeddings.ENCODER_WEIGHTS_PATH):
         calls["encode"] += 1
         return np.asarray([[0.0, 1.0]], dtype=np.float32)
 
