@@ -576,8 +576,12 @@ def search_destinations(
     # geographic-scope matching. Keep the original text for the strict
     # catalogue locality filter below.
     normalized_text = normalize_query_to_english(text, db_path=db_path)
-    query_norm = _norm(normalized_text)
-    query_compact = _compact(normalized_text)
+    # Preserve the original wording for exact alias tiers; use the normalized
+    # wording separately for city/region scope recognition.
+    query_norm = _norm(text)
+    query_compact = _compact(text)
+    scope_query_norm = _norm(normalized_text)
+    scope_query_compact = _compact(normalized_text)
 
     # The production scope removes generated template rows and applies hard
     # city/popularity constraints. Region scoping is added below because the
@@ -586,7 +590,7 @@ def search_destinations(
     public_ids = set(scoped["_row_id"].tolist()) if not scoped.empty else set()
 
     scope_ids, scope_label, recognised, scope_kind = _place_scope(
-        index, query_norm, query_compact
+        index, scope_query_norm, scope_query_compact
     )
     place_recognised = recognised
 
