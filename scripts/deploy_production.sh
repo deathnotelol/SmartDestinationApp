@@ -208,6 +208,7 @@ updates = {
     "DB_PATH": db,
     "SMARTDESTINATION_IMAGE_DIR": images,
     "SMARTDESTINATION_IMAGE_MANIFEST": manifest,
+    "SMARTDESTINATION_LEGACY_IMAGE_DIR": "/var/www/smartdestinationapp/data/images",
 }
 st = os.stat(path)
 with open(path, encoding="utf-8") as f:
