@@ -21,7 +21,7 @@ from src.preprocessing import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-MODEL_PATH = ROOT / "models" / "destination_autoencoder.pth"
+ENCODER_WEIGHTS_PATH = ROOT / "models" / "destination_encoder_weights.npz"
 CACHE_PATH = ROOT / "data" / "processed" / "runtime_destination_embeddings.npz"
 BATCH_SIZE = 16
 _CACHE_LOCK = threading.Lock()
@@ -93,7 +93,7 @@ def _save_cache(
 
 def _encode_features(
     features,
-    model_path: Path = ROOT / "models" / "destination_encoder_weights.npz",
+    model_path: Path = ENCODER_WEIGHTS_PATH,
 ) -> np.ndarray:
     """Run the saved encoder with NumPy; production API does not need PyTorch."""
     if not model_path.exists():
