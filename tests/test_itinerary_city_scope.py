@@ -3,7 +3,8 @@ import unittest
 
 import pandas as pd
 
-from src.ai_assistant import _filter_recommendation_candidates, detect_city_scope
+from src.ai_assistant import _detect_region, _filter_recommendation_candidates, detect_city_scope
+from src.language_mapping import normalize_query_to_english
 
 
 class GenericItineraryCityScopeTests(unittest.TestCase):
@@ -26,6 +27,27 @@ class GenericItineraryCityScopeTests(unittest.TestCase):
         # helper must simply avoid narrowing the region request to Mandalay city.
         self.assertEqual(len(filtered), len(self.frame))
         self.assertEqual(detect_city_scope("Mandalay Region", self.frame), "")
+
+    def test_ayeyarwady_region_is_detected_from_burmese_query(self):
+        frame = pd.DataFrame([
+            {"name": "Chaung Tha Beach", "town_or_area": "Chaung Tha", "state_region": "Ayeyarwady Region"},
+            {"name": "Ngwe Saung Beach", "town_or_area": "Ngwe Saung", "state_region": "Ayeyarwady Region"},
+            {"name": "Ngapali Beach", "town_or_area": "Thandwe", "state_region": "Rakhine State"},
+        ])
+        self.assertEqual(_detect_region(frame, "ဧရာဝတီတိုင်း"), "Ayeyarwady Region")
+
+    def test_burmese_chaung_tha_name_normalizes_to_catalogue_locality(self):
+        self.assertIn("Chaung Tha", normalize_query_to_english("ချောင်းသာ"))
+
+    def test_burmese_chaung_tha_query_keeps_recommendations_in_chaung_tha(self):
+        frame = pd.DataFrame([
+            {"name": "Chaung Tha Beach", "town_or_area": "Chaung Tha", "state_region": "Ayeyarwady Region"},
+            {"name": "Chaung Tha White Sand Island", "town_or_area": "Chaung Tha", "state_region": "Ayeyarwady Region"},
+            {"name": "Ngapali Beach", "town_or_area": "Thandwe", "state_region": "Rakhine State"},
+        ])
+        filtered = _filter_recommendation_candidates(frame, "ချောင်းသာ")
+        self.assertEqual(set(filtered["town_or_area"]), {"Chaung Tha"})
+        self.assertEqual(detect_city_scope("ချောင်းသာ", frame), "Chaung Tha")
 
 
 if __name__ == "__main__":

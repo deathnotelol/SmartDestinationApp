@@ -117,6 +117,23 @@ export default function AssistantPage({ onClose, onOpenPlace }) {
         origin: "Yangon",
         days: Number(days),
         places_per_day: 2,
+        season:
+          month === "ဒီဇင်ဘာ–ဖေဖော်ဝါရီ"
+            ? "winter"
+            : month === "မတ်–မေ"
+              ? "summer"
+              : month === "ဇွန်–အောက်တိုဘာ"
+                ? "rainy"
+                : "All",
+        interests: [
+          style === "မိသားစု"
+            ? "family-friendly"
+            : style === "စုံတွဲ"
+              ? "couples romantic"
+              : style === "လူငယ်အဖွဲ့"
+                ? "adventure group"
+                : "solo travel",
+        ],
         max_total_budget_mmk: 0,
       });
       const list = Object.values(p.days || {})
@@ -222,15 +239,7 @@ export default function AssistantPage({ onClose, onOpenPlace }) {
             className="assistant-composer"
             onSubmit={(e) => {
               e.preventDefault();
-              send(
-                query +
-                  " ခရီးကြာချိန် " +
-                  days +
-                  " ရက်၊ သွားမည့်ကာလ " +
-                  month +
-                  "၊ ခရီးသွားပုံစံ " +
-                  style,
-              );
+              send(query);
             }}
           >
             <input
@@ -371,7 +380,7 @@ export default function AssistantPage({ onClose, onOpenPlace }) {
               >
                 <TileLayer
                   attribution="&copy; OpenStreetMap"
-                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                  url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
                 />
                 <MapAutoResize />
                 {places

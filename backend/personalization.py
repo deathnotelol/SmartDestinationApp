@@ -108,6 +108,48 @@ def toggle_event(user_id: str, destination_id: str, event_type: str,
                 "active": True, "removed": False}
 
 
+def destination_engagement(destination_ids: list[str] | None = None,
+                            user_id: str | None = None) -> dict[str, dict[str, Any]]:
+    """Return public distinct-account Like totals and the optional account's state."""
+    params: list[Any] = []
+    where = "WHERE event_type='like'"
+    if destination_ids:
+        ids = [str(value).strip() for value in destination_ids if str(value).strip()]
+        if not ids:
+            return {}
+        where += " AND destination_id IN (" + ",".join("?" for _ in ids) + ")"
+        params.extend(ids)
+    with _conn() as conn:
+        rows = conn.execute(
+            f"SELECT destination_id, COUNT(DISTINCT user_id) AS like_count "
+            f"FROM live_user_events {where} GROUP BY destination_id",
+            params,
+        ).fetchall()
+        result = {
+            str(row["destination_id"]): {
+                "like_count": int(row["like_count"]),
+                "liked_by_me": False,
+            }
+            for row in rows
+        }
+        if user_id:
+            own_params: list[Any] = [str(user_id)]
+            own_where = "WHERE event_type='like' AND user_id=?"
+            if destination_ids:
+                own_where += " AND destination_id IN (" + ",".join("?" for _ in ids) + ")"
+                own_params.extend(ids)
+            own_rows = conn.execute(
+                f"SELECT destination_id FROM live_user_events {own_where} "
+                "GROUP BY destination_id",
+                own_params,
+            ).fetchall()
+            for row in own_rows:
+                key = str(row["destination_id"])
+                result.setdefault(key, {"like_count": 0, "liked_by_me": False})
+                result[key]["liked_by_me"] = True
+        return result
+
+
 def reset_user(user_id: str, destination_id: str | None = None) -> dict[str, Any]:
     """Clear a user's live interactions: all of them, or one destination."""
     user_id = user_id.strip()[:80]
@@ -566,13 +608,27 @@ def interaction_analytics(catalogue: pd.DataFrame | None = None) -> dict[str, An
             "SELECT user_id,destination_id,event_type,rating,created_at AS event_timestamp,0 AS is_synthetic "
             "FROM live_user_events ORDER BY event_id DESC", conn
         )
+        live_daily_rows = conn.execute(
+            "SELECT substr(created_at,1,10) AS event_day, COUNT(*) AS event_count "
+            "FROM live_user_events GROUP BY substr(created_at,1,10)"
+        ).fetchall()
+        live_daily_counts = {
+            str(row["event_day"]): int(row["event_count"])
+            for row in live_daily_rows if row["event_day"]
+        }
     frames = [frame for frame in (synthetic, live) if not frame.empty]
     events = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(
         columns=["user_id", "destination_id", "event_type", "rating", "is_synthetic"]
     )
     if events.empty:
+        today = pd.Timestamp.now(tz="UTC").normalize()
+        activity_trend = [
+            {"date": day.strftime("%Y-%m-%d"), "live": 0, "synthetic": 0}
+            for day in pd.date_range(end=today, periods=14, freq="D")
+        ]
         return {"totals": {"all_events": 0, "live_events": 0, "synthetic_events": 0, "users": 0},
-                "event_types": [], "top_destinations": [], "users": []}
+                "event_types": [], "top_destinations": [], "users": [],
+                "activity_trend": activity_trend}
     events["event_type"] = events["event_type"].fillna("unknown").astype(str)
     events["user_id"] = events["user_id"].fillna("").astype(str)
     events["destination_id"] = events["destination_id"].fillna("").astype(str)
@@ -614,10 +670,44 @@ def interaction_analytics(catalogue: pd.DataFrame | None = None) -> dict[str, An
                               "saves": int((live_events[live_events.user_id.eq(user_id)].event_type == "save").sum()),
                               "visited": int((live_events[live_events.user_id.eq(user_id)].event_type == "visited").sum()),
                               "ratings": int((live_events[live_events.user_id.eq(user_id)].event_type == "rating").sum())})
+    # A 14-day UTC activity series powers the admin trend chart. Synthetic
+    # history remains visually separate from actual live user actions.
+    today = pd.Timestamp.now(tz="UTC").normalize()
+    day_index = pd.date_range(end=today, periods=14, freq="D")
+    daily = pd.DataFrame({"date": day_index})
+    if "event_timestamp" in events.columns:
+        # Compare normalized UTC date strings rather than timezone-aware
+        # Timestamp objects so SQLite's naive CURRENT_TIMESTAMP values and
+        # CSV ISO timestamps aggregate into the same daily buckets.
+        events["_event_day"] = pd.to_datetime(
+            events["event_timestamp"], errors="coerce", utc=True
+        ).dt.strftime("%Y-%m-%d")
+        day_labels = {day.strftime("%Y-%m-%d") for day in day_index}
+        recent = events[events["_event_day"].isin(day_labels)]
+        # SQLite performs the live-event date bucketing directly from
+        # created_at, avoiding pandas dtype/timezone coercion across drivers.
+        synthetic_daily = (
+            recent[recent["is_synthetic"].eq(1)]
+            .groupby("_event_day").size().to_dict()
+        )
+        activity_trend = []
+        for day in day_index:
+            label = day.strftime("%Y-%m-%d")
+            activity_trend.append({
+                "date": label,
+                "live": int(live_daily_counts.get(label, 0)),
+                "synthetic": int(synthetic_daily.get(label, 0)),
+            })
+    else:
+        activity_trend = [
+            {"date": day.strftime("%Y-%m-%d"), "live": 0, "synthetic": 0}
+            for day in day_index
+        ]
     return {
         "totals": {"all_events": int(len(events)), "live_events": int(len(live_events)),
                    "synthetic_events": int(events["is_synthetic"].sum()),
                    "users": int(live_events["user_id"].nunique())},
         "event_types": event_types, "top_destinations": top_rows, "users": user_rows,
+        "activity_trend": activity_trend,
         "disclosure": "Synthetic demo events and live user actions are reported separately. Only live events appear in user and destination leaderboards."
     }

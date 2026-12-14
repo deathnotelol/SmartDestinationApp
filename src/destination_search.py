@@ -35,7 +35,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 import pandas as pd
 
-from src.ai_assistant import _detect_region, _filter_recommendation_candidates
+from src.ai_assistant import _detect_region, _filter_recommendation_candidates, detect_city_scope
 from src.database import DB_PATH, get_all_destinations, get_connection
 from src.landmark_ranking import apply_landmark_priority, load_landmark_priority_map
 from src.language_mapping import normalize_query_to_english
@@ -572,8 +572,16 @@ def search_destinations(
 
     frame = index["frame"]
     landmark_map = index["landmark_map"]
+    # Normalize Myanmar locality/destination aliases before exact and
+    # geographic-scope matching. Keep the original text for the strict
+    # catalogue locality filter below.
+    normalized_text = normalize_query_to_english(text, db_path=db_path)
+    # Preserve the original wording for exact alias tiers; use the normalized
+    # wording separately for city/region scope recognition.
     query_norm = _norm(text)
     query_compact = _compact(text)
+    scope_query_norm = _norm(normalized_text)
+    scope_query_compact = _compact(normalized_text)
 
     # The production scope removes generated template rows and applies hard
     # city/popularity constraints. Region scoping is added below because the
@@ -581,9 +589,18 @@ def search_destinations(
     scoped = _filter_recommendation_candidates(frame, text)
     public_ids = set(scoped["_row_id"].tolist()) if not scoped.empty else set()
 
-    scope_ids, scope_label, recognised, scope_kind = _place_scope(
-        index, query_norm, query_compact
-    )
+    city_scope = detect_city_scope(text, frame)
+    if city_scope:
+        # Preserve the user's explicit city/locality even when a built-in
+        # translation also expands its name to a parent region (e.g. Mandalay).
+        scope_ids = set(public_ids)
+        scope_label = city_scope
+        recognised = True
+        scope_kind = "town"
+    else:
+        scope_ids, scope_label, recognised, scope_kind = _place_scope(
+            index, scope_query_norm, scope_query_compact
+        )
     place_recognised = recognised
 
     if not public_ids:

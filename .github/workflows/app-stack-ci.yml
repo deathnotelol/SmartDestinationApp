@@ -20,14 +20,24 @@ on:
       - "scripts/audit_geographic_mapping.py"
       - "scripts/audit_landmark_catalogue.py"
       - "scripts/audit_city_search.py"
+      - "scripts/audit_bilingual_search.py"
       - "scripts/smoke_test_api.py"
       - "scripts/audit_destination_catalogue_quality.py"
       - "scripts/audit_destination_graph_quality.py"
       - "scripts/audit_destination_response_quality.py"
       - "scripts/audit_recommendation_quality.py"
+      - "scripts/audit_recommender_feature_ablation.py"
+      - "scripts/build_human_relevance_review_template.py"
+      - "scripts/import_human_relevance_judgments.py"
+      - "data/processed/evaluation/relevance_judgments_human_review_template.csv"
+      - "ai_model/evaluate_recommendation_quality.py"
       - "scripts/audit_itinerary_logic.py"
       - "scripts/audit_database.py"
       - "ai_model/evaluate.py"
+      - "ai_model/evaluate_embedding_quality.py"
+      - "data/processed/destination_embeddings.npy"
+      - "data/processed/destination_features.npz"
+      - "data/processed/destination_ids.csv"
       - "ai_model/cluster_destinations.py"
       - "ai_model/build_destination_graph.py"
       - "scripts/audit_destination_graph_quality.py"
@@ -39,6 +49,19 @@ on:
     paths:
       - "backend/**"
       - "src/database.py"
+      - "src/ai_assistant.py"
+      - "src/recommender.py"
+      - "src/language_mapping.py"
+      - "src/itinerary.py"
+      - "scripts/audit_recommendation_quality.py"
+      - "scripts/audit_itinerary_logic.py"
+      - "scripts/audit_destination_response_quality.py"
+      - "scripts/audit_destination_catalogue_quality.py"
+      - "scripts/build_human_relevance_review_template.py"
+      - "scripts/import_human_relevance_judgments.py"
+      - "ai_model/train.py"
+      - "ai_model/predict.py"
+      - "src/preprocessing.py"
       - "tests/**"
       - "frontend/**"
       - "data/research/destination_source_verified_pilot.csv"
@@ -47,6 +70,13 @@ on:
       - "data/geography/**"
       - "scripts/audit_geographic_mapping.py"
       - "scripts/smoke_test_api.py"
+      - "scripts/audit_bilingual_search.py"
+      - "scripts/audit_recommender_feature_ablation.py"
+      - "ai_model/evaluate.py"
+      - "ai_model/evaluate_embedding_quality.py"
+      - "data/processed/destination_embeddings.npy"
+      - "data/processed/destination_features.npz"
+      - "data/processed/destination_ids.csv"
       - "ai_model/cluster_destinations.py"
       - "ai_model/build_destination_graph.py"
       - "docs/AI_ENGINEERING_LEVEL1_ARCHITECTURE.md"
@@ -64,7 +94,7 @@ jobs:
       - name: Install backend test dependencies
         run: python -m pip install -r backend/requirements.txt httpx pytest PyYAML
       - name: Compile backend and audit scripts
-        run: python -m py_compile backend/main.py backend/personalization.py scripts/audit_personalization_ranking.py src/ai_assistant.py src/landmark_ranking.py src/recommender.py src/language_mapping.py ai_model/build_destination_graph.py scripts/audit_geographic_mapping.py scripts/audit_landmark_catalogue.py scripts/audit_city_search.py scripts/smoke_test_api.py scripts/audit_verified_destination_enrichment.py scripts/merge_verified_destination_enrichment.py scripts/audit_destination_graph_quality.py ai_model/cluster_destinations.py
+        run: python -m py_compile backend/main.py backend/personalization.py scripts/audit_personalization_ranking.py src/ai_assistant.py src/landmark_ranking.py src/recommender.py src/language_mapping.py ai_model/build_destination_graph.py scripts/audit_geographic_mapping.py scripts/audit_landmark_catalogue.py scripts/audit_city_search.py scripts/audit_bilingual_search.py scripts/smoke_test_api.py scripts/audit_verified_destination_enrichment.py scripts/merge_verified_destination_enrichment.py scripts/audit_destination_graph_quality.py ai_model/cluster_destinations.py scripts/audit_recommender_feature_ablation.py scripts/build_human_relevance_review_template.py scripts/import_human_relevance_judgments.py ai_model/evaluate_recommendation_quality.py
       - name: Run persistence, security and workflow regression tests
         run: python -m pytest tests -q
       - name: Validate source-backed destination enrichment
@@ -100,14 +130,63 @@ jobs:
         run: python scripts/audit_destination_catalogue_quality.py
       - name: Run strict city search audit
         run: python scripts/audit_city_search.py
+      - name: Run bilingual search and alias regression audit
+        run: python scripts/audit_bilingual_search.py
       - name: Run recommendation quality regression audit
-        run: python scripts/audit_recommendation_quality.py --k 5
+        run: |
+          python scripts/audit_recommendation_quality.py --k 5
+          python scripts/audit_recommender_feature_ablation.py
+          python scripts/build_human_relevance_review_template.py
+      - name: Import completed human labels and calculate relevance metrics when ready
+        run: |
+          python - <<'PY'
+          import csv
+          import subprocess
+          from pathlib import Path
+          path = Path("data/processed/evaluation/relevance_judgments_human_review_template.csv")
+          with path.open(encoding="utf-8-sig", newline="") as handle:
+              rows = list(csv.DictReader(handle))
+          pending = [
+              row for row in rows
+              if row.get("review_status", "").strip().casefold() != "reviewed"
+              or not row.get("human_relevance_grade", "").strip()
+          ]
+          if rows and not pending:
+              subprocess.run(["python", "scripts/import_human_relevance_judgments.py"], check=True)
+              subprocess.run(["python", "ai_model/evaluate_recommendation_quality.py", "--judgments", "data/processed/evaluation/relevance_judgments_human.csv", "--k", "5"], check=True)
+          else:
+              print(f"Human review remains pending: {len(pending)} of {len(rows)} pairs.")
+          PY
       - name: Run destination response and Myanmar query audit
         run: python scripts/audit_destination_response_quality.py
       - name: Run itinerary feasibility and cost audit
         run: python scripts/audit_itinerary_logic.py
+      - name: Rebuild preprocessing and Autoencoder artifacts from the current catalogue
+        run: |
+          python src/preprocessing.py
+          python -m pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+          python ai_model/train.py
+          python ai_model/predict.py --destination "Inle Lake" --top_k 5
+          python - <<'PY'
+          import json
+          import numpy as np
+          import pandas as pd
+          from scipy import sparse
+          from pathlib import Path
+          data = pd.read_csv("data/myanmar_1000_tourist_destinations_enriched.csv", dtype={"destination_id": str})
+          ids = pd.read_csv("data/processed/destination_ids.csv", dtype={"destination_id": str})
+          features = sparse.load_npz("data/processed/destination_features.npz")
+          embeddings = np.load("data/processed/destination_embeddings.npy")
+          info = json.loads(Path("models/autoencoder_info.json").read_text())
+          assert len(data) == len(ids) == features.shape[0] == embeddings.shape[0]
+          assert data["destination_id"].reset_index(drop=True).equals(ids["destination_id"].reset_index(drop=True))
+          assert embeddings.shape[1] == info["latent_dim"] == 128
+          print(f"Rebuilt model: {len(data)} destinations, {features.shape[1]} features, {embeddings.shape[1]} dimensions")
+          PY
       - name: Evaluate Autoencoder embedding integrity and similarity
         run: python ai_model/evaluate.py
+      - name: Evaluate latent embedding neighbourhood preservation
+        run: python ai_model/evaluate_embedding_quality.py
       - name: Cluster destinations from autoencoder embeddings
         run: python ai_model/cluster_destinations.py
       - name: Build exploratory destination graph
@@ -126,6 +205,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: pilot-ai-geographic-landmark-audits
+          if-no-files-found: ignore
           path: |
             reports/geographic_mapping_audit.csv
             reports/geographic_unmatched_records.csv
@@ -140,15 +220,30 @@ jobs:
             reports/itinerary_logic_audit.csv
             reports/personalization_ranking_audit.json
             data/processed/evaluation/evaluation_summary.json
+            data/processed/evaluation/embedding_quality_report.json
+            data/processed/evaluation/recommender_feature_ablation.json
+            data/processed/evaluation/recommender_feature_ablation_review.csv
+            data/processed/evaluation/relevance_judgments_human_review_template.csv
+            data/processed/evaluation/relevance_judgments_human.csv
+            data/processed/evaluation/recommendation_quality_by_query.csv
+            data/processed/evaluation/recommendation_quality_summary.json
             data/processed/evaluation/recommendation_results.csv
             data/processed/clusters/destination_clusters.csv
             data/processed/clusters/clustering_report.json
             data/processed/destination_graph/destination_graph_edges.csv
             data/processed/destination_graph/destination_graph_report.json
             reports/destination_graph_quality_audit.json
+            data/processed/destination_features.npz
+            data/processed/destination_ids.csv
+            data/processed/destination_embeddings.npy
+            data/processed/preprocessing_metadata.json
+            models/destination_preprocessor.joblib
+            models/feature_names.json
+            models/destination_autoencoder.pth
+            models/autoencoder_info.json
 
   frontend:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: frontend
@@ -161,3 +256,9 @@ jobs:
         run: npm install
       - name: Build React frontend
         run: npm run build
+      - name: Install Playwright for browser-level UI smoke tests
+        run: npm install --no-save --package-lock=false @playwright/test@1.56.1
+      - name: Install Chromium for UI smoke tests
+        run: npx playwright install --with-deps chromium
+      - name: Test Burmese search and itinerary UI flows
+        run: npx playwright test

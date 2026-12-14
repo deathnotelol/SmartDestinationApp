@@ -1184,6 +1184,31 @@ def rank_destinations(
                     working.loc[query_index, "_corpus"]
                 )
 
+                # A named destination comparison should stay within the
+                # source destination's primary category unless the user has
+                # explicitly selected another category. Without this scope,
+                # a Nature query such as "Inle Lake" can be diluted by
+                # unrelated pagodas or cultural sites that share generic
+                # generated text.
+                if (
+                    (not category or str(category).strip().casefold() == "all")
+                    and "category" in working.columns
+                ):
+                    source_category = str(query_row.get("category", "")).strip()
+                    if source_category:
+                        working = working[
+                            _clean_text_series(working["category"]).str.casefold()
+                            == source_category.casefold()
+                        ].copy()
+
+                # The source category narrows the candidate frame. Re-align
+                # the rating bonus to that frame before vector arithmetic.
+                rating_for_score = (
+                    pd.to_numeric(working["rating"], errors="coerce")
+                    .fillna(0)
+                    .clip(lower=0, upper=5)
+                )
+
     # For destination-to-destination recommendation, use the full
     # destination profile as the TF-IDF query instead of only its name.
     # Reuse previously saved, reviewed web evidence as an additional

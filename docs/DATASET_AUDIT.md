@@ -184,3 +184,68 @@ Priority definitions:
 ## Geographic audit follow-up (2026-12-07)
 
 The separate [Geographic Audit](GEOGRAPHIC_AUDIT.md) identified a systematic coordinate-template issue: 165 of 544 `expanded_regional_catalog` rows fall in a tight Naypyidaw coordinate box despite being labelled as distant townships. These rows are flagged for verification, not automatically corrected. The owner also confirmed DB internal IDs 1 and 2 are original manual records, not CSV duplicates; preserve them pending inspection and a separate decision.
+
+## Current catalogue refresh (2026-12-14)
+
+This section supersedes the older 2026-12-06 record counts above. It reflects the
+latest committed catalogue-quality report on `main` (commit
+`b3f580cd134757e9e613b53973d3757da630ec51`). The GitHub Actions run for this
+commit completed successfully, including the full destination catalogue quality
+audit, source-backed enrichment validation, recommendation regression audit,
+itinerary audit, autoencoder embedding integrity evaluation, and geographic
+mapping audit.
+
+| Item | Latest committed audit |
+|---|---:|
+| Catalogue records | 1,007 |
+| Columns | 51 |
+| Unique destination IDs | 1,007 |
+| Blank required descriptive/identity fields | 0 |
+| Invalid coordinates / outside broad Myanmar bounds | 0 / 0 |
+| Approximate township/locality coordinate proxies | 165 |
+| Rule-based or generated enrichment records | 962 |
+| Generic experience-profile records | 962 |
+| Records matching repeated activity templates | 937 |
+| Source-backed descriptive records in the catalogue audit | 39 |
+| User-preference / visited target labels available | No |
+
+The separate source-backed research overlay contains 26 pilot rows: 25 marked
+source-backed and one pending review. Its structural/provenance audit passes.
+This validates IDs, required fields, HTTPS source presence, dates and limitation
+notes; it does **not** independently prove every factual statement or make the
+overlay equivalent to user-preference ground truth.
+
+### Interpretation and decisions
+
+1. The 1,007-row catalogue is structurally complete, but its factual depth is
+   uneven. Generated text is not independent evidence. Do not describe all
+   1,007 rows as individually researched or verified.
+2. Keep the 165 approximate coordinate proxies explicitly labelled as
+   approximate. The earlier Ye-U/Kanbalu-to-Naypyidaw cluster was addressed by
+   the geographic correction work, but the latest 1,007-row catalogue must
+   continue to be checked against township references; broad Myanmar bounds
+   alone do not prove attraction-level accuracy.
+3. Do not fill missing preference/visited labels with synthetic values and do
+   not claim supervised personalization. The existing content-based hybrid
+   recommender remains the appropriate description for this dataset.
+4. Prioritize source-backed descriptions for a small, presentation-critical
+   set of real destinations before attempting broad automated enrichment.
+   Preserve source URL, evidence date, and explicit limitations. Keep live
+   fees, opening hours, safety, and access separate unless independently
+   checked.
+5. The database's illustrative cost coverage must continue to be described as
+   demo estimates, not researched market prices.
+
+### Audit execution
+
+The latest successful CI run is
+[`App stack CI`](https://github.com/deathnotelol/SmartDestinationApp/actions/runs/49222374840).
+It ran the current catalogue-quality, geographic-mapping, source-backed
+enrichment, recommendation, itinerary, and embedding checks against the
+committed source tree. This is a repository/CI audit; it does not inspect or
+modify the live Railway volume.
+
+**Dataset phase decision:** structural quality checks pass. Broad factual
+enrichment is not safe to automate from templates. The next AI-focused phase
+should evaluate the autoencoder against a held-out baseline and distinguish
+reconstruction integrity from recommendation relevance.

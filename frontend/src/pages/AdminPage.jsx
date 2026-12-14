@@ -2,6 +2,44 @@ import React,{useEffect,useState} from "react";
 import {ShieldCheck,LogOut,Plus,Pencil,Trash2,Upload,Users,MapPin,ArrowLeft,Save,BarChart3,Heart,Bookmark,CheckCircle2,Star,RefreshCw,Activity,X} from "lucide-react";
 import {request,imageList,rawImageList,title,area} from "../lib/api";
 async function shrinkImage(file){if(!file.type.startsWith("image/")||file.size<1.5*1024*1024)return file;try{const bmp=await createImageBitmap(file);const scale=Math.min(1,2000/Math.max(bmp.width,bmp.height));const c=document.createElement("canvas");c.width=Math.round(bmp.width*scale);c.height=Math.round(bmp.height*scale);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",0.85));if(blob&&blob.size<file.size)return new File([blob],file.name.replace(/\.\w+$/,"")+".jpg",{type:"image/jpeg"});}catch(e){}return file;}
+
+const CHART_COLORS = ["#2f855a","#e5a34b","#5b8bd8","#9b78c5","#d46d77","#48a6a0","#8a9b6a","#9babb7"];
+function DonutChart({items=[]}) {
+ const total=items.reduce((sum,item)=>sum+Number(item.live||0)+Number(item.synthetic||0),0);
+ const circumference=2*Math.PI*70;
+ let offset=0;
+ return <div className="analytics-donut-layout">
+  <div className="analytics-donut-wrap">
+   <svg viewBox="0 0 180 180" role="img" aria-label="Interaction event type distribution">
+    <circle cx="90" cy="90" r="70" fill="none" stroke="#edf2ed" strokeWidth="22"/>
+    {items.map((item,index)=>{const value=Number(item.live||0)+Number(item.synthetic||0);const length=total?value/total*circumference:0;const node=<circle key={item.event_type} cx="90" cy="90" r="70" fill="none" stroke={CHART_COLORS[index%CHART_COLORS.length]} strokeWidth="22" strokeDasharray={length+" "+(circumference-length)} strokeDashoffset={-offset} transform="rotate(-90 90 90)"/>;offset+=length;return node;})}
+   </svg>
+   <div className="analytics-donut-center"><b>{total.toLocaleString()}</b><small>events</small></div>
+  </div>
+  <div className="analytics-chart-legend">{items.map((item,index)=><div key={item.event_type}><i style={{background:CHART_COLORS[index%CHART_COLORS.length]}}/><span>{item.event_type.replaceAll("_"," ")}</span><b>{(Number(item.live||0)+Number(item.synthetic||0)).toLocaleString()}</b></div>)}</div>
+ </div>;
+}
+function ActivityTrendChart({items=[]}) {
+ const width=680,height=220,left=34,right=12,top=16,bottom=34;
+ const max=Math.max(1,...items.flatMap(x=>[Number(x.live||0),Number(x.synthetic||0)]));
+ const x=i=>left+(items.length<=1?0:i*(width-left-right)/(items.length-1));
+ const y=v=>top+(max-v)*(height-top-bottom)/max;
+ const line=key=>items.map((item,i)=>(i?"L":"M")+x(i).toFixed(1)+","+y(Number(item[key]||0)).toFixed(1)).join(" ");
+ return <div className="analytics-trend-wrap"><svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Daily live and synthetic interaction trend">
+  {[0,0.25,0.5,0.75,1].map((part)=><g key={part}><line x1={left} x2={width-right} y1={y(max*part)} y2={y(max*part)} stroke="#edf1ed" strokeDasharray="3 5"/><text x={left-8} y={y(max*part)+4} textAnchor="end" fill="#94a097" fontSize="10">{Math.round(max*part)}</text></g>)}
+  <path d={line("synthetic")} fill="none" stroke="#e3a34e" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+  <path d={line("live")} fill="none" stroke="#31845b" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+  {items.map((item,i)=><g key={item.date}><circle cx={x(i)} cy={y(Number(item.live||0))} r="3.2" fill="#31845b"/><circle cx={x(i)} cy={y(Number(item.synthetic||0))} r="3.2" fill="#e3a34e"/>{(i%3===0||i===items.length-1)&&<text x={x(i)} y={height-9} textAnchor="middle" fill="#89958c" fontSize="10">{item.date.slice(5)}</text>}</g>)}
+ </svg><div className="analytics-trend-legend"><span><i className="live-dot"/> Live users</span><span><i className="demo-dot"/> Demo history</span></div></div>;
+}
+function DestinationBars({items=[]}) {
+ const top=items.slice(0,6),max=Math.max(1,...top.map(x=>Number(x.total||0)));
+ return <div className="analytics-rank-bars">{top.map(item=>{const values=[["like",Number(item.like||0)],["save",Number(item.save||0)],["visited",Number(item.visited||0)],["other",Math.max(0,Number(item.total||0)-Number(item.like||0)-Number(item.save||0)-Number(item.visited||0))]];return <div className="analytics-rank-row" key={item.destination_id}><div className="analytics-rank-label"><b>{item.name}</b><strong>{Number(item.total||0).toLocaleString()}</strong></div><div className="analytics-stacked-track">{values.map(([key,value],index)=><i key={key} title={key+": "+value} style={{width:(value/max*100)+"%",background:["#df7180","#e6aa4d","#4e9a73","#91a2ae"][index]}}/>)}</div></div>;})}{!top.length&&<p className="analytics-empty">Live destination actions မရှိသေးပါ။</p>}<div className="analytics-trend-legend"><span><i style={{background:"#df7180"}}/> Likes</span><span><i style={{background:"#e6aa4d"}}/> Saves</span><span><i style={{background:"#4e9a73"}}/> Visited</span><span><i style={{background:"#91a2ae"}}/> Other</span></div></div>;
+}
+function UserBars({items=[]}) {
+ const top=items.slice(0,6),max=Math.max(1,...top.map(x=>Number(x.total||0)));
+ return <div className="analytics-rank-bars">{top.map((item,index)=><div className="analytics-user-row" key={item.user_id}><span className="analytics-user-rank">{String(index+1).padStart(2,"0")}</span><div className="analytics-user-track"><div><b>{item.username||item.user_id}</b><strong>{Number(item.total||0).toLocaleString()}</strong></div><i><span style={{width:(Number(item.total||0)/max*100)+"%"}}/></i><small>{item.likes||0} likes · {item.saves||0} saves · {item.visited||0} visited</small></div></div>)}{!top.length&&<p className="analytics-empty">Live user activity မရှိသေးပါ။</p>}</div>;
+}
 const blank={name:"",region:"",town_or_area:"",source_destination_id:"",category:"Nature",description:"",image_path:"",latitude:"",longitude:"",budget:"Medium",recommended_days:2,best_season:"",opening_hours:"",entrance_fee_status:"",transport_options:"",planning_guidance:""};
 export default function AdminPage(){
  const [token,setToken]=useState(localStorage.getItem("sd_auth_token")||sessionStorage.getItem("sd_admin_token")||"");const [authed,setAuthed]=useState(false);const [accessDenied,setAccessDenied]=useState(false);const [username,setUsername]=useState("admin"),[password,setPassword]=useState(""),[signedInAs,setSignedInAs]=useState("admin");const [rows,setRows]=useState([]),[users,setUsers]=useState([]),[analytics,setAnalytics]=useState(null);const [tab,setTab]=useState("destinations");const [form,setForm]=useState(blank),[editing,setEditing]=useState(null),[selectedFiles,setSelectedFiles]=useState([]);const [newUser,setNewUser]=useState({username:"",password:"",role:"user"});const [currentPass,setCurrentPass]=useState(""),[newPass,setNewPass]=useState("");const [error,setError]=useState(""),[success,setSuccess]=useState(""),[busy,setBusy]=useState(false);const [search,setSearch]=useState(""),[regionFilter,setRegionFilter]=useState("All"),[categoryFilter,setCategoryFilter]=useState("All"),[page,setPage]=useState(1);const pageSize=15;
@@ -26,9 +64,12 @@ export default function AdminPage(){
  <article><span>Synthetic demo events</span><b>{Number(analytics.totals?.synthetic_events||0).toLocaleString()}</b><small>Illustrative data</small></article>
  <article><span>Users with activity</span><b>{Number(analytics.totals?.users||0).toLocaleString()}</b><small>Users with live actions</small></article>
 </div>
-<div className="analytics-section"><h2>Event breakdown</h2><div className="analytics-event-grid">{(analytics.event_types||[]).map(x=><article key={x.event_type}><span>{x.event_type.replace("_"," ")}</span><b>{(Number(x.live||0)+Number(x.synthetic||0)).toLocaleString()}</b><small>Live {x.live||0} · Demo {x.synthetic||0}</small><div className="analytics-bar"><i style={{width:Math.min(100,100*(Number(x.live||0)+Number(x.synthetic||0))/Math.max(1,analytics.totals?.all_events||1))+"%"}}/></div></article>)}</div></div>
-<div className="analytics-two-col"><section className="analytics-section"><h2><MapPin size={17}/> Most interacted destinations</h2><div className="analytics-table"><div className="analytics-table-head"><span>Destination</span><span>Total</span><span>Like / Save / Visited</span></div>{(analytics.top_destinations||[]).length?(analytics.top_destinations||[]).map(x=><div className="analytics-table-row" key={x.destination_id}><b>{x.name}</b><strong>{x.total}</strong><small>{x.like||0} / {x.save||0} / {x.visited||0}</small></div>):<p className="analytics-empty">Live destination actions မရှိသေးပါ။</p>}</div></section>
-<section className="analytics-section"><h2><Users size={17}/> User activity ranking</h2><div className="analytics-table"><div className="analytics-table-head"><span>User</span><span>Events</span><span>Like / Save</span></div>{(analytics.users||[]).length?(analytics.users||[]).map(x=><div className="analytics-table-row" key={x.user_id}><b>{x.username||x.user_id}</b><strong>{x.total}</strong><small>{x.likes||0} / {x.saves||0}</small></div>):<p className="analytics-empty">Live user activity မရှိသေးပါ။</p>}</div></section></div>
-</>:<div className="analytics-empty">Analytics data ကို load လုပ်နေပါတယ်…</div>}
+<div className="analytics-chart-grid">
+ <section className="analytics-section analytics-trend-card"><div className="analytics-card-heading"><div><small>LAST 14 DAYS</small><h2><Activity size={17}/> Interaction activity</h2></div><span className="analytics-period-pill">Daily</span></div><ActivityTrendChart items={analytics.activity_trend||[]}/></section>
+ <section className="analytics-section analytics-donut-card"><div className="analytics-card-heading"><div><small>ALL RECORDED EVENTS</small><h2><BarChart3 size={17}/> Interaction mix</h2></div></div>{(analytics.event_types||[]).length?<DonutChart items={analytics.event_types||[]}/>:<p className="analytics-empty">Interaction data မရှိသေးပါ။</p>}</section>
+ <section className="analytics-section"><div className="analytics-card-heading"><div><small>LIVE USER ACTIONS</small><h2><MapPin size={17}/> Popular destinations</h2></div></div><DestinationBars items={analytics.top_destinations||[]}/></section>
+ <section className="analytics-section"><div className="analytics-card-heading"><div><small>ACCOUNT ENGAGEMENT</small><h2><Users size={17}/> Most active users</h2></div></div><UserBars items={analytics.users||[]}/></section>
+</div>
+<div className="analytics-section"><h2>Event breakdown · Live vs demo</h2><div className="analytics-event-grid">{(analytics.event_types||[]).map(x=><article key={x.event_type}><span>{x.event_type.replaceAll("_"," ")}</span><b>{(Number(x.live||0)+Number(x.synthetic||0)).toLocaleString()}</b><small>Live {x.live||0} · Demo {x.synthetic||0}</small><div className="analytics-bar"><i style={{width:Math.min(100,100*(Number(x.live||0)+Number(x.synthetic||0))/Math.max(1,analytics.totals?.all_events||1))+"%"}}/></div></article>)}</div></div></>:<div className="analytics-empty">Analytics data ကို load လုပ်နေပါတယ်…</div>}
 </>}{success&&<div className="notice success" role="status">{success}</div>}{error&&<div className="notice error" role="alert">{error}</div>}</section></div></main>;
 }

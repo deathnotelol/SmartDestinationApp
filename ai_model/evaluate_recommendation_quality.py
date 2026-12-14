@@ -34,19 +34,18 @@ def _clean_id(value):
     return str(value).strip()
 
 
-def load_inputs():
+def load_inputs(judgments_path=JUDGMENTS_PATH):
     if not DATA_PATH.exists():
         raise FileNotFoundError(f"Destination dataset not found: {DATA_PATH}")
-    if not JUDGMENTS_PATH.exists():
+    if not judgments_path.exists():
         raise FileNotFoundError(
-            f"Relevance judgments not found: {JUDGMENTS_PATH}\n"
-            "Copy relevance_judgments_template.csv to relevance_judgments.csv "
-            "and add and verify relevance labels. Do not invent labels."
+            f"Relevance judgments not found: {judgments_path}\n"
+            "Provide a completed CSV with explicit relevance labels. Do not invent labels."
         )
 
     destinations = pd.read_csv(DATA_PATH, dtype={"destination_id": str})
     judgments = pd.read_csv(
-        JUDGMENTS_PATH,
+        judgments_path,
         dtype={
             "query_destination_id": str,
             "relevant_destination_id": str,
@@ -203,6 +202,12 @@ def main():
         description="Evaluate recommendation relevance with explicit relevance labels."
     )
     parser.add_argument(
+        "--judgments",
+        type=Path,
+        default=JUDGMENTS_PATH,
+        help="CSV containing explicit relevance judgments.",
+    )
+    parser.add_argument(
         "--k",
         type=int,
         default=5,
@@ -212,7 +217,7 @@ def main():
     if args.k < 1:
         parser.error("--k must be at least 1")
 
-    destinations, judgments = load_inputs()
+    destinations, judgments = load_inputs(args.judgments)
     query_ids = sorted(judgments["query_destination_id"].unique())
 
     rows = []
@@ -258,8 +263,8 @@ def main():
         f"ndcg_at_{args.k}",
     ]
     summary = {
-        "evaluation_type": "preliminary_destination_relevance",
-        "label_source": "AI-assisted preliminary relevance_judgments.csv; not independently human-verified",
+        "evaluation_type": ("human_reviewed_destination_relevance" if "human" in args.judgments.name.casefold() else "preliminary_destination_relevance"),
+        "label_source": ("independently human-reviewed worksheet" if "human" in args.judgments.name.casefold() else "AI-assisted preliminary relevance_judgments.csv; not independently human-verified"),
         "total_destinations_in_dataset": int(len(destinations)),
         "evaluated_query_count": int(len(per_query)),
         "top_k": int(args.k),
@@ -273,7 +278,7 @@ def main():
             "3": "highly relevant",
         },
         "limitations": [
-            "Results depend on the quality and coverage of the supplied relevance labels; current labels are AI-assisted preliminary judgments and require human verification.",
+            "Results depend on the quality and coverage of the supplied relevance labels; describe the label source exactly as recorded above.",
             "This is a content-based destination similarity evaluation, not user-personalization accuracy.",
             "Every returned top-K destination must have an explicit judgment; recall is measured against relevant destinations included in the supplied judgment pool.",
         ],

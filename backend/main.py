@@ -47,6 +47,7 @@ from src.ai_assistant import (
     _filter_recommendation_candidates,
     ask_about_destination,
     detect_city_scope,
+    _detect_region,
 )
 from src.destination_search import search_destinations
 from src.itinerary import ORIGIN_HUBS, build_origin_catalogue, generate_itinerary
@@ -63,6 +64,7 @@ from backend.personalization import (
     interaction_analytics,
     record_event,
     toggle_event,
+    destination_engagement,
     reset_user,
     seen_destination_ids,
     saved_destinations,
@@ -467,7 +469,7 @@ def recommendations(payload: RecommendationRequest) -> dict[str, Any]:
     ranked = rank_destinations(
         df=scoped,
         category=payload.category,
-        region=payload.region,
+        region=effective_region,
         budget=payload.budget,
         season=payload.season,
         keyword=ranking_query,
@@ -558,6 +560,13 @@ def _optional_session(x_admin_token: Optional[str] = Header(default=None)) -> Op
 
 
 
+@app.get("/api/destinations/engagement")
+def destination_engagement_summary(user: Optional[dict] = Depends(_optional_session)) -> dict[str, Any]:
+    """Public aggregate Like counts; account-specific active state when signed in."""
+    user_id = _account_user_id(user) if user and user.get("role") == "user" else None
+    return {"destinations": destination_engagement(user_id=user_id)}
+
+
 @app.post("/api/personalization/event")
 def personalization_event(payload: InteractionRequest, user: dict = Depends(_require_user)) -> dict[str, Any]:
     # The interaction always belongs to the authenticated account: the optional
@@ -568,10 +577,14 @@ def personalization_event(payload: InteractionRequest, user: dict = Depends(_req
             # Like/Unlike, Save/Unsave and Not-Interested toggles remove the
             # previous state instead of stacking duplicates.
             result = toggle_event(user_id, payload.destination_id, payload.event_type, payload.rating)
+            engagement = destination_engagement(
+                [payload.destination_id], user_id=user_id
+            ).get(payload.destination_id, {"like_count": 0, "liked_by_me": False})
             return {
                 "success": True,
                 "event": result,
                 "active": bool(result.get("active")),
+                "like_count": int(engagement["like_count"]),
                 "message": "Your preference was updated.",
             }
         event = record_event(user_id, payload.destination_id, payload.event_type, payload.rating)
@@ -771,6 +784,32 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
     )
     scoped = _filter_recommendation_candidates(data, scope_query) if query else data
     itinerary_area = detect_city_scope(scope_query, data) if query else ""
+    # A region named in the free-text destination field is a hard geographic
+    # constraint when the explicit region selector is left at "All".
+    detected_region = _detect_region(data, scope_query) if query else "All"
+    effective_region = (
+        payload.region
+        if payload.region and payload.region.casefold() != "all"
+        else detected_region
+    )
+    if effective_region and effective_region.casefold() != "all":
+        region_column = "state_region" if "state_region" in data.columns else "region"
+        if region_column not in data.columns:
+            return {
+                "feasible": False, "total_places": 0, "days": {},
+                "message": "ရွေးချယ်ထားသော တိုင်းဒေသကြီး/ပြည်နယ်အချက်အလက် မရရှိပါ။",
+            }
+        region_mask = data[region_column].fillna("").astype(str).str.strip().str.casefold().eq(
+            effective_region.strip().casefold()
+        )
+        scoped = scoped.loc[region_mask.reindex(scoped.index, fill_value=False)].copy()
+        if scoped.empty:
+            return {
+                "feasible": False, "total_places": 0, "days": {},
+                "message": f"{effective_region} အတွင်း သတ်မှတ်ချက်များနှင့် ကိုက်ညီသော နေရာ မတွေ့ပါ။",
+                "scope_policy": "strict_region_match",
+                "scope_area": effective_region,
+            }
     direct_destination_match = False
     if query and not itinerary_area and len(scoped) == len(data):
         # Do not silently replace an unrecognized destination with unrelated
@@ -805,7 +844,7 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
     ranked = rank_destinations(
         df=scoped,
         category=payload.category,
-        region=payload.region,
+        region=effective_region,
         budget=payload.budget,
         season=payload.season,
         keyword=ranking_query,
@@ -836,6 +875,13 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
             if id_column in data.columns:
                 via_mask |= data[id_column].fillna("").astype(str).isin(wanted)
         via_rows = data[via_mask].copy()
+        if effective_region and effective_region.casefold() != "all":
+            via_region_column = "state_region" if "state_region" in via_rows.columns else "region"
+            if via_region_column in via_rows.columns:
+                via_rows = via_rows[
+                    via_rows[via_region_column].fillna("").astype(str).str.strip().str.casefold()
+                    == effective_region.strip().casefold()
+                ].copy()
         via_rows = via_rows.drop_duplicates(subset=["name", "latitude", "longitude"] if {"name", "latitude", "longitude"}.issubset(via_rows.columns) else None)
         found_via_ids = set()
         for _, via_row in via_rows.iterrows():
@@ -855,7 +901,7 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
         ranked_df=ranked,
         days=payload.days,
         places_per_day=payload.places_per_day,
-        region=payload.region,
+        region=effective_region,
         category=payload.category,
         budget=payload.budget,
         max_total_budget_mmk=payload.max_total_budget_mmk,
@@ -870,15 +916,17 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
     )
     result["return_destination"] = return_destination
     result["via_stop_ids"] = payload.via_stop_ids
-    if not query:
-        result["scope_policy"] = "all_catalogue"
-    elif itinerary_area:
+    if itinerary_area:
         result["scope_policy"] = "strict_city_match"
+    elif effective_region and effective_region.casefold() != "all":
+        result["scope_policy"] = "strict_region_match"
+    elif not query:
+        result["scope_policy"] = "all_catalogue"
     elif direct_destination_match:
         result["scope_policy"] = "exact_destination_match"
     else:
         result["scope_policy"] = "open_catalogue"
-    result["scope_area"] = itinerary_area or None
+    result["scope_area"] = itinerary_area or (effective_region if effective_region.casefold() != "all" else None)
     result["season"] = payload.season
     result["include_saved_requested"] = bool(payload.include_saved)
     result["saved_destinations_available"] = saved_requested

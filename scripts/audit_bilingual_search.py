@@ -215,6 +215,8 @@ check(
 print("\n=== 4. Township / city scope ===")
 TOWN_CASES = {
     "Mandalay": {"Mandalay"},
+    "Chaung Tha": {"Chaung Tha"},
+    "ချောင်းသာ": {"Chaung Tha"},
     "Nyaung Shwe": {"Nyaungshwe"},
     "Kalaw": {"Kalaw"},
     "Bagan": {"Bagan", "Bagan (Nyaung-U)", "Nyaung-U"},
@@ -244,6 +246,8 @@ REGION_CASES = {
     "Shan State": "Shan State",
     "ရှမ်းပြည်နယ်": "Shan State",
     "Shan": "Shan State",
+    "Ayeyarwady Region": "Ayeyarwady Region",
+    "ဧရာဝတီတိုင်း": "Ayeyarwady Region",
     "Kayah": "Kayah State",
     "Kachin": "Kachin State",
 }

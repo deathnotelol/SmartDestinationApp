@@ -28,9 +28,9 @@ An AI-assisted travel discovery prototype for Myanmar. It retrieves relevant des
 ### 3. Preprocessing
 Latest model build:
 - 1,007 destination rows
-- 3,203 model input features
-- 5 numeric columns
-- 14 categorical columns
+- 3,215 model input features
+- 7 numeric columns
+- 16 categorical columns
 - 15 text columns
 - Numeric data is imputed/scaled, categorical data is one-hot encoded, and descriptive fields are combined into text features.
 - The feature matrix is stored sparsely to reduce memory use.
@@ -40,11 +40,11 @@ Latest model build:
 The project uses an **unsupervised Autoencoder** for representation learning.
 
 Architecture:
-- Input: 3,203 features
+- Input: 3,215 features
 - Encoder hidden layer: 512 units
 - Latent embedding: 128 dimensions
 - Decoder hidden layer: 512 units
-- Output: reconstructed 3,203 features
+- Output: reconstructed 3,215 features
 
 Training configuration:
 - Train / validation split: 805 / 202 rows (80 / 20)
