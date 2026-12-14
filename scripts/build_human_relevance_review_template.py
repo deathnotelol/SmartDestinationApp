@@ -32,6 +32,15 @@ def main() -> None:
         raise SystemExit(f"Missing {SOURCE}; run scripts/audit_recommender_feature_ablation.py first.")
 
     unique: dict[tuple[str, str], dict[str, str]] = {}
+    existing_reviews: dict[tuple[str, str], dict[str, str]] = {}
+    if OUTPUT.exists():
+        with OUTPUT.open(encoding="utf-8-sig", newline="") as previous:
+            for row in csv.DictReader(previous):
+                key = (row.get("query_destination_id", "").strip(),
+                       row.get("relevant_destination_id", "").strip())
+                if all(key):
+                    existing_reviews[key] = row
+
     with SOURCE.open(encoding="utf-8-sig", newline="") as handle:
         for row in csv.DictReader(handle):
             key = (row["query_destination_id"].strip(), row["candidate_destination_id"].strip())
@@ -53,6 +62,13 @@ def main() -> None:
             # and the other does not. Never copy it into the human-grade field.
             if not item["preliminary_relevance_grade"] and row.get("preliminary_relevance_grade"):
                 item["preliminary_relevance_grade"] = row["preliminary_relevance_grade"]
+
+    # Keep user-entered grades and notes when refreshing the candidate queue.
+    for key, item in unique.items():
+        previous = existing_reviews.get(key)
+        if previous:
+            for field in ("human_relevance_grade", "review_status", "reviewer_notes"):
+                item[field] = previous.get(field, item[field])
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     with OUTPUT.open("w", encoding="utf-8-sig", newline="") as handle:
