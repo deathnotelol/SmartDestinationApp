@@ -68,8 +68,11 @@ specific facts. Existing coordinates are not independently verified and are
 not changed. No fees, hours, live access, safety status or transport schedules
 are promoted as verified.
 
-The five records are in the research overlay only until the enrichment audit
-and merge dry-run are reviewed. Apply them to the main catalogue only after
-the dry-run identifies the expected five destination IDs and fields; then
-rebuild preprocessing and evaluate the Autoencoder against the resulting
-feature matrix before considering any model artifact update.
+The five records were applied to the main catalogue on the
+work/ai-presentation-finalization branch after the merge logic identified
+exactly MM046, MM047, MM049, MM051 and MM242 as changed rows. The merge updated
+13 descriptive/provenance fields per row and protected coordinates, season,
+fees, opening hours, current access and safety fields. The next CI run rebuilds
+preprocessing, trains the Autoencoder, regenerates embeddings, and evaluates
+those artifacts against the exact 1,007-row catalogue. Production data and
+persistent volumes are not modified by this repository-side rebuild.
