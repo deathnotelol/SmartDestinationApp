@@ -49,7 +49,7 @@ from src.ai_assistant import (
     detect_city_scope,
     _detect_region,
 )
-from src.destination_search import search_destinations
+from src.destination_search import search_destinations, clear_destination_search_cache
 from src.itinerary import ORIGIN_HUBS, build_origin_catalogue, generate_itinerary
 from src.language_mapping import normalize_query_to_english, clear_language_mapping_caches
 from src.landmark_ranking import apply_landmark_priority
@@ -563,12 +563,12 @@ def _optional_session(x_admin_token: Optional[str] = Header(default=None)) -> Op
 @app.get("/api/destinations/engagement")
 def destination_engagement_summary(user: Optional[dict] = Depends(_optional_session)) -> dict[str, Any]:
     """Public aggregate Like counts; account-specific active state when signed in."""
-    user_id = _account_user_id(user) if user and user.get("role") == "user" else None
+    user_id = _account_user_id(user) if user else None
     return {"destinations": destination_engagement(user_id=user_id)}
 
 
 @app.post("/api/personalization/event")
-def personalization_event(payload: InteractionRequest, user: dict = Depends(_require_user)) -> dict[str, Any]:
+def personalization_event(payload: InteractionRequest, user: dict = Depends(_require_session)) -> dict[str, Any]:
     # The interaction always belongs to the authenticated account: the optional
     # user_id in the payload is deliberately ignored, never trusted.
     user_id = _account_user_id(user)
@@ -594,7 +594,7 @@ def personalization_event(payload: InteractionRequest, user: dict = Depends(_req
 
 
 @app.get("/api/personalization/summary")
-def personalization_my_summary(user: dict = Depends(_require_user)) -> dict[str, Any]:
+def personalization_my_summary(user: dict = Depends(_require_session)) -> dict[str, Any]:
     user_id = _account_user_id(user)
     events = user_events(user_id)
     if events.empty:
@@ -1509,6 +1509,7 @@ def admin_create_destination(
         raise HTTPException(status_code=status, detail=message)
     clear_recommendation_caches()
     clear_language_mapping_caches()
+    clear_destination_search_cache()
     _sync_image_manifest(new_id)
     return {"success": True, "id": new_id, "destination": get_destination_by_id(new_id)}
 
@@ -1537,6 +1538,7 @@ def admin_update_destination(
     removed_files = _remove_destination_images(previous_image_value)
     clear_recommendation_caches()
     clear_language_mapping_caches()
+    clear_destination_search_cache()
     _sync_image_manifest(destination_id)
     return {
         "success": True,
@@ -1585,6 +1587,7 @@ def admin_delete_destination(
 
     clear_recommendation_caches()
     clear_language_mapping_caches()
+    clear_destination_search_cache()
     return {
         "success": True,
         "deleted_id": destination_id,
