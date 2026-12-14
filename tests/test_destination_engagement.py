@@ -43,8 +43,8 @@ def test_interaction_analytics_separates_live_and_synthetic_daily_trend(
     today = datetime.now(timezone.utc).date().isoformat()
     demo_file = tmp_path / "synthetic_events.csv"
     demo_file.write_text(
-        "event_id,user_id,destination_id,event_type,rating,event_timestamp,is_synthetic\\n"
-        f"SYN1,demo_user,MM001,like,,{today}T08:00:00Z,true\\n",
+        "event_id,user_id,destination_id,event_type,rating,event_timestamp,is_synthetic\n"
+        f"SYN1,demo_user,MM001,like,,{today}T08:00:00Z,true\n",
         encoding="utf-8",
     )
     monkeypatch.setattr(personalization, "DB_PATH", tmp_path / "engagement.sqlite")
