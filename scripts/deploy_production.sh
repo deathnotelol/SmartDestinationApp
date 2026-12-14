@@ -164,7 +164,8 @@ log "Running release preflight"
   "$RELEASE_DIR/.venv/bin/python" - <<'PY'
 import os
 from pathlib import Path
-from src.database import DB_PATH, IMAGES_DIR, IMAGE_MANIFEST_PATH, get_all_destinations
+import sqlite3
+from src.database import DB_PATH, IMAGES_DIR, IMAGE_MANIFEST_PATH
 expected_db = os.environ["DB_PATH"]
 expected_images = os.environ["SMARTDESTINATION_IMAGE_DIR"]
 expected_manifest = os.environ["SMARTDESTINATION_IMAGE_MANIFEST"]
@@ -174,9 +175,13 @@ assert IMAGE_MANIFEST_PATH == expected_manifest, (IMAGE_MANIFEST_PATH, expected_
 assert Path(DB_PATH).is_file(), "Persistent production database is missing"
 assert Path(IMAGES_DIR).is_dir(), "Persistent image directory is missing"
 assert Path(IMAGE_MANIFEST_PATH).is_file(), "Persistent image manifest is missing"
-rows = get_all_destinations()
-assert rows is not None and not rows.empty, "Production catalogue is empty"
-print(f"Preflight OK: {len(rows)} destination rows; DB/images/manifest all resolve outside release code")
+conn = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
+try:
+    count = conn.execute("SELECT COUNT(*) FROM destinations").fetchone()[0]
+finally:
+    conn.close()
+assert count > 0, "Production catalogue is empty"
+print(f"Preflight OK: {count} destination rows; DB/images/manifest all resolve outside release code")
 PY
 )
 
