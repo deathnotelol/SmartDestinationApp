@@ -1519,8 +1519,10 @@ def admin_update_destination(
     payload: dict[str, Any],
     _: dict = Depends(_require_admin),
 ) -> dict[str, Any]:
-    if not get_destination_by_id(destination_id):
+    existing = get_destination_by_id(destination_id)
+    if not existing:
         raise HTTPException(status_code=404, detail="Destination not found.")
+    previous_image_value = existing.get("image_path", "")
     data = _admin_destination_payload(payload, creating=False)
     try:
         updated = update_destination(destination_id, data)
@@ -1530,10 +1532,17 @@ def admin_update_destination(
         raise HTTPException(status_code=status, detail=message)
     if not updated:
         raise HTTPException(status_code=422, detail="No editable fields supplied.")
+    # Remove old local photos only after the DB update succeeds, and only if
+    # no other destination or manifest row still references those files.
+    removed_files = _remove_destination_images(previous_image_value)
     clear_recommendation_caches()
     clear_language_mapping_caches()
     _sync_image_manifest(destination_id)
-    return {"success": True, "destination": get_destination_by_id(destination_id)}
+    return {
+        "success": True,
+        "destination": get_destination_by_id(destination_id),
+        "removed_local_images": removed_files,
+    }
 
 
 def _remove_manifest_entries(keys: set[str]) -> None:
