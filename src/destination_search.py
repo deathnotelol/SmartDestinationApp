@@ -35,7 +35,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 import pandas as pd
 
-from src.ai_assistant import _detect_region, _filter_recommendation_candidates
+from src.ai_assistant import _detect_region, _filter_recommendation_candidates, detect_city_scope
 from src.database import DB_PATH, get_all_destinations, get_connection
 from src.landmark_ranking import apply_landmark_priority, load_landmark_priority_map
 from src.language_mapping import normalize_query_to_english
@@ -589,9 +589,18 @@ def search_destinations(
     scoped = _filter_recommendation_candidates(frame, text)
     public_ids = set(scoped["_row_id"].tolist()) if not scoped.empty else set()
 
-    scope_ids, scope_label, recognised, scope_kind = _place_scope(
-        index, scope_query_norm, scope_query_compact
-    )
+    city_scope = detect_city_scope(text, frame)
+    if city_scope:
+        # Preserve the user's explicit city/locality even when a built-in
+        # translation also expands its name to a parent region (e.g. Mandalay).
+        scope_ids = set(public_ids)
+        scope_label = city_scope
+        recognised = True
+        scope_kind = "town"
+    else:
+        scope_ids, scope_label, recognised, scope_kind = _place_scope(
+            index, scope_query_norm, scope_query_compact
+        )
     place_recognised = recognised
 
     if not public_ids:
