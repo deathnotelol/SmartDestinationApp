@@ -88,24 +88,24 @@ export default function App() {
       name: "Outdoors",
       icon: "🏞️",
       image:
-        "https://commons.wikimedia.org/wiki/Special:FilePath/Inle_Lake,_House_on_the_lake,_Myanmar.jpg",
+        "/images/categories/outdoors.jpg",
     },
     {
       name: "Food",
       icon: "🍜",
-      image: "https://commons.wikimedia.org/wiki/Special:FilePath/Mohnga.jpg",
+      image: "/images/categories/food.jpg",
     },
     {
       name: "Culture",
       icon: "🏛️",
       image:
-        "https://commons.wikimedia.org/wiki/Special:FilePath/Bagan_Pagoda.jpg",
+        "/images/categories/culture.jpg",
     },
     {
       name: "Water",
       icon: "🌊",
       image:
-        "https://commons.wikimedia.org/wiki/Special:FilePath/Ngapali_Beach_view.jpg",
+        "/images/categories/water.jpg",
     },
   ];
   const filtered = useMemo(
