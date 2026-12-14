@@ -17,7 +17,7 @@ persistent data directory. **Never run `git pull`, `git reset`, or
 
 The deployment script explicitly sets `DB_PATH`,
 `SMARTDESTINATION_IMAGE_DIR`, and `SMARTDESTINATION_IMAGE_MANIFEST`.
-The application reads these paths rather than the database, images, or manifest
+The application reads these paths (including a compatibility path for older absolute image references) rather than the database, images, or manifest
 inside a GitHub checkout. The checked-out seed database and manifest are removed
 from each release directory as an additional guard.
 
