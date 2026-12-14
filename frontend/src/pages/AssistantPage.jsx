@@ -117,6 +117,23 @@ export default function AssistantPage({ onClose, onOpenPlace }) {
         origin: "Yangon",
         days: Number(days),
         places_per_day: 2,
+        season:
+          month === "ဒီဇင်ဘာ–ဖေဖော်ဝါရီ"
+            ? "winter"
+            : month === "မတ်–မေ"
+              ? "summer"
+              : month === "ဇွန်–အောက်တိုဘာ"
+                ? "rainy"
+                : "All",
+        interests: [
+          style === "မိသားစု"
+            ? "family-friendly"
+            : style === "စုံတွဲ"
+              ? "couples romantic"
+              : style === "လူငယ်အဖွဲ့"
+                ? "adventure group"
+                : "solo travel",
+        ],
         max_total_budget_mmk: 0,
       });
       const list = Object.values(p.days || {})
