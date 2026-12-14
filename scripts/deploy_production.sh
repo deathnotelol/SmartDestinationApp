@@ -77,7 +77,7 @@ if [[ ! -s "$MANIFEST_PATH" ]]; then
   log "Migrated the current server image manifest once"
 fi
 if [[ -d "$APP_ROOT/data/images" ]]; then
-  rsync -a --ignore-existing "$APP_ROOT/data/images/" "$IMAGE_DIR/"
+  cp -an "$APP_ROOT/data/images/." "$IMAGE_DIR/"
 fi
 
 log "Setting persistent paths in .env (other settings and secrets are preserved)"
