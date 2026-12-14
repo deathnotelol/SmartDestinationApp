@@ -24,8 +24,7 @@ export default function App() {
     [currentUser, setCurrentUser] = useState(null),
     [personalization, setPersonalization] = useState(null),
     [interactionUI, setInteractionUI] = useState({});
-  const userId =
-    currentUser?.role === "user" ? "account_" + currentUser.id : "guest";
+  const userId = currentUser ? "account_" + currentUser.id : "guest";
   const [welcomeSlide, setWelcomeSlide] = useState(0),
     [health, setHealth] = useState(null),
     [places, setPlaces] = useState([]),
@@ -37,7 +36,8 @@ export default function App() {
     [detail, setDetail] = useState(null),
     [assistant, setAssistant] = useState(false),
     [category, setCategory] = useState("All"),
-    [page, setPage] = useState(1);
+    [page, setPage] = useState(1),
+    [showAllPlaces, setShowAllPlaces] = useState(false);
   const pageSize = 28;
   const isAdmin =
     window.location.pathname === "/admin" ||
@@ -121,11 +121,12 @@ export default function App() {
   );
   const pageItems = useMemo(() => {
     const source = searched ? results : filtered;
-    return source.slice((page - 1) * pageSize, page * pageSize);
-  }, [results, filtered, page, searched]);
+    const visibleSource = !searched && !showAllPlaces ? source.slice(0, 12) : source;
+    return visibleSource.slice((page - 1) * pageSize, page * pageSize);
+  }, [results, filtered, page, searched, showAllPlaces]);
   const pageCount = Math.max(
     1,
-    Math.ceil((searched ? results.length : filtered.length) / pageSize),
+    Math.ceil((searched ? results.length : (!showAllPlaces ? Math.min(filtered.length, 12) : filtered.length)) / pageSize),
   );
   function showCatalogue(nextCategory = "All") {
     setResults([]);
@@ -133,6 +134,7 @@ export default function App() {
     setError("");
     setPage(1);
     setCategory(nextCategory);
+    setShowAllPlaces(true);
   }
   async function search(e) {
     e?.preventDefault();
@@ -172,8 +174,7 @@ export default function App() {
   }
   useEffect(() => {
     let active = true;
-    const accountKey =
-      currentUser?.role === "user" ? "account_" + currentUser.id : "guest";
+    const accountKey = currentUser ? "account_" + currentUser.id : "guest";
     request("/api/destinations/engagement", null, authToken)
       .then((response) => {
         if (!active) return;
@@ -193,6 +194,34 @@ export default function App() {
         });
       })
       .catch(() => {});
+    if (currentUser && authToken) {
+      request("/api/personalization/summary", null, authToken)
+        .then((summaryResponse) => {
+          if (!active) return;
+          setInteractionUI((current) => {
+            const next = { ...current };
+            Object.entries(summaryResponse.destinations || {}).forEach(([destinationId, summary]) => {
+              ["like", "save", "visited"].forEach((type) => {
+                const count = Number(summary[type] || 0);
+                const key = [accountKey, destinationId, type].join(":");
+                next[key] = {
+                  ...(next[key] || {}),
+                  active: count > 0,
+                  count: type === "like" ? Number(next[key]?.count ?? count) : count,
+                };
+              });
+              if (summary.rating_value != null) {
+                next[[accountKey, destinationId, "rating"].join(":")] = {
+                  count: Number(summary.rating || 0), active: true,
+                  rating: Number(summary.rating_value),
+                };
+              }
+            });
+            return next;
+          });
+        })
+        .catch(() => {});
+    }
     return () => {
       active = false;
     };
@@ -238,7 +267,7 @@ export default function App() {
     setPage(1);
   }
   async function handleAction(place, eventType, rating) {
-    if (currentUser?.role !== "user") {
+    if (!currentUser) {
       window.location.href = "/login";
       return;
     }
@@ -277,7 +306,7 @@ export default function App() {
           rating: eventType === "rating" ? rating : current[key]?.rating,
         },
       }));
-      await loadPersonalized(userId, authToken);
+      if (currentUser?.role === "user") await loadPersonalized(userId, authToken);
     } catch (e) {
       setError(e.message);
     }
@@ -520,14 +549,7 @@ export default function App() {
             <small>EXPLORE BY INTEREST</small>
             <h2>Whatever you're into, we've got it</h2>
           </div>
-          <button
-            className="text-button"
-            onClick={() => {
-              showCatalogue("All");
-            }}
-          >
-            View all <ArrowRight size={15} />
-          </button>
+          <span className="count-pill">4 INTEREST CATEGORIES</span>
         </div>
         <div className="category-grid">
           {categories.map((c) => {
@@ -544,6 +566,7 @@ export default function App() {
                     ")",
                 }}
                 onClick={() => {
+                  setShowAllPlaces(true);
                   setCategory(c.name === "Outdoors" ? "Nature" : c.name);
                   setResults([]);
                   setSearched(false);
@@ -564,7 +587,7 @@ export default function App() {
       <section className="popular-section" id="popular">
         <div className="section-title">
           <div>
-            <small>CURATED FROM THE DESTINATION DATABASE</small>
+            <small>POPULAR DESTINATIONS · AI + CATALOGUE RANKING</small>
             <h2>
               {personalization
                 ? "Recommended for " + (currentUser?.username || "you")
@@ -593,9 +616,9 @@ export default function App() {
               </div>
             )}
           </div>
-          <span className="count-pill">
-            {searched ? results.length : filtered.length} PLACES
-          </span>
+          <button className="text-button" onClick={() => { setShowAllPlaces(true); setPage(1); }}>
+            {showAllPlaces || searched ? `${searched ? results.length : filtered.length} places` : `Top ${Math.min(12, filtered.length)} places`} <ArrowRight size={15}/>
+          </button>
         </div>
         <div className="filter-row">
           <button
@@ -643,7 +666,7 @@ export default function App() {
                 userId={userId}
                 onAction={handleAction}
                 interactionUI={interactionUI}
-                canInteract={currentUser?.role === "user"}
+                canInteract={Boolean(currentUser)}
               />
             ))}
           </div>
