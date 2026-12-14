@@ -300,3 +300,79 @@ def test_image_storage_accepts_only_explicit_non_deployment_branch(monkeypatch):
     monkeypatch.setenv("GITHUB_BRANCH", "main")
     monkeypatch.setenv("GITHUB_IMAGE_BRANCH", "image-storage")
     assert gi.is_configured() is True
+
+
+def test_admin_destination_crud_round_trip_and_owned_image_cleanup(client):
+    c, live, main = client
+    token = _login(c)
+    headers = {"X-Admin-Token": token["X-Admin-Token"]}
+    import uuid
+    source_id = "ZZ-CRUD-" + uuid.uuid4().hex[:12].upper()
+    payload = {
+        "name": "Temporary CRUD Regression Destination",
+        "region": "Yangon Region",
+        "town_or_area": "Kyauktan",
+        "category": "Nature",
+        "description": "Temporary automated CRUD regression test.",
+        "latitude": "16.82",
+        "longitude": "96.13",
+        "budget": "Medium",
+        "recommended_days": 2,
+        "best_season": "November",
+        "opening_hours": "08:00-17:00",
+        "entrance_fee_status": "Free",
+        "transport_options": "Taxi",
+        "planning_guidance": "Temporary test record.",
+        "image_path": "[]",
+        "source_destination_id": source_id,
+    }
+
+    created = c.post("/api/admin/destinations", json=payload, headers=headers)
+    assert created.status_code == 200, created.text
+    destination_id = created.json()["id"]
+    assert created.json()["destination"]["source_destination_id"] == source_id
+
+    read = c.get(f"/api/destinations/{destination_id}")
+    assert read.status_code == 200
+    assert read.json()["name"] == payload["name"]
+
+    updated = c.put(
+        f"/api/admin/destinations/{destination_id}",
+        json={
+            "name": "Temporary CRUD Regression Destination Updated",
+            "region": "Bago Region",
+            "town_or_area": "Pyay",
+            "latitude": "18.82",
+            "longitude": "95.22",
+            "recommended_days": 3,
+        },
+        headers=headers,
+    )
+    assert updated.status_code == 200, updated.text
+    assert updated.json()["destination"]["name"].endswith("Updated")
+    assert updated.json()["destination"]["state_region"] == "Bago Region"
+
+    image_response = c.post(
+        "/api/admin/images",
+        headers=headers,
+        files={"files": ("crud-test.png", _png(400, 300), "image/png")},
+    )
+    assert image_response.status_code == 200, image_response.text
+    image = image_response.json()["images"][0]
+    image_file = os.path.join(main.IMAGES_DIR, image["name"])
+    assert os.path.isfile(image_file)
+
+    attached = c.put(
+        f"/api/admin/destinations/{destination_id}",
+        json={"image_path": image["path"]},
+        headers=headers,
+    )
+    assert attached.status_code == 200, attached.text
+    assert main._image_status(image["path"]) == "local"
+
+    deleted = c.delete(f"/api/admin/destinations/{destination_id}", headers=headers)
+    assert deleted.status_code == 200, deleted.text
+    assert deleted.json()["success"] is True
+    assert image["name"] in deleted.json()["removed_local_images"]
+    assert not os.path.exists(image_file)
+    assert c.get(f"/api/destinations/{destination_id}").status_code == 404
