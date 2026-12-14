@@ -21,6 +21,7 @@ from src.recommender import rank_destinations
 DATA = ROOT / "data" / "myanmar_1000_tourist_destinations_enriched.csv"
 JUDGMENTS = ROOT / "data" / "processed" / "evaluation" / "relevance_judgments.csv"
 REPORT = ROOT / "data" / "processed" / "evaluation" / "recommender_feature_ablation.json"
+REVIEW_QUEUE = ROOT / "data" / "processed" / "evaluation" / "recommender_feature_ablation_review.csv"
 K = 5
 
 # These fields are repeated or generated for many low-confidence records.
@@ -105,6 +106,7 @@ def main() -> None:
             ablated.loc[~source_backed, column] = ""
 
     per_query = []
+    review_rows = []
     for query_id, query_rows in judgments.groupby("query_destination_id", sort=True):
         grade_map = dict(zip(query_rows["relevant_destination_id"].astype(str), query_rows["relevance_grade"].astype(int)))
         all_grades = query_rows["relevance_grade"].astype(int).tolist()
@@ -113,6 +115,24 @@ def main() -> None:
         ablated_ids = get_ranked_ids(ablated, query_name)
         baseline_metrics = evaluate_ranked_ids(baseline_ids, grade_map, all_grades)
         ablated_metrics = evaluate_ranked_ids(ablated_ids, grade_map, all_grades)
+        baseline_unjudged = [destination_id for destination_id in baseline_ids if destination_id not in grade_map]
+        ablation_unjudged = [destination_id for destination_id in ablated_ids if destination_id not in grade_map]
+        for variant, ranked_ids in (("baseline", baseline_ids), ("generated_text_ablated", ablated_ids)):
+            for rank, destination_id in enumerate(ranked_ids, start=1):
+                candidate = data.loc[data["destination_id"].astype(str) == destination_id].iloc[0]
+                review_rows.append({
+                    "query_destination_id": query_id,
+                    "query_destination": query_name,
+                    "ranking_variant": variant,
+                    "rank": rank,
+                    "candidate_destination_id": destination_id,
+                    "candidate_destination": str(candidate.get("destination_name", "")),
+                    "candidate_region": str(candidate.get("state_region", "")),
+                    "candidate_category": str(candidate.get("category", "")),
+                    "preliminary_relevance_grade": grade_map.get(destination_id, ""),
+                    "human_relevance_grade": "",
+                    "human_review_status": "pending",
+                })
         per_query.append({
             "query_destination_id": query_id,
             "query_destination": query_name,
@@ -121,6 +141,8 @@ def main() -> None:
             "top_k_overlap": round(
                 len(set(baseline_ids).intersection(ablated_ids)) / max(1, len(baseline_ids)), 6
             ),
+            "unjudged_baseline_ids": baseline_unjudged,
+            "unjudged_ablation_ids": ablation_unjudged,
             "baseline_preliminary_metrics": baseline_metrics,
             "ablation_preliminary_metrics": ablated_metrics,
             "metrics_comparable": baseline_metrics is not None and ablated_metrics is not None,
@@ -145,6 +167,8 @@ def main() -> None:
         "judgment_row_count": int(len(judgments)),
         "label_source": "AI-assisted preliminary labels; not independently human-verified",
         "comparable_query_count": len(comparable),
+        "queries_requiring_human_judgments": [row["query_destination_id"] for row in per_query if not row["metrics_comparable"]],
+        "human_review_queue_rows": len(review_rows),
         "mean_top_k_overlap": round(float(np.mean([row["top_k_overlap"] for row in per_query])), 6) if per_query else None,
         "preliminary_metrics": summary,
         "per_query": per_query,
@@ -157,9 +181,11 @@ def main() -> None:
     }
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     REPORT.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    pd.DataFrame(review_rows).to_csv(REVIEW_QUEUE, index=False, encoding="utf-8-sig")
     print("HYBRID RECOMMENDER FEATURE ABLATION")
     print(json.dumps({k: v for k, v in report.items() if k not in {"per_query"}}, ensure_ascii=False, indent=2))
     print(f"Report: {REPORT.relative_to(ROOT)}")
+    print(f"Human review queue: {REVIEW_QUEUE.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
