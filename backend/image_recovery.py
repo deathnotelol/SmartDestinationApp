@@ -63,6 +63,10 @@ def _read_rows(text: str) -> list[dict[str, str]]:
 
 def _remote_manifest(timeout: float = 5.0) -> str:
     """Manifest from the image branch (where admin uploads are synced), best effort."""
+    # Production deployments keep image metadata on the server. Remote
+    # manifest fetching is opt-in for hosted environments that explicitly use it.
+    if os.getenv("SMARTDESTINATION_ALLOW_REMOTE_IMAGE_MANIFEST", "").strip().lower() not in {"1", "true", "yes"}:
+        return ""
     repo = os.getenv("GITHUB_REPOSITORY", "").strip()
     branch = os.getenv("GITHUB_IMAGE_BRANCH", "").strip()
     if not (repo and branch):
