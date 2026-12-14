@@ -447,6 +447,12 @@ export default function App() {
             href="#discover"
             onClick={(e) => {
               e.preventDefault();
+              setResults([]);
+              setSearched(false);
+              setPersonalization(null);
+              setCategory("All");
+              setShowAllPlaces(false);
+              setPage(1);
               document
                 .getElementById("discover")
                 ?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -459,6 +465,12 @@ export default function App() {
             href="#popular"
             onClick={(e) => {
               e.preventDefault();
+              setResults([]);
+              setSearched(false);
+              setPersonalization(null);
+              setCategory("All");
+              setShowAllPlaces(false);
+              setPage(1);
               document
                 .getElementById("popular")
                 ?.scrollIntoView({ behavior: "smooth", block: "start" });
