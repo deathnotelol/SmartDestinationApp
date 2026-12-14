@@ -570,6 +570,10 @@ def normalize_query_to_english(
 # ---------------------------------------------------------
 
 DEFAULT_QUERY_SYNONYMS = [
+    # Explicit destination/locality aliases used by the Myanmar catalogue.
+    ("ချောင်းသာ", "Chaung Tha"),
+    ("ငွေဆောင်", "Ngwe Saung"),
+    ("ပုသိမ်", "Pathein"),
     # Travel intent and activity vocabulary used by the destination corpus.
     ("နာမည်ကြီး", "popular famous"),
     ("လူသိများ", "popular well-known"),
@@ -633,6 +637,7 @@ DEFAULT_TERM_TRANSLATIONS = [
     ("region", "Sagaing Region", "စစ်ကိုင်းတိုင်းဒေသကြီး"),
     ("region", "Tanintharyi Region", "တနင်္သာရီတိုင်းဒေသကြီး"),
     ("region", "Ayeyarwady Region", "ဧရာဝတီတိုင်းဒေသကြီး"),
+    ("region", "Ayeyarwady Region", "ဧရာဝတီတိုင်း"),
     ("region", "Rakhine State", "ရခိုင်ပြည်နယ်"),
     ("region", "Mon State", "မွန်ပြည်နယ်"),
     ("region", "Chin State", "ချင်းပြည်နယ်"),
