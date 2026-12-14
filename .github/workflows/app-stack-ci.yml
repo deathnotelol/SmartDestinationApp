@@ -25,6 +25,7 @@ on:
       - "scripts/audit_destination_graph_quality.py"
       - "scripts/audit_destination_response_quality.py"
       - "scripts/audit_recommendation_quality.py"
+      - "scripts/audit_recommender_feature_ablation.py"
       - "scripts/audit_itinerary_logic.py"
       - "scripts/audit_database.py"
       - "ai_model/evaluate.py"
@@ -51,6 +52,7 @@ on:
       - "data/geography/**"
       - "scripts/audit_geographic_mapping.py"
       - "scripts/smoke_test_api.py"
+      - "scripts/audit_recommender_feature_ablation.py"
       - "ai_model/evaluate.py"
       - "ai_model/evaluate_embedding_quality.py"
       - "data/processed/destination_embeddings.npy"
@@ -111,6 +113,7 @@ jobs:
         run: python scripts/audit_city_search.py
       - name: Run recommendation quality regression audit
         run: python scripts/audit_recommendation_quality.py --k 5
+          python scripts/audit_recommender_feature_ablation.py
       - name: Run destination response and Myanmar query audit
         run: python scripts/audit_destination_response_quality.py
       - name: Run itinerary feasibility and cost audit
@@ -152,6 +155,7 @@ jobs:
             reports/personalization_ranking_audit.json
             data/processed/evaluation/evaluation_summary.json
             data/processed/evaluation/embedding_quality_report.json
+            data/processed/evaluation/recommender_feature_ablation.json
             data/processed/evaluation/recommendation_results.csv
             data/processed/clusters/destination_clusters.csv
             data/processed/clusters/clustering_report.json
