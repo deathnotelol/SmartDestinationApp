@@ -13,6 +13,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
 from src.database import DB_PATH, get_all_destinations
+from src.runtime_embeddings import build_runtime_embedding_map
 
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -114,6 +115,27 @@ def load_autoencoder_data():
             destination_id: embeddings[i]
             for i, destination_id in enumerate(destination_ids)
         }
+
+        # Admin-created catalogue rows are embedded at inference time with the
+        # frozen training preprocessor and the existing encoder. The trained
+        # model and its original embedding artifact are never refitted here.
+        try:
+            catalogue = get_all_destinations()
+            runtime_embeddings = build_runtime_embedding_map(
+                catalogue,
+                base_destination_ids=set(embedding_map),
+            )
+            embedding_map.update(runtime_embeddings)
+            if runtime_embeddings:
+                print(
+                    "Runtime Autoencoder embeddings available for "
+                    f"{len(runtime_embeddings)} additional destinations.",
+                    flush=True,
+                )
+        except Exception as exc:
+            # Keep catalogue search and the original trained embeddings
+            # available if optional runtime inference cannot run.
+            print(f"Runtime destination embedding fallback: {exc}", flush=True)
 
         return embedding_map, embeddings
 
@@ -325,6 +347,7 @@ def clear_recommendation_caches() -> None:
     _PREPARED_CATALOGUE_CACHE.clear()
     _build_tfidf_index.cache_clear()
     _encode_semantic_corpus.cache_clear()
+    load_autoencoder_data.cache_clear()
 
 
 # ---------------------------------------------------------
