@@ -11,6 +11,8 @@ frontend/node_modules/
 frontend/dist/
 .streamlit/
 data/images/_review_*/
+data/processed/runtime_destination_embeddings.npz
+
 reports/*review*
 reports/*contact_sheet*
 reports/*manifest_review*
