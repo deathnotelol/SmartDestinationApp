@@ -39,6 +39,16 @@ class GenericItineraryCityScopeTests(unittest.TestCase):
     def test_burmese_chaung_tha_name_normalizes_to_catalogue_locality(self):
         self.assertIn("Chaung Tha", normalize_query_to_english("ချောင်းသာ"))
 
+    def test_burmese_chaung_tha_query_keeps_recommendations_in_chaung_tha(self):
+        frame = pd.DataFrame([
+            {"name": "Chaung Tha Beach", "town_or_area": "Chaung Tha", "state_region": "Ayeyarwady Region"},
+            {"name": "Chaung Tha White Sand Island", "town_or_area": "Chaung Tha", "state_region": "Ayeyarwady Region"},
+            {"name": "Ngapali Beach", "town_or_area": "Thandwe", "state_region": "Rakhine State"},
+        ])
+        filtered = _filter_recommendation_candidates(frame, "ချောင်းသာ")
+        self.assertEqual(set(filtered["town_or_area"]), {"Chaung Tha"})
+        self.assertEqual(detect_city_scope("ချောင်းသာ", frame), "Chaung Tha")
+
 
 if __name__ == "__main__":
     unittest.main()
