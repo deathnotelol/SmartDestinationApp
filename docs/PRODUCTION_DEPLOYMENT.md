@@ -23,12 +23,24 @@ from each release directory as an additional guard.
 
 ## First deployment and later deployments
 
-Run as the `moha` user:
+Run as the `moha` user. The first run can download only the deployment
+script (not the database or images), so it does not require pulling into the
+currently dirty production checkout:
 
 ```bash
-cd /var/www/smartdestinationapp
-bash scripts/deploy_production.sh
+curl -fsSL https://raw.githubusercontent.com/deathnotelol/SmartDestinationApp/main/scripts/deploy_production.sh -o /tmp/deploy_production.sh
+bash /tmp/deploy_production.sh
 ```
+
+After the first successful deployment, the script installs
+`/usr/local/bin/smartdestination-deploy`. Every later deployment is one command:
+
+```bash
+smartdestination-deploy
+```
+
+That command refreshes the deployment script from GitHub and deploys the latest
+`main` code without running `git pull` in the dirty production checkout.
 
 The first run performs a one-time migration of the current production SQLite
 database using SQLite's online backup API, preserves the existing image folder
