@@ -29,7 +29,14 @@ from src.itinerary import (
 )
 
 REPORT_DIR = ROOT / "reports"
-ORIGINS = ("Yangon", "Mandalay", "Bagan", "Naypyidaw", "Taunggyi")
+# Include major destinations across the country's regions, not only the four
+# most common demo hubs. These are catalogue localities, not route guarantees.
+ORIGINS = (
+    "Yangon", "Mandalay", "Bagan", "Naypyidaw", "Taunggyi",
+    "Pathein", "Chaung Tha", "Ngwe Saung", "Mawlamyine", "Dawei",
+    "Sittwe", "Myitkyina", "Bago", "Hpa-An", "Monywa",
+    "Pyay", "Taungoo", "Loikaw", "Mrauk-U",
+)
 
 
 def clean(value):
