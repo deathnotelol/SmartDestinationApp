@@ -13,13 +13,14 @@ persistent data directory. **Never run `git pull`, `git reset`, or
 | SQLite production database | `/var/lib/smartdestinationapp/database/travel_project.db` | Existing server DB, migrated once |
 | Uploaded images | `/var/lib/smartdestinationapp/images` | Existing server image directory |
 | Destination image manifest | `/var/lib/smartdestinationapp/state/destination_images.csv` | Existing server manifest, migrated once |
+| Legacy image path mapping | `SMARTDESTINATION_LEGACY_IMAGE_DIR=/var/www/smartdestinationapp/data/images` | Maps older absolute DB image paths to the persistent image directory |
 | Secrets and runtime configuration | `/var/www/smartdestinationapp/.env` | Existing server file; only persistent path keys are maintained |
 
 The deployment script explicitly sets `DB_PATH`,
-`SMARTDESTINATION_IMAGE_DIR`, and `SMARTDESTINATION_IMAGE_MANIFEST`.
+`SMARTDESTINATION_IMAGE_DIR`, `SMARTDESTINATION_IMAGE_MANIFEST`, and `SMARTDESTINATION_LEGACY_IMAGE_DIR`.
 The application reads these paths (including a compatibility path for older absolute image references) rather than the database, images, or manifest
-inside a GitHub checkout. The checked-out seed database and manifest are removed
-from each release directory as an additional guard.
+inside a GitHub checkout. Blob-filtered fetch and sparse checkout exclude the
+seed database, image files, and manifest before release files are materialised.
 
 ## First deployment and later deployments
 
@@ -47,7 +48,7 @@ database using SQLite's online backup API. For that first DB move only, it stops
 the API briefly before the final snapshot so no writes can be lost between the
 copy and the DB path switch; if setup fails, it attempts to start the existing
 service again. It preserves the existing image folder and manifest, writes only
-the three persistent path settings to `.env` while preserving all other
+the four persistent path settings to `.env` while preserving all other
 secrets/settings and file permissions, installs one systemd drop-in, and deploys
 the latest `main` commit.
 
