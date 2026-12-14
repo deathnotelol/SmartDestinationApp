@@ -170,6 +170,34 @@ export default function App() {
       setLoading(false);
     }
   }
+  useEffect(() => {
+    let active = true;
+    const accountKey =
+      currentUser?.role === "user" ? "account_" + currentUser.id : "guest";
+    request("/api/destinations/engagement", null, authToken)
+      .then((response) => {
+        if (!active) return;
+        setInteractionUI((current) => {
+          const next = { ...current };
+          Object.entries(response.destinations || {}).forEach(
+            ([destinationId, engagement]) => {
+              const key = [accountKey, destinationId, "like"].join(":");
+              next[key] = {
+                ...(next[key] || {}),
+                count: Number(engagement.like_count || 0),
+                active: Boolean(engagement.liked_by_me),
+              };
+            },
+          );
+          return next;
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [authToken, currentUser?.id, currentUser?.role]);
+
   async function loadPersonalized(forUser = userId, token = authToken) {
     if (!token || !String(forUser).startsWith("account_")) return;
     const [d, s] = await Promise.all([
@@ -185,11 +213,17 @@ export default function App() {
         ([destinationId, summary]) => {
           ["like", "save", "visited"].forEach((type) => {
             const count = Number(summary[type] || 0);
-            if (count)
-              next[[forUser, destinationId, type].join(":")] = {
-                count,
+            if (count) {
+              const key = [forUser, destinationId, type].join(":");
+              const previous = next[key] || {};
+              next[key] = {
+                ...previous,
+                // Like count is the public distinct-account total from the
+                // engagement endpoint; summary only determines my active state.
+                count: type === "like" ? Number(previous.count ?? count) : count,
                 active: true,
               };
+            }
           });
           if (summary.rating_value != null)
             next[[forUser, destinationId, "rating"].join(":")] = {
@@ -233,7 +267,12 @@ export default function App() {
       setInteractionUI((current) => ({
         ...current,
         [key]: {
-          count: active ? 1 : 0,
+          count:
+            eventType === "like"
+              ? Number(response.like_count || 0)
+              : active
+                ? 1
+                : 0,
           active,
           rating: eventType === "rating" ? rating : current[key]?.rating,
         },
