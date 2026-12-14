@@ -140,7 +140,7 @@ jobs:
           ]
           if rows and not pending:
               subprocess.run(["python", "scripts/import_human_relevance_judgments.py"], check=True)
-              subprocess.run(["python", "ai_model/evaluate_recommendation_quality.py", "--k", "5"], check=True)
+              subprocess.run(["python", "ai_model/evaluate_recommendation_quality.py", "--judgments", "data/processed/evaluation/relevance_judgments_human.csv", "--k", "5"], check=True)
           else:
               print(f"Human review remains pending: {len(pending)} of {len(rows)} pairs.")
           PY
@@ -189,6 +189,7 @@ jobs:
             data/processed/evaluation/recommender_feature_ablation.json
             data/processed/evaluation/recommender_feature_ablation_review.csv
             data/processed/evaluation/relevance_judgments_human_review_template.csv
+            data/processed/evaluation/relevance_judgments_human.csv
             data/processed/evaluation/recommendation_quality_by_query.csv
             data/processed/evaluation/recommendation_quality_summary.json
             data/processed/evaluation/recommendation_results.csv
