@@ -33,3 +33,28 @@ def test_unrelated_destination_like_counts_are_separate(tmp_path, monkeypatch):
     assert totals["MM001"]["like_count"] == 1
     assert totals["MM002"]["like_count"] == 1
     assert totals["MM001"]["liked_by_me"] is True
+
+
+def test_interaction_analytics_separates_live_and_synthetic_daily_trend(
+    tmp_path, monkeypatch
+):
+    from datetime import datetime, timezone
+
+    today = datetime.now(timezone.utc).date().isoformat()
+    demo_file = tmp_path / "synthetic_events.csv"
+    demo_file.write_text(
+        "event_id,user_id,destination_id,event_type,rating,event_timestamp,is_synthetic\\n"
+        f"SYN1,demo_user,MM001,like,,{today}T08:00:00Z,true\\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(personalization, "DB_PATH", tmp_path / "engagement.sqlite")
+    monkeypatch.setattr(personalization, "DEMO_EVENTS", demo_file)
+
+    personalization.toggle_event("account_1", "MM001", "like")
+    result = personalization.interaction_analytics()
+
+    assert result["totals"]["live_events"] == 1
+    assert result["totals"]["synthetic_events"] == 1
+    assert len(result["activity_trend"]) == 14
+    today_row = next(row for row in result["activity_trend"] if row["date"] == today)
+    assert today_row == {"date": today, "live": 1, "synthetic": 1}
