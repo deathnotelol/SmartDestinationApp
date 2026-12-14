@@ -27,6 +27,8 @@ def test_production_deploy_uses_separate_persistent_paths():
     assert "'!/database/travel_project.db'" in content
     assert "'!/data/supporting/destination_images.csv'" in content
     assert "systemctl restart" in content
+    assert "command -v rsync" not in content
+    assert content.index('systemctl stop "$SERVICE"') < content.index("src.backup(dst)")
     assert "/usr/local/bin/smartdestination-deploy" in content
     assert 'export DB_PATH="$DB_PATH"' in content
     assert 'export SMARTDESTINATION_IMAGE_DIR="$IMAGE_DIR"' in content
