@@ -22,6 +22,12 @@ CSV_PATH = os.path.join(
     "data",
     "myanmar_1000_tourist_destinations_enriched.csv",
 )
+# Production image metadata is persistent state, not release code. Deployments
+# may point this at /var/lib/smartdestinationapp/state/destination_images.csv.
+IMAGE_MANIFEST_PATH = os.path.abspath(
+    os.environ.get("SMARTDESTINATION_IMAGE_MANIFEST", "").strip()
+    or os.path.join(BASE_DIR, "data", "supporting", "destination_images.csv")
+)
 
 # CSV dataset columns and their SQLite types.
 CSV_COLUMN_TYPES = {
@@ -616,9 +622,7 @@ def get_all_destinations(
     # Destination image manifest is maintained separately from the main
     # destination catalogue. Overlay its selected HTTP(S) image URLs at read
     # time so Streamlit Cloud does not depend on a locally updated SQLite DB.
-    image_manifest_path = os.path.join(
-        BASE_DIR, "data", "supporting", "destination_images.csv"
-    )
+    image_manifest_path = IMAGE_MANIFEST_PATH
     if os.path.exists(image_manifest_path) and not destinations.empty:
         try:
             image_manifest = pd.read_csv(
