@@ -47,6 +47,7 @@ from src.ai_assistant import (
     _filter_recommendation_candidates,
     ask_about_destination,
     detect_city_scope,
+    _detect_region,
 )
 from src.destination_search import search_destinations
 from src.itinerary import ORIGIN_HUBS, build_origin_catalogue, generate_itinerary
@@ -831,7 +832,7 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
     ranked = rank_destinations(
         df=scoped,
         category=payload.category,
-        region=payload.region,
+        region=effective_region,
         budget=payload.budget,
         season=payload.season,
         keyword=ranking_query,
@@ -862,6 +863,13 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
             if id_column in data.columns:
                 via_mask |= data[id_column].fillna("").astype(str).isin(wanted)
         via_rows = data[via_mask].copy()
+        if effective_region and effective_region.casefold() != "all":
+            via_region_column = "state_region" if "state_region" in via_rows.columns else "region"
+            if via_region_column in via_rows.columns:
+                via_rows = via_rows[
+                    via_rows[via_region_column].fillna("").astype(str).str.strip().str.casefold()
+                    == effective_region.strip().casefold()
+                ].copy()
         via_rows = via_rows.drop_duplicates(subset=["name", "latitude", "longitude"] if {"name", "latitude", "longitude"}.issubset(via_rows.columns) else None)
         found_via_ids = set()
         for _, via_row in via_rows.iterrows():
