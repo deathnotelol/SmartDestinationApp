@@ -187,3 +187,9 @@ jobs:
         run: npm install
       - name: Build React frontend
         run: npm run build
+      - name: Install Playwright for browser-level UI smoke tests
+        run: npm install --no-save --package-lock=false @playwright/test@1.56.1
+      - name: Install Chromium for UI smoke tests
+        run: npx playwright install --with-deps chromium
+      - name: Test Burmese search and itinerary UI flows
+        run: npx playwright test
