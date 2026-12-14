@@ -668,17 +668,22 @@ def interaction_analytics(catalogue: pd.DataFrame | None = None) -> dict[str, An
     day_index = pd.date_range(end=today, periods=14, freq="D")
     daily = pd.DataFrame({"date": day_index})
     if "event_timestamp" in events.columns:
+        # Compare normalized UTC date strings rather than timezone-aware
+        # Timestamp objects so SQLite's naive CURRENT_TIMESTAMP values and
+        # CSV ISO timestamps aggregate into the same daily buckets.
         events["_event_day"] = pd.to_datetime(
             events["event_timestamp"], errors="coerce", utc=True
-        ).dt.floor("D")
-        recent = events[events["_event_day"].isin(day_index)]
+        ).dt.strftime("%Y-%m-%d")
+        day_labels = {day.strftime("%Y-%m-%d") for day in day_index}
+        recent = events[events["_event_day"].isin(day_labels)]
         grouped_days = recent.groupby(["_event_day", "is_synthetic"]).size()
         activity_trend = []
         for day in day_index:
+            label = day.strftime("%Y-%m-%d")
             activity_trend.append({
-                "date": day.strftime("%Y-%m-%d"),
-                "live": int(grouped_days.get((day, 0), 0)),
-                "synthetic": int(grouped_days.get((day, 1), 0)),
+                "date": label,
+                "live": int(grouped_days.get((label, 0), 0)),
+                "synthetic": int(grouped_days.get((label, 1), 0)),
             })
     else:
         activity_trend = [
