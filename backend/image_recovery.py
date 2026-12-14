@@ -1,12 +1,9 @@
-"""Restore image links from the image manifest into EMPTY database rows only.
+"""Restore image links from the server-side manifest into EMPTY rows only.
 
-The image files live in GitHub; ``data/supporting/destination_images.csv`` records
-which destination they belong to. After a database reset, a destination whose
-``image_path`` is empty can be re-linked from that manifest. A row that already
-has an image value is never modified, and no row is ever deleted.
-
-Files that are not listed in the manifest (for example the admin uploads whose
-destination is unknown) are never linked automatically.
+Self-hosted production stores image files in ``SMARTDESTINATION_IMAGE_DIR`` and
+the manifest at ``SMARTDESTINATION_IMAGE_MANIFEST``. Remote manifest fetching is
+disabled unless explicitly enabled. A row that already has an image value is
+never modified, and no row is ever deleted.
 """
 from __future__ import annotations
 
@@ -43,7 +40,32 @@ def _split(raw: str) -> list[str]:
 def _usable(path: str, root: Path) -> bool:
     if path.startswith(("http://", "https://")):
         return not any(host in path for host in BLOCKED_HOSTS)
-    return path.startswith("data/images/") and (root / path).is_file()
+    image_root = Path(
+        os.environ.get("SMARTDESTINATION_IMAGE_DIR", "").strip()
+        or (root / "data" / "images")
+    ).expanduser()
+    if path.startswith("data/images/"):
+        return (image_root / path.split("/", 2)[-1]).is_file()
+    if os.path.isabs(path):
+        candidate = Path(path)
+        legacy_root = os.environ.get("SMARTDESTINATION_LEGACY_IMAGE_DIR", "").strip()
+        if legacy_root:
+            try:
+                relative = candidate.resolve().relative_to(Path(legacy_root).expanduser().resolve())
+                return (image_root / relative).is_file()
+            except (OSError, ValueError):
+                pass
+        try:
+            candidate.resolve().relative_to(image_root.resolve())
+            return candidate.is_file()
+        except (OSError, ValueError):
+            return False
+    return False
+
+
+def _manifest_path(root: Path) -> Path:
+    configured = os.environ.get("SMARTDESTINATION_IMAGE_MANIFEST", "").strip()
+    return Path(configured).expanduser() if configured else root / MANIFEST_RELATIVE
 
 
 def _read_rows(text: str) -> list[dict[str, str]]:
@@ -52,6 +74,10 @@ def _read_rows(text: str) -> list[dict[str, str]]:
 
 def _remote_manifest(timeout: float = 5.0) -> str:
     """Manifest from the image branch (where admin uploads are synced), best effort."""
+    # Production deployments keep image metadata on the server. Remote
+    # manifest fetching is opt-in for hosted environments that explicitly use it.
+    if os.getenv("SMARTDESTINATION_ALLOW_REMOTE_IMAGE_MANIFEST", "").strip().lower() not in {"1", "true", "yes"}:
+        return ""
     repo = os.getenv("GITHUB_REPOSITORY", "").strip()
     branch = os.getenv("GITHUB_IMAGE_BRANCH", "").strip()
     if not (repo and branch):
@@ -68,7 +94,7 @@ def manifest_links(root: Path, remote_text: str = "") -> dict[str, list[str]]:
     """``{destination_id: [image paths]}``; the image-branch manifest wins per destination."""
     links: dict[str, list[str]] = {}
     sources = []
-    local = root / MANIFEST_RELATIVE
+    local = _manifest_path(root)
     if local.is_file():
         sources.append(local.read_text(encoding="utf-8-sig"))
     if remote_text:

@@ -22,6 +22,12 @@ CSV_PATH = os.path.join(
     "data",
     "myanmar_1000_tourist_destinations_enriched.csv",
 )
+# Production image metadata is persistent state, not release code. Deployments
+# may point this at /var/lib/smartdestinationapp/state/destination_images.csv.
+IMAGE_MANIFEST_PATH = os.path.abspath(
+    os.environ.get("SMARTDESTINATION_IMAGE_MANIFEST", "").strip()
+    or os.path.join(BASE_DIR, "data", "supporting", "destination_images.csv")
+)
 
 # CSV dataset columns and their SQLite types.
 CSV_COLUMN_TYPES = {
@@ -593,6 +599,36 @@ def create_destination(
     finally:
         conn.close()
 
+def _local_image_file_exists(value: Any) -> bool:
+    """Check local image paths against persistent storage and legacy server paths."""
+    for raw_value in parse_image_list(value):
+        raw = str(raw_value).strip()
+        if not raw or raw.startswith(("http://", "https://", "data:image/")):
+            continue
+        normalized = raw.replace("\\", "/")
+        if normalized.startswith("data/images/"):
+            candidate = os.path.join(IMAGES_DIR, normalized[len("data/images/"):])
+            if os.path.isfile(candidate):
+                return True
+            continue
+        if os.path.isabs(raw):
+            legacy_root = os.environ.get("SMARTDESTINATION_LEGACY_IMAGE_DIR", "").strip()
+            if legacy_root:
+                try:
+                    relative = os.path.relpath(raw, legacy_root)
+                    if relative != os.pardir and not relative.startswith(os.pardir + os.sep):
+                        persistent_candidate = os.path.join(IMAGES_DIR, relative)
+                        if os.path.isfile(persistent_candidate):
+                            return True
+                except (OSError, ValueError):
+                    pass
+            if os.path.isfile(raw):
+                return True
+            continue
+        if os.path.isfile(os.path.join(BASE_DIR, raw)):
+            return True
+    return False
+
 def get_all_destinations(
     db_path: str = DB_PATH,
 ) -> pd.DataFrame:
@@ -616,9 +652,7 @@ def get_all_destinations(
     # Destination image manifest is maintained separately from the main
     # destination catalogue. Overlay its selected HTTP(S) image URLs at read
     # time so Streamlit Cloud does not depend on a locally updated SQLite DB.
-    image_manifest_path = os.path.join(
-        BASE_DIR, "data", "supporting", "destination_images.csv"
-    )
+    image_manifest_path = IMAGE_MANIFEST_PATH
     if os.path.exists(image_manifest_path) and not destinations.empty:
         try:
             image_manifest = pd.read_csv(
@@ -668,9 +702,7 @@ def get_all_destinations(
                     local_exists = pd.Series(False, index=destinations.index)
                     local_paths = database_images[local_mask]
                     local_exists.loc[local_mask] = local_paths.map(
-                        lambda value: os.path.exists(
-                            value if os.path.isabs(value) else os.path.join(BASE_DIR, value)
-                        )
+                        _local_image_file_exists
                     )
                     usable_database_image = usable_database_image | local_exists
                 needs_manifest_image = ~usable_database_image

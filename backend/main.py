@@ -947,6 +947,10 @@ def _admin_conn():
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+IMAGE_MANIFEST_PATH = Path(
+    os.environ.get("SMARTDESTINATION_IMAGE_MANIFEST", "").strip()
+    or (PROJECT_ROOT / "data" / "supporting" / "destination_images.csv")
+).expanduser()
 
 
 def _admin_text(value: Any) -> str:
@@ -1039,7 +1043,18 @@ def _resolve_local_image_path(value: Any) -> Optional[Path]:
         candidate = Path(IMAGES_DIR) / image_relative
     else:
         candidate = Path(normalized)
-        if not candidate.is_absolute():
+        if candidate.is_absolute():
+            legacy_root = os.getenv("SMARTDESTINATION_LEGACY_IMAGE_DIR", "").strip()
+            legacy_roots = [Path(legacy_root)] if legacy_root else []
+            legacy_roots.append(PROJECT_ROOT / "data" / "images")
+            for root in legacy_roots:
+                try:
+                    relative = candidate.resolve().relative_to(root.resolve())
+                    candidate = Path(IMAGES_DIR) / relative
+                    break
+                except (OSError, ValueError):
+                    continue
+        else:
             candidate = PROJECT_ROOT / candidate
     try:
         resolved = candidate.resolve()
@@ -1076,7 +1091,7 @@ def _referenced_image_paths() -> set[str]:
             path = _resolve_local_image_path(image)
             if path:
                 referenced.add(str(path))
-    manifest_path = PROJECT_ROOT / "data" / "supporting" / "destination_images.csv"
+    manifest_path = IMAGE_MANIFEST_PATH
     if manifest_path.exists():
         try:
             manifest = pd.read_csv(manifest_path, encoding="utf-8-sig")
@@ -1549,7 +1564,7 @@ def admin_update_destination(
 
 def _remove_manifest_entries(keys: set[str]) -> None:
     """Remove stale image-manifest rows for a deleted destination only."""
-    manifest_path = PROJECT_ROOT / "data" / "supporting" / "destination_images.csv"
+    manifest_path = IMAGE_MANIFEST_PATH
     if not manifest_path.exists() or not keys:
         return
     try:
