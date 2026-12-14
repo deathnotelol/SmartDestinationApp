@@ -1360,12 +1360,6 @@ async def admin_upload_images(files: list[UploadFile] = File(...), user: dict = 
     The response URLs are permanent raw.githubusercontent.com links; only the URL
     is saved in SQLite. All files of one request go into a single commit.
     """
-    local_ok = os.getenv("ALLOW_LOCAL_IMAGE_UPLOADS", "").strip().lower() in {"1", "true", "yes"}
-    if not github_images.is_configured() and not local_ok:
-        raise HTTPException(
-            status_code=503,
-            detail="Image storage is not configured. Set GITHUB_REPOSITORY, GITHUB_TOKEN, and a dedicated GITHUB_IMAGE_BRANCH on the backend.",
-        )
     allowed = {"image/jpeg", "image/png", "image/webp"}
     prepared: list[tuple[str, bytes]] = []
     for upload in files:
@@ -1390,10 +1384,15 @@ async def admin_upload_images(files: list[UploadFile] = File(...), user: dict = 
         prepared.append((github_images.content_name(data, ext), data))
 
     if not github_images.is_configured():
-        # Development only (ALLOW_LOCAL_IMAGE_UPLOADS=1): ephemeral local copy.
+        # Self-hosted production uses a persistent directory outside the Git checkout.
+        # This avoids requiring GitHub tokens and prevents every photo upload from
+        # creating a commit or triggering a deployment.
+        Path(IMAGES_DIR).mkdir(parents=True, exist_ok=True)
         saved = []
         for name, data in prepared:
-            (Path(IMAGES_DIR) / name).write_bytes(data)
+            target = Path(IMAGES_DIR) / name
+            if not target.exists():
+                target.write_bytes(data)
             saved.append({"name": name, "url": "/media/images/" + name, "path": "data/images/" + name})
         return {"images": saved}
 
