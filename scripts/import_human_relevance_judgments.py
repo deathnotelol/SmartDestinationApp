@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_INPUT = ROOT / "data/processed/evaluation/relevance_judgments_human_review_template.csv"
-DEFAULT_OUTPUT = ROOT / "data/processed/evaluation/relevance_judgments.csv"
+DEFAULT_OUTPUT = ROOT / "data/processed/evaluation/relevance_judgments_human.csv"
 
 
 def main() -> None:
