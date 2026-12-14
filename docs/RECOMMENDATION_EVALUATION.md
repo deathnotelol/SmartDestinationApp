@@ -95,11 +95,11 @@ Review process:
 
 ```bash
 python scripts/import_human_relevance_judgments.py
-python ai_model/evaluate_recommendation_quality.py --k 5
+python ai_model/evaluate_recommendation_quality.py --judgments data/processed/evaluation/relevance_judgments_human.csv --k 5
 ```
 
-The import script refuses to create evaluator labels while any row is pending,
-blank, duplicated, self-referential, or outside the 0–3 scale. The current
+The import script writes a separate `relevance_judgments_human.csv` file and refuses to create evaluator labels while any row is pending,
+blank, duplicated, self-referential, or outside the 0–3 scale. The original AI-assisted `relevance_judgments.csv` remains unchanged. The current
 worksheet is a review task, not evidence that a human review has already
 occurred. Until it is completed, do not describe the preliminary ablation
 metrics as human-verified recommendation accuracy.
