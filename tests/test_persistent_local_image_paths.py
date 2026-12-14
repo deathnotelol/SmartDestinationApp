@@ -22,3 +22,15 @@ def test_legacy_absolute_image_paths_resolve_from_persistent_directory(tmp_path,
     monkeypatch.setenv("SMARTDESTINATION_LEGACY_IMAGE_DIR", str(legacy_root))
 
     assert database._local_image_file_exists(str(legacy_root / "photo.jpg"))
+
+def test_json_image_lists_resolve_local_files_from_persistent_directory(tmp_path, monkeypatch):
+    import json
+
+    image_root = tmp_path / "persistent-images"
+    image_root.mkdir()
+    (image_root / "photo.jpg").write_bytes(b"image")
+    monkeypatch.setattr(database, "IMAGES_DIR", str(image_root))
+
+    assert database._local_image_file_exists(
+        json.dumps(["data/images/photo.jpg"])
+    )
