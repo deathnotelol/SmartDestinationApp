@@ -904,12 +904,12 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
     )
     result["return_destination"] = return_destination
     result["via_stop_ids"] = payload.via_stop_ids
-    if not query:
-        result["scope_policy"] = "all_catalogue"
-    elif itinerary_area:
+    if itinerary_area:
         result["scope_policy"] = "strict_city_match"
     elif effective_region and effective_region.casefold() != "all":
         result["scope_policy"] = "strict_region_match"
+    elif not query:
+        result["scope_policy"] = "all_catalogue"
     elif direct_destination_match:
         result["scope_policy"] = "exact_destination_match"
     else:
