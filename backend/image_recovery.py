@@ -43,7 +43,18 @@ def _split(raw: str) -> list[str]:
 def _usable(path: str, root: Path) -> bool:
     if path.startswith(("http://", "https://")):
         return not any(host in path for host in BLOCKED_HOSTS)
-    return path.startswith("data/images/") and (root / path).is_file()
+    if not path.startswith("data/images/"):
+        return False
+    image_root = Path(
+        os.environ.get("SMARTDESTINATION_IMAGE_DIR", "").strip()
+        or (root / "data" / "images")
+    ).expanduser()
+    return (image_root / path.split("/", 2)[-1]).is_file()
+
+
+def _manifest_path(root: Path) -> Path:
+    configured = os.environ.get("SMARTDESTINATION_IMAGE_MANIFEST", "").strip()
+    return Path(configured).expanduser() if configured else root / MANIFEST_RELATIVE
 
 
 def _read_rows(text: str) -> list[dict[str, str]]:
@@ -68,7 +79,7 @@ def manifest_links(root: Path, remote_text: str = "") -> dict[str, list[str]]:
     """``{destination_id: [image paths]}``; the image-branch manifest wins per destination."""
     links: dict[str, list[str]] = {}
     sources = []
-    local = root / MANIFEST_RELATIVE
+    local = _manifest_path(root)
     if local.is_file():
         sources.append(local.read_text(encoding="utf-8-sig"))
     if remote_text:
