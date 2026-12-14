@@ -15,7 +15,8 @@ def test_production_deploy_script_has_valid_shell_syntax():
 
 def test_production_deploy_uses_separate_persistent_paths():
     content = Path("scripts/deploy_production.sh").read_text(encoding="utf-8")
-    assert 'DB_PATH="$STATE_ROOT/database/travel_project.db"' in content
+    assert 'DB_DIR="$STATE_ROOT/database"' in content
+    assert 'DB_PATH="$DB_DIR/travel_project.db"' in content
     assert 'IMAGE_DIR="$STATE_ROOT/images"' in content
     assert 'MANIFEST_PATH="$STATE_DIR/destination_images.csv"' in content
     assert "git worktree add --detach" in content
