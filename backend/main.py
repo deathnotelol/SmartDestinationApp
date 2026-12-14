@@ -1028,13 +1028,19 @@ def _resolve_local_image_path(value: Any) -> Optional[Path]:
     if not raw or raw.startswith(("http://", "https://", "data:image/")):
         return None
     normalized = raw.replace("\\", "/")
+    image_relative = None
     if normalized.startswith("/media/images/"):
-        normalized = "data/images/" + normalized.split("/media/images/", 1)[1]
+        image_relative = normalized.split("/media/images/", 1)[1]
     elif normalized.startswith("media/images/"):
-        normalized = "data/" + normalized
-    candidate = Path(normalized)
-    if not candidate.is_absolute():
-        candidate = PROJECT_ROOT / candidate
+        image_relative = normalized.split("media/images/", 1)[1]
+    elif normalized.startswith("data/images/"):
+        image_relative = normalized.split("data/images/", 1)[1]
+    if image_relative is not None:
+        candidate = Path(IMAGES_DIR) / image_relative
+    else:
+        candidate = Path(normalized)
+        if not candidate.is_absolute():
+            candidate = PROJECT_ROOT / candidate
     try:
         resolved = candidate.resolve()
         resolved.relative_to(Path(IMAGES_DIR).resolve())
@@ -1360,12 +1366,6 @@ async def admin_upload_images(files: list[UploadFile] = File(...), user: dict = 
     The response URLs are permanent raw.githubusercontent.com links; only the URL
     is saved in SQLite. All files of one request go into a single commit.
     """
-    local_ok = os.getenv("ALLOW_LOCAL_IMAGE_UPLOADS", "").strip().lower() in {"1", "true", "yes"}
-    if not github_images.is_configured() and not local_ok:
-        raise HTTPException(
-            status_code=503,
-            detail="Image storage is not configured. Set GITHUB_REPOSITORY, GITHUB_TOKEN, and a dedicated GITHUB_IMAGE_BRANCH on the backend.",
-        )
     allowed = {"image/jpeg", "image/png", "image/webp"}
     prepared: list[tuple[str, bytes]] = []
     for upload in files:
@@ -1390,10 +1390,15 @@ async def admin_upload_images(files: list[UploadFile] = File(...), user: dict = 
         prepared.append((github_images.content_name(data, ext), data))
 
     if not github_images.is_configured():
-        # Development only (ALLOW_LOCAL_IMAGE_UPLOADS=1): ephemeral local copy.
+        # Self-hosted production uses a persistent directory outside the Git checkout.
+        # This avoids requiring GitHub tokens and prevents every photo upload from
+        # creating a commit or triggering a deployment.
+        Path(IMAGES_DIR).mkdir(parents=True, exist_ok=True)
         saved = []
         for name, data in prepared:
-            (Path(IMAGES_DIR) / name).write_bytes(data)
+            target = Path(IMAGES_DIR) / name
+            if not target.exists():
+                target.write_bytes(data)
             saved.append({"name": name, "url": "/media/images/" + name, "path": "data/images/" + name})
         return {"images": saved}
 
@@ -1514,8 +1519,10 @@ def admin_update_destination(
     payload: dict[str, Any],
     _: dict = Depends(_require_admin),
 ) -> dict[str, Any]:
-    if not get_destination_by_id(destination_id):
+    existing = get_destination_by_id(destination_id)
+    if not existing:
         raise HTTPException(status_code=404, detail="Destination not found.")
+    previous_image_value = existing.get("image_path", "")
     data = _admin_destination_payload(payload, creating=False)
     try:
         updated = update_destination(destination_id, data)
@@ -1525,10 +1532,17 @@ def admin_update_destination(
         raise HTTPException(status_code=status, detail=message)
     if not updated:
         raise HTTPException(status_code=422, detail="No editable fields supplied.")
+    # Remove old local photos only after the DB update succeeds, and only if
+    # no other destination or manifest row still references those files.
+    removed_files = _remove_destination_images(previous_image_value)
     clear_recommendation_caches()
     clear_language_mapping_caches()
     _sync_image_manifest(destination_id)
-    return {"success": True, "destination": get_destination_by_id(destination_id)}
+    return {
+        "success": True,
+        "destination": get_destination_by_id(destination_id),
+        "removed_local_images": removed_files,
+    }
 
 
 def _remove_manifest_entries(keys: set[str]) -> None:

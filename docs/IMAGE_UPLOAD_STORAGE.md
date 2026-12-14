@@ -1,61 +1,48 @@
-# Destination image uploads — current permissions and scope
+# Destination image uploads
 
-This document reflects the current FastAPI backend behavior. It supersedes the
-earlier Streamlit-era notes, including the outdated 8 MB limit.
+## Access and accepted files
 
-## Who can upload
+Image uploads are admin-only through `POST /api/admin/images`. The endpoint
+requires a valid administrator session; guests receive `401` and ordinary
+users receive `403`.
 
-Image uploads are **admin-only**. The endpoint is `POST /api/admin/images` and
-requires a valid administrator session (`_require_admin`); standard users and
-guests receive `401`/`403`. There is **no public upload path**.
+Accepted formats are JPEG, PNG and WEBP. Each file must be non-empty and no
+larger than 5 MB. The backend validates the image bytes, applies EXIF rotation,
+removes metadata during optimization, resizes to a maximum 1600-pixel side,
+and stores the result as JPEG. Multiple files may be uploaded in one request.
 
-## What is accepted
+## Self-hosted production storage
 
-- Formats: JPEG (`.jpg`), PNG (`.png`) and WEBP (`.webp`). Other content types
-  are rejected with `415`.
-- Size: each file must be non-empty and **under 5 MB**. Larger files are
-  rejected with `413`.
-- Multiple files may be sent in one request.
+On the MOHA server, `SMARTDESTINATION_IMAGE_DIR` points to
+`/var/lib/smartdestinationapp/images`, outside the Git checkout. SQLite stores
+a relative `data/images/<filename>` path and FastAPI serves it through
+`/media/images/<filename>`.
 
-## Where the file goes
+This storage is persistent across Git pulls and application restarts. It does
+not require a GitHub token, does not commit binary files to the repository, and
+does not trigger a deployment when an administrator uploads a photo.
 
-1. The file is always written to the local `data/images/` directory with a
-   random name.
-2. If `GITHUB_REPOSITORY` and `GITHUB_TOKEN` are configured, the backend also
-   commits the file to the repository and returns a durable
-   `raw.githubusercontent.com` URL.
-3. Without those environment variables, the endpoint returns a local
-   `/media/images/<name>` path.
+For local development, if `SMARTDESTINATION_IMAGE_DIR` is unset, images are
+stored under the repository's `data/images/` directory.
 
-The response is a list of `{ "name", "url", "path" }` entries. The upload
-endpoint stores the file only; attaching it to a destination still happens via
-the destination create/update endpoint.
+## Optional GitHub image storage
 
-## Moderation scope
+The legacy optional GitHub storage integration remains available when
+`GITHUB_REPOSITORY`, `GITHUB_TOKEN`, and a dedicated
+`GITHUB_IMAGE_BRANCH` different from `GITHUB_BRANCH` are configured. The
+image branch must not be the production deployment branch. On a self-hosted
+server, leave these variables unset to use persistent local storage instead.
 
-There is **no moderation, review, or approval workflow** at present. Submitted
-images are written immediately and become available as soon as the media path
-or returned URL is used. Uploading does not require a second reviewer, and
-there is no quarantine state.
+## Attaching images to destinations
 
-Public image upload and any new moderation workflow are intentionally out of
-scope for Phase 2. This document records the existing administrator-only
-behavior only.
+The upload endpoint stores the file and returns its URL/path. The admin
+destination create/update request attaches the selected image paths to the
+destination record. Removing a photo from the destination editor removes its
+association from that record; it does not automatically erase the physical
+file, so files can be reused or manually cleaned up after checking references.
 
-## Configuration notes
+## Moderation
 
-To enable the optional GitHub commit path, configure a fine-grained token with
-repository **Contents: Read and write** access:
-
-```toml
-GITHUB_TOKEN = "github_pat_your_token_here"
-GITHUB_REPOSITORY = "deathnotelol/SmartDestinationApp"
-GITHUB_BRANCH = "main"
-```
-
-Do not commit the token. If the GitHub call fails, the local copy is removed and
-the endpoint returns `502` rather than claiming a durable save.
-
-GitHub repository storage is suitable for this demo, not large-scale photo
-hosting. A production deployment should move to object storage such as S3 or
-Cloudinary.
+There is no moderation, review, or approval workflow. Only authenticated admins
+can upload; uploaded images are available immediately after the destination
+record is saved.

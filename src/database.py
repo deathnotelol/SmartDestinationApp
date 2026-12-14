@@ -12,7 +12,11 @@ SEED_DB_PATH = os.path.join(BASE_DIR, "database", "travel_project.db")
 # Live database. Set DB_PATH (for example /data/travel_project.db on a Railway
 # Volume) to keep the database outside the ephemeral deploy filesystem.
 DB_PATH = os.path.abspath(os.environ.get("DB_PATH", "").strip() or SEED_DB_PATH)
-IMAGES_DIR = os.path.join(BASE_DIR, "data", "images")
+# Persistent uploads can live outside the Git checkout on self-hosted servers.
+IMAGES_DIR = os.path.abspath(
+    os.environ.get("SMARTDESTINATION_IMAGE_DIR", "").strip()
+    or os.path.join(BASE_DIR, "data", "images")
+)
 CSV_PATH = os.path.join(
     BASE_DIR,
     "data",
