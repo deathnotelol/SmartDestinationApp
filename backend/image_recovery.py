@@ -1,12 +1,9 @@
-"""Restore image links from the image manifest into EMPTY database rows only.
+"""Restore image links from the server-side manifest into EMPTY rows only.
 
-The image files live in GitHub; ``data/supporting/destination_images.csv`` records
-which destination they belong to. After a database reset, a destination whose
-``image_path`` is empty can be re-linked from that manifest. A row that already
-has an image value is never modified, and no row is ever deleted.
-
-Files that are not listed in the manifest (for example the admin uploads whose
-destination is unknown) are never linked automatically.
+Self-hosted production stores image files in ``SMARTDESTINATION_IMAGE_DIR`` and
+the manifest at ``SMARTDESTINATION_IMAGE_MANIFEST``. Remote manifest fetching is
+disabled unless explicitly enabled. A row that already has an image value is
+never modified, and no row is ever deleted.
 """
 from __future__ import annotations
 
