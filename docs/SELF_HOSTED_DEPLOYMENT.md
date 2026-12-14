@@ -28,8 +28,9 @@ an interactive password. Keep private keys and host-key material out of Git.
 
 ## Persistent data
 
-On its first successful deployment, the workflow creates
-`/var/lib/smartdestinationapp/`, makes a consistent SQLite backup of the
+Before the first deployment, create `/var/lib/smartdestinationapp/` and its
+`images/` subdirectory with `moha` ownership (see the setup steps below). The
+workflow then makes a consistent SQLite backup of the
 existing database into `travel_project.db`, and copies existing
 `data/images/` files into the persistent image directory. It configures the
 protected `.env` file with `DB_PATH=/var/lib/smartdestinationapp/travel_project.db`
