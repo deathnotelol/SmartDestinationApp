@@ -130,10 +130,17 @@ SHORT="${COMMIT:0:12}"
 RELEASE_DIR="$RELEASES_ROOT/$SHORT"
 
 if [[ ! -d "$RELEASE_DIR" ]]; then
-  git -C "$APP_ROOT" worktree add --detach "$RELEASE_DIR" "$COMMIT"
+  # Start without checkout so tracked production images and the seed DB are
+  # never materialised from GitHub on this server.
+  git -C "$APP_ROOT" worktree add --detach --no-checkout "$RELEASE_DIR" "$COMMIT"
 elif ! git -C "$APP_ROOT" worktree list --porcelain | grep -Fq "worktree $RELEASE_DIR"; then
   die "Release path exists but is not a registered Git worktree: $RELEASE_DIR"
 fi
+
+# Include application code/artifacts while explicitly excluding production
+# database, uploaded image binaries, and the image manifest from Git checkout.
+git -C "$RELEASE_DIR" sparse-checkout init --no-cone
+git -C "$RELEASE_DIR" sparse-checkout set --no-cone '/*' '!/data/images/' '!/database/travel_project.db' '!/data/supporting/destination_images.csv'
 
 # Reuse the already-installed virtual environment; no package installation on
 # normal code-only deployments. Install only when backend requirements change.
