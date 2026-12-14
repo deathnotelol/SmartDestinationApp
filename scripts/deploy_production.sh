@@ -247,7 +247,17 @@ PREFLIGHT_DB="$DB_PATH"
 PREFLIGHT_MANIFEST="$MANIFEST_PATH"
 run_preflight
 
-# Install a single stable systemd configuration. Only this app service is touched.
+OLD_TARGET=""
+if [[ -L "$CURRENT_LINK" ]]; then
+  OLD_TARGET="$(readlink -f "$CURRENT_LINK")"
+fi
+NEXT_LINK="$CURRENT_LINK.next"
+sudo rm -f "$NEXT_LINK"
+sudo ln -s "$RELEASE_DIR" "$NEXT_LINK"
+sudo mv -Tf "$NEXT_LINK" "$CURRENT_LINK"
+
+# Install a single stable systemd configuration. The release pointer already
+# exists before the first-time WorkingDirectory override is activated.
 OVERRIDE_DIR="/etc/systemd/system/$SERVICE.service.d"
 OVERRIDE_FILE="$OVERRIDE_DIR/production-release.conf"
 if ! sudo test -f "$OVERRIDE_FILE"; then
@@ -261,15 +271,6 @@ ExecStart=/var/www/smartdestinationapp-current/.venv/bin/uvicorn backend.main:ap
 UNIT
   sudo systemctl daemon-reload
 fi
-
-OLD_TARGET=""
-if [[ -L "$CURRENT_LINK" ]]; then
-  OLD_TARGET="$(readlink -f "$CURRENT_LINK")"
-fi
-NEXT_LINK="$CURRENT_LINK.next"
-sudo rm -f "$NEXT_LINK"
-sudo ln -s "$RELEASE_DIR" "$NEXT_LINK"
-sudo mv -Tf "$NEXT_LINK" "$CURRENT_LINK"
 
 log "Restarting only $SERVICE on release $SHORT"
 if ! sudo systemctl restart "$SERVICE"; then
