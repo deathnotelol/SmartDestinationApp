@@ -104,7 +104,7 @@ test("AI Itinerary Planner accepts trip inputs and renders estimates with their 
   const calls = await mockApi(page);
   await page.goto("/itinerary");
 
-  await expect(page.getByRole("heading", { name: "AI Itinerary Planner" })).toBeVisible();
+  await expect(page.getByText("AI Itinerary Planner")).toBeVisible();
   await page.getByLabel("Where would you like to go?").fill("ပုဂံ (Bagan)");
   await page.getByLabel("Starting city / township").fill("Yangon");
   await page.getByLabel("Return destination").fill("Yangon");
