@@ -22,9 +22,31 @@ Configure these under **Settings → Secrets and variables → Actions → New r
 | `DEPLOY_SSH_KEY` | Private key for a dedicated deploy key installed in `moha`'s `authorized_keys` |
 | `DEPLOY_KNOWN_HOSTS` | Pinned SSH host-key line for this host and port |
 
-The matching public key must be installed for the `moha` account. The account
-must be able to run `sudo systemctl restart smartdestinationapp-api` without
-an interactive password. Keep private keys and host-key material out of Git.
+The matching public key must be installed for the `moha` account. Before
+enabling the workflow, provision the persistent directory once from an
+administrator shell:
+
+```bash
+sudo install -d -o moha -g moha -m 0750 /var/lib/smartdestinationapp
+sudo install -d -o moha -g moha -m 0750 /var/lib/smartdestinationapp/images
+```
+
+Allow the deploy user to restart only this application service without an
+interactive password. Confirm the executable path with `command -v systemctl`,
+then create a sudoers rule using `visudo` (adjust the path if necessary):
+
+```bash
+sudo visudo -f /etc/sudoers.d/smartdestination-deploy
+```
+
+Add this single rule:
+
+```text
+moha ALL=(root) NOPASSWD: /usr/bin/systemctl restart smartdestinationapp-api
+```
+
+Validate it with `sudo visudo -cf /etc/sudoers.d/smartdestination-deploy`.
+Keep private keys and host-key material out of the repository.
 
 ## Persistent data
 
