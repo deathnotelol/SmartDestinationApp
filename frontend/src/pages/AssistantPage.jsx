@@ -222,15 +222,7 @@ export default function AssistantPage({ onClose, onOpenPlace }) {
             className="assistant-composer"
             onSubmit={(e) => {
               e.preventDefault();
-              send(
-                query +
-                  " ခရီးကြာချိန် " +
-                  days +
-                  " ရက်၊ သွားမည့်ကာလ " +
-                  month +
-                  "၊ ခရီးသွားပုံစံ " +
-                  style,
-              );
+              send(query);
             }}
           >
             <input
@@ -371,7 +363,7 @@ export default function AssistantPage({ onClose, onOpenPlace }) {
               >
                 <TileLayer
                   attribution="&copy; OpenStreetMap"
-                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                  url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
                 />
                 <MapAutoResize />
                 {places
