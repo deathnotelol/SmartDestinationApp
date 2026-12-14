@@ -209,6 +209,12 @@ def main():
         help="CSV containing explicit relevance judgments.",
     )
     parser.add_argument(
+        "--judgments",
+        type=Path,
+        default=JUDGMENTS_PATH,
+        help="CSV containing explicit relevance judgments.",
+    )
+    parser.add_argument(
         "--k",
         type=int,
         default=5,
