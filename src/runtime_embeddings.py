@@ -1,6 +1,6 @@
 """On-demand Autoencoder embeddings for admin-created destinations.
 
-The original preprocessor and Autoencoder are inference-only here. New rows are
+The original preprocessor and exported encoder weights are inference-only here. New rows are
 transformed with the fitted vocabulary/scaler and encoded into the same latent
 space; neither artifact is refitted or overwritten.
 """
@@ -91,67 +91,55 @@ def _save_cache(
     os.replace(temporary, path)
 
 
-def _encode_features(features, model_path: Path = MODEL_PATH) -> np.ndarray:
-    """Encode sparse feature rows with the saved PyTorch Autoencoder."""
-    try:
-        import torch
-        import torch.nn as nn
-        import torch.nn.functional as F
-    except ImportError as exc:
+def _encode_features(
+    features,
+    model_path: Path = ROOT / "models" / "destination_encoder_weights.npz",
+) -> np.ndarray:
+    """Run the saved encoder with NumPy; production API does not need PyTorch."""
+    if not model_path.exists():
         raise RuntimeError(
-            "PyTorch is not installed; new destinations will use TF-IDF fallback."
-        ) from exc
-    try:
-        checkpoint = torch.load(
-            model_path, map_location="cpu", weights_only=True
+            "Exported encoder weights are missing. Rebuild model artifacts "
+            "with ai_model/predict.py before enabling runtime Autoencoder inference."
         )
-    except TypeError:
-        checkpoint = torch.load(model_path, map_location="cpu")
 
-    input_dim = int(checkpoint["input_dim"])
-    hidden_dim = int(checkpoint["hidden_dim"])
-    latent_dim = int(checkpoint["latent_dim"])
-    if features.shape[1] != input_dim:
+    with np.load(model_path, allow_pickle=False) as weights:
+        first_weight = np.asarray(weights["encoder_0_weight"], dtype=np.float32)
+        first_bias = np.asarray(weights["encoder_0_bias"], dtype=np.float32)
+        second_weight = np.asarray(weights["encoder_2_weight"], dtype=np.float32)
+        second_bias = np.asarray(weights["encoder_2_bias"], dtype=np.float32)
+
+    if (
+        first_weight.ndim != 2
+        or second_weight.ndim != 2
+        or first_weight.shape[0] != first_bias.shape[0]
+        or second_weight.shape[0] != second_bias.shape[0]
+        or first_weight.shape[0] != second_weight.shape[1]
+        or features.shape[1] != first_weight.shape[1]
+    ):
         raise ValueError(
-            f"Frozen preprocessor returned {features.shape[1]} features; "
-            f"the saved Autoencoder expects {input_dim}. Retrain both artifacts "
-            "together before using this model."
+            "Exported encoder dimensions do not match the frozen preprocessor."
         )
 
-    class DestinationAutoencoder(nn.Module):
-        def __init__(self):
-            super().__init__()
-            self.encoder = nn.Sequential(
-                nn.Linear(input_dim, hidden_dim),
-                nn.ReLU(),
-                nn.Linear(hidden_dim, latent_dim),
-            )
-            self.decoder = nn.Sequential(
-                nn.Linear(latent_dim, hidden_dim),
-                nn.ReLU(),
-                nn.Linear(hidden_dim, input_dim),
-            )
+    vectors = []
+    for start in range(0, features.shape[0], BATCH_SIZE):
+        dense = features[start:start + BATCH_SIZE].toarray().astype(np.float32)
+        hidden = np.maximum(dense @ first_weight.T + first_bias, 0.0)
+        encoded = hidden @ second_weight.T + second_bias
+        norms = np.linalg.norm(encoded, axis=1, keepdims=True)
+        encoded = np.divide(
+            encoded,
+            norms,
+            out=np.zeros_like(encoded),
+            where=norms > 0,
+        )
+        vectors.append(encoded.astype(np.float32))
 
-        def encode(self, values):
-            return self.encoder(values)
-
-    model = DestinationAutoencoder()
-    model.load_state_dict(checkpoint["model_state_dict"])
-    model.eval()
-    batches = []
-    with torch.no_grad():
-        for start in range(0, features.shape[0], BATCH_SIZE):
-            dense = features[start:start + BATCH_SIZE].toarray().astype(np.float32)
-            tensor = torch.from_numpy(dense)
-            encoded = F.normalize(model.encode(tensor), p=2, dim=1)
-            batches.append(encoded.cpu().numpy())
-    if not batches:
-        return np.empty((0, latent_dim), dtype=np.float32)
-    result = np.vstack(batches).astype(np.float32)
+    if not vectors:
+        return np.empty((0, second_weight.shape[0]), dtype=np.float32)
+    result = np.vstack(vectors).astype(np.float32)
     if not np.isfinite(result).all():
         raise ValueError("Runtime Autoencoder produced NaN or infinite values.")
     return result
-
 
 def build_runtime_embedding_map(
     destinations: Optional[pd.DataFrame],
