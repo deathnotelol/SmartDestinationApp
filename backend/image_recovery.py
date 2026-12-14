@@ -43,13 +43,27 @@ def _split(raw: str) -> list[str]:
 def _usable(path: str, root: Path) -> bool:
     if path.startswith(("http://", "https://")):
         return not any(host in path for host in BLOCKED_HOSTS)
-    if not path.startswith("data/images/"):
-        return False
     image_root = Path(
         os.environ.get("SMARTDESTINATION_IMAGE_DIR", "").strip()
         or (root / "data" / "images")
     ).expanduser()
-    return (image_root / path.split("/", 2)[-1]).is_file()
+    if path.startswith("data/images/"):
+        return (image_root / path.split("/", 2)[-1]).is_file()
+    if os.path.isabs(path):
+        candidate = Path(path)
+        legacy_root = os.environ.get("SMARTDESTINATION_LEGACY_IMAGE_DIR", "").strip()
+        if legacy_root:
+            try:
+                relative = candidate.resolve().relative_to(Path(legacy_root).expanduser().resolve())
+                return (image_root / relative).is_file()
+            except (OSError, ValueError):
+                pass
+        try:
+            candidate.resolve().relative_to(image_root.resolve())
+            return candidate.is_file()
+        except (OSError, ValueError):
+            return False
+    return False
 
 
 def _manifest_path(root: Path) -> Path:
