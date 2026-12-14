@@ -88,24 +88,24 @@ export default function App() {
       name: "Outdoors",
       icon: "🏞️",
       image:
-        "/images/categories/outdoors.jpg",
+        "/images/categories/outdoors.webp",
     },
     {
       name: "Food",
       icon: "🍜",
-      image: "/images/categories/food.jpg",
+      image: "/images/categories/food.webp",
     },
     {
       name: "Culture",
       icon: "🏛️",
       image:
-        "/images/categories/culture.jpg",
+        "/images/categories/culture.webp",
     },
     {
       name: "Water",
       icon: "🌊",
       image:
-        "/images/categories/water.jpg",
+        "/images/categories/water.webp",
     },
   ];
   const filtered = useMemo(
