@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Safe, repeatable deployment for the self-hosted SmartDestinationApp API.
-# Run as the moha deploy user from any directory. Production data lives under
-# /var/lib/smartdestinationapp and is never checked out from GitHub.
+# Run as the moha deploy user. Production data lives outside every Git release.
 set -Eeuo pipefail
 
 APP_ROOT="/var/www/smartdestinationapp"
@@ -19,9 +18,20 @@ BRANCH="${DEPLOY_BRANCH:-main}"
 DEPLOY_USER="$(id -un)"
 DEPLOY_GROUP="$(id -gn)"
 PYTHON="$APP_ROOT/.venv/bin/python"
+SOURCE_DB="$APP_ROOT/database/travel_project.db"
+SOURCE_MANIFEST="$APP_ROOT/data/supporting/destination_images.csv"
+SERVICE_STOPPED=0
 
 log() { printf '\n[%s] %s\n' "$(date '+%F %T')" "$*"; }
 die() { echo "ERROR: $*" >&2; exit 1; }
+restart_service_on_error() {
+  local status=$?
+  if [[ "$status" -ne 0 && "$SERVICE_STOPPED" -eq 1 ]]; then
+    echo "Deployment stopped unexpectedly; starting the existing app service." >&2
+    sudo systemctl start "$SERVICE" || true
+  fi
+}
+trap restart_service_on_error EXIT
 
 [[ "$DEPLOY_USER" != "root" ]] || die "Run this script as the moha deploy user, not root."
 [[ -d "$APP_ROOT/.git" || -f "$APP_ROOT/.git" ]] || die "Git checkout not found at $APP_ROOT"
@@ -29,16 +39,134 @@ die() { echo "ERROR: $*" >&2; exit 1; }
 [[ -f "$ENV_FILE" ]] || die "Environment file missing: $ENV_FILE"
 command -v sudo >/dev/null || die "sudo is required for the systemd switch."
 command -v curl >/dev/null || die "curl is required for the health check."
-command -v rsync >/dev/null || die "rsync is required for the one-time image migration."
+command -v cp >/dev/null || die "cp is required for persistent image migration."
+sudo -v
 
 log "Preparing persistent production directories"
 sudo install -d -o "$DEPLOY_USER" -g "$DEPLOY_GROUP" "$RELEASES_ROOT" "$DB_DIR" "$IMAGE_DIR" "$STATE_DIR"
 
-# One-time migration only. Existing persistent files are never overwritten.
-if [[ ! -s "$DB_PATH" ]]; then
-  SOURCE_DB="$APP_ROOT/database/travel_project.db"
-  [[ -s "$SOURCE_DB" ]] || die "Neither persistent DB nor current production DB exists."
-  log "Migrating the current live SQLite database to persistent storage (one-time)"
+# Detect whether this is the one-time DB move. Do not overwrite a DB already
+# configured as persistent, and refuse an unexpected custom DB_PATH.
+CURRENT_DB_PATH="$("$PYTHON" - "$ENV_FILE" <<'PY'
+import sys
+path = sys.argv[1]
+value = ""
+with open(path, encoding="utf-8") as handle:
+    for line in handle:
+        item = line.strip()
+        if not item or item.startswith("#") or "=" not in item:
+            continue
+        key, raw = item.split("=", 1)
+        if key.strip() == "DB_PATH":
+            value = raw.strip().strip('"').strip("'")
+            break
+print(value)
+PY
+)"
+
+if [[ -z "$CURRENT_DB_PATH" ]]; then
+  FIRST_MIGRATION=1
+  PREFLIGHT_DB="$SOURCE_DB"
+  PREFLIGHT_MANIFEST="$SOURCE_MANIFEST"
+  [[ -s "$SOURCE_DB" ]] || die "Current production database is missing: $SOURCE_DB"
+  [[ -s "$SOURCE_MANIFEST" ]] || die "Current server image manifest is missing: $SOURCE_MANIFEST"
+elif [[ "$CURRENT_DB_PATH" == "$DB_PATH" ]]; then
+  FIRST_MIGRATION=0
+  PREFLIGHT_DB="$DB_PATH"
+  PREFLIGHT_MANIFEST="$MANIFEST_PATH"
+  [[ -s "$DB_PATH" ]] || die "DB_PATH points to persistent storage, but that database is missing."
+  [[ -s "$MANIFEST_PATH" ]] || die "Persistent image manifest is missing."
+else
+  die "DB_PATH already points to an unexpected location. Refusing to migrate or overwrite it."
+fi
+
+log "Fetching application code only from origin/$BRANCH"
+git -C "$APP_ROOT" fetch --filter=blob:none --prune origin "$BRANCH"
+COMMIT="$(git -C "$APP_ROOT" rev-parse "origin/$BRANCH")"
+SHORT="${COMMIT:0:12}"
+RELEASE_DIR="$RELEASES_ROOT/$SHORT"
+
+if [[ ! -d "$RELEASE_DIR" ]]; then
+  # --no-checkout plus blob filtering prevents production image and DB blobs
+  # from being downloaded/materialised from GitHub.
+  git -C "$APP_ROOT" worktree add --detach --no-checkout "$RELEASE_DIR" "$COMMIT"
+elif ! git -C "$APP_ROOT" worktree list --porcelain | grep -Fq "worktree $RELEASE_DIR"; then
+  die "Release path exists but is not a registered Git worktree: $RELEASE_DIR"
+fi
+
+git -C "$RELEASE_DIR" sparse-checkout init --no-cone
+git -C "$RELEASE_DIR" sparse-checkout set --no-cone '/*' '!/data/images/' '!/database/travel_project.db' '!/data/supporting/destination_images.csv'
+git -C "$RELEASE_DIR" checkout --detach "$COMMIT"
+
+# Assert that production state was excluded before continuing.
+[[ ! -e "$RELEASE_DIR/database/travel_project.db" ]] || die "Seed database unexpectedly present in release checkout."
+[[ ! -e "$RELEASE_DIR/data/supporting/destination_images.csv" ]] || die "Image manifest unexpectedly present in release checkout."
+if [[ -d "$RELEASE_DIR/data/images" ]] && find "$RELEASE_DIR/data/images" -type f -print -quit | grep -q .; then
+  die "Image files unexpectedly present in release checkout."
+fi
+
+# Reuse the existing venv. Install dependencies only when requirements change.
+if [[ ! -e "$RELEASE_DIR/.venv" ]]; then
+  ln -s "$APP_ROOT/.venv" "$RELEASE_DIR/.venv"
+fi
+[[ -x "$RELEASE_DIR/.venv/bin/python" ]] || die "Release Python environment is invalid."
+REQ_HASH="$(sha256sum "$RELEASE_DIR/backend/requirements.txt" | awk '{print $1}')"
+OLD_REQ_HASH="$(cat "$STATE_DIR/backend-requirements.sha256" 2>/dev/null || true)"
+NEEDS_DEPS=0
+if [[ "$REQ_HASH" != "$OLD_REQ_HASH" ]]; then
+  NEEDS_DEPS=1
+fi
+
+# Preflight against the currently live DB/manifest on the first run. No
+# production data is copied while the running API can still write to it.
+run_preflight() {
+  export DB_PATH="$PREFLIGHT_DB"
+  export SMARTDESTINATION_IMAGE_DIR="$IMAGE_DIR"
+  export SMARTDESTINATION_IMAGE_MANIFEST="$PREFLIGHT_MANIFEST"
+  (
+    cd "$RELEASE_DIR"
+    "$RELEASE_DIR/.venv/bin/python" -m compileall -q backend src
+    "$RELEASE_DIR/.venv/bin/python" - <<'PY'
+import os, sqlite3
+from pathlib import Path
+from src.database import DB_PATH, IMAGES_DIR, IMAGE_MANIFEST_PATH
+assert DB_PATH == os.environ["DB_PATH"], (DB_PATH, os.environ["DB_PATH"])
+assert IMAGES_DIR == os.environ["SMARTDESTINATION_IMAGE_DIR"]
+assert IMAGE_MANIFEST_PATH == os.environ["SMARTDESTINATION_IMAGE_MANIFEST"]
+assert Path(DB_PATH).is_file(), "Production database is missing"
+assert Path(IMAGES_DIR).is_dir(), "Persistent image directory is missing"
+assert Path(IMAGE_MANIFEST_PATH).is_file(), "Production image manifest is missing"
+conn = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
+try:
+    integrity = conn.execute("PRAGMA integrity_check").fetchone()[0]
+    count = conn.execute("SELECT COUNT(*) FROM destinations").fetchone()[0]
+finally:
+    conn.close()
+assert integrity == "ok", f"Database integrity check failed: {integrity}"
+assert count > 0, "Production catalogue is empty"
+print(f"Preflight OK: {count} destination rows; SQLite integrity_check=ok")
+PY
+  )
+}
+log "Running release preflight against current production data"
+run_preflight
+
+# A short first-run maintenance window prevents losing writes between the
+# SQLite snapshot and the DB_PATH switch. Future code-only releases skip this.
+if [[ "$FIRST_MIGRATION" -eq 1 || "$NEEDS_DEPS" -eq 1 ]]; then
+  log "Stopping only $SERVICE for the one-time data move / dependency update"
+  sudo systemctl stop "$SERVICE"
+  SERVICE_STOPPED=1
+fi
+
+if [[ "$NEEDS_DEPS" -eq 1 ]]; then
+  log "Backend requirements changed; installing dependencies while the API is stopped"
+  "$RELEASE_DIR/.venv/bin/python" -m pip install -r "$RELEASE_DIR/backend/requirements.txt"
+  printf '%s\n' "$REQ_HASH" > "$STATE_DIR/backend-requirements.sha256"
+fi
+
+if [[ "$FIRST_MIGRATION" -eq 1 ]]; then
+  log "Moving the latest stopped-service SQLite state to persistent storage (one-time)"
   "$PYTHON" - "$SOURCE_DB" "$DB_PATH" <<'PY'
 import os, sqlite3, sys, tempfile
 source, target = sys.argv[1:3]
@@ -49,13 +177,11 @@ try:
     dst = sqlite3.connect(temp)
     try:
         src.backup(dst)
-        result = dst.execute("PRAGMA integrity_check").fetchone()[0]
-        if result != "ok":
-            raise SystemExit(f"Source DB integrity check failed: {result}")
+        integrity = dst.execute("PRAGMA integrity_check").fetchone()[0]
         count = dst.execute("SELECT COUNT(*) FROM destinations").fetchone()[0]
-        if count <= 0:
-            raise SystemExit("Refusing to migrate an empty destinations table.")
-        print(f"Verified migrated database: {count} destination rows; integrity_check=ok")
+        if integrity != "ok" or count <= 0:
+            raise SystemExit(f"Refusing invalid/empty DB migration: integrity={integrity}, destinations={count}")
+        print(f"Persistent DB ready: {count} destination rows; integrity_check=ok")
     finally:
         dst.close()
         src.close()
@@ -66,21 +192,15 @@ except Exception:
     except FileNotFoundError: pass
     raise
 PY
-fi
-
-# Preserve the server's existing manifest and uploaded files. Never fetch either
-# from GitHub, and never replace an already-persisted copy.
-if [[ ! -s "$MANIFEST_PATH" ]]; then
-  SOURCE_MANIFEST="$APP_ROOT/data/supporting/destination_images.csv"
-  [[ -s "$SOURCE_MANIFEST" ]] || die "Current server image manifest is missing."
+  # Capture the final server manifest only after API writes have stopped.
   install -m 0640 "$SOURCE_MANIFEST" "$MANIFEST_PATH"
-  log "Migrated the current server image manifest once"
-fi
-if [[ -d "$APP_ROOT/data/images" ]]; then
-  cp -an "$APP_ROOT/data/images/." "$IMAGE_DIR/"
+  # Keep any existing persistent images; copy only missing server-local files.
+  if [[ -d "$APP_ROOT/data/images" ]]; then
+    cp -an "$APP_ROOT/data/images/." "$IMAGE_DIR/"
+  fi
 fi
 
-log "Setting persistent paths in .env (other settings and secrets are preserved)"
+log "Setting persistent paths in .env (all other settings/secrets are preserved)"
 "$PYTHON" - "$ENV_FILE" "$DB_PATH" "$IMAGE_DIR" "$MANIFEST_PATH" <<'PY'
 import os, stat, sys, tempfile
 path, db, images, manifest = sys.argv[1:5]
@@ -92,8 +212,7 @@ updates = {
 st = os.stat(path)
 with open(path, encoding="utf-8") as f:
     lines = f.read().splitlines()
-seen = set()
-out = []
+seen, out = set(), []
 for line in lines:
     stripped = line.strip()
     if not stripped or stripped.startswith("#") or "=" not in line:
@@ -123,75 +242,10 @@ except Exception:
     raise
 PY
 
-log "Fetching code only from origin/$BRANCH"
-git -C "$APP_ROOT" fetch --filter=blob:none --prune origin "$BRANCH"
-COMMIT="$(git -C "$APP_ROOT" rev-parse "origin/$BRANCH")"
-SHORT="${COMMIT:0:12}"
-RELEASE_DIR="$RELEASES_ROOT/$SHORT"
-
-if [[ ! -d "$RELEASE_DIR" ]]; then
-  # Start without checkout so tracked production images and the seed DB are
-  # never materialised from GitHub on this server.
-  git -C "$APP_ROOT" worktree add --detach --no-checkout "$RELEASE_DIR" "$COMMIT"
-elif ! git -C "$APP_ROOT" worktree list --porcelain | grep -Fq "worktree $RELEASE_DIR"; then
-  die "Release path exists but is not a registered Git worktree: $RELEASE_DIR"
-fi
-
-# Include application code/artifacts while explicitly excluding production
-# database, uploaded image binaries, and the image manifest from Git checkout.
-git -C "$RELEASE_DIR" sparse-checkout init --no-cone
-git -C "$RELEASE_DIR" sparse-checkout set --no-cone '/*' '!/data/images/' '!/database/travel_project.db' '!/data/supporting/destination_images.csv'
-git -C "$RELEASE_DIR" checkout --detach "$COMMIT"
-
-# Reuse the already-installed virtual environment; no package installation on
-# normal code-only deployments. Install only when backend requirements change.
-if [[ ! -e "$RELEASE_DIR/.venv" ]]; then
-  ln -s "$APP_ROOT/.venv" "$RELEASE_DIR/.venv"
-fi
-[[ -x "$RELEASE_DIR/.venv/bin/python" ]] || die "Release Python environment is invalid."
-REQ_HASH="$(sha256sum "$RELEASE_DIR/backend/requirements.txt" | awk '{print $1}')"
-OLD_REQ_HASH="$(cat "$STATE_DIR/backend-requirements.sha256" 2>/dev/null || true)"
-if [[ "$REQ_HASH" != "$OLD_REQ_HASH" ]]; then
-  log "Backend requirements changed; installing dependencies once for this requirements version"
-  "$RELEASE_DIR/.venv/bin/python" -m pip install -r "$RELEASE_DIR/backend/requirements.txt"
-  printf '%s\n' "$REQ_HASH" > "$STATE_DIR/backend-requirements.sha256"
-fi
-
-# Remove the repository's seed DB and checked-in manifest from the release
-# checkout. The app is explicitly configured to use the persistent copies.
-rm -f "$RELEASE_DIR/database/travel_project.db"
-rm -f "$RELEASE_DIR/data/supporting/destination_images.csv"
-
-export DB_PATH="$DB_PATH"
-export SMARTDESTINATION_IMAGE_DIR="$IMAGE_DIR"
-export SMARTDESTINATION_IMAGE_MANIFEST="$MANIFEST_PATH"
-log "Running release preflight"
-(
-  cd "$RELEASE_DIR"
-  "$RELEASE_DIR/.venv/bin/python" -m compileall -q backend src
-  "$RELEASE_DIR/.venv/bin/python" - <<'PY'
-import os
-from pathlib import Path
-import sqlite3
-from src.database import DB_PATH, IMAGES_DIR, IMAGE_MANIFEST_PATH
-expected_db = os.environ["DB_PATH"]
-expected_images = os.environ["SMARTDESTINATION_IMAGE_DIR"]
-expected_manifest = os.environ["SMARTDESTINATION_IMAGE_MANIFEST"]
-assert DB_PATH == expected_db, (DB_PATH, expected_db)
-assert IMAGES_DIR == expected_images, (IMAGES_DIR, expected_images)
-assert IMAGE_MANIFEST_PATH == expected_manifest, (IMAGE_MANIFEST_PATH, expected_manifest)
-assert Path(DB_PATH).is_file(), "Persistent production database is missing"
-assert Path(IMAGES_DIR).is_dir(), "Persistent image directory is missing"
-assert Path(IMAGE_MANIFEST_PATH).is_file(), "Persistent image manifest is missing"
-conn = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
-try:
-    count = conn.execute("SELECT COUNT(*) FROM destinations").fetchone()[0]
-finally:
-    conn.close()
-assert count > 0, "Production catalogue is empty"
-print(f"Preflight OK: {count} destination rows; DB/images/manifest all resolve outside release code")
-PY
-)
+# Switch preflight to the final persistent paths and verify the migrated copy.
+PREFLIGHT_DB="$DB_PATH"
+PREFLIGHT_MANIFEST="$MANIFEST_PATH"
+run_preflight
 
 # Install a single stable systemd configuration. Only this app service is touched.
 OVERRIDE_DIR="/etc/systemd/system/$SERVICE.service.d"
@@ -231,6 +285,7 @@ if ! sudo systemctl restart "$SERVICE"; then
   sudo systemctl restart "$SERVICE" || true
   die "Service restart failed; rollback attempted."
 fi
+SERVICE_STOPPED=0
 
 HEALTH_URL="http://127.0.0.1:8100/api/health"
 HEALTH_OK=0
