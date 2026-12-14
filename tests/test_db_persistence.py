@@ -95,6 +95,8 @@ def client(tmp_path, monkeypatch):
 
     live = tmp_path / "vol" / "travel_project.db"
     monkeypatch.setenv("DB_PATH", str(live))
+    image_dir = tmp_path / "persistent-images"
+    monkeypatch.setenv("SMARTDESTINATION_IMAGE_DIR", str(image_dir))
     monkeypatch.setenv("SMARTDESTINATION_SESSION_SECRET", "test-secret")
     monkeypatch.setenv("SMARTDESTINATION_ADMIN_PASSWORD", ADMIN_PW)
     monkeypatch.delenv("SMARTDESTINATION_PERSONALIZATION_DB", raising=False)
@@ -170,7 +172,7 @@ def test_backup_is_not_exposed_through_static_media(client):
         assert c.get(path).status_code in (404, 400)
 
 
-# --- image upload: GitHub storage, no ephemeral fallback -------------------
+# --- image upload: persistent local storage or optional GitHub storage -----
 
 def _png(w=2400, h=1800):
     buf = io.BytesIO()
@@ -185,15 +187,24 @@ def test_upload_requires_admin(client):
     assert r.status_code == 401
 
 
-def test_upload_refuses_ephemeral_storage_when_github_unconfigured(client, monkeypatch):
+def test_upload_saves_to_configured_persistent_directory_without_github(client, monkeypatch):
     c, *_ = client
+    from backend.main import IMAGES_DIR
     monkeypatch.delenv("GITHUB_TOKEN", raising=False)
     monkeypatch.delenv("GITHUB_REPOSITORY", raising=False)
-    monkeypatch.delenv("ALLOW_LOCAL_IMAGE_UPLOADS", raising=False)
+    monkeypatch.delenv("GITHUB_IMAGE_BRANCH", raising=False)
     r = c.post("/api/admin/images", headers=_login(c),
                files={"files": ("a.png", _png(400, 300), "image/png")})
-    assert r.status_code == 503
-    assert "GITHUB_TOKEN" in r.json()["detail"] and "ghp_" not in r.text
+    assert r.status_code == 200, r.text
+    item = r.json()["images"][0]
+    assert item["url"].startswith("/media/images/")
+    assert item["path"].startswith("data/images/")
+    saved = os.path.join(IMAGES_DIR, item["name"])
+    assert os.path.isfile(saved)
+    with Image.open(saved) as image:
+        assert image.format == "JPEG"
+        assert max(image.size) <= 1600
+    assert c.get(item["url"]).status_code == 200
 
 
 def test_upload_optimises_and_commits_once_to_image_branch(client, monkeypatch):
