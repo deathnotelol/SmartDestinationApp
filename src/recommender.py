@@ -1201,6 +1201,14 @@ def rank_destinations(
                             == source_category.casefold()
                         ].copy()
 
+                # The source category narrows the candidate frame. Re-align
+                # the rating bonus to that frame before vector arithmetic.
+                rating_for_score = (
+                    pd.to_numeric(working["rating"], errors="coerce")
+                    .fillna(0)
+                    .clip(lower=0, upper=5)
+                )
+
     # For destination-to-destination recommendation, use the full
     # destination profile as the TF-IDF query instead of only its name.
     # Reuse previously saved, reviewed web evidence as an additional
