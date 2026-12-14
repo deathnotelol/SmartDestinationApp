@@ -157,6 +157,7 @@ jobs:
             data/processed/evaluation/evaluation_summary.json
             data/processed/evaluation/embedding_quality_report.json
             data/processed/evaluation/recommender_feature_ablation.json
+            data/processed/evaluation/recommender_feature_ablation_review.csv
             data/processed/evaluation/recommendation_results.csv
             data/processed/clusters/destination_clusters.csv
             data/processed/clusters/clustering_report.json
