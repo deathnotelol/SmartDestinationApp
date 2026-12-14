@@ -28,6 +28,12 @@ on:
       - "scripts/audit_itinerary_logic.py"
       - "scripts/audit_database.py"
       - "ai_model/evaluate.py"
+      - "ai_model/evaluate_embedding_quality.py"
+      - "ai_model/evaluate.py"
+      - "ai_model/evaluate_embedding_quality.py"
+      - "data/processed/destination_embeddings.npy"
+      - "data/processed/destination_features.npz"
+      - "data/processed/destination_ids.csv"
       - "ai_model/cluster_destinations.py"
       - "ai_model/build_destination_graph.py"
       - "scripts/audit_destination_graph_quality.py"
@@ -108,6 +114,8 @@ jobs:
         run: python scripts/audit_itinerary_logic.py
       - name: Evaluate Autoencoder embedding integrity and similarity
         run: python ai_model/evaluate.py
+      - name: Evaluate latent embedding neighbourhood preservation
+        run: python ai_model/evaluate_embedding_quality.py
       - name: Cluster destinations from autoencoder embeddings
         run: python ai_model/cluster_destinations.py
       - name: Build exploratory destination graph
@@ -140,6 +148,7 @@ jobs:
             reports/itinerary_logic_audit.csv
             reports/personalization_ranking_audit.json
             data/processed/evaluation/evaluation_summary.json
+            data/processed/evaluation/embedding_quality_report.json
             data/processed/evaluation/recommendation_results.csv
             data/processed/clusters/destination_clusters.csv
             data/processed/clusters/clustering_report.json
