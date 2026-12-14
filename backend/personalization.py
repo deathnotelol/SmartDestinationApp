@@ -108,6 +108,48 @@ def toggle_event(user_id: str, destination_id: str, event_type: str,
                 "active": True, "removed": False}
 
 
+def destination_engagement(destination_ids: list[str] | None = None,
+                            user_id: str | None = None) -> dict[str, dict[str, Any]]:
+    """Return public distinct-account Like totals and the optional account's state."""
+    params: list[Any] = []
+    where = "WHERE event_type='like'"
+    if destination_ids:
+        ids = [str(value).strip() for value in destination_ids if str(value).strip()]
+        if not ids:
+            return {}
+        where += " AND destination_id IN (" + ",".join("?" for _ in ids) + ")"
+        params.extend(ids)
+    with _conn() as conn:
+        rows = conn.execute(
+            f"SELECT destination_id, COUNT(DISTINCT user_id) AS like_count "
+            f"FROM live_user_events {where} GROUP BY destination_id",
+            params,
+        ).fetchall()
+        result = {
+            str(row["destination_id"]): {
+                "like_count": int(row["like_count"]),
+                "liked_by_me": False,
+            }
+            for row in rows
+        }
+        if user_id:
+            own_params: list[Any] = [str(user_id)]
+            own_where = "WHERE event_type='like' AND user_id=?"
+            if destination_ids:
+                own_where += " AND destination_id IN (" + ",".join("?" for _ in ids) + ")"
+                own_params.extend(ids)
+            own_rows = conn.execute(
+                f"SELECT destination_id FROM live_user_events {own_where} "
+                "GROUP BY destination_id",
+                own_params,
+            ).fetchall()
+            for row in own_rows:
+                key = str(row["destination_id"])
+                result.setdefault(key, {"like_count": 0, "liked_by_me": False})
+                result[key]["liked_by_me"] = True
+        return result
+
+
 def reset_user(user_id: str, destination_id: str | None = None) -> dict[str, Any]:
     """Clear a user's live interactions: all of them, or one destination."""
     user_id = user_id.strip()[:80]
