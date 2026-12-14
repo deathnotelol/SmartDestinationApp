@@ -1028,13 +1028,19 @@ def _resolve_local_image_path(value: Any) -> Optional[Path]:
     if not raw or raw.startswith(("http://", "https://", "data:image/")):
         return None
     normalized = raw.replace("\\", "/")
+    image_relative = None
     if normalized.startswith("/media/images/"):
-        normalized = "data/images/" + normalized.split("/media/images/", 1)[1]
+        image_relative = normalized.split("/media/images/", 1)[1]
     elif normalized.startswith("media/images/"):
-        normalized = "data/" + normalized
-    candidate = Path(normalized)
-    if not candidate.is_absolute():
-        candidate = PROJECT_ROOT / candidate
+        image_relative = normalized.split("media/images/", 1)[1]
+    elif normalized.startswith("data/images/"):
+        image_relative = normalized.split("data/images/", 1)[1]
+    if image_relative is not None:
+        candidate = Path(IMAGES_DIR) / image_relative
+    else:
+        candidate = Path(normalized)
+        if not candidate.is_absolute():
+            candidate = PROJECT_ROOT / candidate
     try:
         resolved = candidate.resolve()
         resolved.relative_to(Path(IMAGES_DIR).resolve())
