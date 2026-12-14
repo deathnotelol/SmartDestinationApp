@@ -22,6 +22,42 @@ async function mockApi(page) {
     if (path === "/api/health") {
       return route.fulfill({ status: 200, json: { status: "ok" } });
     }
+    if (path === "/api/auth/me") {
+      return route.fulfill({
+        status: 200,
+        json: { user: { id: 7, username: "tester", role: "user" } },
+      });
+    }
+    if (path === "/api/destinations/engagement") {
+      return route.fulfill({
+        status: 200,
+        json: {
+          destinations: {
+            MM046: { like_count: 7, liked_by_me: false },
+          },
+        },
+      });
+    }
+    if (path === "/api/personalization/recommendations") {
+      return route.fulfill({
+        status: 200,
+        json: { results: [samplePlace], personalization: {} },
+      });
+    }
+    if (path === "/api/personalization/summary") {
+      return route.fulfill({ status: 200, json: { destinations: {} } });
+    }
+    if (path === "/api/personalization/event") {
+      const body = req.postDataJSON();
+      return route.fulfill({
+        status: 200,
+        json: {
+          success: true,
+          active: body.event_type === "like",
+          like_count: body.event_type === "like" ? 8 : 7,
+        },
+      });
+    }
     if (path === "/api/destinations") {
       return route.fulfill({ status: 200, json: { results: [samplePlace] } });
     }
@@ -115,4 +151,24 @@ test("AI Itinerary Planner accepts trip inputs and renders estimates with their 
   await expect(page.getByText("Coordinate-based distance estimates are used.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Inle Lake" })).toBeVisible();
   expect(calls.some((call) => call.path === "/api/itinerary" && call.body.query === "ပုဂံ (Bagan)")).toBeTruthy();
+});
+
+test("signed-in user can Like a destination and sees the shared count update", async ({ page }) => {
+  await mockApi(page);
+  await page.addInitScript(() => {
+    localStorage.setItem("sd_auth_token", "e2e-test-token");
+  });
+  await page.goto("/");
+
+  await expect(page.getByText("Hi, tester")).toBeVisible();
+  await page.getByPlaceholder("ရှာဖွေရန်").fill("အင်းလေးကန်");
+  await page.getByRole("button", { name: "Search" }).click();
+
+  const likeButton = page.getByRole("button", { name: "Like Inle Lake" });
+  await expect(likeButton).toBeVisible();
+  await expect(likeButton.locator(".heart-count")).toHaveText("7");
+  await likeButton.click();
+
+  await expect(likeButton).toHaveAttribute("aria-pressed", "true");
+  await expect(likeButton.locator(".heart-count")).toHaveText("8");
 });
