@@ -141,6 +141,7 @@ fi
 # database, uploaded image binaries, and the image manifest from Git checkout.
 git -C "$RELEASE_DIR" sparse-checkout init --no-cone
 git -C "$RELEASE_DIR" sparse-checkout set --no-cone '/*' '!/data/images/' '!/database/travel_project.db' '!/data/supporting/destination_images.csv'
+git -C "$RELEASE_DIR" checkout --detach "$COMMIT"
 
 # Reuse the already-installed virtual environment; no package installation on
 # normal code-only deployments. Install only when backend requirements change.
