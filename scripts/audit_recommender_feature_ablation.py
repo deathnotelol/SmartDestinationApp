@@ -7,14 +7,17 @@ No ranking weights or production recommendation behavior are changed.
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from src.recommender import rank_destinations
-
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src.recommender import rank_destinations
 DATA = ROOT / "data" / "myanmar_1000_tourist_destinations_enriched.csv"
 JUDGMENTS = ROOT / "data" / "processed" / "evaluation" / "relevance_judgments.csv"
 REPORT = ROOT / "data" / "processed" / "evaluation" / "recommender_feature_ablation.json"
