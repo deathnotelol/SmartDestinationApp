@@ -64,6 +64,7 @@ from backend.personalization import (
     interaction_analytics,
     record_event,
     toggle_event,
+    destination_engagement,
     reset_user,
     seen_destination_ids,
     saved_destinations,
@@ -559,6 +560,13 @@ def _optional_session(x_admin_token: Optional[str] = Header(default=None)) -> Op
 
 
 
+@app.get("/api/destinations/engagement")
+def destination_engagement_summary(user: Optional[dict] = Depends(_optional_session)) -> dict[str, Any]:
+    """Public aggregate Like counts; account-specific active state when signed in."""
+    user_id = _account_user_id(user) if user and user.get("role") == "user" else None
+    return {"destinations": destination_engagement(user_id=user_id)}
+
+
 @app.post("/api/personalization/event")
 def personalization_event(payload: InteractionRequest, user: dict = Depends(_require_user)) -> dict[str, Any]:
     # The interaction always belongs to the authenticated account: the optional
@@ -569,10 +577,14 @@ def personalization_event(payload: InteractionRequest, user: dict = Depends(_req
             # Like/Unlike, Save/Unsave and Not-Interested toggles remove the
             # previous state instead of stacking duplicates.
             result = toggle_event(user_id, payload.destination_id, payload.event_type, payload.rating)
+            engagement = destination_engagement(
+                [payload.destination_id], user_id=user_id
+            ).get(payload.destination_id, {"like_count": 0, "liked_by_me": False})
             return {
                 "success": True,
                 "event": result,
                 "active": bool(result.get("active")),
+                "like_count": int(engagement["like_count"]),
                 "message": "Your preference was updated.",
             }
         event = record_event(user_id, payload.destination_id, payload.event_type, payload.rating)
