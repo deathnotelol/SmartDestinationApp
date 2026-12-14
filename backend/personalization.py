@@ -613,8 +613,14 @@ def interaction_analytics(catalogue: pd.DataFrame | None = None) -> dict[str, An
         columns=["user_id", "destination_id", "event_type", "rating", "is_synthetic"]
     )
     if events.empty:
+        today = pd.Timestamp.now(tz="UTC").normalize()
+        activity_trend = [
+            {"date": day.strftime("%Y-%m-%d"), "live": 0, "synthetic": 0}
+            for day in pd.date_range(end=today, periods=14, freq="D")
+        ]
         return {"totals": {"all_events": 0, "live_events": 0, "synthetic_events": 0, "users": 0},
-                "event_types": [], "top_destinations": [], "users": []}
+                "event_types": [], "top_destinations": [], "users": [],
+                "activity_trend": activity_trend}
     events["event_type"] = events["event_type"].fillna("unknown").astype(str)
     events["user_id"] = events["user_id"].fillna("").astype(str)
     events["destination_id"] = events["destination_id"].fillna("").astype(str)
@@ -656,10 +662,34 @@ def interaction_analytics(catalogue: pd.DataFrame | None = None) -> dict[str, An
                               "saves": int((live_events[live_events.user_id.eq(user_id)].event_type == "save").sum()),
                               "visited": int((live_events[live_events.user_id.eq(user_id)].event_type == "visited").sum()),
                               "ratings": int((live_events[live_events.user_id.eq(user_id)].event_type == "rating").sum())})
+    # A 14-day UTC activity series powers the admin trend chart. Synthetic
+    # history remains visually separate from actual live user actions.
+    today = pd.Timestamp.now(tz="UTC").normalize()
+    day_index = pd.date_range(end=today, periods=14, freq="D")
+    daily = pd.DataFrame({"date": day_index})
+    if "event_timestamp" in events.columns:
+        events["_event_day"] = pd.to_datetime(
+            events["event_timestamp"], errors="coerce", utc=True
+        ).dt.floor("D")
+        recent = events[events["_event_day"].isin(day_index)]
+        grouped_days = recent.groupby(["_event_day", "is_synthetic"]).size()
+        activity_trend = []
+        for day in day_index:
+            activity_trend.append({
+                "date": day.strftime("%Y-%m-%d"),
+                "live": int(grouped_days.get((day, 0), 0)),
+                "synthetic": int(grouped_days.get((day, 1), 0)),
+            })
+    else:
+        activity_trend = [
+            {"date": day.strftime("%Y-%m-%d"), "live": 0, "synthetic": 0}
+            for day in day_index
+        ]
     return {
         "totals": {"all_events": int(len(events)), "live_events": int(len(live_events)),
                    "synthetic_events": int(events["is_synthetic"].sum()),
                    "users": int(live_events["user_id"].nunique())},
         "event_types": event_types, "top_destinations": top_rows, "users": user_rows,
+        "activity_trend": activity_trend,
         "disclosure": "Synthetic demo events and live user actions are reported separately. Only live events appear in user and destination leaderboards."
     }
