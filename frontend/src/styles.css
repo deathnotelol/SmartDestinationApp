@@ -269,3 +269,35 @@ body{font-size:16px}
 .itinerary-method-note b{display:block;margin-bottom:5px;color:#315b3d;font-size:12px}
 .itinerary-method-note p{margin:4px 0}
 @media(max-width:520px){.itinerary-method-note{font-size:10px;padding:10px 11px}}
+
+
+/* Assistant workspace: keep the composer and action buttons reachable at every viewport. */
+.assistant-columns{min-height:0;height:calc(100dvh - 62px);overflow:hidden}
+.assistant-chat-column,.assistant-results-column,.assistant-map-column{min-height:0;overflow:hidden}
+.assistant-chat-column{display:flex;flex-direction:column}
+.assistant-chat-history{flex:1 1 auto;min-height:80px;overflow-y:auto}
+.assistant-trip-options{flex:0 1 auto;min-height:0;max-height:min(30vh,250px);overflow-y:auto}
+.assistant-composer,.assistant-tip{flex:0 0 auto}
+.assistant-results-column{display:flex;flex-direction:column}
+.assistant-results-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding-bottom:32px}
+.assistant-place-card{overflow:visible;min-width:0}
+.assistant-place-info{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.assistant-place-info p{overflow-wrap:anywhere}
+.assistant-card-actions{display:flex;flex-wrap:wrap;gap:8px;width:100%;margin-top:auto;padding-top:10px}
+.assistant-card-actions>button{min-height:36px;white-space:normal;line-height:1.35}
+.assistant-map-column{display:flex;flex-direction:column}
+.assistant-map{flex:1 1 auto;min-height:180px}
+@media(max-width:1100px){
+  .assistant-columns{height:auto;min-height:0;overflow-y:auto}
+  .assistant-chat-column{height:min(72vh,620px);flex:0 0 auto}
+  .assistant-results-column{overflow:visible;flex:0 0 auto}
+  .assistant-results-scroll{overflow:visible;flex:0 0 auto}
+  .assistant-map-column{overflow:visible;flex:0 0 auto}
+}
+@media(max-width:700px){
+  .assistant-columns{height:auto}
+  .assistant-chat-column{height:min(68vh,560px)}
+  .assistant-trip-options{max-height:24vh}
+  .assistant-card-actions{gap:6px}
+  .assistant-card-actions>button{font-size:11px;min-height:34px;padding:7px 9px}
+}
