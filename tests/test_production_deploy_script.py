@@ -30,6 +30,7 @@ def test_production_deploy_uses_separate_persistent_paths():
     assert "command -v rsync" not in content
     assert content.index('systemctl stop "$SERVICE"') < content.index("src.backup(dst)")
     assert "/usr/local/bin/smartdestination-deploy" in content
-    assert 'export DB_PATH="$DB_PATH"' in content
+    assert 'export DB_PATH="$PREFLIGHT_DB"' in content
+    assert 'PREFLIGHT_DB="$DB_PATH"' in content
     assert 'export SMARTDESTINATION_IMAGE_DIR="$IMAGE_DIR"' in content
     assert 'export SMARTDESTINATION_IMAGE_MANIFEST="$MANIFEST_PATH"' in content
