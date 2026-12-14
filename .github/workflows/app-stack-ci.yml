@@ -29,6 +29,8 @@ on:
       - "scripts/audit_recommender_feature_ablation.py"
       - "scripts/build_human_relevance_review_template.py"
       - "scripts/import_human_relevance_judgments.py"
+      - "data/processed/evaluation/relevance_judgments_human_review_template.csv"
+      - "ai_model/evaluate_recommendation_quality.py"
       - "scripts/audit_itinerary_logic.py"
       - "scripts/audit_database.py"
       - "ai_model/evaluate.py"
@@ -79,7 +81,7 @@ jobs:
       - name: Install backend test dependencies
         run: python -m pip install -r backend/requirements.txt httpx pytest PyYAML
       - name: Compile backend and audit scripts
-        run: python -m py_compile backend/main.py backend/personalization.py scripts/audit_personalization_ranking.py src/ai_assistant.py src/landmark_ranking.py src/recommender.py src/language_mapping.py ai_model/build_destination_graph.py scripts/audit_geographic_mapping.py scripts/audit_landmark_catalogue.py scripts/audit_city_search.py scripts/audit_bilingual_search.py scripts/smoke_test_api.py scripts/audit_verified_destination_enrichment.py scripts/merge_verified_destination_enrichment.py scripts/audit_destination_graph_quality.py ai_model/cluster_destinations.py scripts/audit_recommender_feature_ablation.py scripts/build_human_relevance_review_template.py scripts/import_human_relevance_judgments.py
+        run: python -m py_compile backend/main.py backend/personalization.py scripts/audit_personalization_ranking.py src/ai_assistant.py src/landmark_ranking.py src/recommender.py src/language_mapping.py ai_model/build_destination_graph.py scripts/audit_geographic_mapping.py scripts/audit_landmark_catalogue.py scripts/audit_city_search.py scripts/audit_bilingual_search.py scripts/smoke_test_api.py scripts/audit_verified_destination_enrichment.py scripts/merge_verified_destination_enrichment.py scripts/audit_destination_graph_quality.py ai_model/cluster_destinations.py scripts/audit_recommender_feature_ablation.py scripts/build_human_relevance_review_template.py scripts/import_human_relevance_judgments.py ai_model/evaluate_recommendation_quality.py
       - name: Run persistence, security and workflow regression tests
         run: python -m pytest tests -q
       - name: Validate source-backed destination enrichment
@@ -122,6 +124,26 @@ jobs:
           python scripts/audit_recommendation_quality.py --k 5
           python scripts/audit_recommender_feature_ablation.py
           python scripts/build_human_relevance_review_template.py
+      - name: Import completed human labels and calculate relevance metrics when ready
+        run: |
+          python - <<'PY'
+          import csv
+          import subprocess
+          from pathlib import Path
+          path = Path("data/processed/evaluation/relevance_judgments_human_review_template.csv")
+          with path.open(encoding="utf-8-sig", newline="") as handle:
+              rows = list(csv.DictReader(handle))
+          pending = [
+              row for row in rows
+              if row.get("review_status", "").strip().casefold() != "reviewed"
+              or not row.get("human_relevance_grade", "").strip()
+          ]
+          if rows and not pending:
+              subprocess.run(["python", "scripts/import_human_relevance_judgments.py"], check=True)
+              subprocess.run(["python", "ai_model/evaluate_recommendation_quality.py", "--k", "5"], check=True)
+          else:
+              print(f"Human review remains pending: {len(pending)} of {len(rows)} pairs.")
+          PY
       - name: Run destination response and Myanmar query audit
         run: python scripts/audit_destination_response_quality.py
       - name: Run itinerary feasibility and cost audit
@@ -148,6 +170,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: pilot-ai-geographic-landmark-audits
+          if-no-files-found: ignore
           path: |
             reports/geographic_mapping_audit.csv
             reports/geographic_unmatched_records.csv
@@ -166,6 +189,8 @@ jobs:
             data/processed/evaluation/recommender_feature_ablation.json
             data/processed/evaluation/recommender_feature_ablation_review.csv
             data/processed/evaluation/relevance_judgments_human_review_template.csv
+            data/processed/evaluation/recommendation_quality_by_query.csv
+            data/processed/evaluation/recommendation_quality_summary.json
             data/processed/evaluation/recommendation_results.csv
             data/processed/clusters/destination_clusters.csv
             data/processed/clusters/clustering_report.json
