@@ -19,7 +19,7 @@ def test_production_deploy_uses_separate_persistent_paths():
     assert 'DB_PATH="$DB_DIR/travel_project.db"' in content
     assert 'IMAGE_DIR="$STATE_ROOT/images"' in content
     assert 'MANIFEST_PATH="$STATE_DIR/destination_images.csv"' in content
-    assert "git worktree add --detach" in content
+    assert "worktree add --detach" in content
     assert "systemctl restart" in content
     assert 'export DB_PATH="$DB_PATH"' in content
     assert 'export SMARTDESTINATION_IMAGE_DIR="$IMAGE_DIR"' in content
