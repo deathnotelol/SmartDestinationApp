@@ -676,14 +676,21 @@ def interaction_analytics(catalogue: pd.DataFrame | None = None) -> dict[str, An
         ).dt.strftime("%Y-%m-%d")
         day_labels = {day.strftime("%Y-%m-%d") for day in day_index}
         recent = events[events["_event_day"].isin(day_labels)]
-        grouped_days = recent.groupby(["_event_day", "is_synthetic"]).size()
+        live_daily = (
+            recent[recent["is_synthetic"].eq(0)]
+            .groupby("_event_day").size().to_dict()
+        )
+        synthetic_daily = (
+            recent[recent["is_synthetic"].eq(1)]
+            .groupby("_event_day").size().to_dict()
+        )
         activity_trend = []
         for day in day_index:
             label = day.strftime("%Y-%m-%d")
             activity_trend.append({
                 "date": label,
-                "live": int(grouped_days.get((label, 0), 0)),
-                "synthetic": int(grouped_days.get((label, 1), 0)),
+                "live": int(live_daily.get(label, 0)),
+                "synthetic": int(synthetic_daily.get(label, 0)),
             })
     else:
         activity_trend = [
