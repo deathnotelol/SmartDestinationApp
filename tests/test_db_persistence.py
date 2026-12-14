@@ -189,7 +189,8 @@ def test_upload_requires_admin(client):
 
 def test_upload_saves_to_configured_persistent_directory_without_github(client, monkeypatch):
     c, *_ = client
-    from backend.main import IMAGES_DIR
+    from backend import main
+    IMAGES_DIR = main.IMAGES_DIR
     monkeypatch.delenv("GITHUB_TOKEN", raising=False)
     monkeypatch.delenv("GITHUB_REPOSITORY", raising=False)
     monkeypatch.delenv("GITHUB_IMAGE_BRANCH", raising=False)
@@ -201,6 +202,7 @@ def test_upload_saves_to_configured_persistent_directory_without_github(client, 
     assert item["path"].startswith("data/images/")
     saved = os.path.join(IMAGES_DIR, item["name"])
     assert os.path.isfile(saved)
+    assert main._image_status(item["path"]) == "local"
     with Image.open(saved) as image:
         assert image.format == "JPEG"
         assert max(image.size) <= 1600
