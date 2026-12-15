@@ -43,6 +43,7 @@ from src.database import (
     delete_destination,
 )
 
+from ai_model.recommend_supporting import recommend as recommend_supporting
 from src.ai_assistant import (
     _filter_recommendation_candidates,
     ask_about_destination,
@@ -218,6 +219,14 @@ class ItineraryRequest(BaseModel):
     interests: list[str] = Field(default_factory=list)
     include_saved: bool = False
     excluded_saved_ids: list[str] = Field(default_factory=list)
+
+
+class SupportingRecommendationsRequest(BaseModel):
+    area: str = Field(default="", max_length=200)
+    region: str = Field(default="", max_length=100)
+    hotel_query: str = Field(default="", max_length=500)
+    restaurant_query: str = Field(default="", max_length=500)
+    top_k: int = Field(default=5, ge=1, le=10)
 
 
 def _records(frame: Optional[pd.DataFrame]) -> list[dict[str, Any]]:
@@ -952,6 +961,60 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
     result["saved_destinations_available"] = saved_requested
     result["saved_destinations_preferred"] = len(preferred_ids)
     return result
+
+
+@app.post("/api/supporting-recommendations")
+def supporting_recommendations(payload: SupportingRecommendationsRequest) -> dict[str, Any]:
+    """Return hotel and restaurant candidates with real/demo provenance separated."""
+    area = payload.area.strip()
+    region = payload.region.strip()
+    if not area and not region:
+        raise HTTPException(status_code=422, detail="A destination area or region is required.")
+
+    def split_records(items: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+        return {
+            "directory_listed": [
+                item for item in items
+                if item.get("record_type") == "directory_listed_real_business"
+            ],
+            "demo_profiles": [
+                item for item in items
+                if item.get("record_type") == "illustrative_placeholder"
+                or item.get("verification_status") == "demo_only_not_a_real_business"
+            ],
+        }
+
+    try:
+        hotels, hotel_scope = recommend_supporting(
+            "hotel", payload.hotel_query, area, region, payload.top_k
+        )
+        restaurants, restaurant_scope = recommend_supporting(
+            "restaurant", payload.restaurant_query, area, region, payload.top_k
+        )
+    except FileNotFoundError:
+        raise HTTPException(
+            status_code=503,
+            detail="Hotel and restaurant recommendation models are not available on this server.",
+        )
+    except Exception:
+        logging.getLogger("smartdestination").exception(
+            "Supporting hotel/restaurant recommendation failed."
+        )
+        raise HTTPException(
+            status_code=503,
+            detail="Supporting recommendations are temporarily unavailable.",
+        )
+
+    return {
+        "area": area,
+        "region": region,
+        "hotels": {"scope": hotel_scope, **split_records(hotels)},
+        "restaurants": {"scope": restaurant_scope, **split_records(restaurants)},
+        "disclosure": (
+            "Directory-listed businesses are not live-verified for operation, availability or prices. "
+            "Demo profiles are fictional. Area matching is at town/locality level, not attraction proximity."
+        ),
+    }
 
 
 # ---------------------------------------------------------------------------
