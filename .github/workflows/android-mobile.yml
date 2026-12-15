@@ -27,9 +27,11 @@ jobs:
       - name: Install Expo dependencies
         working-directory: mobile
         run: npm install --no-audit --no-fund
-      - name: Generate Android launcher icon
+      - name: Prepare supplied SmartDestination launcher icon
         working-directory: mobile
-        run: node -e 'require("sharp")("assets/icon.svg").resize(1024,1024).png().toFile("assets/icon.png")'
+        run: |
+          base64 -d assets/launcher-image.jpg.b64 > assets/launcher-image.jpg
+          node -e 'require("sharp")("assets/launcher-image.jpg").resize(1024,1024).png().toFile("assets/icon.png")'
       - name: Validate Expo configuration and Android bundle
         working-directory: mobile
         run: |
