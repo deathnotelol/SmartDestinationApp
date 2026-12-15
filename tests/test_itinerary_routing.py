@@ -258,10 +258,9 @@ class ItineraryRoadMatrixTests(unittest.TestCase):
     def test_long_intercity_leg_to_selected_stopover_is_split_across_travel_days(self):
         origin = (16.8661, 96.1951)
         stop = (21.1717, 94.8585)
-        destination = (21.2, 94.9)
+        destination = stop
         matrix = {
             (_route_coordinate_key(origin), _route_coordinate_key(stop)): (900.0, 18.0),
-            (_route_coordinate_key(stop), _route_coordinate_key(destination)): (25.0, 1.0),
             (_route_coordinate_key(destination), _route_coordinate_key(origin)): (900.0, 18.0),
         }
         selected = self.selected.copy()
