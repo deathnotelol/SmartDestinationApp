@@ -388,6 +388,7 @@ def _build_costed_plan(
                 if stop is not None:
                     # The transfer ends at the selected stop; its short visit
                     # is scheduled on the following day, not silently dropped.
+                    stop["is_route_stopover"] = True
                     stop["estimated_leg_travel_hours"] = 0.0
                     stop["estimated_leg_straight_line_km"] = 0.0
                     stop["estimated_leg_road_distance_km"] = 0.0
