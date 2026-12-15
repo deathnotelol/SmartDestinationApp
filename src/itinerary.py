@@ -380,6 +380,7 @@ def _build_costed_plan(
                 projected_total = leg_hours + visit_hours
             if (
                 leg_hours > DAILY_TRAVEL_LIMIT_HOURS
+                or (not is_intercity and leg_hours > MAX_DAILY_TRAVEL_HOURS)
                 or road_km > MAX_DAILY_INTERCITY_DISTANCE_KM
                 or projected_total > DAILY_TRAVEL_LIMIT_HOURS
             ):
