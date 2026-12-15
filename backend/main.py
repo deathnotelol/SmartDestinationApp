@@ -43,7 +43,7 @@ from src.database import (
     delete_destination,
 )
 
-from ai_model.recommend_supporting import recommend as recommend_supporting
+from backend.business_catalog import init_business_catalog, recommend_businesses, list_businesses, save_business, delete_business
 from src.ai_assistant import (
     _filter_recommendation_candidates,
     ask_about_destination,
@@ -154,6 +154,7 @@ def _recover_image_links_on_startup() -> None:
         return
     try:
         ensure_database(DB_PATH)
+        init_business_catalog(DB_PATH)
         if os.path.exists(DB_PATH):
             image_recovery.recover_image_links(DB_PATH, PROJECT_ROOT)
     except Exception:
@@ -1020,54 +1021,33 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
 
 @app.post("/api/supporting-recommendations")
 def supporting_recommendations(payload: SupportingRecommendationsRequest) -> dict[str, Any]:
-    """Return hotel and restaurant candidates with real/demo provenance separated."""
+    """Return only source-listed businesses from the five pilot cities."""
     area = payload.area.strip()
     region = payload.region.strip()
     if not area and not region:
         raise HTTPException(status_code=422, detail="A destination area or region is required.")
-
-    def split_records(items: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
-        return {
-            "directory_listed": [
-                item for item in items
-                if item.get("record_type") == "directory_listed_real_business"
-            ],
-            "demo_profiles": [
-                item for item in items
-                if item.get("record_type") == "illustrative_placeholder"
-                or item.get("verification_status") == "demo_only_not_a_real_business"
-            ],
-        }
-
     try:
-        hotels, hotel_scope = recommend_supporting(
-            "hotel", payload.hotel_query, area, region, payload.top_k
-        )
-        restaurants, restaurant_scope = recommend_supporting(
-            "restaurant", payload.restaurant_query, area, region, payload.top_k
-        )
-    except FileNotFoundError:
-        raise HTTPException(
-            status_code=503,
-            detail="Hotel and restaurant recommendation models are not available on this server.",
-        )
+        records = recommend_businesses(area or region, top_k=payload.top_k, db_path=DB_PATH)
     except Exception:
-        logging.getLogger("smartdestination").exception(
-            "Supporting hotel/restaurant recommendation failed."
-        )
-        raise HTTPException(
-            status_code=503,
-            detail="Supporting recommendations are temporarily unavailable.",
-        )
+        logging.getLogger("smartdestination").exception("Supporting business directory lookup failed.")
+        raise HTTPException(status_code=503, detail="Hotel and restaurant directory is temporarily unavailable.")
 
     return {
-        "area": area,
+        "area": area or region,
         "region": region,
-        "hotels": {"scope": hotel_scope, **split_records(hotels)},
-        "restaurants": {"scope": restaurant_scope, **split_records(restaurants)},
+        "hotels": {
+            "scope": f"Pilot city directory: {area or region}",
+            "directory_listed": records["hotels"],
+            "demo_profiles": [],
+        },
+        "restaurants": {
+            "scope": f"Pilot city directory: {area or region}",
+            "directory_listed": records["restaurants"],
+            "demo_profiles": [],
+        },
         "disclosure": (
-            "Directory-listed businesses are not live-verified for operation, availability or prices. "
-            "Demo profiles are fictional. Area matching is at town/locality level, not attraction proximity."
+            "Source-listed real businesses only. Current operation, room/table availability and prices "
+            "are not live-verified. Confirm directly with the business before visiting."
         ),
     }
 
@@ -1746,6 +1726,47 @@ def admin_delete_destination(
         "deleted_id": destination_id,
         "removed_local_images": removed_files,
     }
+
+
+@app.get("/api/admin/businesses")
+def admin_list_businesses(
+    business_type: str = Query(default="", pattern="^(|hotel|restaurant)$"),
+    city: str = Query(default=""),
+    search: str = Query(default="", max_length=160),
+    _: dict = Depends(_require_admin),
+) -> dict[str, Any]:
+    init_business_catalog(DB_PATH)
+    rows = list_businesses(business_type=business_type, city=city, search=search, db_path=DB_PATH)
+    return {"count": len(rows), "results": rows}
+
+
+@app.post("/api/admin/businesses")
+def admin_create_business(payload: dict[str, Any], _: dict = Depends(_require_admin)) -> dict[str, Any]:
+    try:
+        saved = save_business(payload, db_path=DB_PATH)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    return {"success": True, "business": saved}
+
+
+@app.put("/api/admin/businesses/{business_id}")
+def admin_update_business(business_id: int, payload: dict[str, Any], _: dict = Depends(_require_admin)) -> dict[str, Any]:
+    try:
+        saved = save_business(payload, business_id=business_id, db_path=DB_PATH)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    return {"success": True, "business": saved}
+
+
+@app.delete("/api/admin/businesses/{business_id}")
+def admin_delete_business(business_id: int, _: dict = Depends(_require_admin)) -> dict[str, Any]:
+    try:
+        delete_business(business_id, db_path=DB_PATH)
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    return {"success": True}
 
 
 @app.get("/api/admin/interaction-analytics")

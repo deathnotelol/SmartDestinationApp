@@ -411,3 +411,28 @@ body{font-size:16px}
  .itinerary-summary>span{display:inline-flex;margin-top:10px}
  .cost-breakdown{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+
+/* Pilot-city hotel and restaurant admin directory */
+.business-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+.business-fields .wide{grid-column:span 3}
+.business-fields input,.business-fields select,.business-fields textarea{width:100%;min-width:0}
+.business-fields textarea{min-height:68px}
+.business-active{display:flex!important;align-items:center;gap:9px!important;padding:8px 0}
+.business-active input{width:auto}
+.business-admin-note{font-size:10px;color:#78867c;margin:10px 0 0}
+.business-directory-tools{display:grid;grid-template-columns:minmax(220px,1fr) 160px 180px auto;gap:9px;margin:14px 0}
+.business-directory-tools input,.business-directory-tools select{min-width:0;padding:10px;border:1px solid #dce5dd;border-radius:8px;background:#fff;color:#234532}
+.business-directory-tools button{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #dce5dd;border-radius:8px;background:#fff;color:#315b40;padding:8px 12px}
+.business-directory-list{background:#fff;border:1px solid #e1e8e2;border-radius:12px;overflow:hidden}
+.business-directory-list article{display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid #edf1ed}
+.business-directory-list article:last-child{border-bottom:0}
+.business-type-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#edf5ee;color:#36724b;flex:none}
+.business-row-main{flex:1;min-width:0}
+.business-row-main b,.business-row-main small{display:flex;align-items:center;gap:4px}
+.business-row-main b{font-size:12px}
+.business-row-main small{font-size:10px;color:#7a887e;margin-top:4px;overflow-wrap:anywhere}
+.business-directory-list article>a,.business-directory-list article>button{width:32px;height:32px;display:grid;place-items:center;border:1px solid #e1e8e2;border-radius:8px;background:#fff;color:#41654a;flex:none}
+.business-directory-list article>button.danger{color:#b43b3b}
+@media(max-width:700px){.business-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.business-fields .wide{grid-column:span 2}.business-directory-tools{grid-template-columns:1fr 1fr}.business-directory-tools input{grid-column:span 2}}
+@media(max-width:420px){.business-directory-list article{gap:6px;padding:9px}.business-type-icon{width:30px;height:30px}.business-row-main b{font-size:11px}.business-directory-list article>a,.business-directory-list article>button{width:28px;height:28px}}
