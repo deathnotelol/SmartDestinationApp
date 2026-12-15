@@ -6,8 +6,6 @@ on:
       - "backend/**"
       - "scripts/deploy_production.sh"
       - "docs/PRODUCTION_DEPLOYMENT.md"
-      - "scripts/deploy_production.sh"
-      - "docs/PRODUCTION_DEPLOYMENT.md"
       - "src/database.py"
       - "tests/**"
       - "scripts/audit_personalization_ranking.py"
@@ -53,6 +51,8 @@ on:
   pull_request:
     paths:
       - "backend/**"
+      - "scripts/deploy_production.sh"
+      - "docs/PRODUCTION_DEPLOYMENT.md"
       - "src/database.py"
       - "src/ai_assistant.py"
       - "src/recommender.py"
