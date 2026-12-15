@@ -319,7 +319,7 @@ jobs:
           chmod +x gradlew
           for attempt in 1 2 3; do
             set +e
-            ./gradlew --no-daemon assembleDebug 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"
+            ./gradlew --no-daemon assembleRelease 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"
             status=${PIPESTATUS[0]}
             set -e
             if [ "$status" -eq 0 ]; then
@@ -336,7 +336,8 @@ jobs:
             echo "Maven returned HTTP 429; retrying Gradle in ${delay}s (attempt $((attempt + 1))/3)."
             sleep "$delay"
           done
-          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/smartdestination-android.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/smartdestination-android.apk"
+          unzip -l "$GITHUB_WORKSPACE/smartdestination-android.apk" | grep -F "assets/index.android.bundle"
       - name: Upload Android APK artifact
         uses: actions/upload-artifact@v4
         with:
