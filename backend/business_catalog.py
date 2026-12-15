@@ -171,6 +171,8 @@ def save_business(payload: dict[str, Any], *, business_id: int | None = None, db
         raise ValueError("Business type must be hotel or restaurant.")
     if not name or len(name)>160:
         raise ValueError("Business name is required and must be 160 characters or fewer.")
+    if not str(payload.get("source_url","")).strip():
+        raise ValueError("A source URL is required for every real business listing.")
     if city not in {x.casefold() for x in PILOT_CITIES}:
         raise ValueError("City must be one of the five pilot cities: Yangon, Mandalay, Naypyidaw, Bagan or Taunggyi.")
     region = str(payload.get("region","")).strip()
