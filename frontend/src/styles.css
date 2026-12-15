@@ -347,3 +347,17 @@ body{font-size:16px}
 @media(max-width:600px){.analytics-donut-layout{grid-template-columns:1fr}.analytics-donut-wrap{width:165px}.analytics-chart-grid{gap:10px}.analytics-card-heading h2{font-size:14px}.analytics-section{padding:13px}}
 
 .detail-gallery.single-image{display:flex;align-items:center;justify-content:center;padding:0 18px;background:#edf2ec}.detail-gallery.single-image img{display:block;width:min(100%,760px);height:100%;max-height:300px;object-fit:cover;border-radius:8px}.detail-gallery.single-image .photo-placeholder{width:100%;}
+
+
+/* Stay & Dine recommendations inside the itinerary result */
+.supporting-recommendations{margin-top:28px;padding:22px;border:1px solid var(--border,#e5e7eb);border-radius:18px;background:var(--surface,#fff)}
+.supporting-recommendations>header h2{display:flex;align-items:center;gap:9px;margin:0 0 8px}
+.supporting-recommendations>header p,.supporting-group>small{color:var(--muted,#667085)}
+.supporting-group{margin-top:20px;padding-top:16px;border-top:1px solid var(--border,#e5e7eb)}
+.supporting-group h3{margin:0 0 4px}
+.supporting-group h4{margin:14px 0 8px}
+.supporting-item{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--border,#e5e7eb)}
+.supporting-item p{margin:5px 0;color:var(--muted,#667085)}
+.supporting-item small{color:var(--muted,#667085)}
+.supporting-item a{white-space:nowrap}
+.supporting-group details{margin-top:12px;padding:12px;border-radius:10px;background:var(--surface-muted,#f7f8fa)}
