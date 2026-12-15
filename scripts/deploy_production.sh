@@ -6,6 +6,8 @@ set -Eeuo pipefail
 APP_ROOT="/var/www/smartdestinationapp"
 RELEASES_ROOT="/var/www/smartdestinationapp-releases"
 CURRENT_LINK="/var/www/smartdestinationapp-current"
+FRONTEND_CURRENT_LINK="/var/www/smartdestinationapp-frontend-current"
+APACHE_VHOST="/etc/apache2/sites-enabled/app.moha.gov.mm-ssl.conf"
 STATE_ROOT="/var/lib/smartdestinationapp"
 DB_DIR="$STATE_ROOT/database"
 DB_PATH="$DB_DIR/travel_project.db"
@@ -39,6 +41,11 @@ trap restart_service_on_error EXIT
 [[ -f "$ENV_FILE" ]] || die "Environment file missing: $ENV_FILE"
 command -v sudo >/dev/null || die "sudo is required for the systemd switch."
 command -v curl >/dev/null || die "curl is required for the health check."
+command -v node >/dev/null || die "Node.js is required to build the production frontend."
+command -v npm >/dev/null || die "npm is required to build the production frontend."
+NODE_MAJOR="$(node -p "Number(process.versions.node.split(\x27.\x27)[0])")"
+[[ "$NODE_MAJOR" -ge 20 ]] || die "Node.js 20 or newer is required (found $(node --version))."
+command -v apache2ctl >/dev/null || die "apache2ctl is required to validate the production virtual host."
 command -v cp >/dev/null || die "cp is required for persistent image migration."
 sudo -v
 
@@ -116,6 +123,18 @@ git -C "$RELEASE_DIR" checkout --detach "$COMMIT"
 if [[ -d "$RELEASE_DIR/data/images" ]] && find "$RELEASE_DIR/data/images" -type f -print -quit | grep -q .; then
   die "Image files unexpectedly present in release checkout."
 fi
+
+# Build the React/Vite frontend inside this immutable release.
+[[ -f "$RELEASE_DIR/frontend/package.json" ]] || die "Frontend package.json is missing."
+[[ -f "$RELEASE_DIR/frontend/package-lock.json" ]] || die "Frontend package-lock.json is missing."
+log "Installing locked frontend dependencies and building the production UI"
+(
+  cd "$RELEASE_DIR/frontend"
+  npm ci --no-audit --no-fund
+  npm run build
+)
+[[ -s "$RELEASE_DIR/frontend/dist/index.html" ]] || die "Frontend build did not produce frontend/dist/index.html."
+[[ -d "$RELEASE_DIR/frontend/dist/assets" ]] || die "Frontend build did not produce frontend/dist/assets."
 
 # Reuse the existing venv. Install dependencies only when requirements change.
 if [[ ! -e "$RELEASE_DIR/.venv" ]]; then
@@ -264,6 +283,55 @@ OLD_TARGET=""
 if [[ -L "$CURRENT_LINK" ]]; then
   OLD_TARGET="$(readlink -f "$CURRENT_LINK")"
 fi
+
+# Keep the old Apache build as a rollback target on the first full-stack run.
+if [[ ! -e "$FRONTEND_CURRENT_LINK" && ! -L "$FRONTEND_CURRENT_LINK" ]]; then
+  [[ -s "$APP_ROOT/frontend/dist/index.html" ]] || die "Existing Apache frontend is missing."
+  sudo ln -s "$APP_ROOT/frontend/dist" "$FRONTEND_CURRENT_LINK"
+fi
+OLD_FRONTEND_TARGET="$(readlink -f "$FRONTEND_CURRENT_LINK" 2>/dev/null || true)"
+[[ -d "$OLD_FRONTEND_TARGET" ]] || die "Current frontend target is missing."
+FRONTEND_NEXT_LINK="$FRONTEND_CURRENT_LINK.next"
+sudo rm -f "$FRONTEND_NEXT_LINK"
+sudo ln -s "$RELEASE_DIR/frontend/dist" "$FRONTEND_NEXT_LINK"
+sudo mv -Tf "$FRONTEND_NEXT_LINK" "$FRONTEND_CURRENT_LINK"
+
+# Point Apache at the stable frontend symlink. The symlink target changes on
+# every deployment, so the same vhost serves each release without Vercel.
+[[ -f "$APACHE_VHOST" ]] || die "Apache HTTPS virtual host not found: $APACHE_VHOST"
+APACHE_CONFIG_REAL="$(sudo readlink -f "$APACHE_VHOST")"
+[[ -f "$APACHE_CONFIG_REAL" ]] || die "Apache virtual host target is missing."
+APACHE_BACKUP="$STATE_DIR/app.moha.gov.mm-ssl.conf.pre-frontend-deploy"
+if ! sudo test -f "$APACHE_BACKUP"; then sudo cp -a "$APACHE_CONFIG_REAL" "$APACHE_BACKUP"; fi
+sudo python3 - "$APACHE_CONFIG_REAL" "$APP_ROOT/frontend/dist" "$FRONTEND_CURRENT_LINK" <<'PY'
+import os, stat, sys, tempfile
+path, old, new = sys.argv[1:4]
+with open(path, encoding="utf-8") as handle:
+    content = handle.read()
+if new not in content:
+    if old not in content:
+        raise SystemExit(f"Expected Apache frontend path not found: {old}")
+    content = content.replace(old, new)
+if f"DocumentRoot {new}" not in content or f"<Directory {new}>" not in content:
+    raise SystemExit("Apache DocumentRoot/Directory do not point to the stable frontend path.")
+st = os.stat(path)
+fd, tmp = tempfile.mkstemp(prefix=".apache-vhost.", dir=os.path.dirname(path), text=True)
+try:
+    with os.fdopen(fd, "w", encoding="utf-8") as handle: handle.write(content)
+    os.chmod(tmp, stat.S_IMODE(st.st_mode))
+    os.chown(tmp, st.st_uid, st.st_gid)
+    os.replace(tmp, path)
+except Exception:
+    try: os.unlink(tmp)
+    except FileNotFoundError: pass
+    raise
+PY
+if ! sudo apache2ctl configtest; then
+  sudo ln -sfn "$OLD_FRONTEND_TARGET" "$FRONTEND_NEXT_LINK"
+  sudo mv -Tf "$FRONTEND_NEXT_LINK" "$FRONTEND_CURRENT_LINK"
+  die "Apache config validation failed; frontend pointer rolled back."
+fi
+
 NEXT_LINK="$CURRENT_LINK.next"
 sudo rm -f "$NEXT_LINK"
 sudo ln -s "$RELEASE_DIR" "$NEXT_LINK"
@@ -296,7 +364,12 @@ if ! sudo systemctl restart "$SERVICE"; then
     sudo rm -f "$OVERRIDE_FILE"
     sudo systemctl daemon-reload
   fi
+  if [[ -n "$OLD_FRONTEND_TARGET" ]]; then
+    sudo ln -sfn "$OLD_FRONTEND_TARGET" "$FRONTEND_NEXT_LINK"
+    sudo mv -Tf "$FRONTEND_NEXT_LINK" "$FRONTEND_CURRENT_LINK"
+  fi
   sudo systemctl restart "$SERVICE" || true
+  sudo systemctl reload apache2 || true
   die "Service restart failed; rollback attempted."
 fi
 SERVICE_STOPPED=0
@@ -324,8 +397,44 @@ if [[ "$HEALTH_OK" -ne 1 ]]; then
     sudo systemctl daemon-reload
     sudo systemctl restart "$SERVICE" || true
   fi
+  if [[ -n "$OLD_FRONTEND_TARGET" ]]; then
+    sudo ln -sfn "$OLD_FRONTEND_TARGET" "$FRONTEND_NEXT_LINK"
+    sudo mv -Tf "$FRONTEND_NEXT_LINK" "$FRONTEND_CURRENT_LINK"
+  fi
+  sudo systemctl reload apache2 || true
   die "Health check failed; rollback attempted. See journalctl -u $SERVICE."
 fi
+
+log "Reloading Apache for the new frontend"
+if ! sudo systemctl reload apache2; then
+  if [[ -n "$OLD_TARGET" ]]; then
+    sudo ln -sfn "$OLD_TARGET" "$NEXT_LINK"
+    sudo mv -Tf "$NEXT_LINK" "$CURRENT_LINK"
+    sudo systemctl restart "$SERVICE" || true
+  fi
+  if [[ -n "$OLD_FRONTEND_TARGET" ]]; then
+    sudo ln -sfn "$OLD_FRONTEND_TARGET" "$FRONTEND_NEXT_LINK"
+    sudo mv -Tf "$FRONTEND_NEXT_LINK" "$FRONTEND_CURRENT_LINK"
+  fi
+  sudo systemctl reload apache2 || true
+  die "Apache reload failed; rollback attempted."
+fi
+
+log "Checking the live HTTPS frontend"
+if ! curl --silent --show-error --fail --insecure --resolve app.moha.gov.mm:443:127.0.0.1 https://app.moha.gov.mm/ -o "$STATE_DIR/last-frontend.html"; then
+  if [[ -n "$OLD_TARGET" ]]; then
+    sudo ln -sfn "$OLD_TARGET" "$NEXT_LINK"
+    sudo mv -Tf "$NEXT_LINK" "$CURRENT_LINK"
+    sudo systemctl restart "$SERVICE" || true
+  fi
+  if [[ -n "$OLD_FRONTEND_TARGET" ]]; then
+    sudo ln -sfn "$OLD_FRONTEND_TARGET" "$FRONTEND_NEXT_LINK"
+    sudo mv -Tf "$FRONTEND_NEXT_LINK" "$FRONTEND_CURRENT_LINK"
+  fi
+  sudo systemctl reload apache2 || true
+  die "Frontend HTTPS smoke check failed; rollback attempted."
+fi
+grep -q '<div id="root"' "$STATE_DIR/last-frontend.html" || die "Frontend HTML is missing the React root element."
 
 log "Installing the reusable smartdestination-deploy command"
 sudo tee /usr/local/bin/smartdestination-deploy >/dev/null <<'WRAPPER'
@@ -348,4 +457,4 @@ log "Deployment successful"
 printf 'Release: %s\n' "$COMMIT"
 printf 'Health:  '
 cat "$STATE_DIR/last-health.json"
-printf '\nPersistent DB: %s\nPersistent images: %s\nPersistent manifest: %s\n' "$DB_PATH" "$IMAGE_DIR" "$MANIFEST_PATH"
+printf '\nFrontend: %s\nPersistent DB: %s\nPersistent images: %s\nPersistent manifest: %s\n' "$FRONTEND_CURRENT_LINK" "$DB_PATH" "$IMAGE_DIR" "$MANIFEST_PATH"
