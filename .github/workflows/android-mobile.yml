@@ -27,6 +27,9 @@ jobs:
       - name: Install Expo dependencies
         working-directory: mobile
         run: npm install --no-audit --no-fund
+      - name: Generate Android launcher icon
+        working-directory: mobile
+        run: node -e 'require("sharp")("assets/icon.svg").resize(1024,1024).png().toFile("assets/icon.png")'
       - name: Validate Expo configuration and Android bundle
         working-directory: mobile
         run: |
