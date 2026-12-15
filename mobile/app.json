@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "SmartDestination",
+    "slug": "smartdestination",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "smartdestination",
+    "android": {
+      "package": "mm.gov.moha.smartdestination",
+      "versionCode": 1,
+      "permissions": [
+        "INTERNET"
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#063d2b"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "mm.gov.moha.smartdestination"
+    },
+    "extra": {
+      "apiBaseUrl": "https://app.moha.gov.mm"
+    },
+    "icon": "./assets/icon.png"
+  }
+}

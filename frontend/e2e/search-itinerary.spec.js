@@ -174,3 +174,17 @@ test("signed-in user can Like a destination and sees the shared count update", a
   await expect(likeButton).toHaveAttribute("aria-pressed", "true");
   await expect(likeButton.locator(".heart-count")).toHaveText("8");
 });
+
+
+test("mobile viewport keeps itinerary and mobile app navigation reachable", async ({ page }) => {
+  await mockApi(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const itineraryLink = page.locator('.site-header nav a[href="/itinerary"]');
+  const mobileAppLink = page.locator('.site-header nav a[href="/mobile-app"]');
+  await expect(itineraryLink).toBeVisible();
+  await expect(mobileAppLink).toBeVisible();
+  await mobileAppLink.click();
+  await expect(page.getByRole("heading", { name: "Your Myanmar travel companion, in your pocket." })).toBeVisible();
+  await expect(page.getByText("Under Development")).toBeVisible();
+});
