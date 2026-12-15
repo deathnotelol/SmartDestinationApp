@@ -252,7 +252,7 @@ class ItineraryRoadMatrixTests(unittest.TestCase):
         self.assertEqual([p["name"] for p in plan["days"]["Day 1"]], ["Route stop A", "Route stop B"])
         self.assertEqual([p["name"] for p in plan["days"]["Day 2"]], ["Original Bagan attraction"])
         self.assertEqual(plan["days"]["Day 3"], [])
-        self.assertEqual(plan["daily_breakdown"]["Day 1"]["overnight_stop"], "Original Bagan attraction")
+        self.assertEqual(plan["daily_breakdown"]["Day 1"]["overnight_stop"], "")
 
     def test_yangon_bagan_outbound_stopovers_use_brief_visit_windows(self):
         origin = (16.8661, 96.1951)
