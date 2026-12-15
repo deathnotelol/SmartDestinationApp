@@ -10,7 +10,7 @@ export default function DetailModal({ place, onClose }) {
   const [failedImages, setFailedImages] = useState({});
   if (!place) return null;
   const visiblePics = pics.slice(0, 6).filter((_, i) => !failedImages[i]);
-  const galleryClass = visiblePics.length === 1 ? "detail-gallery single-image" : "detail-gallery";
+  const galleryClass = visiblePics.length === 1 ? "detail-gallery single-image" : visiblePics.length === 2 ? "detail-gallery two-images" : "detail-gallery";
   const lat = Number(place.latitude), lon = Number(place.longitude);
 
   return (
