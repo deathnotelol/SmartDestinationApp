@@ -285,11 +285,13 @@ class ItineraryRoadMatrixTests(unittest.TestCase):
             outbound_stops=stops,
         )
         self.assertTrue(plan["feasible"])
-        self.assertEqual([p["name"] for p in plan["days"]["Day 1"]], ["Stop A", "Stop B"])
-        self.assertEqual(plan["daily_breakdown"]["Day 1"]["visit_hours"], 1.0)
-        self.assertEqual(plan["days"]["Day 2"], [])
-        self.assertEqual([p["name"] for p in plan["days"]["Day 3"]], ["Bagan attraction"])
-        self.assertEqual(plan["days"]["Day 4"], [])
+        self.assertEqual([p["name"] for p in plan["days"]["Day 1"]], ["Stop A"])
+        self.assertEqual([p["name"] for p in plan["days"]["Day 2"]], ["Stop B"])
+        self.assertEqual(plan["days"]["Day 3"], [])
+        self.assertEqual([p["name"] for p in plan["days"]["Day 4"]], ["Bagan attraction"])
+        self.assertEqual(plan["days"]["Day 5"], [])
+        self.assertEqual(plan["daily_breakdown"]["Day 1"]["visit_hours"], 0.5)
+        self.assertEqual(plan["daily_breakdown"]["Day 2"]["visit_hours"], 0.5)
 
 if __name__ == "__main__":
     unittest.main()
