@@ -734,7 +734,10 @@ def generate_itinerary(
                 stable_id = _destination_key(row)
                 if stable_id:
                     return stable_id
-                name = str(row.get("name") or row.get("destination_name") or "").strip()
+                name_value = row.get("name")
+                if name_value is None or pd.isna(name_value) or not str(name_value).strip():
+                    name_value = row.get("destination_name")
+                name = "" if name_value is None or pd.isna(name_value) else str(name_value).strip()
                 latitude = _number(row.get("latitude"), -999)
                 longitude = _number(row.get("longitude"), -999)
                 return f"{name}|{latitude:.6f}|{longitude:.6f}"
