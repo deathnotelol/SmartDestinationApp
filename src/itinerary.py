@@ -378,6 +378,8 @@ def _build_costed_plan(
                 outbound_straight += straight_km
                 outbound_group[-1]["estimated_leg_to_destination_hours"] = round(leg_hours, 1)
                 flush_outbound_group()
+                if group_metrics:
+                    group_metrics[-1]["overnight_place"] = arrival_row
             outbound_arrival_key = _destination_key(arrival_row)
             current_point = arrival_point
         elif outbound_group:
