@@ -1,15 +1,7 @@
-name: Android Mobile Build
+name: Android Mobile Release
 
 on:
-  pull_request:
-    paths:
-      - "mobile/**"
-      - ".github/workflows/android-mobile.yml"
   push:
-    branches: [main]
-    paths:
-      - "mobile/**"
-      - ".github/workflows/android-mobile.yml"
     tags:
       - "android-v*"
   workflow_dispatch:
@@ -23,41 +15,32 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-          cache: npm
-          cache-dependency-path: mobile/package.json
-
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-
       - name: Install Expo dependencies
         working-directory: mobile
         run: npm install --no-audit --no-fund
-
-      - name: Validate Expo configuration and bundle
+      - name: Validate Expo configuration and Android bundle
         working-directory: mobile
         run: |
           npx expo config --type public
           npx expo export --platform android
-
       - name: Generate native Android project
         working-directory: mobile
         run: npx expo prebuild --platform android --no-install
-
       - name: Build installable Android APK
         working-directory: mobile/android
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/smartdestination-android.apk"
-
       - name: Upload APK build artifact
         uses: actions/upload-artifact@v4
         with:
@@ -65,7 +48,6 @@ jobs:
           path: smartdestination-android.apk
           if-no-files-found: error
           retention-days: 30
-
       - name: Publish APK to GitHub Release
         if: startsWith(github.ref, 'refs/tags/android-v')
         uses: softprops/action-gh-release@v2
