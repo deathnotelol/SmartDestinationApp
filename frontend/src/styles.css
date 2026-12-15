@@ -471,3 +471,8 @@ body{font-size:16px}
 .mobile-app-status.pending{background:#fff3df;color:#94651e}
 .mobile-app-note{margin-top:18px;color:#748176;font-size:12px;line-height:1.6}
 @media(max-width:650px){.mobile-app-page{padding:18px 14px 42px}.mobile-app-hero{grid-template-columns:1fr;padding:23px}.mobile-app-hero-art{min-height:100px}.mobile-app-download-grid{grid-template-columns:1fr}.mobile-app-card{padding:20px}}
+
+@media(max-width:430px){
+ .site-header nav a,.site-header nav button{display:flex!important;visibility:visible!important}
+ .site-header nav{display:flex!important;visibility:visible!important}
+}
