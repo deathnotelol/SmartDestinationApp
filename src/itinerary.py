@@ -825,7 +825,7 @@ def generate_itinerary(
             if column not in df.columns:
                 return empty
             df = df[df[column].fillna("").astype(str).str.casefold() == str(selected_value).casefold()]
-remove old required concat    if df.empty:
+    if df.empty:
         return empty
 
     if "match_score" not in df.columns:
