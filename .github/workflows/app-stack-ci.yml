@@ -255,7 +255,7 @@ jobs:
         with:
           node-version: "20"
       - name: Install frontend dependencies
-        run: npm install
+        run: npm ci
       - name: Build React frontend
         run: npm run build
       - name: Install Playwright for browser-level UI smoke tests
