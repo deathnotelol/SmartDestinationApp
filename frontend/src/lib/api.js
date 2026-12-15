@@ -79,7 +79,7 @@ export const imageList = p => rawImageList(p)
   .map((value,index)=>({value,index}))
   .sort((a,b)=>imagePriority(a.value)-imagePriority(b.value)||a.index-b.index)
   .map(({value})=>resolveImage(value));
-export const photo = p => imageList(p).find(x=>x.startsWith("http://")||x.startsWith("https://")) || "";
+export const photo = p => imageList(p)[0] || "";
 export const title = p => p?.name||p?.destination_name||"Myanmar destination";
 export const area = p => p?.town_or_area||p?.region||p?.state_region||"Myanmar";
 export const description = p => p?.description||p?.experience_profile||p?.recommendation_text||"Discover this destination in Myanmar.";
