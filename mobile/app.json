@@ -6,6 +6,9 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "scheme": "smartdestination",
+    "plugins": [
+      "./plugins/withAndroidReleaseSigning"
+    ],
     "android": {
       "package": "mm.gov.moha.smartdestination",
       "versionCode": 1,
