@@ -49,3 +49,14 @@ def test_selected_route_stops_reports_unknown_ids():
 
     assert exc.value.status_code == 422
     assert "refresh the route suggestions" in exc.value.detail
+
+
+def test_selected_route_stops_uses_destination_id_before_database_row_id():
+    data = pd.DataFrame([
+        {"source_destination_id": "", "destination_id": "MM-DEST-003", "id": 987, "name": "Museum"},
+    ])
+
+    selected = _selected_route_stops(data, ["MM-DEST-003"])
+
+    assert len(selected) == 1
+    assert selected.iloc[0]["destination_id"] == "MM-DEST-003"
