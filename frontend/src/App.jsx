@@ -15,6 +15,7 @@ import AdminPage from "./pages/AdminPage";
 import AuthPage from "./pages/AuthPage";
 import ItineraryPage from "./pages/ItineraryPage";
 import SavedPage from "./pages/SavedPage";
+import MobileAppPage from "./pages/MobileAppPage";
 import { request, photo, uniqueResults } from "./lib/api";
 import "./styles.css";
 export default function App() {
@@ -48,6 +49,7 @@ export default function App() {
   const isSaved =
     window.location.pathname === "/saved" ||
     window.location.pathname === "/saved/";
+  const isMobileApp = ["/mobile-app", "/mobile-app/"].includes(window.location.pathname);
   const isAuth = ["/login", "/register"].includes(
     window.location.pathname.replace(/\/+$/, ""),
   );
@@ -339,6 +341,7 @@ export default function App() {
     }
   }
   if (isAdmin) return <AdminPage />;
+  if (isMobileApp) return <MobileAppPage />;
   if (isAuth) return <AuthPage />;
   if (isSaved)
     return (
@@ -443,6 +446,7 @@ export default function App() {
             <Sparkles /> Plan with AI
           </button>
           <a href="/itinerary">Itinerary Planner</a>
+          <a href="/mobile-app" className="mobile-app-nav-link">Mobile App</a>
           <a
             href="#discover"
             onClick={(e) => {
