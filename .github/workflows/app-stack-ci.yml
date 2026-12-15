@@ -4,6 +4,10 @@ on:
   push:
     paths:
       - "backend/**"
+      - "scripts/deploy_production.sh"
+      - "docs/PRODUCTION_DEPLOYMENT.md"
+      - "scripts/deploy_production.sh"
+      - "docs/PRODUCTION_DEPLOYMENT.md"
       - "src/database.py"
       - "tests/**"
       - "scripts/audit_personalization_ranking.py"
@@ -93,6 +97,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Validate Ubuntu deployment script syntax
+        run: bash -n scripts/deploy_production.sh
       - name: Install backend test dependencies
         run: python -m pip install -r backend/requirements.txt httpx pytest PyYAML
       - name: Compile backend and audit scripts
