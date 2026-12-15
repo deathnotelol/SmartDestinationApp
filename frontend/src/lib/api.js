@@ -57,7 +57,8 @@ const resolveImage = value => {
 };
 
 export const rawImageList = p => {
-  const raw=p?.images||p?.image_path||p?.image_url||"";
+  const candidates=[p?.images,p?.image_path,p?.image_url];
+  const raw=candidates.find(value=>Array.isArray(value)?value.length>0:(typeof value==="string"&&value.trim()))||"";
   if(Array.isArray(raw)) return raw.map(x=>String(x).trim()).filter(Boolean);
   if(typeof raw!=="string"||!raw.trim()) return [];
   try {const parsed=JSON.parse(raw);if(Array.isArray(parsed))return parsed.map(x=>String(x).trim()).filter(Boolean);}catch{}
