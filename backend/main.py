@@ -990,6 +990,16 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
     )
     result["return_destination"] = return_destination
     result["via_stop_ids"] = payload.via_stop_ids
+    if not result.get("feasible") and payload.via_stop_ids and result.get("route_stops_exceed_daily_limit"):
+        result["message"] = (
+            "ရွေးထားသော Route Stopover များနှင့် ခရီးသွားချိန်သည် တစ်နေ့တာအတွက် မလုံလောက်ပါ။ "
+            "Stopover အရေအတွက်လျှော့ပါ၊ သို့မဟုတ် ခရီးရက်တိုးပြီး ပြန်လည်စီစဉ်ပါ။"
+        )
+    elif not result.get("feasible") and payload.via_stop_ids:
+        result["message"] = (
+            "ရွေးထားသော Route Stopover များနှင့် မူလသွားမည့်နေရာကို ချိတ်ဆက်၍ "
+            "လက်တွေ့ကျသော ခရီးစဉ် မတည်ဆောက်နိုင်ပါ။ Stopover များကို ပြန်ရွေးချယ်ပါ။"
+        )
     if itinerary_area:
         result["scope_policy"] = "strict_city_match"
     elif effective_region and effective_region.casefold() != "all":
