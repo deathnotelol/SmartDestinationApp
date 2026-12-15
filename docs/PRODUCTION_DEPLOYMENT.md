@@ -69,8 +69,7 @@ service is restarted.
   secrets in GitHub.
 - Do not run `src/import_dataset.py` against the production DB during a
   code-only release.
-- The React frontend is deployed separately on Vercel; this script deploys the
-  self-hosted FastAPI backend only.
+- The React frontend is built and served directly by Apache on the same Ubuntu server. Vercel and Railway are not part of this production deployment.
 - To roll back manually, point `/var/www/smartdestinationapp-current` at a
   previous directory under `/var/www/smartdestinationapp-releases`, then
   restart `smartdestinationapp-api`.
