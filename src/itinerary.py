@@ -365,8 +365,8 @@ def _build_costed_plan(
             projected_intercity_distance = outbound_day["intercity_distance"] + (road_km if is_intercity else 0.0)
             projected_total = projected_travel + projected_intercity + outbound_day["visit_hours"] + visit_hours
             exceeds_day = (
-                projected_total > DAILY_TRAVEL_LIMIT_HOURS
-                or projected_travel > MAX_DAILY_TRAVEL_HOURS
+                projected_total > DAILY_TRAVEL_LIMIT_HOURS + 0.25
+                or projected_travel > DAILY_TRAVEL_LIMIT_HOURS
                 or projected_local_distance > MAX_DAILY_ROUTE_DISTANCE_KM
                 or projected_intercity_distance > MAX_DAILY_INTERCITY_DISTANCE_KM
             )
@@ -380,9 +380,9 @@ def _build_costed_plan(
                 projected_total = leg_hours + visit_hours
             if (
                 leg_hours > DAILY_TRAVEL_LIMIT_HOURS
-                or (not is_intercity and leg_hours > MAX_DAILY_TRAVEL_HOURS)
+                or (not is_intercity and leg_hours > DAILY_TRAVEL_LIMIT_HOURS)
                 or road_km > MAX_DAILY_INTERCITY_DISTANCE_KM
-                or projected_total > DAILY_TRAVEL_LIMIT_HOURS
+                or projected_total > DAILY_TRAVEL_LIMIT_HOURS + 0.25
             ):
                 add_transfer_days(current_point, point, straight_km, road_km, leg_hours)
                 current_point = point
