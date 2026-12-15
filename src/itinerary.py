@@ -367,8 +367,7 @@ def _build_costed_plan(
             exceeds_day = (
                 projected_total > DAILY_TRAVEL_LIMIT_HOURS + 0.25
                 or projected_travel > DAILY_TRAVEL_LIMIT_HOURS
-                or projected_local_distance > MAX_DAILY_ROUTE_DISTANCE_KM
-                or projected_intercity_distance > MAX_DAILY_INTERCITY_DISTANCE_KM
+                or projected_local_distance + projected_intercity_distance > MAX_DAILY_INTERCITY_DISTANCE_KM
             )
             if exceeds_day and (
                 outbound_day["group"]
