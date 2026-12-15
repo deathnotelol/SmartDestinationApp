@@ -201,5 +201,58 @@ class ItineraryRoadMatrixTests(unittest.TestCase):
         self.assertEqual(plan["daily_breakdown"]["Day 2"]["visit_hours"], 2.0)
         self.assertGreater(plan["daily_breakdown"]["Day 1"]["transport_mmk"], 0)
 
+    def test_selected_outbound_stops_are_additive_and_preserve_destination_visit(self):
+        origin = (16.8661, 96.1951)
+        stop_a = (17.1, 97.0)
+        stop_b = (18.0, 98.0)
+        destination = (19.0, 99.0)
+        home_matrix = {
+            (_route_coordinate_key(origin), _route_coordinate_key(stop_a)): (50.0, 1.0),
+            (_route_coordinate_key(stop_a), _route_coordinate_key(stop_b)): (60.0, 1.0),
+            (_route_coordinate_key(stop_b), _route_coordinate_key(destination)): (70.0, 1.5),
+            (_route_coordinate_key(destination), _route_coordinate_key(origin)): (500.0, 8.0),
+        }
+        base_destination = self.selected.copy()
+        base_destination.loc[0, "name"] = "Original Bagan attraction"
+        base_destination.loc[0, "latitude"] = destination[0]
+        base_destination.loc[0, "longitude"] = destination[1]
+        outbound_stops = pd.DataFrame([
+            {
+                "source_destination_id": "VIA-1",
+                "name": "Route stop A",
+                "latitude": stop_a[0],
+                "longitude": stop_a[1],
+                "recommended_duration_hours": 1.0,
+                "estimated_accommodation_per_night_mmk": 0,
+                "estimated_food_per_day_mmk": 0,
+                "estimated_entrance_fee_mmk": 1000,
+                "estimated_local_transport_per_day_mmk": 0,
+                "estimated_other_per_day_mmk": 0,
+            },
+            {
+                "source_destination_id": "VIA-2",
+                "name": "Route stop B",
+                "latitude": stop_b[0],
+                "longitude": stop_b[1],
+                "recommended_duration_hours": 1.0,
+                "estimated_accommodation_per_night_mmk": 0,
+                "estimated_food_per_day_mmk": 0,
+                "estimated_entrance_fee_mmk": 1000,
+                "estimated_local_transport_per_day_mmk": 0,
+                "estimated_other_per_day_mmk": 0,
+            },
+        ])
+        plan = _build_costed_plan(
+            base_destination, 3, 2, "Yangon",
+            origin_coordinates=origin,
+            route_matrix=home_matrix,
+            outbound_stops=outbound_stops,
+        )
+        self.assertTrue(plan["feasible"])
+        self.assertEqual([p["name"] for p in plan["days"]["Day 1"]], ["Route stop A", "Route stop B"])
+        self.assertEqual([p["name"] for p in plan["days"]["Day 2"]], ["Original Bagan attraction"])
+        self.assertEqual(plan["days"]["Day 3"], [])
+        self.assertEqual(plan["daily_breakdown"]["Day 1"]["overnight_stop"], "Original Bagan attraction")
+
 if __name__ == "__main__":
     unittest.main()

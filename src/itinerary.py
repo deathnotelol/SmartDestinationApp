@@ -232,8 +232,13 @@ def _build_costed_plan(
     fixed_order: bool = False,
     return_to_origin: bool = True,
     return_coordinates: Optional[Tuple[float, float]] = None,
+    outbound_stops: Optional[pd.DataFrame] = None,
 ) -> Dict[str, Any]:
-    """Build a sequential day-by-day route and reject plans exceeding daily time limits."""
+    """Build a sequential day-by-day route and reject plans exceeding daily time limits.
+
+    Explicit route stopovers are scheduled, in corridor order, on the outbound
+    travel day. They do not consume the destination sightseeing quota.
+    """
     travelers = max(1, int(travelers))
     # A twin room per two travellers keeps extra guests cheap but realistic.
     rooms = max(1, math.ceil(travelers / 2))
@@ -245,6 +250,86 @@ def _build_costed_plan(
     outbound_arrival_key = None
 
     day_index = 0
+    # Schedule explicitly selected corridor stops as a separate outbound leg.
+    # They are additive waypoints, not replacements for AI-selected destination
+    # visits, and their combined travel + visit time must fit a realistic day.
+    if outbound_stops is not None and not outbound_stops.empty:
+        outbound_group: List[Dict[str, Any]] = []
+        outbound_travel = 0.0
+        outbound_intercity = 0.0
+        outbound_intercity_distance = 0.0
+        outbound_local_distance = 0.0
+        outbound_straight = 0.0
+        outbound_visit = 0.0
+        for _, stop_row in outbound_stops.iterrows():
+            stop = stop_row.to_dict()
+            point = _coordinates(stop)
+            if point is None:
+                return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": len(remaining)}
+            straight_km, leg_km, leg_hours = _leg_metrics_full(current_point, point, route_matrix)
+            visit_hours = _visit_duration(stop)
+            if not math.isfinite(leg_hours) or outbound_travel + outbound_intercity + leg_hours + outbound_visit + visit_hours > DAILY_TRAVEL_LIMIT_HOURS + 0.25:
+                return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": len(remaining), "route_stops_exceed_daily_limit": True}
+            is_intercity = leg_km > MAX_DAILY_ROUTE_DISTANCE_KM
+            if is_intercity:
+                outbound_intercity += leg_hours
+                outbound_intercity_distance += leg_km
+            else:
+                outbound_travel += leg_hours
+                outbound_local_distance += leg_km
+            outbound_straight += straight_km
+            outbound_visit += visit_hours
+            stop["is_route_stopover"] = True
+            stop["estimated_leg_travel_hours"] = round(leg_hours, 1)
+            stop["estimated_leg_straight_line_km"] = round(straight_km, 1)
+            stop["estimated_leg_road_distance_km"] = round(leg_km, 1)
+            stop["estimated_leg_route_source"] = (
+                "OSM road network"
+                if route_matrix and (_route_coordinate_key(current_point), _route_coordinate_key(point)) in route_matrix
+                else ("Coordinate estimate fallback (no OSM path)" if route_matrix else "Coordinate estimate fallback")
+            )
+            stop["estimated_visit_duration_hours"] = round(visit_hours, 1)
+            stop["travel_feasibility_status"] = "Estimated feasible"
+            stop["travel_feasibility_note"] = "Selected outbound route stop; transfer and visit time are included"
+            outbound_group.append(stop)
+            current_point = point
+        # Complete the outbound journey from the final stopover to the
+        # first planned destination. The next day starts at that destination,
+        # so this intercity leg is counted once rather than repeated.
+        arrival_row = selected.iloc[0].to_dict() if not selected.empty else None
+        arrival_point = _coordinates(arrival_row) if arrival_row else None
+        if arrival_point is not None:
+            straight_km, leg_km, leg_hours = _leg_metrics_full(current_point, arrival_point, route_matrix)
+            if not math.isfinite(leg_hours) or outbound_travel + outbound_intercity + leg_hours + outbound_visit > DAILY_TRAVEL_LIMIT_HOURS + 0.25:
+                return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": len(remaining), "route_stops_exceed_daily_limit": True}
+            if leg_km > MAX_DAILY_ROUTE_DISTANCE_KM:
+                outbound_intercity += leg_hours
+                outbound_intercity_distance += leg_km
+            else:
+                outbound_travel += leg_hours
+                outbound_local_distance += leg_km
+            outbound_straight += straight_km
+            outbound_arrival_key = _destination_key(arrival_row)
+            current_point = arrival_point
+        groups.append(outbound_group)
+        group_metrics.append({
+            "travel_hours": outbound_travel,
+            "intercity_transfer_hours": outbound_intercity,
+            "intercity_transfer_distance_km": outbound_intercity_distance,
+            "visit_hours": outbound_visit,
+            "route_distance_km": outbound_local_distance + outbound_intercity_distance,
+            "local_route_distance_km": outbound_local_distance,
+            "straight_line_km": outbound_straight,
+            "end_point": current_point,
+            "outbound_route_stops": True,
+            "outbound_leg_route_source": (
+                "OSM road network"
+                if route_matrix and arrival_point is not None
+                and (_route_coordinate_key(_coordinates(outbound_group[-1])), _route_coordinate_key(arrival_point)) in route_matrix
+                else ("Coordinate estimate fallback (no OSM path)" if route_matrix else "Coordinate estimate fallback")
+            ),
+        })
+        day_index = 1
     # Reserve the final requested day for the return leg.
     planning_day_limit = max(1, days - 1) if return_to_origin else days
     while day_index < planning_day_limit:
@@ -431,6 +516,13 @@ def _build_costed_plan(
             break
         day_index += 1
 
+    if outbound_stops is not None and not outbound_stops.empty and len(groups) > 1:
+        next_destination = next((group[0] for group in groups[1:] if group), None)
+        if next_destination is not None:
+            # The outbound travel day ends at the planned destination, even
+            # though its visible stop cards are the selected corridor waypoints.
+            group_metrics[0]["overnight_place"] = next_destination
+
     if remaining or not groups:
         return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": len(remaining)}
 
@@ -496,7 +588,7 @@ def _build_costed_plan(
             _origin_point(origin, origin_coordinates)
             if day_index == 0
             else (
-                _coordinates(previous_group[-1])
+                previous_metrics.get("end_point", _coordinates(previous_group[-1]))
                 if previous_group
                 else previous_metrics.get("end_point", _origin_point(origin, origin_coordinates))
             )
@@ -511,6 +603,8 @@ def _build_costed_plan(
                 transport += _transport_cost(
                     _coordinates(previous_place), _coordinates(next_place), route_matrix
                 )
+            if metrics.get("outbound_route_stops") and metrics.get("end_point") is not None:
+                transport += _transport_cost(_coordinates(group[-1]), metrics["end_point"], route_matrix)
             if return_to_origin and day_index == len(groups) - 1:
                 transport += _transport_cost(last_point, return_coordinates or _origin_point(origin, origin_coordinates), route_matrix)
         else:
@@ -528,9 +622,10 @@ def _build_costed_plan(
         # Overnight accommodation is charged once per night, using the final
         # destination of the day as the estimated overnight stop. A twin room is
         # assumed, so extra travellers add rooms rather than full hotel costs.
+        overnight_row = metrics.get("overnight_place") or (group[-1] if group else {})
         accommodation = (
-            int(_number(group[-1].get("estimated_accommodation_per_night_mmk"))) * rooms
-            if group and day_index < len(groups) - 1
+            int(_number(overnight_row.get("estimated_accommodation_per_night_mmk"))) * rooms
+            if (group or metrics.get("overnight_place")) and day_index < len(groups) - 1
             else 0
         )
         # Food, entrance fees, local transport and other costs are per-person;
@@ -539,7 +634,7 @@ def _build_costed_plan(
         entrance = int(sum(_number(row.get("estimated_entrance_fee_mmk")) for row in group)) * travelers
         local_transport = average_cost("estimated_local_transport_per_day_mmk") * travelers
         other = average_cost("estimated_other_per_day_mmk") * travelers
-        last = group[-1] if group else {}
+        last = metrics.get("overnight_place") or (group[-1] if group else {})
         breakdown = {
             "transport_mmk": transport,
             "accommodation_mmk": accommodation,
@@ -718,32 +813,18 @@ def generate_itinerary(
 
     original_df = ranked_df.copy()
     required_ids = {str(value).strip() for value in (required_stop_ids or []) if str(value).strip()}
+    required_frame = original_df[
+        original_df.apply(lambda row: _destination_key(row) in required_ids, axis=1)
+    ].copy() if required_ids else original_df.iloc[0:0].copy()
     df = ranked_df.copy()
+    if required_ids:
+        # Route stopovers are scheduled separately on the outbound day.
+        df = df.loc[~df.apply(lambda row: _destination_key(row) in required_ids, axis=1)].copy()
     for column, selected_value in (("region", region), ("category", category), ("budget", budget)):
         if selected_value and selected_value != "All":
             if column not in df.columns:
                 return empty
             df = df[df[column].fillna("").astype(str).str.casefold() == str(selected_value).casefold()]
-    if required_ids:
-        required_frame = original_df[original_df.apply(lambda row: _destination_key(row) in required_ids, axis=1)]
-        if not required_frame.empty:
-            df = pd.concat([df, required_frame], ignore_index=True)
-            # Distinct selected destinations can share a locality-centre coordinate.
-            # Keep each stable destination ID; only collapse duplicate copies of the same ID.
-            def _required_identity(row: Any) -> str:
-                stable_id = _destination_key(row)
-                if stable_id:
-                    return stable_id
-                name_value = row.get("name")
-                if name_value is None or pd.isna(name_value) or not str(name_value).strip():
-                    name_value = row.get("destination_name")
-                name = "" if name_value is None or pd.isna(name_value) else str(name_value).strip()
-                latitude = _number(row.get("latitude"), -999)
-                longitude = _number(row.get("longitude"), -999)
-                return f"{name}|{latitude:.6f}|{longitude:.6f}"
-
-            df["_required_stop_identity"] = df.apply(_required_identity, axis=1)
-            df = df.drop_duplicates(subset=["_required_stop_identity"], keep="first").drop(columns=["_required_stop_identity"])
     if df.empty:
         return empty
 
@@ -773,6 +854,21 @@ def generate_itinerary(
 
     # Destinations without coordinates cannot be safely scheduled in this version.
     df = df[df.apply(lambda row: _coordinates(row.to_dict()) is not None, axis=1)].copy()
+    required_frame = required_frame[
+        required_frame.apply(lambda row: _coordinates(row.to_dict()) is not None, axis=1)
+    ].copy()
+    if required_ids:
+        found_required = {_destination_key(row) for _, row in required_frame.iterrows()}
+        if found_required != required_ids:
+            result = dict(empty)
+            result["required_stops_unavailable"] = sorted(required_ids - found_required)
+            return result
+        for column in ("estimated_accommodation_per_night_mmk", "estimated_food_per_day_mmk",
+                       "estimated_entrance_fee_mmk", "estimated_local_transport_per_day_mmk",
+                       "estimated_other_per_day_mmk"):
+            if column not in required_frame.columns:
+                required_frame[column] = 0
+            required_frame[column] = pd.to_numeric(required_frame[column], errors="coerce").fillna(0)
     if df.empty:
         result = dict(empty)
         result["travel_data_unavailable"] = True
@@ -826,7 +922,7 @@ def generate_itinerary(
             subset=["name", "latitude", "longitude"]
             if {"name", "latitude", "longitude"}.issubset(distance_frame.columns)
             else None
-        ).head(99).copy()
+        ).head(max(1, 98 - len(required_frame))).copy()
         if preferred_set and not route_shortlist.empty:
             max_shortlist_score = float(route_shortlist["match_score"].max() or 1.0) or 1.0
             saved_flag = route_shortlist.apply(
@@ -839,6 +935,10 @@ def generate_itinerary(
         route_points = [origin_coords]
         if return_coordinates is not None:
             route_points.append((float(return_coordinates[0]), float(return_coordinates[1])))
+        for _, stop in required_frame.iterrows():
+            stop_point = _coordinates(stop.to_dict())
+            if stop_point is not None:
+                route_points.append(stop_point)
         for _, candidate in route_shortlist.iterrows():
             point = _coordinates(candidate.to_dict())
             if point is not None:
@@ -848,30 +948,9 @@ def generate_itinerary(
             route_matrix = route_provider_result.get("matrix", {})
             candidates = route_shortlist
 
-    required_ids = {str(value).strip() for value in (required_stop_ids or []) if str(value).strip()}
     selected_rows: List[Dict[str, Any]] = []
-    if required_ids:
-        required_rows = [row.to_dict() for _, row in candidates.iterrows() if _destination_key(row) in required_ids]
-        found_ids = {_destination_key(row) for row in required_rows}
-        if found_ids != required_ids or len(required_rows) != len(required_ids):
-            result = dict(empty)
-            result["required_stops_unavailable"] = sorted(required_ids - found_ids)
-            return result
-        selected_rows = required_rows
     best_plan = None
     feasible_but_over_budget = False
-    if selected_rows:
-        best_plan = _build_costed_plan(
-            pd.DataFrame(selected_rows), days, places_per_day, origin,
-            travelers, preferred_set, origin_coordinates, route_matrix,
-            return_to_origin=return_to_origin,
-            return_coordinates=return_coordinates,
-        )
-        if not best_plan.get("feasible"):
-            result = dict(empty)
-            result["required_stops_unavailable"] = sorted(required_ids)
-            return result
-
     for _, row in candidates.iterrows():
         if len(selected_rows) >= max_places:
             break
@@ -883,6 +962,7 @@ def generate_itinerary(
             travelers, preferred_set, origin_coordinates, route_matrix,
             return_to_origin=return_to_origin,
             return_coordinates=return_coordinates,
+            outbound_stops=required_frame,
         )
         if not trial_plan.get("feasible"):
             continue
@@ -894,6 +974,10 @@ def generate_itinerary(
 
     if not selected_rows or best_plan is None:
         result = dict(empty)
+        if required_ids:
+            result["route_stops_exceed_daily_limit"] = bool(
+                best_plan is None and required_frame is not None and not required_frame.empty
+            )
         result["travel_feasibility_unavailable"] = not feasible_but_over_budget
         result["budget_unavailable"] = feasible_but_over_budget
         result["preferred_ids_requested"] = len(preferred_set)
@@ -906,27 +990,36 @@ def generate_itinerary(
         }
         return result
 
-    best_plan, route_optimization = _optimize_selected_route(
-        selected_rows,
-        days,
-        places_per_day,
-        origin,
-        travelers,
-        preferred_set,
-        origin_coordinates,
-        route_matrix,
-        best_plan,
-        max_total_budget_mmk,
-        return_to_origin,
-        return_coordinates,
-    )
+    if required_ids:
+        # Route stopovers are already fixed in corridor order on the outbound
+        # day. Re-running the legacy destination-only optimizer would discard
+        # those waypoints, so preserve the validated stopover-aware plan.
+        route_optimization = {
+            "applied": False,
+            "reason": "Selected outbound route stopovers are kept in corridor order.",
+        }
+    else:
+        best_plan, route_optimization = _optimize_selected_route(
+            selected_rows,
+            days,
+            places_per_day,
+            origin,
+            travelers,
+            preferred_set,
+            origin_coordinates,
+            route_matrix,
+            best_plan,
+            max_total_budget_mmk,
+            return_to_origin,
+            return_coordinates,
+        )
     total = best_plan["estimated_total_mmk"]
     used_ids = [_destination_key(row) for row in selected_rows]
     preferred_used = [pid for pid in used_ids if pid in preferred_set]
     return {
         "feasible": True,
         "days": best_plan["days"], "daily_breakdown": best_plan["daily_breakdown"],
-        "total_places": len(selected_rows), "estimated_total_mmk": total,
+        "total_places": len(selected_rows) + len(required_ids), "estimated_total_mmk": total,
         "known_cost_places": len(selected_rows), "missing_cost_places": 0,
         "remaining_budget_mmk": max_total_budget_mmk - total if max_total_budget_mmk > 0 else None,
         "budget_limit_mmk": max_total_budget_mmk, "origin": origin,

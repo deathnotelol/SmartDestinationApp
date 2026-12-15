@@ -940,6 +940,32 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
         # Resolve and validate every selected ID before deduplication. Stops are
         # intentionally allowed to cross region boundaries along the chosen route.
         via_rows = _selected_route_stops(data, payload.via_stop_ids)
+        # Sort selected stopovers by their projected position from the chosen
+        # origin toward the requested destination, not by checkbox click order
+        # or database row order.
+        route_target = _resolve_itinerary_origin(data, query)
+        if route_target:
+            start_lat, start_lon = origin_coordinates
+            end_lat, end_lon = float(route_target["latitude"]), float(route_target["longitude"])
+            lat_scale = 111.0
+            lon_scale = max(20.0, 111.0 * abs(__import__("math").cos(
+                __import__("math").radians((start_lat + end_lat) / 2)
+            )))
+            ax, ay = start_lon * lon_scale, start_lat * lat_scale
+            bx, by = end_lon * lon_scale, end_lat * lat_scale
+            dx, dy = bx - ax, by - ay
+            denom = dx * dx + dy * dy or 1.0
+            via_rows["_route_progress"] = via_rows.apply(
+                lambda row: (
+                    ((float(row.get("longitude")) * lon_scale - ax) * dx
+                     + (float(row.get("latitude")) * lat_scale - ay) * dy) / denom
+                ) if pd.notna(row.get("latitude")) and pd.notna(row.get("longitude")) else 0.0,
+                axis=1,
+            )
+            via_rows = via_rows.sort_values("_route_progress", kind="stable").drop(
+                columns=["_route_progress"], errors="ignore"
+            )
+        via_rows["is_route_stopover"] = True
         score_values = pd.to_numeric(ranked.get("match_score", pd.Series([1.0])), errors="coerce").fillna(0)
         top_score = max(1.0, float(score_values.max() or 0))
         via_rows["match_score"] = top_score * 1.25
