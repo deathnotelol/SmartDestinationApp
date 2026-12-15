@@ -250,90 +250,213 @@ def _build_costed_plan(
     outbound_arrival_key = None
 
     day_index = 0
-    # Schedule explicitly selected corridor stops as a separate outbound leg.
-    # They are additive waypoints, not replacements for AI-selected destination
-    # visits, and their combined travel + visit time must fit a realistic day.
+    # Schedule selected corridor stops across as many outbound days as needed.
+    # The configured return destination is the trip endpoint; it does not have
+    # to be the starting city (e.g. Yangon -> Bagan -> Mandalay).
     if outbound_stops is not None and not outbound_stops.empty:
-        outbound_group: List[Dict[str, Any]] = []
-        outbound_travel = 0.0
-        outbound_intercity = 0.0
-        outbound_intercity_distance = 0.0
-        outbound_local_distance = 0.0
-        outbound_straight = 0.0
-        outbound_visit = 0.0
+        outbound_day: Dict[str, Any] = {
+            "group": [],
+            "start_point": current_point,
+            "travel_hours": 0.0,
+            "intercity_hours": 0.0,
+            "intercity_distance": 0.0,
+            "local_distance": 0.0,
+            "straight_distance": 0.0,
+            "visit_hours": 0.0,
+        }
+
+        def flush_outbound_day(end_point: Tuple[float, float], overnight: Optional[Dict[str, Any]] = None) -> None:
+            nonlocal outbound_day
+            group = outbound_day["group"]
+            metrics = {
+                "travel_hours": outbound_day["travel_hours"],
+                "intercity_transfer_hours": outbound_day["intercity_hours"],
+                "intercity_transfer_distance_km": outbound_day["intercity_distance"],
+                "visit_hours": outbound_day["visit_hours"],
+                "route_distance_km": outbound_day["local_distance"] + outbound_day["intercity_distance"],
+                "local_route_distance_km": outbound_day["local_distance"],
+                "straight_line_km": outbound_day["straight_distance"],
+                "end_point": end_point,
+                "outbound_route_stops": bool(group),
+                "outbound_transfer": not bool(group),
+                "transfer_from": outbound_day["start_point"],
+                "transfer_to": end_point,
+            }
+            if overnight:
+                metrics["overnight_place"] = overnight
+            groups.append(group)
+            group_metrics.append(metrics)
+            outbound_day = {
+                "group": [],
+                "start_point": end_point,
+                "travel_hours": 0.0,
+                "intercity_hours": 0.0,
+                "intercity_distance": 0.0,
+                "local_distance": 0.0,
+                "straight_distance": 0.0,
+                "visit_hours": 0.0,
+            }
+
+        def add_transfer_days(
+            start_point: Tuple[float, float],
+            end_point: Tuple[float, float],
+            straight_km: float,
+            road_km: float,
+            hours: float,
+        ) -> None:
+            nonlocal outbound_day
+            if outbound_day["group"] or outbound_day["travel_hours"] or outbound_day["intercity_hours"]:
+                flush_outbound_day(start_point, outbound_day["group"][-1] if outbound_day["group"] else None)
+            transfer_days = max(
+                1,
+                int(math.ceil(road_km / MAX_DAILY_INTERCITY_DISTANCE_KM)),
+                int(math.ceil(hours / DAILY_TRAVEL_LIMIT_HOURS)),
+            )
+            segment_start = start_point
+            for segment_index in range(transfer_days):
+                fraction = (segment_index + 1) / transfer_days
+                segment_end = (
+                    start_point[0] + (end_point[0] - start_point[0]) * fraction,
+                    start_point[1] + (end_point[1] - start_point[1]) * fraction,
+                )
+                segment_hours = hours / transfer_days
+                segment_km = road_km / transfer_days
+                segment_straight = straight_km / transfer_days
+                groups.append([])
+                group_metrics.append({
+                    "travel_hours": 0.0,
+                    "intercity_transfer_hours": segment_hours,
+                    "intercity_transfer_distance_km": segment_km,
+                    "visit_hours": 0.0,
+                    "route_distance_km": segment_km,
+                    "local_route_distance_km": 0.0,
+                    "straight_line_km": segment_straight,
+                    "outbound_transfer": True,
+                    "outbound_leg_route_source": "Estimated intercity transfer",
+                    "transfer_from": segment_start,
+                    "transfer_to": segment_end,
+                    "end_point": segment_end,
+                })
+                segment_start = segment_end
+            outbound_day = {
+                "group": [],
+                "start_point": end_point,
+                "travel_hours": 0.0,
+                "intercity_hours": 0.0,
+                "intercity_distance": 0.0,
+                "local_distance": 0.0,
+                "straight_distance": 0.0,
+                "visit_hours": 0.0,
+            }
+
+        def add_outbound_leg(
+            point: Tuple[float, float],
+            straight_km: float,
+            road_km: float,
+            leg_hours: float,
+            visit_hours: float = 0.0,
+            stop: Optional[Dict[str, Any]] = None,
+        ) -> None:
+            nonlocal current_point, outbound_day
+            is_intercity = road_km > MAX_DAILY_ROUTE_DISTANCE_KM
+            projected_travel = outbound_day["travel_hours"] + (0.0 if is_intercity else leg_hours)
+            projected_intercity = outbound_day["intercity_hours"] + (leg_hours if is_intercity else 0.0)
+            projected_local_distance = outbound_day["local_distance"] + (0.0 if is_intercity else road_km)
+            projected_intercity_distance = outbound_day["intercity_distance"] + (road_km if is_intercity else 0.0)
+            projected_total = projected_travel + projected_intercity + outbound_day["visit_hours"] + visit_hours
+            exceeds_day = (
+                projected_total > DAILY_TRAVEL_LIMIT_HOURS
+                or projected_travel > MAX_DAILY_TRAVEL_HOURS
+                or projected_local_distance > MAX_DAILY_ROUTE_DISTANCE_KM
+                or projected_intercity_distance > MAX_DAILY_INTERCITY_DISTANCE_KM
+            )
+            if exceeds_day and (
+                outbound_day["group"]
+                or outbound_day["travel_hours"]
+                or outbound_day["intercity_hours"]
+            ):
+                flush_outbound_day(current_point, outbound_day["group"][-1] if outbound_day["group"] else None)
+                is_intercity = road_km > MAX_DAILY_ROUTE_DISTANCE_KM
+                projected_total = leg_hours + visit_hours
+            if (
+                leg_hours > DAILY_TRAVEL_LIMIT_HOURS
+                or road_km > MAX_DAILY_INTERCITY_DISTANCE_KM
+                or projected_total > DAILY_TRAVEL_LIMIT_HOURS
+            ):
+                add_transfer_days(current_point, point, straight_km, road_km, leg_hours)
+                current_point = point
+                if stop is not None:
+                    # The transfer ends at the selected stop; its short visit
+                    # is scheduled on the following day, not silently dropped.
+                    stop["estimated_leg_travel_hours"] = 0.0
+                    stop["estimated_leg_straight_line_km"] = 0.0
+                    stop["estimated_leg_road_distance_km"] = 0.0
+                    stop["estimated_leg_route_source"] = "Estimated intercity transfer"
+                    stop["estimated_visit_duration_hours"] = round(visit_hours, 1)
+                    stop["travel_feasibility_status"] = "Estimated feasible"
+                    stop["travel_feasibility_note"] = "Arrival after a multi-day transfer"
+                    outbound_day["group"].append(stop)
+                    outbound_day["visit_hours"] += visit_hours
+                return
+            if is_intercity:
+                outbound_day["intercity_hours"] += leg_hours
+                outbound_day["intercity_distance"] += road_km
+            else:
+                outbound_day["travel_hours"] += leg_hours
+                outbound_day["local_distance"] += road_km
+            outbound_day["straight_distance"] += straight_km
+            outbound_day["visit_hours"] += visit_hours
+            if stop is not None:
+                stop["is_route_stopover"] = True
+                stop["estimated_leg_travel_hours"] = round(leg_hours, 1)
+                stop["estimated_leg_straight_line_km"] = round(straight_km, 1)
+                stop["estimated_leg_road_distance_km"] = round(road_km, 1)
+                stop["estimated_leg_route_source"] = (
+                    "OSM road network"
+                    if route_matrix and (_route_coordinate_key(current_point), _route_coordinate_key(point)) in route_matrix
+                    else ("Coordinate estimate fallback (no OSM path)" if route_matrix else "Coordinate estimate fallback")
+                )
+                stop["estimated_visit_duration_hours"] = round(visit_hours, 1)
+                stop["travel_feasibility_status"] = "Estimated feasible"
+                stop["travel_feasibility_note"] = "Selected corridor stop; transfer and visit time are included"
+                outbound_day["group"].append(stop)
+            current_point = point
+
         for _, stop_row in outbound_stops.iterrows():
             stop = stop_row.to_dict()
             point = _coordinates(stop)
             if point is None:
                 return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": len(remaining)}
-            straight_km, leg_km, leg_hours = _leg_metrics_full(current_point, point, route_matrix)
-            # Corridor stopovers are brief photo/rest stops, not full sightseeing
-            # sessions. Cap each selected stop at 30 minutes so the outbound leg
-            # can remain feasible without silently consuming the destination day.
-            visit_hours = min(_visit_duration(stop), 0.5)
-            outbound_stop_day_limit = DAILY_TRAVEL_LIMIT_HOURS + 2.5
-            if not math.isfinite(leg_hours) or outbound_travel + outbound_intercity + leg_hours + outbound_visit + visit_hours > outbound_stop_day_limit:
-                return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": len(remaining), "route_stops_exceed_daily_limit": True}
-            is_intercity = leg_km > MAX_DAILY_ROUTE_DISTANCE_KM
-            if is_intercity:
-                outbound_intercity += leg_hours
-                outbound_intercity_distance += leg_km
-            else:
-                outbound_travel += leg_hours
-                outbound_local_distance += leg_km
-            outbound_straight += straight_km
-            outbound_visit += visit_hours
-            stop["is_route_stopover"] = True
-            stop["estimated_leg_travel_hours"] = round(leg_hours, 1)
-            stop["estimated_leg_straight_line_km"] = round(straight_km, 1)
-            stop["estimated_leg_road_distance_km"] = round(leg_km, 1)
-            stop["estimated_leg_route_source"] = (
-                "OSM road network"
-                if route_matrix and (_route_coordinate_key(current_point), _route_coordinate_key(point)) in route_matrix
-                else ("Coordinate estimate fallback (no OSM path)" if route_matrix else "Coordinate estimate fallback")
+            straight_km, road_km, leg_hours = _leg_metrics_full(current_point, point, route_matrix)
+            if not math.isfinite(leg_hours):
+                return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": len(remaining)}
+            add_outbound_leg(
+                point, straight_km, road_km, leg_hours,
+                min(_visit_duration(stop), 0.5), stop,
             )
-            stop["estimated_visit_duration_hours"] = round(visit_hours, 1)
-            stop["travel_feasibility_status"] = "Estimated feasible"
-            stop["travel_feasibility_note"] = "Selected outbound route stop; transfer and visit time are included"
-            outbound_group.append(stop)
-            current_point = point
-        # Complete the outbound journey from the final stopover to the
-        # first planned destination. The next day starts at that destination,
-        # so this intercity leg is counted once rather than repeated.
+
+        # Finish the outbound corridor at the first AI-selected destination.
         arrival_row = selected.iloc[0].to_dict() if not selected.empty else None
         arrival_point = _coordinates(arrival_row) if arrival_row else None
         if arrival_point is not None:
-            straight_km, leg_km, leg_hours = _leg_metrics_full(current_point, arrival_point, route_matrix)
-            if not math.isfinite(leg_hours) or outbound_travel + outbound_intercity + leg_hours + outbound_visit > outbound_stop_day_limit:
-                return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": len(remaining), "route_stops_exceed_daily_limit": True}
-            if leg_km > MAX_DAILY_ROUTE_DISTANCE_KM:
-                outbound_intercity += leg_hours
-                outbound_intercity_distance += leg_km
-            else:
-                outbound_travel += leg_hours
-                outbound_local_distance += leg_km
-            outbound_straight += straight_km
+            straight_km, road_km, leg_hours = _leg_metrics_full(current_point, arrival_point, route_matrix)
+            if not math.isfinite(leg_hours):
+                return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": len(remaining)}
+            add_outbound_leg(arrival_point, straight_km, road_km, leg_hours)
             outbound_arrival_key = _destination_key(arrival_row)
+            if outbound_day["group"] or outbound_day["travel_hours"] or outbound_day["intercity_hours"]:
+                flush_outbound_day(
+                    arrival_point,
+                    arrival_row,
+                )
+            elif not groups or groups[-1].__len__() > 0:
+                # A destination reached after a stopover day gets its own
+                # transfer-only day when no travel was added to the prior day.
+                pass
             current_point = arrival_point
-        groups.append(outbound_group)
-        group_metrics.append({
-            "travel_hours": outbound_travel,
-            "intercity_transfer_hours": outbound_intercity,
-            "intercity_transfer_distance_km": outbound_intercity_distance,
-            "visit_hours": outbound_visit,
-            "route_distance_km": outbound_local_distance + outbound_intercity_distance,
-            "local_route_distance_km": outbound_local_distance,
-            "straight_line_km": outbound_straight,
-            "end_point": current_point,
-            "outbound_route_stops": True,
-            "outbound_leg_route_source": (
-                "OSM road network"
-                if route_matrix and arrival_point is not None
-                and (_route_coordinate_key(_coordinates(outbound_group[-1])), _route_coordinate_key(arrival_point)) in route_matrix
-                else ("Coordinate estimate fallback (no OSM path)" if route_matrix else "Coordinate estimate fallback")
-            ),
-        })
-        day_index = 1
+        elif outbound_day["group"] or outbound_day["travel_hours"] or outbound_day["intercity_hours"]:
+            flush_outbound_day(current_point, outbound_day["group"][-1] if outbound_day["group"] else None)
+        day_index = len(groups)
     # Reserve the final requested day for the return leg.
     planning_day_limit = max(1, days - 1) if return_to_origin else days
     while day_index < planning_day_limit:
