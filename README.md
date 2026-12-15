@@ -240,6 +240,7 @@ See [Production deployment guide](docs/PRODUCTION_DEPLOYMENT.md) before operatin
 - Respect third-party content, image licences, attribution and API terms. Do not scrape copyrighted travel sites or use restricted content for model training.
 
 ## Documentation
+- [Backend & AI Code Guide (မြန်မာဘာသာ)](docs/BACKEND_AI_CODE_GUIDE_MY.md) — Backend API, database, recommendation engine, Autoencoder, Assistant, itinerary logic ကို code module အလိုက် ရှင်းပြထားသည်.
 
 The `docs/` folder is intentionally kept small. Start here:
 - [Final project documentation (English and Myanmar)](docs/PROJECT_DOCUMENTATION.md)
