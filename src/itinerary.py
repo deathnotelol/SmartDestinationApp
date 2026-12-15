@@ -29,6 +29,9 @@ DAILY_TRAVEL_LIMIT_HOURS = 10.0
 MAX_DAILY_TRAVEL_HOURS = 6.0
 MAX_DAILY_ROUTE_DISTANCE_KM = 250.0
 MAX_DAILY_INTERCITY_DISTANCE_KM = 800.0
+# A single long intercity transfer (e.g. Yangon–Bagan) may be planned as
+# one extended travel day; only longer legs are split into multiple days.
+MAX_SINGLE_INTERCITY_TRANSFER_HOURS = 14.0
 TRANSFER_BUFFER_HOURS = 0.5
 
 
@@ -292,7 +295,7 @@ def _build_costed_plan(
             visit_hours = min(_visit_duration(stop), 0.5)
             # Split an overlong intercity leg into explicit transfer days.
             # The selected stopover remains on the final arrival day.
-            if leg_hours > DAILY_TRAVEL_LIMIT_HOURS or leg_km > MAX_DAILY_INTERCITY_DISTANCE_KM:
+            if leg_hours > MAX_SINGLE_INTERCITY_TRANSFER_HOURS or leg_km > MAX_DAILY_INTERCITY_DISTANCE_KM:
                 if outbound_group:
                     flush_outbound_group()
                 segment_count = max(
@@ -351,7 +354,7 @@ def _build_costed_plan(
                 next_local_distance = 0.0 if is_intercity else leg_km
                 next_total = leg_hours + visit_hours
 
-            if not math.isfinite(leg_hours) or next_total > DAILY_TRAVEL_LIMIT_HOURS:
+            if not math.isfinite(leg_hours) or (next_total > (MAX_SINGLE_INTERCITY_TRANSFER_HOURS if is_intercity else DAILY_TRAVEL_LIMIT_HOURS)):
                 return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": len(remaining), "route_stops_exceed_daily_limit": True}
 
             stop["is_route_stopover"] = True
@@ -385,7 +388,7 @@ def _build_costed_plan(
             straight_km, leg_km, leg_hours = _leg_metrics_full(current_point, arrival_point, route_matrix)
             if not math.isfinite(leg_hours):
                 return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": len(remaining), "route_stops_exceed_daily_limit": True}
-            if leg_hours > DAILY_TRAVEL_LIMIT_HOURS or leg_km > MAX_DAILY_INTERCITY_DISTANCE_KM:
+            if leg_hours > MAX_SINGLE_INTERCITY_TRANSFER_HOURS or leg_km > MAX_DAILY_INTERCITY_DISTANCE_KM:
                 if outbound_group:
                     flush_outbound_group()
                 segment_count = max(
@@ -430,7 +433,7 @@ def _build_costed_plan(
                 or (not is_intercity and outbound_local_distance + leg_km > MAX_DAILY_ROUTE_DISTANCE_KM)
             ):
                 flush_outbound_group()
-            if not math.isfinite(leg_hours) or leg_hours > DAILY_TRAVEL_LIMIT_HOURS:
+            if not math.isfinite(leg_hours) or leg_hours > MAX_SINGLE_INTERCITY_TRANSFER_HOURS:
                 return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": len(remaining), "route_stops_exceed_daily_limit": True}
             if not outbound_group:
                 # A transfer-only day to reach the first planned destination.

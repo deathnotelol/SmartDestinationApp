@@ -136,7 +136,7 @@ test("Burmese destination search submits the query and renders matching results"
   expect(calls.some((call) => call.path === "/api/recommendations" && call.body.query === "အင်းလေးကန်")).toBeTruthy();
 });
 
-test("AI Itinerary Planner accepts trip inputs and renders estimates with their method", async ({ page }) => {
+test("AI Itinerary Planner accepts trip inputs and renders a compact estimate summary", async ({ page }) => {
   const calls = await mockApi(page);
   await page.goto("/itinerary");
 
@@ -147,8 +147,10 @@ test("AI Itinerary Planner accepts trip inputs and renders estimates with their 
   await page.getByRole("button", { name: "Generate my itinerary" }).click();
 
   await expect(page.locator(".itinerary-summary h2")).toHaveText("125,000 MMK");
-  await expect(page.getByText("How travel estimates are calculated")).toBeVisible();
-  await expect(page.getByText("Coordinate-based distance estimates are used.")).toBeVisible();
+  await expect(page.getByText("Estimated cost breakdown")).toBeVisible();
+  await expect(page.getByText("ခန့်မှန်းကုန်ကျစရိတ်")).toBeVisible();
+  await expect(page.getByText("ခရီးအကွာအဝေး၊ အချိန်နှင့် ကုန်ကျစရိတ်များသည် ခန့်မှန်းချက်များဖြစ်သည်။")).toBeVisible();
+  await expect(page.getByText("How travel estimates are calculated")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Inle Lake" })).toBeVisible();
   expect(calls.some((call) => call.path === "/api/itinerary" && call.body.query === "ပုဂံ (Bagan)")).toBeTruthy();
 });
