@@ -436,3 +436,38 @@ body{font-size:16px}
 .business-directory-list article>button.danger{color:#b43b3b}
 @media(max-width:700px){.business-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.business-fields .wide{grid-column:span 2}.business-directory-tools{grid-template-columns:1fr 1fr}.business-directory-tools input{grid-column:span 2}}
 @media(max-width:420px){.business-directory-list article{gap:6px;padding:9px}.business-type-icon{width:30px;height:30px}.business-row-main b{font-size:11px}.business-directory-list article>a,.business-directory-list article>button{width:28px;height:28px}}
+
+
+/* Mobile-first header navigation: keep itinerary and app links reachable on phones. */
+.mobile-app-nav-link{color:#236a49!important}
+@media(max-width:900px){
+ .site-header{height:auto;min-height:64px;gap:10px;padding:10px 0}
+ .site-header nav{order:5;width:100%;margin:0;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:7px 2px 10px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+ .site-header nav a,.site-header nav button{flex:0 0 auto;padding:9px 12px;border:1px solid #e1e9e1;border-radius:22px;background:#f8fbf8;font-size:12px}
+ .site-header nav a[href="/itinerary"],.site-header nav a.mobile-app-nav-link{background:#eaf3eb;border-color:#cbdccc}
+ .header-search{order:3;flex:1 1 100%;max-width:none}
+ .demo-user-control{order:2;margin:0 0 0 auto}
+}
+@media(max-width:600px){
+ .site-shell{padding:0 14px}
+ .site-header{position:sticky;top:0}
+ .site-header nav{margin:0 -14px;padding:7px 14px 10px}
+ .site-header nav a,.site-header nav button{font-size:11px;padding:8px 11px}
+ .brand b{font-size:18px}
+ .brand-icon{width:33px;height:33px}
+}
+.mobile-app-page{max-width:1050px;margin:0 auto;padding:28px 5.4% 64px;color:#193b2d}
+.mobile-app-page .mobile-app-back{display:inline-flex;align-items:center;gap:8px;color:#315b43;text-decoration:none;font-weight:700;font-size:13px;margin-bottom:24px}
+.mobile-app-hero{padding:34px;border-radius:22px;background:linear-gradient(120deg,#eff5ed,#e1ece1);display:grid;grid-template-columns:1.2fr .8fr;gap:25px;align-items:center}
+.mobile-app-hero h1{font-size:clamp(30px,5vw,48px);line-height:1.08;margin:12px 0;color:#163c2e}
+.mobile-app-hero p{color:#637469;line-height:1.7}
+.mobile-app-hero-art{display:grid;place-items:center;min-height:180px;color:#174633}
+.mobile-app-download-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:24px}
+.mobile-app-card{border:1px solid #e2e9e2;border-radius:17px;background:#fff;padding:24px;box-shadow:0 10px 30px #163c2e0b}
+.mobile-app-card h2{font-size:20px;margin:12px 0 7px}
+.mobile-app-card p{font-size:13px;color:#6e7d72;line-height:1.65;min-height:44px}
+.mobile-app-card .primary-button{display:inline-flex;align-items:center;gap:9px;text-decoration:none;margin-top:10px}
+.mobile-app-status{display:inline-flex;padding:6px 10px;border-radius:20px;background:#e9f4eb;color:#28623b;font-size:11px;font-weight:800}
+.mobile-app-status.pending{background:#fff3df;color:#94651e}
+.mobile-app-note{margin-top:18px;color:#748176;font-size:12px;line-height:1.6}
+@media(max-width:650px){.mobile-app-page{padding:18px 14px 42px}.mobile-app-hero{grid-template-columns:1fr;padding:23px}.mobile-app-hero-art{min-height:100px}.mobile-app-download-grid{grid-template-columns:1fr}.mobile-app-card{padding:20px}}
