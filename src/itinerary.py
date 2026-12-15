@@ -288,6 +288,7 @@ def _build_costed_plan(
             if point is None:
                 return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": len(remaining)}
             straight_km, leg_km, leg_hours = _leg_metrics_full(current_point, point, route_matrix)
+            display_straight_km, display_leg_km, display_leg_hours = straight_km, leg_km, leg_hours
             visit_hours = min(_visit_duration(stop), 0.5)
             # Split an overlong intercity leg into explicit transfer days.
             # The selected stopover remains on the final arrival day.
@@ -354,9 +355,9 @@ def _build_costed_plan(
                 return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": len(remaining), "route_stops_exceed_daily_limit": True}
 
             stop["is_route_stopover"] = True
-            stop["estimated_leg_travel_hours"] = round(leg_hours, 1)
-            stop["estimated_leg_straight_line_km"] = round(straight_km, 1)
-            stop["estimated_leg_road_distance_km"] = round(leg_km, 1)
+            stop["estimated_leg_travel_hours"] = round(display_leg_hours, 1)
+            stop["estimated_leg_straight_line_km"] = round(display_straight_km, 1)
+            stop["estimated_leg_road_distance_km"] = round(display_leg_km, 1)
             stop["estimated_leg_route_source"] = (
                 "OSM road network"
                 if route_matrix and (_route_coordinate_key(current_point), _route_coordinate_key(point)) in route_matrix
