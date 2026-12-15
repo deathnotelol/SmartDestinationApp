@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   MapPin,
   Star,
@@ -20,11 +20,27 @@ export default function DestinationCard({
   canInteract = false,
 }) {
   const pics = imageList(place);
-  const [imageIndex, setImageIndex] = useState(0);
-  const src = pics[imageIndex] || "";
   const destinationId = String(
     place.destination_id || place.source_destination_id || place.id || "",
   );
+  const [imageIndex, setImageIndex] = useState(0);
+  const [failedPics, setFailedPics] = useState([]);
+  const availablePics = pics.filter((image) => !failedPics.includes(image));
+  const src = availablePics[imageIndex] || "";
+
+  // Keep cards visually alive when a destination has multiple verified photos.
+  // Failed URLs are skipped so a blocked host cannot leave a broken card image.
+  useEffect(() => {
+    setImageIndex(0);
+    setFailedPics([]);
+  }, [destinationId, pics.join("|")]);
+  useEffect(() => {
+    if (availablePics.length < 2) return undefined;
+    const timer = window.setInterval(() => {
+      setImageIndex((current) => (current + 1) % availablePics.length);
+    }, 10000);
+    return () => window.clearInterval(timer);
+  }, [availablePics.length]);
   const action = (type) =>
     interactionUI[[userId, destinationId, type].join(":")] || {
       count: 0,
@@ -57,7 +73,7 @@ export default function DestinationCard({
                 src={src}
                 alt={title(place)}
                 loading="lazy"
-                onError={() => setImageIndex((index) => index + 1)}
+                onError={() => setFailedPics((current) => current.includes(src) ? current : [...current, src])}
               />
             ) : (
               <div className="photo-placeholder">
