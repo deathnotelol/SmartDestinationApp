@@ -382,6 +382,44 @@ def _build_costed_plan(
         arrival_point = _coordinates(arrival_row) if arrival_row else None
         if arrival_point is not None:
             straight_km, leg_km, leg_hours = _leg_metrics_full(current_point, arrival_point, route_matrix)
+            if not math.isfinite(leg_hours):
+                return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": len(remaining), "route_stops_exceed_daily_limit": True}
+            if leg_hours > DAILY_TRAVEL_LIMIT_HOURS or leg_km > MAX_DAILY_INTERCITY_DISTANCE_KM:
+                if outbound_group:
+                    flush_outbound_group()
+                segment_count = max(
+                    int(math.ceil(leg_hours / DAILY_TRAVEL_LIMIT_HOURS)),
+                    int(math.ceil(leg_km / MAX_DAILY_INTERCITY_DISTANCE_KM)),
+                    1,
+                )
+                segment_hours = leg_hours / segment_count
+                segment_km = leg_km / segment_count
+                segment_straight = straight_km / segment_count
+                segment_start = current_point
+                for segment_index in range(segment_count - 1):
+                    fraction = (segment_index + 1) / segment_count
+                    segment_end = (
+                        current_point[0] + (arrival_point[0] - current_point[0]) * fraction,
+                        current_point[1] + (arrival_point[1] - current_point[1]) * fraction,
+                    )
+                    groups.append([])
+                    group_metrics.append({
+                        "travel_hours": 0.0,
+                        "intercity_transfer_hours": segment_hours,
+                        "intercity_transfer_distance_km": segment_km,
+                        "visit_hours": 0.0,
+                        "route_distance_km": segment_km,
+                        "local_route_distance_km": 0.0,
+                        "straight_line_km": segment_straight,
+                        "outbound_transfer": True,
+                        "outbound_leg_route_source": "Estimated intercity transfer",
+                        "transfer_from": segment_start,
+                        "transfer_to": segment_end,
+                        "end_point": segment_end,
+                    })
+                    segment_start = segment_end
+                current_point = segment_start
+                straight_km, leg_km, leg_hours = segment_straight, segment_km, segment_hours
             is_intercity = leg_km > MAX_DAILY_ROUTE_DISTANCE_KM
             total_with_arrival = outbound_travel + outbound_intercity + outbound_visit + leg_hours
             if outbound_group and (
