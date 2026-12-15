@@ -255,6 +255,37 @@ class ItineraryRoadMatrixTests(unittest.TestCase):
         self.assertEqual(plan["days"]["Day 3"], [])
         self.assertEqual(plan["daily_breakdown"]["Day 1"]["overnight_stop"], "Bagan")
 
+    def test_long_intercity_leg_to_selected_stopover_is_split_across_travel_days(self):
+        origin = (16.8661, 96.1951)
+        stop = (21.1717, 94.8585)
+        destination = stop
+        matrix = {
+            (_route_coordinate_key(origin), _route_coordinate_key(stop)): (900.0, 18.0),
+            (_route_coordinate_key(destination), _route_coordinate_key(origin)): (900.0, 18.0),
+        }
+        selected = self.selected.copy()
+        selected.loc[0, "latitude"] = destination[0]
+        selected.loc[0, "longitude"] = destination[1]
+        stopovers = pd.DataFrame([{
+            "source_destination_id": "VIA-LONG",
+            "name": "Long-route stopover",
+            "latitude": stop[0],
+            "longitude": stop[1],
+            "recommended_duration_hours": 1.0,
+        }])
+        plan = _build_costed_plan(
+            selected, 3, 1, "Yangon",
+            origin_coordinates=origin,
+            route_matrix=matrix,
+            return_to_origin=False,
+            outbound_stops=stopovers,
+        )
+        self.assertTrue(plan["feasible"])
+        self.assertEqual(plan["days"]["Day 1"], [])
+        self.assertEqual([p["name"] for p in plan["days"]["Day 2"]], ["Long-route stopover"])
+        self.assertEqual([p["name"] for p in plan["days"]["Day 3"]], ["Test destination"])
+        self.assertAlmostEqual(plan["daily_breakdown"]["Day 1"]["intercity_transfer_hours"], 9.0)
+        self.assertAlmostEqual(plan["daily_breakdown"]["Day 2"]["intercity_transfer_hours"], 9.0)
     def test_yangon_bagan_outbound_stopovers_use_brief_visit_windows(self):
         origin = (16.8661, 96.1951)
         stop_a = (17.5, 96.7)
