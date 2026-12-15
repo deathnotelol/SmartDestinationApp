@@ -660,8 +660,11 @@ def _build_costed_plan(
             "straight_line_distance_km": round(metrics.get("straight_line_km", 0)),
             "return_leg_route_source": metrics.get("return_leg_route_source"),
             "outbound_leg_route_source": metrics.get("outbound_leg_route_source"),
+            # Overnight lodging is based in the locality, not inside the
+            # last attraction visited that day (for example, Sulamani Temple).
             "overnight_stop": (
-                str(last.get("name") or last.get("destination_name") or "")
+                str(last.get("town_or_area") or last.get("township") or last.get("area")
+                    or last.get("region") or last.get("state_region") or "")
                 if day_index < len(groups) - 1 else None
             ),
             "overnight_place_id": (
