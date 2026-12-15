@@ -60,8 +60,7 @@ after restart; on failure the script attempts to restore the previous release.
 
 Normal deployments do not back up, download, replace, import, or overwrite the
 production database, uploaded images, image manifest, or `.env`. Existing
-releases are retained for rollback. Only the `smartdestinationapp-api` systemd
-service is restarted.
+releases are retained for rollback. Each deployment builds the React frontend, switches the frontend release pointer, restarts `smartdestinationapp-api`, reloads Apache, and checks both the API and HTTPS frontend.
 
 ## Safety notes
 
