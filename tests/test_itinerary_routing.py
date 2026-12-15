@@ -207,9 +207,9 @@ class ItineraryRoadMatrixTests(unittest.TestCase):
         stop_b = (18.0, 98.0)
         destination = (19.0, 99.0)
         home_matrix = {
-            (_route_coordinate_key(origin), _route_coordinate_key(stop_a)): (90.0, 2.0),
-            (_route_coordinate_key(stop_a), _route_coordinate_key(stop_b)): (120.0, 2.5),
-            (_route_coordinate_key(stop_b), _route_coordinate_key(destination)): (140.0, 3.0),
+            (_route_coordinate_key(origin), _route_coordinate_key(stop_a)): (50.0, 1.0),
+            (_route_coordinate_key(stop_a), _route_coordinate_key(stop_b)): (60.0, 1.0),
+            (_route_coordinate_key(stop_b), _route_coordinate_key(destination)): (70.0, 1.5),
             (_route_coordinate_key(destination), _route_coordinate_key(origin)): (500.0, 8.0),
         }
         base_destination = self.selected.copy()
