@@ -90,6 +90,10 @@ on:
       - ".github/workflows/app-stack-ci.yml"
   workflow_dispatch:
 
+permissions:
+  contents: write
+  actions: read
+
 jobs:
   backend:
     runs-on: ubuntu-latest
@@ -265,12 +269,17 @@ jobs:
         run: npm ci
       - name: Build React frontend
         run: npm run build
-      - name: Install Playwright for browser-level UI smoke tests
-        run: npm install --no-save --package-lock=false @playwright/test@1.56.1
+      - name: Install Playwright in an isolated temporary directory
+        run: |
+          PLAYWRIGHT_DIR="$RUNNER_TEMP/playwright"
+          npm install --prefix "$PLAYWRIGHT_DIR" --no-save --no-audit --no-fund @playwright/test@1.56.1
+          mkdir -p node_modules
+          ln -s "$PLAYWRIGHT_DIR/node_modules/@playwright" node_modules/@playwright
+          ln -s "$PLAYWRIGHT_DIR/node_modules/playwright" node_modules/playwright
       - name: Install Chromium for UI smoke tests
-        run: npx playwright install --with-deps chromium
+        run: "$RUNNER_TEMP/playwright/node_modules/.bin/playwright install --with-deps chromium"
       - name: Test Burmese search and itinerary UI flows
-        run: npx playwright test
+        run: "$RUNNER_TEMP/playwright/node_modules/.bin/playwright test"
 
 
   mobile-android:
@@ -305,9 +314,28 @@ jobs:
         run: npx expo prebuild --platform android --no-install
       - name: Build installable Android APK
         working-directory: mobile/android
+        shell: bash
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+          for attempt in 1 2 3; do
+            set +e
+            ./gradlew --no-daemon assembleDebug 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"
+            status=${PIPESTATUS[0]}
+            set -e
+            if [ "$status" -eq 0 ]; then
+              break
+            fi
+            if ! grep -Eqi 'HTTP 429|status code 429|Too Many Requests' "$RUNNER_TEMP/gradle-build.log"; then
+              exit "$status"
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "Maven repository rate limit persisted after 3 attempts."
+              exit "$status"
+            fi
+            delay=$((attempt * 20))
+            echo "Maven returned HTTP 429; retrying Gradle in ${delay}s (attempt $((attempt + 1))/3)."
+            sleep "$delay"
+          done
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/smartdestination-android.apk"
       - name: Upload Android APK artifact
         uses: actions/upload-artifact@v4
@@ -316,3 +344,31 @@ jobs:
           path: smartdestination-android.apk
           if-no-files-found: error
           retention-days: 30
+
+  publish-android-release:
+    name: Publish Android APK to GitHub Releases
+    runs-on: ubuntu-latest
+    needs: mobile-android
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Download built Android APK
+        uses: actions/download-artifact@v4
+        with:
+          name: smartdestination-android-apk
+          path: release-assets
+      - name: Publish versioned Android release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-v1.0.0-${{ github.run_number }}
+          name: SmartDestination Android v1.0.0 (Build ${{ github.run_number }})
+          body: |
+            SmartDestination Android application.
+
+            - Platform: Android
+            - Build: ${{ github.run_number }}
+            - Commit: ${{ github.sha }}
+            - Backend API: https://app.moha.gov.mm
+
+            Install the APK on an Android device. Allow installation from this source if Android requests permission.
+          files: release-assets/smartdestination-android.apk
+          make_latest: true
