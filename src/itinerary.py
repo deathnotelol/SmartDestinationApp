@@ -293,6 +293,24 @@ def _build_costed_plan(
             stop["travel_feasibility_note"] = "Selected outbound route stop; transfer and visit time are included"
             outbound_group.append(stop)
             current_point = point
+        # Complete the outbound journey from the final stopover to the
+        # first planned destination. The next day starts at that destination,
+        # so this intercity leg is counted once rather than repeated.
+        arrival_row = selected.iloc[0].to_dict() if not selected.empty else None
+        arrival_point = _coordinates(arrival_row) if arrival_row else None
+        if arrival_point is not None:
+            straight_km, leg_km, leg_hours = _leg_metrics_full(current_point, arrival_point, route_matrix)
+            if not math.isfinite(leg_hours) or outbound_travel + outbound_intercity + leg_hours + outbound_visit > DAILY_TRAVEL_LIMIT_HOURS + 0.25:
+                return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": len(remaining), "route_stops_exceed_daily_limit": True}
+            if leg_km > MAX_DAILY_ROUTE_DISTANCE_KM:
+                outbound_intercity += leg_hours
+                outbound_intercity_distance += leg_km
+            else:
+                outbound_travel += leg_hours
+                outbound_local_distance += leg_km
+            outbound_straight += straight_km
+            outbound_arrival_key = _destination_key(arrival_row)
+            current_point = arrival_point
         groups.append(outbound_group)
         group_metrics.append({
             "travel_hours": outbound_travel,
@@ -304,6 +322,12 @@ def _build_costed_plan(
             "straight_line_km": outbound_straight,
             "end_point": current_point,
             "outbound_route_stops": True,
+            "outbound_leg_route_source": (
+                "OSM road network"
+                if route_matrix and arrival_point is not None
+                and (_route_coordinate_key(outbound_group[-1] and _coordinates(outbound_group[-1]), _route_coordinate_key(arrival_point)) in route_matrix
+                else ("Coordinate estimate fallback (no OSM path)" if route_matrix else "Coordinate estimate fallback")
+            ),
         })
         day_index = 1
     # Reserve the final requested day for the return leg.
@@ -564,7 +588,7 @@ def _build_costed_plan(
             _origin_point(origin, origin_coordinates)
             if day_index == 0
             else (
-                _coordinates(previous_group[-1])
+                previous_metrics.get("end_point", _coordinates(previous_group[-1]))
                 if previous_group
                 else previous_metrics.get("end_point", _origin_point(origin, origin_coordinates))
             )
@@ -579,6 +603,8 @@ def _build_costed_plan(
                 transport += _transport_cost(
                     _coordinates(previous_place), _coordinates(next_place), route_matrix
                 )
+            if metrics.get("outbound_route_stops") and metrics.get("end_point") is not None:
+                transport += _transport_cost(_coordinates(group[-1]), metrics["end_point"], route_matrix)
             if return_to_origin and day_index == len(groups) - 1:
                 transport += _transport_cost(last_point, return_coordinates or _origin_point(origin, origin_coordinates), route_matrix)
         else:
