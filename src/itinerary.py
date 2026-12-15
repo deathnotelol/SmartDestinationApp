@@ -730,13 +730,16 @@ def generate_itinerary(
             df = pd.concat([df, required_frame], ignore_index=True)
             # Distinct selected destinations can share a locality-centre coordinate.
             # Keep each stable destination ID; only collapse duplicate copies of the same ID.
-            identities = df.apply(_destination_key, axis=1)
-            fallback = (
-                df.get("name", df.get("destination_name", pd.Series("", index=df.index))).fillna("").astype(str)
-                + "|" + pd.to_numeric(df.get("latitude"), errors="coerce").round(6).astype("string").fillna("")
-                + "|" + pd.to_numeric(df.get("longitude"), errors="coerce").round(6).astype("string").fillna("")
-            )
-            df["_required_stop_identity"] = identities.where(identities.ne(""), fallback)
+            def _required_identity(row: Any) -> str:
+                stable_id = _destination_key(row)
+                if stable_id:
+                    return stable_id
+                name = str(row.get("name") or row.get("destination_name") or "").strip()
+                latitude = _number(row.get("latitude"), -999)
+                longitude = _number(row.get("longitude"), -999)
+                return f"{name}|{latitude:.6f}|{longitude:.6f}"
+
+            df["_required_stop_identity"] = df.apply(_required_identity, axis=1)
             df = df.drop_duplicates(subset=["_required_stop_identity"], keep="first").drop(columns=["_required_stop_identity"])
     if df.empty:
         return empty
