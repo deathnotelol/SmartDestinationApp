@@ -214,6 +214,7 @@ class ItineraryRoadMatrixTests(unittest.TestCase):
         }
         base_destination = self.selected.copy()
         base_destination.loc[0, "name"] = "Original Bagan attraction"
+        base_destination.loc[0, "town_or_area"] = "Bagan"
         base_destination.loc[0, "latitude"] = destination[0]
         base_destination.loc[0, "longitude"] = destination[1]
         outbound_stops = pd.DataFrame([
@@ -252,7 +253,7 @@ class ItineraryRoadMatrixTests(unittest.TestCase):
         self.assertEqual([p["name"] for p in plan["days"]["Day 1"]], ["Route stop A", "Route stop B"])
         self.assertEqual([p["name"] for p in plan["days"]["Day 2"]], ["Original Bagan attraction"])
         self.assertEqual(plan["days"]["Day 3"], [])
-        self.assertEqual(plan["daily_breakdown"]["Day 1"]["overnight_stop"], "Original Bagan attraction")
+        self.assertEqual(plan["daily_breakdown"]["Day 1"]["overnight_stop"], "Bagan")
 
     def test_yangon_bagan_outbound_stopovers_use_brief_visit_windows(self):
         origin = (16.8661, 96.1951)
@@ -284,10 +285,13 @@ class ItineraryRoadMatrixTests(unittest.TestCase):
             outbound_stops=stops,
         )
         self.assertTrue(plan["feasible"])
-        self.assertEqual([p["name"] for p in plan["days"]["Day 1"]], ["Stop A", "Stop B"])
-        self.assertEqual(plan["daily_breakdown"]["Day 1"]["visit_hours"], 1.0)
-        self.assertEqual([p["name"] for p in plan["days"]["Day 2"]], ["Bagan attraction"])
+        self.assertEqual([p["name"] for p in plan["days"]["Day 1"]], ["Stop A"])
+        self.assertEqual([p["name"] for p in plan["days"]["Day 2"]], ["Stop B"])
         self.assertEqual(plan["days"]["Day 3"], [])
+        self.assertEqual([p["name"] for p in plan["days"]["Day 4"]], ["Bagan attraction"])
+        self.assertEqual(plan["days"]["Day 5"], [])
+        self.assertEqual(plan["daily_breakdown"]["Day 1"]["visit_hours"], 0.5)
+        self.assertEqual(plan["daily_breakdown"]["Day 2"]["visit_hours"], 0.5)
 
 if __name__ == "__main__":
     unittest.main()

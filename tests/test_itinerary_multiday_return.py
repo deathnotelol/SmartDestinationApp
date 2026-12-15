@@ -64,7 +64,11 @@ class MultiDayReturnTransferTests(unittest.TestCase):
                 places_per_day=1,
                 origin="Yangon",
             )
-        self.assertFalse(plan["feasible"])
+        self.assertTrue(plan["feasible"])
+        self.assertEqual(plan["actual_days"], 3)
+        self.assertEqual(plan["days"]["Day 1"], [])
+        self.assertEqual(len(plan["days"]["Day 2"]), 1)
+        self.assertEqual(plan["days"]["Day 3"], [])
 
 
 if __name__ == "__main__":
