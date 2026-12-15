@@ -361,3 +361,6 @@ body{font-size:16px}
 .supporting-item small{color:var(--muted,#667085)}
 .supporting-item a{white-space:nowrap}
 .supporting-group details{margin-top:12px;padding:12px;border-radius:10px;background:var(--surface-muted,#f7f8fa)}
+
+/* Step 3: keep hotel and restaurant preferences visible in the itinerary form. */
+.supporting-preferences{display:grid;gap:10px;margin:14px 0;padding:14px;border:1px solid #dce9de;border-radius:12px;background:#f8fbf8}.supporting-preferences h3{display:flex;align-items:center;gap:8px;margin:0;color:#28563a;font-size:13px}.supporting-preferences>p{margin:0;color:#748278;font-size:10px;line-height:1.55}.supporting-preferences .primary-button{width:100%;justify-content:center}.supporting-hint{color:#829087;font-size:10px;line-height:1.45}
