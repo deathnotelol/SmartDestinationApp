@@ -513,9 +513,11 @@ def _build_costed_plan(
                 transfer_days = max(1, int(math.ceil(leg_km / MAX_DAILY_INTERCITY_DISTANCE_KM)))
                 # Keep at least one day for the requested destination. If needed,
                 # the plan transparently grows beyond the requested duration.
-                if not return_to_origin:
-                    days = max(days, day_index + transfer_days + 1)
-                    planning_day_limit = days
+                days = max(
+                    days,
+                    day_index + transfer_days + (2 if return_to_origin else 1),
+                )
+                planning_day_limit = max(1, days - 1) if return_to_origin else days
                 source = "Estimated intercity transfer"
                 segment_start = current_point
                 for segment_index in range(transfer_days):
@@ -572,13 +574,6 @@ def _build_costed_plan(
         if not remaining:
             break
         day_index += 1
-
-    if outbound_stops is not None and not outbound_stops.empty and len(groups) > 1:
-        next_destination = next((group[0] for group in groups[1:] if group), None)
-        if next_destination is not None:
-            # The outbound travel day ends at the planned destination, even
-            # though its visible stop cards are the selected corridor waypoints.
-            group_metrics[0]["overnight_place"] = next_destination
 
     if remaining or not groups:
         return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": len(remaining)}
