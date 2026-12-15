@@ -43,6 +43,6 @@ def test_business_rejects_non_pilot_city_and_missing_source(tmp_path):
         assert "five pilot cities" in str(exc)
     try:
         save_business({"business_type":"hotel","name":"No source","city":"Yangon"},db_path=db)
-        # Source URL is validated by API schema only if enforced there; module allows blank for legacy data.
-    except ValueError:
-        pass
+        assert False, "Expected source URL validation"
+    except ValueError as exc:
+        assert "source URL is required" in str(exc)
