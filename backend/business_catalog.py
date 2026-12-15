@@ -171,8 +171,13 @@ def save_business(payload: dict[str, Any], *, business_id: int | None = None, db
         raise ValueError("Business type must be hotel or restaurant.")
     if not name or len(name)>160:
         raise ValueError("Business name is required and must be 160 characters or fewer.")
-    if not str(payload.get("source_url","")).strip():
-        raise ValueError("A source URL is required for every real business listing.")
+    source_url = str(payload.get("source_url","")).strip()
+    if not source_url.startswith(("https://","http://")):
+        raise ValueError("A valid http(s) source URL is required for every real business listing.")
+    for url_field in ("website_url","image_url"):
+        candidate = str(payload.get(url_field,"") or "").strip()
+        if candidate and not candidate.startswith(("https://","http://")):
+            raise ValueError(f"{url_field} must be a valid http(s) URL.")
     if city not in {x.casefold() for x in PILOT_CITIES}:
         raise ValueError("City must be one of the five pilot cities: Yangon, Mandalay, Naypyidaw, Bagan or Taunggyi.")
     region = str(payload.get("region","")).strip()
