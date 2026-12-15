@@ -374,3 +374,10 @@ body{font-size:16px}
 .detail-gallery.two-images{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr}
 .detail-gallery.two-images img:first-child{grid-row:auto}
 .detail-gallery.two-images img{min-width:0;min-height:0}
+
+/* Keep route-stop choices usable in a long itinerary form. */
+.route-suggestion-list{max-height:min(52vh,520px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;}
+.route-suggestion-group{min-width:0;}
+.route-suggestion-card{min-width:0;}
+.route-suggestion-card .photo-placeholder{width:52px;height:42px;flex:0 0 52px;border-radius:6px;font-size:8px;}
+.itinerary-day-cards article>div .photo-placeholder{min-height:100px;font-size:9px;}
