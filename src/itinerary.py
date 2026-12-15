@@ -325,7 +325,7 @@ def _build_costed_plan(
             "outbound_leg_route_source": (
                 "OSM road network"
                 if route_matrix and arrival_point is not None
-                and (_route_coordinate_key(outbound_group[-1] and _coordinates(outbound_group[-1]), _route_coordinate_key(arrival_point)) in route_matrix
+                and (_route_coordinate_key(_coordinates(outbound_group[-1])), _route_coordinate_key(arrival_point)) in route_matrix
                 else ("Coordinate estimate fallback (no OSM path)" if route_matrix else "Coordinate estimate fallback")
             ),
         })
