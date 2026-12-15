@@ -360,5 +360,46 @@ class ItineraryRoadMatrixTests(unittest.TestCase):
         self.assertEqual(plan["daily_breakdown"]["Day 1"]["visit_hours"], 0.5)
         self.assertEqual(plan["daily_breakdown"]["Day 2"]["visit_hours"], 0.5)
 
+
+    def test_yangon_bagan_mandalay_with_stopovers_spread_across_days(self):
+        yangon = (16.8661, 96.1951)
+        stop_a = (17.5, 96.7)
+        stop_b = (19.0, 96.5)
+        bagan = (21.1717, 94.8585)
+        mandalay = (21.9588, 96.0891)
+        matrix = {
+            (_route_coordinate_key(yangon), _route_coordinate_key(stop_a)): (120.0, 2.0),
+            (_route_coordinate_key(stop_a), _route_coordinate_key(stop_b)): (500.0, 8.0),
+            (_route_coordinate_key(stop_b), _route_coordinate_key(bagan)): (250.0, 4.0),
+            (_route_coordinate_key(bagan), _route_coordinate_key(mandalay)): (450.0, 7.0),
+        }
+        destination = self.selected.copy()
+        destination.loc[0, "name"] = "Bagan attraction"
+        destination.loc[0, "latitude"] = bagan[0]
+        destination.loc[0, "longitude"] = bagan[1]
+        stops = pd.DataFrame([
+            {"source_destination_id": "VIA-A", "name": "Stop A",
+             "latitude": stop_a[0], "longitude": stop_a[1],
+             "recommended_duration_hours": 1.5},
+            {"source_destination_id": "VIA-B", "name": "Stop B",
+             "latitude": stop_b[0], "longitude": stop_b[1],
+             "recommended_duration_hours": 2.0},
+        ])
+        plan = _build_costed_plan(
+            destination, 5, 2, "Yangon",
+            origin_coordinates=yangon,
+            route_matrix=matrix,
+            return_to_origin=True,
+            return_coordinates=mandalay,
+            outbound_stops=stops,
+        )
+        self.assertTrue(plan["feasible"])
+        self.assertEqual([p["name"] for p in plan["days"]["Day 1"]], ["Stop A"])
+        self.assertEqual([p["name"] for p in plan["days"]["Day 2"]], ["Stop B"])
+        self.assertEqual(plan["days"]["Day 3"], [])
+        self.assertEqual([p["name"] for p in plan["days"]["Day 4"]], ["Bagan attraction"])
+        self.assertEqual(plan["days"]["Day 5"], [])
+        self.assertEqual(plan["daily_breakdown"]["Day 5"]["intercity_transfer_distance_km"], 450.0)
+
 if __name__ == "__main__":
     unittest.main()
