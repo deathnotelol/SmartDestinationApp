@@ -255,6 +255,42 @@ class ItineraryRoadMatrixTests(unittest.TestCase):
         self.assertEqual(plan["days"]["Day 3"], [])
         self.assertEqual(plan["daily_breakdown"]["Day 1"]["overnight_stop"], "Bagan")
 
+
+    def test_yangon_bagan_stopover_uses_one_outbound_transfer_day(self):
+        origin = (16.8661, 96.1951)
+        stop = (17.0, 96.2)
+        bagan = (21.1717, 94.8585)
+        matrix = {
+            (_route_coordinate_key(origin), _route_coordinate_key(stop)): (32.0, 0.5),
+            (_route_coordinate_key(stop), _route_coordinate_key(bagan)): (602.0, 12.6),
+            (_route_coordinate_key(bagan), _route_coordinate_key(origin)): (602.0, 12.6),
+        }
+        selected = self.selected.copy()
+        selected.loc[0, "name"] = "Bagan attraction"
+        selected.loc[0, "latitude"] = bagan[0]
+        selected.loc[0, "longitude"] = bagan[1]
+        stopovers = pd.DataFrame([{
+            "source_destination_id": "VIA-TAUKKYAN",
+            "name": "Taukkyan War Cemetery",
+            "latitude": stop[0],
+            "longitude": stop[1],
+            "recommended_duration_hours": 1.0,
+        }])
+        plan = _build_costed_plan(
+            selected, 3, 1, "Yangon",
+            origin_coordinates=origin,
+            route_matrix=matrix,
+            return_to_origin=True,
+            outbound_stops=stopovers,
+        )
+        self.assertTrue(plan["feasible"])
+        self.assertEqual([p["name"] for p in plan["days"]["Day 1"]], ["Taukkyan War Cemetery"])
+        self.assertEqual(plan["days"]["Day 2"], [])
+        self.assertAlmostEqual(plan["daily_breakdown"]["Day 2"]["intercity_transfer_hours"], 12.6)
+        self.assertEqual([p["name"] for p in plan["days"]["Day 3"]], ["Bagan attraction"])
+        self.assertEqual(plan["days"]["Day 4"], [])
+        self.assertAlmostEqual(plan["daily_breakdown"]["Day 4"]["intercity_transfer_hours"], 12.6)
+
     def test_long_intercity_leg_to_selected_stopover_is_split_across_travel_days(self):
         origin = (16.8661, 96.1951)
         stop = (21.1717, 94.8585)
