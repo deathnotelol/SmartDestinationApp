@@ -364,6 +364,26 @@ def destinations(
             top_n=limit,
         )
         if ranked is not None and not ranked.empty:
+            # Keep the recently admin-added Maravijaya Buddha visible at the
+            # top of the public catalogue instead of burying it below older,
+            # highly-rated dataset entries. This is a display priority only;
+            # it does not alter model scores or the stored database record.
+            name_column = "name" if "name" in ranked.columns else "destination_name"
+            featured_names = {
+                "maravijaya buddha",
+                "māravijaya buddha",
+                "maravijaya buddha statue",
+            }
+            if name_column in ranked.columns:
+                normalized_names = (
+                    ranked[name_column].fillna("").astype(str).str.strip().str.casefold()
+                )
+                featured_mask = normalized_names.isin(featured_names)
+                if featured_mask.any():
+                    ranked = pd.concat(
+                        [ranked.loc[featured_mask], ranked.loc[~featured_mask]],
+                        ignore_index=True,
+                    )
             return {
                 "count": int(len(ranked)),
                 "total_records": record_total,

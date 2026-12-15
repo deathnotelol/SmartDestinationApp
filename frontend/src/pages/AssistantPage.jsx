@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
+import "../lib/leafletIcon";
 import { request, title, area, description, photo, uniqueResults } from "../lib/api";
 function MapAutoResize() {
   const map = useMap();

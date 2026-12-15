@@ -76,8 +76,20 @@ elif [[ "$CURRENT_DB_PATH" == "$DB_PATH" ]]; then
   PREFLIGHT_MANIFEST="$MANIFEST_PATH"
   [[ -s "$DB_PATH" ]] || die "DB_PATH points to persistent storage, but that database is missing."
   [[ -s "$MANIFEST_PATH" ]] || die "Persistent image manifest is missing."
+elif [[ "$CURRENT_DB_PATH" == "$APP_ROOT/database/travel_project.db" && -s "$CURRENT_DB_PATH" ]]; then
+  # Existing installations may already keep the live DB under APP_ROOT,
+  # outside all immutable release worktrees. Preserve that exact DB in place;
+  # never copy, move, replace, or reset it during code-only deployments.
+  FIRST_MIGRATION=0
+  DB_PATH="$CURRENT_DB_PATH"
+  DB_DIR="$(dirname "$DB_PATH")"
+  sudo install -d -o "$DEPLOY_USER" -g "$DEPLOY_GROUP" "$DB_DIR"
+  PREFLIGHT_DB="$DB_PATH"
+  PREFLIGHT_MANIFEST="$MANIFEST_PATH"
+  [[ -s "$DB_PATH" ]] || die "Existing DB_PATH file is missing."
+  [[ -s "$MANIFEST_PATH" ]] || die "Persistent image manifest is missing."
 else
-  die "DB_PATH already points to an unexpected location. Refusing to migrate or overwrite it."
+  die "DB_PATH already points to an unsupported location. Refusing to migrate or overwrite it."
 fi
 
 log "Fetching application code only from origin/$BRANCH"
