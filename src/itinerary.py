@@ -964,20 +964,29 @@ remove old required concat    if df.empty:
         }
         return result
 
-    best_plan, route_optimization = _optimize_selected_route(
-        selected_rows,
-        days,
-        places_per_day,
-        origin,
-        travelers,
-        preferred_set,
-        origin_coordinates,
-        route_matrix,
-        best_plan,
-        max_total_budget_mmk,
-        return_to_origin,
-        return_coordinates,
-    )
+    if required_ids:
+        # Route stopovers are already fixed in corridor order on the outbound
+        # day. Re-running the legacy destination-only optimizer would discard
+        # those waypoints, so preserve the validated stopover-aware plan.
+        route_optimization = {
+            "applied": False,
+            "reason": "Selected outbound route stopovers are kept in corridor order.",
+        }
+    else:
+        best_plan, route_optimization = _optimize_selected_route(
+            selected_rows,
+            days,
+            places_per_day,
+            origin,
+            travelers,
+            preferred_set,
+            origin_coordinates,
+            route_matrix,
+            best_plan,
+            max_total_budget_mmk,
+            return_to_origin,
+            return_coordinates,
+        )
     total = best_plan["estimated_total_mmk"]
     used_ids = [_destination_key(row) for row in selected_rows]
     preferred_used = [pid for pid in used_ids if pid in preferred_set]
