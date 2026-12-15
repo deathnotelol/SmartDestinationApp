@@ -71,6 +71,7 @@ on:
       - "src/preprocessing.py"
       - "tests/**"
       - "frontend/**"
+      - "mobile/**"
       - "data/research/destination_source_verified_pilot.csv"
       - "scripts/audit_verified_destination_enrichment.py"
       - "scripts/merge_verified_destination_enrichment.py"
