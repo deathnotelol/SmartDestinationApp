@@ -60,8 +60,7 @@ after restart; on failure the script attempts to restore the previous release.
 
 Normal deployments do not back up, download, replace, import, or overwrite the
 production database, uploaded images, image manifest, or `.env`. Existing
-releases are retained for rollback. Only the `smartdestinationapp-api` systemd
-service is restarted.
+releases are retained for rollback. Each deployment builds the React frontend, switches the frontend release pointer, restarts `smartdestinationapp-api`, reloads Apache, and checks both the API and HTTPS frontend.
 
 ## Safety notes
 
@@ -69,8 +68,7 @@ service is restarted.
   secrets in GitHub.
 - Do not run `src/import_dataset.py` against the production DB during a
   code-only release.
-- The React frontend is deployed separately on Vercel; this script deploys the
-  self-hosted FastAPI backend only.
+- The React frontend is built and served directly by Apache on the same Ubuntu server. Vercel and Railway are not part of this production deployment.
 - To roll back manually, point `/var/www/smartdestinationapp-current` at a
   previous directory under `/var/www/smartdestinationapp-releases`, then
   restart `smartdestinationapp-api`.
