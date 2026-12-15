@@ -246,6 +246,41 @@ def _catalogue() -> pd.DataFrame:
         )
     return data
 
+def _route_destination_id(row: Any) -> str:
+    """Return the same stable destination identifier exposed by route suggestions."""
+    for column in ("source_destination_id", "destination_id", "id"):
+        value = row.get(column) if hasattr(row, "get") else None
+        if value is not None and not pd.isna(value) and str(value).strip().casefold() not in {"", "nan", "none"}:
+            return str(value).strip()
+    return ""
+
+
+def _selected_route_stops(data: pd.DataFrame, requested_ids: list[str]) -> pd.DataFrame:
+    """Resolve selected route stops by stable ID, preserving distinct stops at shared coordinates."""
+    wanted = {str(value).strip() for value in requested_ids if str(value).strip()}
+    if not wanted:
+        return data.iloc[0:0].copy()
+    if data is None or data.empty:
+        raise HTTPException(status_code=422, detail="One or more selected route stops could not be found.")
+
+    identities = data.apply(_route_destination_id, axis=1)
+    via_rows = data.loc[identities.isin(wanted)].copy()
+    found_ids = set(identities.loc[identities.isin(wanted)].tolist())
+    missing_ids = wanted - found_ids
+    if missing_ids:
+        raise HTTPException(
+            status_code=422,
+            detail="One or more selected route stops could not be found. Please refresh the route suggestions and select the stops again.",
+        )
+
+    # Deduplicate repeated database copies by ID only. Name/coordinate-based
+    # deduplication can incorrectly discard a different selected attraction.
+    via_rows["_route_stop_identity"] = via_rows.apply(_route_destination_id, axis=1)
+    via_rows = via_rows.drop_duplicates(subset=["_route_stop_identity"], keep="first")
+    return via_rows.drop(columns=["_route_stop_identity"], errors="ignore")
+
+
+
 def _resolve_itinerary_origin(data: pd.DataFrame, requested: str) -> Optional[dict[str, Any]]:
     """Resolve a typed Myanmar/English locality to its dataset-backed coordinates."""
     raw = str(requested or "").strip()
@@ -733,7 +768,12 @@ def itinerary_route_suggestions(payload: ItineraryRouteSuggestionsRequest) -> di
     frame = data.copy()
     frame["_lat"] = pd.to_numeric(frame.get("latitude"), errors="coerce")
     frame["_lon"] = pd.to_numeric(frame.get("longitude"), errors="coerce")
-    frame = frame[frame["_lat"].between(9, 29) & frame["_lon"].between(92, 102)].copy()
+    frame["_route_stop_id"] = frame.apply(_route_destination_id, axis=1)
+    frame = frame[
+        frame["_lat"].between(9, 29)
+        & frame["_lon"].between(92, 102)
+        & frame["_route_stop_id"].ne("")
+    ].copy()
     frame["_x"] = frame["_lon"] * lon_scale
     frame["_y"] = frame["_lat"] * lat_scale
     t = (((frame["_x"] - ax) * dx + (frame["_y"] - ay) * dy) / denom).clip(0, 1)
@@ -748,7 +788,6 @@ def itinerary_route_suggestions(payload: ItineraryRouteSuggestionsRequest) -> di
         return default if value is None or (not isinstance(value, (list, dict)) and pd.isna(value)) else value
 
     name_col = "destination_name" if "destination_name" in frame.columns else "name"
-    id_col = "source_destination_id" if "source_destination_id" in frame.columns else "id"
     frame = frame.sort_values(["_corridor_km", "_progress"], ascending=[True, True], kind="stable")
     groups = []
     seen_areas = set()
@@ -763,7 +802,7 @@ def itinerary_route_suggestions(payload: ItineraryRouteSuggestionsRequest) -> di
             locality = pd.DataFrame([row])
         cards = []
         for _, place in locality.sort_values("_corridor_km").head(3).iterrows():
-            cards.append({"id": str(cell(place, id_col) or cell(place, "id") or ""), "name": str(cell(place, name_col) or "Myanmar attraction"), "category": str(cell(place, "category") or "Attraction"), "description": str(cell(place, "description") or cell(place, "experience_profile") or ""), "image_path": cell(place, "image_path") or cell(place, "images") or "", "latitude": float(place["_lat"]), "longitude": float(place["_lon"])})
+            cards.append({"id": str(cell(place, "_route_stop_id") or ""), "name": str(cell(place, name_col) or "Myanmar attraction"), "category": str(cell(place, "category") or "Attraction"), "description": str(cell(place, "description") or cell(place, "experience_profile") or ""), "image_path": cell(place, "image_path") or cell(place, "images") or "", "latitude": float(place["_lat"]), "longitude": float(place["_lon"])})
         groups.append({"locality": area_name, "region": str(cell(row, "region") or cell(row, "state_region") or ""), "distance_from_route_km": round(float(row["_corridor_km"]), 1), "route_progress": round(float(row["_progress"]), 2), "destinations": cards})
         if len(groups) >= payload.limit:
             break
@@ -898,29 +937,9 @@ def itinerary(payload: ItineraryRequest, user: Optional[dict] = Depends(_optiona
             saved_requested = len(saved_ids)
             preferred_ids = [value for value in saved_ids if value not in excluded]
     if payload.via_stop_ids:
-        wanted = {str(value).strip() for value in payload.via_stop_ids if str(value).strip()}
-        via_mask = pd.Series(False, index=data.index)
-        for id_column in ("source_destination_id", "destination_id", "id"):
-            if id_column in data.columns:
-                via_mask |= data[id_column].fillna("").astype(str).isin(wanted)
-        via_rows = data[via_mask].copy()
-        if effective_region and effective_region.casefold() != "all":
-            via_region_column = "state_region" if "state_region" in via_rows.columns else "region"
-            if via_region_column in via_rows.columns:
-                via_rows = via_rows[
-                    via_rows[via_region_column].fillna("").astype(str).str.strip().str.casefold()
-                    == effective_region.strip().casefold()
-                ].copy()
-        via_rows = via_rows.drop_duplicates(subset=["name", "latitude", "longitude"] if {"name", "latitude", "longitude"}.issubset(via_rows.columns) else None)
-        found_via_ids = set()
-        for _, via_row in via_rows.iterrows():
-            for id_column in ("source_destination_id", "destination_id", "id"):
-                raw_id = via_row.get(id_column)
-                value = "" if raw_id is None or pd.isna(raw_id) else str(raw_id).strip()
-                if value in wanted:
-                    found_via_ids.add(value)
-        if found_via_ids != wanted:
-            raise HTTPException(status_code=422, detail="One or more selected route stops could not be found.")
+        # Resolve and validate every selected ID before deduplication. Stops are
+        # intentionally allowed to cross region boundaries along the chosen route.
+        via_rows = _selected_route_stops(data, payload.via_stop_ids)
         score_values = pd.to_numeric(ranked.get("match_score", pd.Series([1.0])), errors="coerce").fillna(0)
         top_score = max(1.0, float(score_values.max() or 0))
         via_rows["match_score"] = top_score * 1.25

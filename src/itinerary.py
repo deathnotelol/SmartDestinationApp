@@ -727,7 +727,23 @@ def generate_itinerary(
     if required_ids:
         required_frame = original_df[original_df.apply(lambda row: _destination_key(row) in required_ids, axis=1)]
         if not required_frame.empty:
-            df = pd.concat([df, required_frame]).drop_duplicates(subset=["name", "latitude", "longitude"] if {"name", "latitude", "longitude"}.issubset(df.columns) else None)
+            df = pd.concat([df, required_frame], ignore_index=True)
+            # Distinct selected destinations can share a locality-centre coordinate.
+            # Keep each stable destination ID; only collapse duplicate copies of the same ID.
+            def _required_identity(row: Any) -> str:
+                stable_id = _destination_key(row)
+                if stable_id:
+                    return stable_id
+                name_value = row.get("name")
+                if name_value is None or pd.isna(name_value) or not str(name_value).strip():
+                    name_value = row.get("destination_name")
+                name = "" if name_value is None or pd.isna(name_value) else str(name_value).strip()
+                latitude = _number(row.get("latitude"), -999)
+                longitude = _number(row.get("longitude"), -999)
+                return f"{name}|{latitude:.6f}|{longitude:.6f}"
+
+            df["_required_stop_identity"] = df.apply(_required_identity, axis=1)
+            df = df.drop_duplicates(subset=["_required_stop_identity"], keep="first").drop(columns=["_required_stop_identity"])
     if df.empty:
         return empty
 
