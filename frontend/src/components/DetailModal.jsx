@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { X, MapPin, Compass, Clock3, Wallet, Camera, CalendarDays, ArrowRight } from "lucide-react";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
+import "../lib/leafletIcon";
 import { imageList, title, area } from "../lib/api";
 
 export default function DetailModal({ place, onClose }) {
