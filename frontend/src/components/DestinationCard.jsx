@@ -26,7 +26,9 @@ export default function DestinationCard({
   const [imageIndex, setImageIndex] = useState(0);
   const [failedPics, setFailedPics] = useState([]);
   const availablePics = pics.filter((image) => !failedPics.includes(image));
-  const src = availablePics[imageIndex] || "";
+  // A failed image can shrink the list while the slideshow index is still high.
+  // Wrap the index so the next valid photo is always shown instead of a blank card.
+  const src = availablePics.length ? availablePics[imageIndex % availablePics.length] : "";
 
   // Keep cards visually alive when a destination has multiple verified photos.
   // Failed URLs are skipped so a blocked host cannot leave a broken card image.

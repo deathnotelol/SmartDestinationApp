@@ -267,8 +267,12 @@ def _build_costed_plan(
             if point is None:
                 return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": len(remaining)}
             straight_km, leg_km, leg_hours = _leg_metrics_full(current_point, point, route_matrix)
-            visit_hours = _visit_duration(stop)
-            if not math.isfinite(leg_hours) or outbound_travel + outbound_intercity + leg_hours + outbound_visit + visit_hours > DAILY_TRAVEL_LIMIT_HOURS + 0.25:
+            # Corridor stopovers are brief photo/rest stops, not full sightseeing
+            # sessions. Cap each selected stop at 30 minutes so the outbound leg
+            # can remain feasible without silently consuming the destination day.
+            visit_hours = min(_visit_duration(stop), 0.5)
+            outbound_stop_day_limit = DAILY_TRAVEL_LIMIT_HOURS + 2.5
+            if not math.isfinite(leg_hours) or outbound_travel + outbound_intercity + leg_hours + outbound_visit + visit_hours > outbound_stop_day_limit:
                 return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": len(remaining), "route_stops_exceed_daily_limit": True}
             is_intercity = leg_km > MAX_DAILY_ROUTE_DISTANCE_KM
             if is_intercity:
@@ -300,7 +304,7 @@ def _build_costed_plan(
         arrival_point = _coordinates(arrival_row) if arrival_row else None
         if arrival_point is not None:
             straight_km, leg_km, leg_hours = _leg_metrics_full(current_point, arrival_point, route_matrix)
-            if not math.isfinite(leg_hours) or outbound_travel + outbound_intercity + leg_hours + outbound_visit > DAILY_TRAVEL_LIMIT_HOURS + 0.25:
+            if not math.isfinite(leg_hours) or outbound_travel + outbound_intercity + leg_hours + outbound_visit > outbound_stop_day_limit:
                 return {"feasible": False, "days": {}, "daily_breakdown": {}, "cost_breakdown": {}, "estimated_total_mmk": None, "unplanned_places": len(remaining), "route_stops_exceed_daily_limit": True}
             if leg_km > MAX_DAILY_ROUTE_DISTANCE_KM:
                 outbound_intercity += leg_hours

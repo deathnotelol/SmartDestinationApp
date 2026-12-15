@@ -254,5 +254,40 @@ class ItineraryRoadMatrixTests(unittest.TestCase):
         self.assertEqual(plan["days"]["Day 3"], [])
         self.assertEqual(plan["daily_breakdown"]["Day 1"]["overnight_stop"], "Original Bagan attraction")
 
+    def test_yangon_bagan_outbound_stopovers_use_brief_visit_windows(self):
+        origin = (16.8661, 96.1951)
+        stop_a = (17.5, 96.7)
+        stop_b = (19.0, 96.5)
+        bagan = (21.1717, 94.8585)
+        route_matrix = {
+            (_route_coordinate_key(origin), _route_coordinate_key(stop_a)): (120.0, 2.0),
+            (_route_coordinate_key(stop_a), _route_coordinate_key(stop_b)): (180.0, 3.0),
+            (_route_coordinate_key(stop_b), _route_coordinate_key(bagan)): (250.0, 4.2),
+            (_route_coordinate_key(bagan), _route_coordinate_key(origin)): (700.0, 11.0),
+        }
+        destination = self.selected.copy()
+        destination.loc[0, "name"] = "Bagan attraction"
+        destination.loc[0, "latitude"] = bagan[0]
+        destination.loc[0, "longitude"] = bagan[1]
+        stops = pd.DataFrame([
+            {"source_destination_id": "VIA-A", "name": "Stop A",
+             "latitude": stop_a[0], "longitude": stop_a[1],
+             "recommended_duration_hours": 2.0},
+            {"source_destination_id": "VIA-B", "name": "Stop B",
+             "latitude": stop_b[0], "longitude": stop_b[1],
+             "recommended_duration_hours": 3.0},
+        ])
+        plan = _build_costed_plan(
+            destination, 3, 2, "Yangon",
+            origin_coordinates=origin,
+            route_matrix=route_matrix,
+            outbound_stops=stops,
+        )
+        self.assertTrue(plan["feasible"])
+        self.assertEqual([p["name"] for p in plan["days"]["Day 1"]], ["Stop A", "Stop B"])
+        self.assertEqual(plan["daily_breakdown"]["Day 1"]["visit_hours"], 1.0)
+        self.assertEqual([p["name"] for p in plan["days"]["Day 2"]], ["Bagan attraction"])
+        self.assertEqual(plan["days"]["Day 3"], [])
+
 if __name__ == "__main__":
     unittest.main()
