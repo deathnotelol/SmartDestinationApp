@@ -293,7 +293,7 @@ def _build_costed_plan(
             next_travel = outbound_travel + (0.0 if is_intercity else leg_hours)
             next_intercity = outbound_intercity + (leg_hours if is_intercity else 0.0)
             next_local_distance = outbound_local_distance + (0.0 if is_intercity else leg_km)
-            next_total = next_travel + next_intercity + outbound_visit + visit_hours + leg_hours
+            next_total = next_travel + next_intercity + outbound_visit + visit_hours
 
             # Split before a leg would exceed the daily total, local driving,
             # or local route-distance allowance. The next day starts at this stop.
