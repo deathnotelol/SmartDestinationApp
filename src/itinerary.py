@@ -922,7 +922,7 @@ remove old required concat    if df.empty:
             subset=["name", "latitude", "longitude"]
             if {"name", "latitude", "longitude"}.issubset(distance_frame.columns)
             else None
-        ).head(99).copy()
+        ).head(max(1, 98 - len(required_frame))).copy()
         if preferred_set and not route_shortlist.empty:
             max_shortlist_score = float(route_shortlist["match_score"].max() or 1.0) or 1.0
             saved_flag = route_shortlist.apply(
