@@ -1239,7 +1239,7 @@ def ask_about_destination(
             region=region,
             budget=budget,
             season=season,
-            family_friendly=family_intent,
+            family_intent=family_intent,
             keyword=filter_query,
             top_n=5,
             broaden_df=broaden_df,
