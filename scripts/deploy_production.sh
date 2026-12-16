@@ -127,37 +127,17 @@ fi
 # Build the React/Vite frontend inside this immutable release.
 [[ -f "$RELEASE_DIR/frontend/package.json" ]] || die "Frontend package.json is missing."
 [[ -f "$RELEASE_DIR/frontend/package-lock.json" ]] || die "Frontend package-lock.json is missing."
-log "Preparing the latest Android APK for the official download URL"
-APK_RELEASE_JSON="$STATE_DIR/latest-android-release.json"
-curl --fail --silent --show-error --location \
-  "https://api.github.com/repos/deathnotelol/SmartDestinationApp/releases/latest" \
-  -o "$APK_RELEASE_JSON"
-APK_DOWNLOAD_URL="$("$PYTHON" - "$APK_RELEASE_JSON" "$COMMIT" <<'PY'
-import json, sys
-path, commit = sys.argv[1:3]
-with open(path, encoding="utf-8") as handle:
-    release = json.load(handle)
-body = release.get("body") or ""
-if f"Commit: {commit}" not in body:
-    raise SystemExit("Latest Android Release does not match this deployment commit. Wait for the Android release workflow to finish, then run smartdestination-deploy again.")
-asset = next((item for item in release.get("assets", []) if item.get("name") == "smartdestination-android.apk"), None)
-if not asset or asset.get("state") != "uploaded":
-    raise SystemExit("Latest Android Release is missing the published APK asset.")
-print(asset["browser_download_url"])
-PY
-)"
-mkdir -p "$RELEASE_DIR/frontend/public/downloads"
-APK_TMP="$RELEASE_DIR/frontend/public/downloads/smartdestination-android.apk.tmp"
-curl --fail --show-error --location --retry 3 --retry-delay 3 "$APK_DOWNLOAD_URL" -o "$APK_TMP"
-"$PYTHON" - "$APK_TMP" <<'PY'
+log "Verifying the Android APK bundled in the frontend source"
+APK_FILE="$RELEASE_DIR/frontend/public/downloads/smartdestination-android.apk"
+[[ -s "$APK_FILE" ]] || die "Frontend APK is missing. Run the Android Mobile Release workflow on main and wait for its APK publish step before deploying."
+"$PYTHON" - "$APK_FILE" <<'PY'
 import sys, zipfile
 path = sys.argv[1]
 with zipfile.ZipFile(path) as apk:
     if "AndroidManifest.xml" not in apk.namelist():
-        raise SystemExit("Downloaded file is not a valid Android APK (AndroidManifest.xml missing).")
-print(f"Verified Android APK archive: {path}")
+        raise SystemExit("Frontend download file is not a valid Android APK (AndroidManifest.xml missing).")
+print(f"Verified bundled Android APK: {path}")
 PY
-mv -f "$APK_TMP" "$RELEASE_DIR/frontend/public/downloads/smartdestination-android.apk"
 
 log "Installing locked frontend dependencies and building the production UI"
 (
