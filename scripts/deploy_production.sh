@@ -129,10 +129,11 @@ fi
 [[ -f "$RELEASE_DIR/frontend/package-lock.json" ]] || die "Frontend package-lock.json is missing."
 log "Preparing the latest Android APK for the official download URL"
 APK_RELEASE_JSON="$STATE_DIR/latest-android-release.json"
-curl --fail --silent --show-error --location \
+APK_DOWNLOAD_URL=""
+if curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 4 --connect-timeout 15 --max-time 90 \
   "https://api.github.com/repos/deathnotelol/SmartDestinationApp/releases/latest" \
-  -o "$APK_RELEASE_JSON"
-APK_DOWNLOAD_URL="$("$PYTHON" - "$APK_RELEASE_JSON" "$COMMIT" <<'PY'
+  -o "$APK_RELEASE_JSON"; then
+  APK_DOWNLOAD_URL="$("$PYTHON" - "$APK_RELEASE_JSON" "$COMMIT" <<'PY'
 import json, sys
 path, commit = sys.argv[1:3]
 with open(path, encoding="utf-8") as handle:
@@ -146,6 +147,29 @@ if not asset or asset.get("state") != "uploaded":
 print(asset["browser_download_url"])
 PY
 )"
+else
+  log "GitHub API unavailable; resolving the latest release through github.com instead"
+  RELEASE_PAGE_URL="https://github.com/deathnotelol/SmartDestinationApp/releases/latest"
+  RELEASE_FINAL_URL="$(curl --fail --silent --show-error --location --retry 4 --retry-all-errors --retry-delay 4 --connect-timeout 15 --max-time 120 -o "$STATE_DIR/latest-android-release.html" -w '%{url_effective}' "$RELEASE_PAGE_URL")"
+  "$PYTHON" - "$STATE_DIR/latest-android-release.html" "$RELEASE_FINAL_URL" "$COMMIT" <<'PY'
+import re, sys
+from html import unescape
+from urllib.parse import urlparse
+page_path, final_url, commit = sys.argv[1:4]
+tag = urlparse(final_url).path.rstrip("/").split("/")[-1]
+if not tag or tag == "latest":
+    raise SystemExit("Could not resolve the latest Android Release tag from github.com.")
+with open(page_path, encoding="utf-8") as handle:
+    page = unescape(handle.read())
+if f"Commit: {commit}" not in page:
+    raise SystemExit("Latest Android Release page does not confirm the deployment commit. Refusing to publish an unverified APK.")
+if "smartdestination-android.apk" not in page:
+    raise SystemExit("Latest Android Release page does not list the APK asset.")
+print(f"Verified latest release tag: {tag}")
+PY
+  RELEASE_TAG="$(printf '%s' "$RELEASE_FINAL_URL" | sed 's#.*/##')"
+  APK_DOWNLOAD_URL="https://github.com/deathnotelol/SmartDestinationApp/releases/download/$RELEASE_TAG/smartdestination-android.apk"
+fi
 mkdir -p "$RELEASE_DIR/frontend/public/downloads"
 APK_TMP="$RELEASE_DIR/frontend/public/downloads/smartdestination-android.apk.tmp"
 curl --fail --show-error --location --retry 3 --retry-delay 3 "$APK_DOWNLOAD_URL" -o "$APK_TMP"

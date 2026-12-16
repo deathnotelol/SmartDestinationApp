@@ -25,10 +25,10 @@ export default function MobileAppPage() {
       </section>
       <section className="mobile-app-download-grid">
         <article className="mobile-app-card">
-          <span className="mobile-app-status">"Available now"</span>
+          <span className="mobile-app-status">Available now</span>
           <Smartphone size={34} style={{display:"block",marginTop:16,color:"#236a49"}}/>
           <h2>Android Application</h2>
-          <p>"Download the latest Android installation package directly from the official SmartDestination server."</p>
+          <p>Download the latest Android installation package directly from the official SmartDestination server.</p>
           <a className="primary-button" href={APK_URL}><Download size={16}/> Download APK</a>
           {release && <p className="mobile-app-note">Latest release: {release.tag_name} · {apk ? (apk.size/1024/1024).toFixed(1)+" MB" : "APK asset not attached yet"}</p>}
         </article>
