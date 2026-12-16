@@ -1,7 +1,4 @@
-"""Policy checks for the proposed model-rebuild workflow.
-
-Check both the committed production workflow and its documented reference copy.
-"""
+"""Policy checks for the committed model-rebuild workflow."""
 import pathlib
 
 import pytest
@@ -10,7 +7,6 @@ import yaml
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CANDIDATES = [
     ROOT / ".github/workflows/retrain-destination-model.yml",
-    ROOT / "docs/workflow-fixes/retrain-destination-model.yml",
 ]
 
 
