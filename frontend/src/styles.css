@@ -476,3 +476,8 @@ body{font-size:16px}
  .site-header nav a,.site-header nav button{display:flex!important;visibility:visible!important}
  .site-header nav{display:flex!important;visibility:visible!important}
 }
+
+
+/* Keep destination detail maps visible and usable inside itinerary modals. */
+.detail-modal{overscroll-behavior:contain;scrollbar-gutter:stable}.detail-map{height:260px;min-height:220px;position:relative}.detail-map .leaflet-container{height:260px!important;min-height:220px;width:100%!important;z-index:0}.detail-content{min-width:0}.detail-content .detail-map{isolation:isolate}
+@media(max-width:760px){.modal-backdrop{padding:10px;align-items:flex-end}.detail-modal{width:100%;max-height:calc(100dvh - 20px);border-radius:18px 18px 12px 12px}.detail-gallery{height:190px;min-height:150px}.detail-content{padding:18px 16px 24px}.detail-content h2{font-size:24px}.detail-map,.detail-map .leaflet-container{height:230px!important;min-height:210px}}

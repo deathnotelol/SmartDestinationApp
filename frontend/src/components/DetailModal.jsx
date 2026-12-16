@@ -11,7 +11,9 @@ export default function DetailModal({ place, onClose }) {
   if (!place) return null;
   const visiblePics = pics.slice(0, 6).filter((_, i) => !failedImages[i]);
   const galleryClass = visiblePics.length === 1 ? "detail-gallery single-image" : visiblePics.length === 2 ? "detail-gallery two-images" : "detail-gallery";
-  const lat = Number(place.latitude), lon = Number(place.longitude);
+  const coordinates = [place.latitude ?? place.lat ?? place.coordinates?.latitude ?? place.coordinates?.lat, place.longitude ?? place.lon ?? place.lng ?? place.long ?? place.coordinates?.longitude ?? place.coordinates?.lng ?? place.coordinates?.lon].map(Number);
+  const [lat, lon] = coordinates;
+  const hasCoordinates = Number.isFinite(lat) && Number.isFinite(lon) && lat !== 0 && lon !== 0 && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
 
   return (
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -49,7 +51,7 @@ export default function DetailModal({ place, onClose }) {
               <div key={key}><small>{key}</small><strong>{value}</strong></div>
             ))}
           </div>
-          {Number.isFinite(lat) && Number.isFinite(lon) && lat !== 0 && lon !== 0 && (
+          {hasCoordinates && (
             <div className="detail-map">
               <MapContainer center={[lat, lon]} zoom={13} scrollWheelZoom={false} style={{ height: 230, width: "100%" }}>
                 <TileLayer attribution="&copy; OpenStreetMap" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
