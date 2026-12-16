@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Download, Smartphone, Apple, ShieldCheck, Clock3 } from "lucide-react";
 
-const APK_URL = "https://github.com/deathnotelol/SmartDestinationApp/releases/latest/download/smartdestination-android.apk";
+const APK_URL = "https://app.moha.gov.mm/downloads/smartdestination-android.apk";
 
 export default function MobileAppPage() {
   const [release, setRelease] = useState(null);
@@ -25,11 +25,11 @@ export default function MobileAppPage() {
       </section>
       <section className="mobile-app-download-grid">
         <article className="mobile-app-card">
-          <span className="mobile-app-status">{apk ? "Available now" : "Android release pending"}</span>
+          <span className="mobile-app-status">"Available now"</span>
           <Smartphone size={34} style={{display:"block",marginTop:16,color:"#236a49"}}/>
           <h2>Android Application</h2>
-          <p>{apk ? "Download the latest Android installation package from the official GitHub release." : "The Android application is being prepared. The download will become available here after the first APK build is published."}</p>
-          {apk ? <a className="primary-button" href={APK_URL}><Download size={16}/> Download APK</a> : <a className="primary-button" href="https://github.com/deathnotelol/SmartDestinationApp/releases" target="_blank" rel="noreferrer"><Clock3 size={16}/> View GitHub Releases</a>}
+          <p>"Download the latest Android installation package directly from the official SmartDestination server."</p>
+          <a className="primary-button" href={APK_URL}><Download size={16}/> Download APK</a>
           {release && <p className="mobile-app-note">Latest release: {release.tag_name} · {apk ? (apk.size/1024/1024).toFixed(1)+" MB" : "APK asset not attached yet"}</p>}
         </article>
         <article className="mobile-app-card">
@@ -40,7 +40,7 @@ export default function MobileAppPage() {
           <span className="mobile-app-status pending">Coming Soon</span>
         </article>
       </section>
-      <p className="mobile-app-note"><ShieldCheck size={14} style={{verticalAlign:"middle"}}/> Download Android packages only from the official SmartDestination GitHub Releases page.</p>
+      <p className="mobile-app-note"><ShieldCheck size={14} style={{verticalAlign:"middle"}}/> Official SmartDestination APK · Hosted securely on app.moha.gov.mm.</p>
     </main>
   );
 }
