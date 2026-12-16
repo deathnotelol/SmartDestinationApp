@@ -16,6 +16,19 @@ const money = value => Number(value || 0).toLocaleString() + " MMK";
 const titleOf = p => p?.name || p?.destination_name || "Myanmar destination";
 const areaOf = p => p?.town_or_area || p?.township || p?.region || p?.state_region || "Myanmar";
 const descriptionOf = p => p?.description || p?.experience_profile || p?.recommendation_text || "Discover this destination in Myanmar.";
+const coordinatesOf = place => {
+  const lat = Number(place?.latitude ?? place?.lat ?? place?.coordinates?.latitude ?? place?.coordinates?.lat);
+  const lon = Number(place?.longitude ?? place?.lon ?? place?.lng ?? place?.long ?? place?.coordinates?.longitude ?? place?.coordinates?.lng ?? place?.coordinates?.lon);
+  return Number.isFinite(lat) && Number.isFinite(lon) && lat !== 0 && lon !== 0 && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : null;
+};
+function mapTileFor({ lat, lon }, zoom = 12) {
+  const scale = 2 ** zoom;
+  const x = Math.floor((lon + 180) / 360 * scale);
+  const rad = lat * Math.PI / 180;
+  const y = Math.floor((1 - Math.asinh(Math.tan(rad)) / Math.PI) / 2 * scale);
+  return `https://tile.openstreetmap.org/${zoom}/${x}/${y}.png`;
+}
+
 function imageSources(place) {
   const candidates = [place?.images, place?.image_path, place?.image_url];
   const raw = candidates.find(v => Array.isArray(v) ? v.length : typeof v === "string" && v.trim()) || "";
@@ -75,16 +88,33 @@ function PlaceCard({ place, onPress, onSave, saved=false, compact=false }) {
 }
 function PlaceDetail({ place, onClose, onSave, saved }) {
   if (!place) return null;
-  return <View style={s.modalBackdrop}><View style={s.detailSheet}><ScrollView showsVerticalScrollIndicator={false}>
-    <Photo place={place} style={s.detailPhoto}/><TouchableOpacity onPress={onClose} style={s.closeButton}><Text style={s.closeButtonText}>×</Text></TouchableOpacity>
-    <View style={s.detailContent}><Text style={s.placeArea}>⌖  {areaOf(place)}</Text><Text style={s.detailTitle}>{titleOf(place)}</Text><Text style={s.detailDescription}>{descriptionOf(place)}</Text>
-      {place.category ? <Text style={s.detailMeta}>Category · {place.category}</Text> : null}
-      {place.recommended_duration ? <Text style={s.detailMeta}>Suggested visit · {place.recommended_duration}</Text> : null}
-      {place.budget_level || place.budget ? <Text style={s.detailMeta}>Budget · {place.budget_level || place.budget}</Text> : null}
-      <Action label={saved ? "♥ Saved to your list" : "♡ Save destination"} onPress={onSave} secondary/>
-      <Action label="Close" onPress={onClose}/>
+  const coordinates = coordinatesOf(place);
+  return <View style={s.modalBackdrop}>
+    <View style={s.detailSheet}>
+      <TouchableOpacity onPress={onClose} style={s.closeButton} accessibilityLabel="Close destination details"><Text style={s.closeButtonText}>×</Text></TouchableOpacity>
+      <ScrollView style={s.detailScroll} contentContainerStyle={s.detailScrollContent} showsVerticalScrollIndicator={false}>
+        <Photo place={place} style={s.detailPhoto}/>
+        <View style={s.detailContent}>
+          <Text style={s.placeArea}>⌖  {areaOf(place)}</Text><Text style={s.detailTitle}>{titleOf(place)}</Text><Text style={s.detailDescription}>{descriptionOf(place)}</Text>
+          {place.category ? <Text style={s.detailMeta}>Category · {place.category}</Text> : null}
+          {place.recommended_duration ? <Text style={s.detailMeta}>Suggested visit · {place.recommended_duration}</Text> : null}
+          {place.budget_level || place.budget ? <Text style={s.detailMeta}>Budget · {place.budget_level || place.budget}</Text> : null}
+          {coordinates ? <View style={s.detailMapWrap}>
+            <Text style={s.detailMapTitle}>Location on map</Text>
+            <View style={s.detailMap}>
+              <Image source={{ uri: mapTileFor(coordinates) }} style={s.detailMapTile} resizeMode="cover"/>
+              <View style={s.detailMapPin}><Text style={s.detailMapPinText}>●</Text></View>
+            </View>
+            <Text style={s.detailMapCaption}>OpenStreetMap · {coordinates.lat.toFixed(4)}, {coordinates.lon.toFixed(4)}</Text>
+          </View> : <Text style={s.detailMeta}>Map location is not available for this destination yet.</Text>}
+        </View>
+      </ScrollView>
+      <View style={s.detailActions}>
+        <View style={s.detailSaveAction}><Action label={saved ? "♥ Saved" : "♡ Save destination"} onPress={onSave} secondary/></View>
+        <View style={s.detailCloseAction}><Action label="Close" onPress={onClose}/></View>
+      </View>
     </View>
-  </ScrollView></View></View>;
+  </View>;
 }
 export default function App() {
   const [tab,setTab] = useState("Explore");
@@ -305,6 +335,6 @@ const s=StyleSheet.create({
   assistantHeader:{backgroundColor:"#FFFFFF",padding:14,flexDirection:"row",alignItems:"center",gap:10,borderBottomWidth:1,borderBottomColor:C.line},aiBadge:{width:36,height:36,borderRadius:12,backgroundColor:C.green2,alignItems:"center",justifyContent:"center"},aiBadgeText:{fontSize:19,color:C.green},assistantTitle:{fontSize:14,fontWeight:"900",color:C.ink},assistantSub:{fontSize:10,color:C.muted,marginTop:3},onlineDot:{width:8,height:8,borderRadius:4,backgroundColor:"#48A66B"},chatScroll:{flex:1},chatContent:{padding:14,paddingBottom:20},messageRow:{alignItems:"flex-start",marginBottom:11},messageRowUser:{alignItems:"flex-end"},messageBubble:{maxWidth:"88%",borderRadius:15,padding:12},botBubble:{backgroundColor:"#FFFFFF",borderWidth:1,borderColor:C.line,borderTopLeftRadius:4},userBubble:{backgroundColor:C.green,borderTopRightRadius:4},messageText:{fontSize:12,lineHeight:19,color:C.ink},userMessageText:{color:"#FFFFFF"},suggestionHeading:{fontSize:12,fontWeight:"900",color:C.ink,marginTop:8},promptRow:{flexDirection:"row",gap:7,paddingHorizontal:12,paddingBottom:8},promptChip:{backgroundColor:C.green2,borderRadius:20,paddingHorizontal:10,paddingVertical:7},promptText:{fontSize:10,color:C.green,fontWeight:"800"},chatComposer:{flexDirection:"row",alignItems:"center",padding:10,backgroundColor:"#FFFFFF",borderTopWidth:1,borderTopColor:C.line},chatInput:{flex:1,backgroundColor:C.soft,borderRadius:12,paddingHorizontal:13,paddingVertical:11,color:C.ink,fontSize:12},sendButton:{width:42,height:42,borderRadius:12,backgroundColor:C.green,alignItems:"center",justifyContent:"center",marginLeft:8},sendButtonText:{color:"#FFFFFF",fontSize:18,fontWeight:"900"},
   emptyCard:{backgroundColor:"#FFFFFF",padding:20,borderRadius:16,marginTop:16,borderWidth:1,borderColor:C.line},emptyTitle:{fontSize:16,fontWeight:"900",color:C.ink},emptyText:{fontSize:12,color:C.muted,textAlign:"center",padding:20},
   accountHero:{alignItems:"center",padding:25,backgroundColor:C.green2,borderRadius:18,marginBottom:15},accountAvatar:{width:58,height:58,borderRadius:29,backgroundColor:C.green,alignItems:"center",justifyContent:"center"},accountAvatarText:{fontSize:23,color:"#FFFFFF",fontWeight:"900"},accountTitle:{fontSize:19,fontWeight:"900",color:C.ink,marginTop:10},accountSub:{fontSize:11,color:C.muted,marginTop:4,textAlign:"center"},
-  modalBackdrop:{position:"absolute",left:0,right:0,top:0,bottom:0,backgroundColor:"rgba(12,30,20,.55)",justifyContent:"flex-end"},detailSheet:{maxHeight:"90%",backgroundColor:"#FFFFFF",borderTopLeftRadius:23,borderTopRightRadius:23,overflow:"hidden"},detailPhoto:{width:"100%",height:230,backgroundColor:"#E5ECE5"},closeButton:{position:"absolute",right:14,top:14,width:35,height:35,borderRadius:18,backgroundColor:"rgba(0,0,0,.55)",alignItems:"center",justifyContent:"center"},closeButtonText:{fontSize:27,color:"#FFFFFF",lineHeight:29},detailContent:{padding:18},detailTitle:{fontSize:23,fontWeight:"900",color:C.ink,marginTop:6},detailDescription:{fontSize:13,color:"#596D60",lineHeight:21,marginTop:10},detailMeta:{fontSize:11,color:C.muted,marginTop:9},
+  modalBackdrop:{position:"absolute",left:0,right:0,top:0,bottom:0,backgroundColor:"rgba(12,30,20,.55)",justifyContent:"flex-end",paddingTop:StatusBar.currentHeight||0},detailSheet:{height:"84%",maxHeight:"84%",backgroundColor:"#FFFFFF",borderTopLeftRadius:23,borderTopRightRadius:23,overflow:"hidden",flexShrink:1},detailScroll:{flex:1},detailScrollContent:{paddingBottom:14},detailPhoto:{width:"100%",height:230,backgroundColor:"#E5ECE5"},closeButton:{position:"absolute",right:14,top:14,width:35,height:35,borderRadius:18,backgroundColor:"rgba(0,0,0,.55)",alignItems:"center",justifyContent:"center"},closeButtonText:{fontSize:27,color:"#FFFFFF",lineHeight:29},detailContent:{padding:18,paddingBottom:10},detailMapWrap:{marginTop:18},detailMapTitle:{fontSize:13,fontWeight:"900",color:C.ink,marginBottom:8},detailMap:{height:190,borderRadius:13,overflow:"hidden",backgroundColor:"#E5ECE5",alignItems:"center",justifyContent:"center"},detailMapTile:{width:"100%",height:"100%"},detailMapPin:{position:"absolute",width:30,height:30,borderRadius:15,backgroundColor:"#FFFFFFE8",alignItems:"center",justifyContent:"center",borderWidth:2,borderColor:C.green},detailMapPinText:{color:"#D7473F",fontSize:18,lineHeight:20},detailMapCaption:{fontSize:9,color:C.muted,marginTop:6},detailActions:{flexDirection:"row",gap:10,paddingHorizontal:16,paddingTop:9,paddingBottom:Platform.OS==="android"?30:14,borderTopWidth:1,borderTopColor:C.line,backgroundColor:"#FFFFFF"},detailSaveAction:{flex:1},detailCloseAction:{flex:1},detailActionsButton:{flex:1},detailTitle:{fontSize:23,fontWeight:"900",color:C.ink,marginTop:6},detailDescription:{fontSize:13,color:"#596D60",lineHeight:21,marginTop:10},detailMeta:{fontSize:11,color:C.muted,marginTop:9},
   errorBanner:{backgroundColor:"#FBEAEA",padding:10,marginHorizontal:12,borderRadius:10},errorText:{fontSize:11,color:C.red,fontWeight:"700"},noticeBanner:{backgroundColor:C.green2,padding:10,marginHorizontal:12,borderRadius:10},noticeText:{fontSize:11,color:C.green,fontWeight:"700"},footer:{paddingVertical:7,alignItems:"center"},footerText:{fontSize:8,color:"#9AA69D",letterSpacing:1.1}
 });
