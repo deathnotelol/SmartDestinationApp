@@ -46,6 +46,20 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/smartdestination-android.apk"
+      - name: Publish APK into the frontend public downloads folder
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p frontend/public/downloads
+          install -m 0644 smartdestination-android.apk frontend/public/downloads/smartdestination-android.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend/public/downloads/smartdestination-android.apk
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish latest Android APK in frontend downloads"
+            git push origin HEAD:main
+          else
+            echo "The frontend APK is already up to date."
+          fi
       - name: Upload APK build artifact
         uses: actions/upload-artifact@v4
         with:
