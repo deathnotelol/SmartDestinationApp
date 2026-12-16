@@ -130,6 +130,23 @@ export default function App() {
     1,
     Math.ceil((searched ? results.length : (!showAllPlaces ? Math.min(filtered.length, 12) : filtered.length)) / pageSize),
   );
+  function navigateHomeSection(sectionId) {
+    setResults([]);
+    setSearched(false);
+    setPersonalization(null);
+    setCategory("All");
+    setShowAllPlaces(false);
+    setPage(1);
+    window.history.replaceState(null, "", "#" + sectionId);
+    window.requestAnimationFrame(() => {
+      const target = document.getElementById(sectionId);
+      if (!target) return;
+      const header = document.querySelector(".site-header");
+      const headerOffset = header?.getBoundingClientRect().height || 0;
+      const top = target.getBoundingClientRect().top + window.scrollY - headerOffset - 12;
+      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    });
+  }
   function showCatalogue(nextCategory = "All") {
     setResults([]);
     setSearched(false);
@@ -447,42 +464,20 @@ export default function App() {
           </button>
           <a href="/itinerary">Itinerary Planner</a>
           <a href="/mobile-app" className="mobile-app-nav-link">Mobile App</a>
-          <a
-            href="#discover"
-            onClick={(e) => {
-              e.preventDefault();
-              setResults([]);
-              setSearched(false);
-              setPersonalization(null);
-              setCategory("All");
-              setShowAllPlaces(false);
-              setPage(1);
-              document
-                .getElementById("discover")
-                ?.scrollIntoView({ behavior: "smooth", block: "start" });
-              window.history.replaceState(null, "", "#discover");
-            }}
+          <button
+            type="button"
+            onClick={() => navigateHomeSection("discover")}
+            aria-controls="discover"
           >
             Discover
-          </a>
-          <a
-            href="#popular"
-            onClick={(e) => {
-              e.preventDefault();
-              setResults([]);
-              setSearched(false);
-              setPersonalization(null);
-              setCategory("All");
-              setShowAllPlaces(false);
-              setPage(1);
-              document
-                .getElementById("popular")
-                ?.scrollIntoView({ behavior: "smooth", block: "start" });
-              window.history.replaceState(null, "", "#popular");
-            }}
+          </button>
+          <button
+            type="button"
+            onClick={() => navigateHomeSection("popular")}
+            aria-controls="popular"
           >
             Popular
-          </a>
+          </button>
           {(currentUser?.role === "admin" || currentUser?.role === "superadmin") && (
             <a href="/admin" className="admin-dashboard-link">Admin Dashboard</a>
           )}
