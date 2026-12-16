@@ -10,7 +10,10 @@ permissions:
   contents: write
 
 jobs:
+  # A tag creates a new APK. Manual runs reuse the APK already published
+  # in the latest GitHub Release and only copy it into the frontend.
   android:
+    if: startsWith(github.ref, 'refs/tags/android-v')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -46,20 +49,6 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/smartdestination-android.apk"
-      - name: Publish APK into the frontend public downloads folder
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-        run: |
-          mkdir -p frontend/public/downloads
-          install -m 0644 smartdestination-android.apk frontend/public/downloads/smartdestination-android.apk
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add frontend/public/downloads/smartdestination-android.apk
-          if ! git diff --cached --quiet; then
-            git commit -m "Publish latest Android APK in frontend downloads"
-            git push origin HEAD:main
-          else
-            echo "The frontend APK is already up to date."
-          fi
       - name: Upload APK build artifact
         uses: actions/upload-artifact@v4
         with:
@@ -68,9 +57,40 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Publish APK to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/android-v')
         uses: softprops/action-gh-release@v2
         with:
           name: SmartDestination Android ${{ github.ref_name }}
           generate_release_notes: true
           files: smartdestination-android.apk
+
+  publish-existing-release-apk:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+      - name: Download the APK from the latest existing GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern smartdestination-android.apk --dir .
+          test -s smartdestination-android.apk
+          python - <<'PY'
+          import zipfile
+          with zipfile.ZipFile("smartdestination-android.apk") as apk:
+              if "AndroidManifest.xml" not in apk.namelist():
+                  raise SystemExit("Downloaded release asset is not a valid Android APK")
+          PY
+      - name: Copy existing APK into frontend public downloads
+        run: |
+          mkdir -p frontend/public/downloads
+          install -m 0644 smartdestination-android.apk frontend/public/downloads/smartdestination-android.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend/public/downloads/smartdestination-android.apk
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish existing Android release APK in frontend downloads"
+            git push origin HEAD:main
+          else
+            echo "The frontend APK is already up to date."
+          fi
