@@ -1,17 +1,9 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React from "react";
 import { ArrowLeft, Download, Smartphone, Apple, ShieldCheck, Clock3 } from "lucide-react";
 
 const APK_URL = "https://app.moha.gov.mm/downloads/smartdestination-android.apk";
 
 export default function MobileAppPage() {
-  const [release, setRelease] = useState(null);
-  useEffect(() => {
-    fetch("https://api.github.com/repos/deathnotelol/SmartDestinationApp/releases/latest")
-      .then((response) => response.ok ? response.json() : null)
-      .then((data) => data && setRelease(data))
-      .catch(() => {});
-  }, []);
-  const apk = useMemo(() => release?.assets?.find((asset) => asset.name === "smartdestination-android.apk"), [release]);
   return (
     <main className="mobile-app-page">
       <a className="mobile-app-back" href="/"><ArrowLeft size={16}/> Back to SmartDestination</a>
@@ -25,12 +17,12 @@ export default function MobileAppPage() {
       </section>
       <section className="mobile-app-download-grid">
         <article className="mobile-app-card">
-          <span className="mobile-app-status">"Available now"</span>
+          <span className="mobile-app-status">Available now</span>
           <Smartphone size={34} style={{display:"block",marginTop:16,color:"#236a49"}}/>
           <h2>Android Application</h2>
-          <p>"Download the latest Android installation package directly from the official SmartDestination server."</p>
+          <p>Download the latest Android installation package directly from the official SmartDestination server.</p>
           <a className="primary-button" href={APK_URL}><Download size={16}/> Download APK</a>
-          {release && <p className="mobile-app-note">Latest release: {release.tag_name} · {apk ? (apk.size/1024/1024).toFixed(1)+" MB" : "APK asset not attached yet"}</p>}
+          <p className="mobile-app-note">Latest Android version · Official direct download</p>
         </article>
         <article className="mobile-app-card">
           <span className="mobile-app-status pending">Under Development</span>
