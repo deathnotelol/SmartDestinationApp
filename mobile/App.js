@@ -16,6 +16,12 @@ const money = value => Number(value || 0).toLocaleString() + " MMK";
 const titleOf = p => p?.name || p?.destination_name || "Myanmar destination";
 const areaOf = p => p?.town_or_area || p?.township || p?.region || p?.state_region || "Myanmar";
 const descriptionOf = p => p?.description || p?.experience_profile || p?.recommendation_text || "Discover this destination in Myanmar.";
+// Keep the catalogue's stable string identity; source IDs are not necessarily numeric.
+const destinationKey = p => {
+  const value = p?.source_destination_id ?? p?.destination_id ?? p?.id;
+  const key = String(value ?? "").trim();
+  return ["", "nan", "none", "null", "undefined"].includes(key.toLowerCase()) ? "" : key;
+};
 function imageSources(place) {
   const candidates = [place?.images, place?.image_path, place?.image_url];
   const raw = candidates.find(v => Array.isArray(v) ? v.length : typeof v === "string" && v.trim()) || "";
@@ -158,12 +164,12 @@ export default function App() {
   }
   async function toggleSave(place) {
     if (!token) { setNotice("Save လုပ်ရန် Account သို့ Login ဝင်ပါ။"); setTab("Account"); return; }
-    const id = Number(place.destination_id || place.source_destination_id || place.id);
-    if (!Number.isFinite(id) || id <= 0) { setError("ဒီ Destination ကို Save မလုပ်နိုင်သေးပါ။"); return; }
+    const id = destinationKey(place);
+    if (!id) { setError("ဒီ Destination ကို Save မလုပ်နိုင်သေးပါ။"); return; }
     try {
       const result = await api("/api/personalization/event",{destination_id:id,event_type:"save"},token);
       const active = Boolean(result.active);
-      setSaved(current => active ? (current.some(x => String(x.id) === String(id)) ? current : [place,...current]) : current.filter(x => String(x.id) !== String(id)));
+      setSaved(current => active ? (current.some(x => destinationKey(x) === id) ? current : [place,...current]) : current.filter(x => destinationKey(x) !== id));
       setNotice(active ? "Saved destinations ထဲသို့ ထည့်ပြီးပါပြီ။" : "Saved list မှ ဖယ်ရှားပြီးပါပြီ။");
     } catch(e) { setError(e.message); }
   }
@@ -213,9 +219,9 @@ export default function App() {
     try { const data = await api("/api/supporting-recommendations",{area:anchor.town_or_area||anchor.township||destination,region:anchor.state_region||anchor.region||"",top_k:5}); setSupporting(data); }
     catch(e) { setError(e.message); } finally { setSupportingBusy(false); }
   }
-  const savedIds = useMemo(() => new Set(saved.map(x=>String(x.id || x.destination_id))),[saved]);
+  const savedIds = useMemo(() => new Set(saved.map(destinationKey).filter(Boolean)),[saved]);
   function renderPlace({item}) {
-    const id = String(item.id || item.destination_id || item.source_destination_id);
+    const id = destinationKey(item);
     return <PlaceCard place={item} onPress={()=>setDetail(item)} saved={savedIds.has(id)} onSave={()=>toggleSave(item)}/>;
   }
   const allDays = Object.entries(plan?.days || {});
@@ -238,7 +244,7 @@ export default function App() {
         <ScrollView style={s.chatScroll} contentContainerStyle={s.chatContent} keyboardShouldPersistTaps="handled">
           {messages.map((m,i)=><View key={i} style={[s.messageRow,m.role==="user"&&s.messageRowUser]}><View style={[s.messageBubble,m.role==="user"?s.userBubble:s.botBubble]}><Text style={[s.messageText,m.role==="user"&&s.userMessageText]}>{m.text}</Text></View></View>)}
           {busy&&<View style={s.messageRow}><View style={s.botBubble}><ActivityIndicator color={C.green}/></View></View>}
-          {chatPlaces.length>0&&<><Text style={s.suggestionHeading}>Recommended destinations</Text>{chatPlaces.map((place,i)=><PlaceCard key={String(place.id||i)} place={place} compact onPress={()=>setDetail(place)} saved={savedIds.has(String(place.id))} onSave={()=>toggleSave(place)}/>)}</>}
+          {chatPlaces.length>0&&<><Text style={s.suggestionHeading}>Recommended destinations</Text>{chatPlaces.map((place,i)=><PlaceCard key={String(place.id||i)} place={place} compact onPress={()=>setDetail(place)} saved={savedIds.has(destinationKey(place))} onSave={()=>toggleSave(place)}/>)}</>}
         </ScrollView>
         <View style={s.promptRow}>{["ပုဂံ ၃ ရက်","သဘာဝအလှ","မိသားစုခရီး"].map(x=><TouchableOpacity key={x} onPress={()=>sendChat(x)} style={s.promptChip}><Text style={s.promptText}>{x}</Text></TouchableOpacity>)}</View>
         <View style={s.chatComposer}><TextInput value={chatInput} onChangeText={setChatInput} onSubmitEditing={()=>sendChat()} placeholder="မေးချင်တာ ရိုက်ထည့်ပါ…" placeholderTextColor="#9AA69D" style={s.chatInput}/><TouchableOpacity onPress={()=>sendChat()} disabled={busy||!chatInput.trim()} style={[s.sendButton,(busy||!chatInput.trim())&&{opacity:.45}]}><Text style={s.sendButtonText}>➤</Text></TouchableOpacity></View>
@@ -284,7 +290,7 @@ export default function App() {
     {!!error&&<TouchableOpacity onPress={()=>setError("")} style={s.errorBanner}><Text style={s.errorText}>{error}  ×</Text></TouchableOpacity>}
     {!!notice&&<TouchableOpacity onPress={()=>setNotice("")} style={s.noticeBanner}><Text style={s.noticeText}>{notice}  ×</Text></TouchableOpacity>}
     <View style={s.footer}><Text style={s.footerText}>SMARTDESTINATION  ·  EXPLORE MYANMAR</Text></View>
-    <PlaceDetail place={detail} onClose={()=>setDetail(null)} saved={detail?savedIds.has(String(detail.id||detail.destination_id)):false} onSave={()=>detail&&toggleSave(detail)}/>
+    <PlaceDetail place={detail} onClose={()=>setDetail(null)} saved={detail?savedIds.has(destinationKey(detail)):false} onSave={()=>detail&&toggleSave(detail)}/>
   </SafeAreaView>;
 }
 
