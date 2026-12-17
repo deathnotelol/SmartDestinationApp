@@ -18,9 +18,9 @@ const areaOf = p => p?.town_or_area || p?.township || p?.region || p?.state_regi
 const descriptionOf = p => p?.description || p?.experience_profile || p?.recommendation_text || "Discover this destination in Myanmar.";
 // Keep the catalogue's stable string identity; source IDs are not necessarily numeric.
 const destinationKey = p => {
-  const value = p?.source_destination_id ?? p?.destination_id ?? p?.id;
-  const key = String(value ?? "").trim();
-  return ["", "nan", "none", "null", "undefined"].includes(key.toLowerCase()) ? "" : key;
+  const value = [p?.source_destination_id, p?.destination_id, p?.id]
+    .find(item => item != null && !["", "nan", "none", "null", "undefined"].includes(String(item).trim().toLowerCase()));
+  return String(value ?? "").trim();
 };
 function imageSources(place) {
   const candidates = [place?.images, place?.image_path, place?.image_url];
